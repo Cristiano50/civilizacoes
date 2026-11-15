@@ -14,7 +14,7 @@ export const TERRAIN_BUILDABLE = [true, false, false, false, true, false, false]
 
 // O cobre não se coleta no mapa: só chega pelas rotas do Cais (core/trade.js). Sal e ouro são do
 // capítulo 3: entram pelo tributo das cidades, pelo pedágio dos mercadores e pelas rotas (core/network.js).
-export const RESOURCES = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds'];   // a pimenta é do Índico; a prata e o salitre, do Japão; carvão, ferro, algodão, fio e libras, da Inglaterra (capítulo 5)
+export const RESOURCES = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds', 'oil'];   // a pimenta é do Índico; a prata e o salitre, do Japão; carvão, ferro, algodão, fio e libras, da Inglaterra (capítulo 5); o petróleo, da era 7 (rodada 40)
 export const GATHERED = ['food', 'wood', 'clay'];
 
 export const GAIA = 0;

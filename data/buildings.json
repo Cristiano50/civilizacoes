@@ -8,7 +8,7 @@
     "size": 3, "hp": 1500, "armor": 3, "sight": 8, "popCap": 10,
     "cost": {}, "buildTime": 120, "buildable": false, "repairCost": { "wood": 150, "clay": 150 },
     "dropoff": ["food", "wood", "clay"],
-    "trains": ["worker"], "researches": ["citystate", "hegemony", "era2", "era3", "era4", "era5", "era6"],
+    "trains": ["worker"], "researches": ["citystate", "hegemony", "era2", "era3", "era4", "era5", "era6", "era7", "era8"],
     "historyRef": "h.templeHousehold"
   },
   "house": {
@@ -74,7 +74,7 @@
     "nameKey": "bld.barracks", "descKey": "bld.barracks.desc",
     "size": 3, "hp": 700, "armor": 2, "sight": 5,
     "cost": { "wood": 120, "clay": 50 }, "buildTime": 30,
-    "trains": ["spearman", "slinger", "wagon", "archer", "horseman", "arquebusier", "rifleman"], "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie"],
+    "trains": ["spearman", "slinger", "wagon", "archer", "horseman", "arquebusier", "rifleman", "machineGun"], "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie", "maxim", "boltAction", "gasMask"],
     "historyRef": "h.vultures"
   },
   "quay": {
@@ -156,8 +156,8 @@
     "nameKey": "bld.workshop", "descKey": "bld.workshop.desc",
     "size": 2, "hp": 450, "armor": 1, "sight": 4,
     "cost": { "wood": 70, "clay": 60 }, "buildTime": 25, "maxCount": 1,
-    "trains": ["ladder", "siegeTower", "cannon"],
-    "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "lacquerBox", "locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule", "rifledGuns"],
+    "trains": ["ladder", "siegeTower", "cannon", "armoredCar", "truck", "tank", "gasMortar"],
+    "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "lacquerBox", "locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule", "rifledGuns", "combustion", "quickFiring", "tanks", "gasWarfare"],
     "historyRef": "h.crafts"
   },
   "shrine": {
@@ -270,5 +270,30 @@
     "converts": { "in": { "cotton": 10, "coal": 4 }, "out": { "yarn": 8 }, "every": 12 },
     "smoke": { "radius": 7, "mult": 0.8, "floor": 0.5 },
     "historyRef": "h.murraysMills"
+  },
+  "airfield": {
+    "off": true,
+    "nameKey": "bld.airfield", "descKey": "bld.airfield.desc",
+    "size": 3, "hp": 900, "armor": 2, "sight": 7,
+    "cost": { "wood": 200, "clay": 120, "copper": 20 }, "buildTime": 60,
+    "trains": ["fighter", "airship", "bomber"],
+    "researches": ["aviation", "airships", "bombers"],
+    "historyRef": "h.airWar"
+  },
+  "trench": {
+    "off": true,
+    "nameKey": "bld.trench", "descKey": "bld.trench.desc",
+    "size": 1, "hp": 400, "armor": 3, "sight": 2,
+    "cost": { "wood": 4 }, "buildTime": 5,
+    "walkable": true, "line": true, "trench": true, "cover": 3,
+    "historyRef": "h.trenches"
+  },
+  "wire": {
+    "off": true,
+    "nameKey": "bld.wire", "descKey": "bld.wire.desc",
+    "size": 1, "hp": 120, "armor": 1, "sight": 1,
+    "cost": { "wood": 3, "copper": 1 }, "buildTime": 4,
+    "walkable": true, "line": true, "slow": 0.35,
+    "historyRef": "h.barbedWire"
   }
 }

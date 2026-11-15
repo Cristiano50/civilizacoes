@@ -157,12 +157,14 @@ export function applyEraStart(g, map) {
 // as obras do começo da era. Sem sorteio: o gerador do mapa
 // não muda, e a partida que não chega à era 6 não tem veio nenhum. O chão tem de ser de construir, fora dos recursos,
 // dos passos do relevo e de 3 tiles em volta de cada início. Devolve os nós novos, { type, x, y }.
-export function coalSeams(map, data) {
-  const C = (data.eras && data.eras.coal) || {};
+// Os poços de petróleo da era 7 (rodada 40) usam a mesma conta com o bloco `oil` (C) e os veios já postos (prior), que
+// ficam ocupados; sem esses dois argumentos, os veios saem iguais aos de antes.
+export function coalSeams(map, data, C = (data.eras && data.eras.coal) || {}, prior = []) {
   const type = C.node || 'coalSeam', count = C.count || 5, from = C.from || 9, to = C.to || 13, spread = C.spread || 2.2;
   if (!data.nodes || !data.nodes[type]) return [];
   const w = map.w, h = map.h, taken = new Uint8Array(w * h);
   for (const nd of map.nodes) taken[nd.y * w + nd.x] = 1;
+  for (const nd of prior) taken[nd.y * w + nd.x] = 1;
   for (const p of map.passes || []) for (let y = p.y - 2; y <= p.y + 2; y++) for (let x = p.x - 2; x <= p.x + 2; x++) if (x >= 0 && y >= 0 && x < w && y < h) taken[y * w + x] = 1;
   for (const s of map.starts) for (let y = s.y - 3; y <= s.y + 3; y++) for (let x = s.x - 3; x <= s.x + 3; x++) if (x >= 0 && y >= 0 && x < w && y < h) taken[y * w + x] = 1;
   const mid = map.rim ? { x: map.rim.x, y: map.rim.y } : { x: (w - 1) / 2, y: (h - 1) / 2 };

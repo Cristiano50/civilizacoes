@@ -36,11 +36,14 @@ export function step(g) {
     // Todos os controladores decidem no mesmo tick, sobre o mesmo estado. Com turnos
     // defasados, quem decidia antes ganhava uma vantagem pequena e constante (medida em IA × IA).
     if (s.tick % 10 === 0) {
+      const prof = g.loadProfile;
+      const t0 = prof ? performance.now() : 0;
       for (let pid = 1; pid < s.players.length; pid++) {
         const p = s.players[pid];
         const ctl = controllers.get(p.controller);
         if (ctl && !p.defeated) ctl(g, pid);
       }
+      if (prof) prof.phases.ai = (prof.phases.ai || 0) + (performance.now() - t0);
     }
     updateCampaign(g);
     s.tick++;

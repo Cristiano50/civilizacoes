@@ -112,6 +112,7 @@ export function toSaveObject(g) {
     })),
     entities: [...s.entities.values()].map(cloneEntity),
     ...(s.projectiles?.length ? {projectiles:JSON.parse(JSON.stringify(s.projectiles))} : {}),
+    ...(s.gas?.length ? { gas: JSON.parse(JSON.stringify(s.gas)) } : {}),   // era 8 (rodada 41): as nuvens de gás (systems.updateGas)
     ai: s.ai ? JSON.parse(JSON.stringify(s.ai)) : {},
     campaign: s.campaign ? JSON.parse(JSON.stringify(s.campaign)) : null,
     pending: JSON.parse(JSON.stringify(g.pending || [])),
@@ -165,6 +166,7 @@ export function deserialize(data, json) {
       ...(obj.map.hill ? { hill: rleDecode(obj.map.hill, n), passes: obj.map.passes || [] } : {}),   // relevo (rodada 31)
       ...(obj.map.rim ? { rim: obj.map.rim, symmetry: obj.map.symmetry } : {}),   // mapa em anel (rodada 33)
       ...(obj.map.shallow ? { shallow: true } : {}),   // eras (rodada 35): navios nos vaus
+      ...(obj.eras && obj.eras.max >= 8 ? { cover: new Uint8Array(n) } : {}),   // era 8 (rodada 41): trincheira e arame, refeitos por rebuildOcc
     },
     season: obj.season || null,
     floodWarningYear: obj.floodWarningYear || 0,
@@ -172,6 +174,7 @@ export function deserialize(data, json) {
     diplomacy: obj.diplomacy || defaultDiplomacy(),
     entities: new Map(),
     ...(obj.projectiles ? {projectiles:obj.projectiles} : {}),
+    ...(obj.gas ? { gas: obj.gas } : {}),
     players: [null],
     ai: obj.ai || {},
     campaign: obj.campaign || null,

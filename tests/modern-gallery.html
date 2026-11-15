@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Conferência das artes pintadas</title>
+<style>body{margin:0;background:#aaa783;font:14px sans-serif}nav{position:fixed;bottom:0;left:0;background:#24251e;padding:8px}a{color:#eee2bd;margin:8px}canvas{width:100vw;height:auto}</style>
+<canvas id="gallery" width="1920" height="1080"></canvas>
+<nav><a href="?type=rifleman">Fuzileiro</a><a href="?type=machineGun">Metralhadora</a><a href="?type=cannon">Canhão</a><a href="?type=truck">Caminhão</a><a href="?type=armoredCar">Blindado</a><a href="?type=embassy">Embaixadas</a><a href="?type=rifleman&bg=dark">Fundo escuro</a></nav>
+<script type="module">
+import {loadModernArt,paintModern,modernInfo} from '../src/render/modern-art.js';
+import {Renderer} from '../src/render/renderer.js';
+import {paintCannon} from '../src/render/cannon.js';
+const params=new URLSearchParams(location.search),type=params.get('type')||'rifleman',dark=params.get('bg')==='dark',mode=params.get('mode')||'';
+await loadModernArt();const x=document.querySelector('canvas').getContext('2d');x.fillStyle=dark?'#242722':'#aaa783';x.fillRect(0,0,1920,1080);x.fillStyle=dark?'#efdfbc':'#25251e';x.font='26px sans-serif';x.fillText('Conferência — '+type,30,36);
+const dirs=['E','SE','S','SW','W','NW','N','NE'],arches=['industrial','nihon','coast','banco','feitoria'];
+if(mode==='crowd'){
+ const effects=[],colors=['#3985d0','#d84c40','#d7ad39','#6aa655'];
+ for(let row=0;row<10;row++)for(let col=0;col<20;col++){
+  const px=320+col*52+(col>=10?140:0)+(row%2)*12,py=190+row*55,kind=col%3?'rifleman':'machineGun';
+  x.save();x.translate(px,py);x.scale(1.6,1.6);paintModern(x,kind,{dir:col<10?1:5,anim:row%2?'attack':'reload',frame:col%4,color:colors[Math.floor(col/5)],shape:'square',compact:true});x.restore();
+  effects.push({type:'gunsmoke',sourceType:kind,x:px,y:py,x1:px+(col<10?40:-40),y1:py+20,t0:0});
+ }
+ Renderer.prototype.drawEffects.call({ctx:x,vt:220,effects,cam:{zoom:1.6,toScreen:(x,y)=>({x,y})}},{s:{map:{w:1920}}},{revealAll:true});
+}else if(type==='embassy'){
+ for(let row=0;row<5;row++){x.fillStyle=dark?'#efdfbc':'#25251e';x.font='18px sans-serif';x.fillText(arches[row],20,90+row*190);
+  for(let i=0;i<6;i++){x.save();x.translate(250+i*295,175+row*190);x.scale(1.3,1.3);paintModern(x,type,{arch:arches[row],complete:i>=3,progress:i*.4,dmg:i===4,ruin:i===5,noMarker:true});x.restore();}
+ }
+}else{
+ const infantry=['rifleman','machineGun'].includes(type),cols=infantry?8:4;
+ for(let row=0;row<8;row++){x.fillStyle=dark?'#efdfbc':'#25251e';x.font='17px sans-serif';x.fillText(dirs[row],25,120+row*120);
+  for(let i=0;i<cols;i++){const o={dir:row,anim:i<4?'attack':'reload',frame:i%4,moving:type!=='cannon',servicing:true,serviceFrame:i,recoil:i===2?3:0,noMarker:true,load:type==='truck'};
+   if(mode==='condition')Object.assign(o,{load:false,moving:false,integrity:[1,.6,.2,0][i],destroyed:i===3});
+   if(mode==='deploy')Object.assign(o,{anim:i===0?'walk':i<5?'deploy':i===5?'ready':'deploy',frame:i===0?0:i<5?i-1:i===5?0:7-i,noMarker:false,color:'#3985d0'});
+   if(mode==='walk')Object.assign(o,{moving:true,servicing:false,walkFrame:i});
+   x.save();x.translate(200+i*(infantry?225:450),170+row*120);x.scale(infantry?2.3:1.25,infantry?2.3:1.25);type==='cannon'?paintCannon(x,o):paintModern(x,type,o);x.restore();}
+ }
+}
+window.galleryReady=true;window.galleryInfo=modernInfo();
+</script></html>

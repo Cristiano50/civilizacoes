@@ -49,10 +49,10 @@ function season(g, id, index, climate = 'normal', flood = false) {
 }
 
 describe('Expansão: dados', () => {
-  it('27 construções (a cidade do capítulo 2; o Mercado desde a rodada 4; muralha e portão desde a rodada 6; a Grande Mesquita do capítulo 3; a casa do salitre do Japão; trilho, tirar trilho, estação e fiação do capítulo 5; a embaixada da rodada 36), 59 técnicas, 13 decretos e as fichas novas validam', async () => {
+  it('30 construções (a cidade do capítulo 2; o Mercado desde a rodada 4; muralha e portão desde a rodada 6; a Grande Mesquita do capítulo 3; a casa do salitre do Japão; trilho, tirar trilho, estação e fiação do capítulo 5; a embaixada da rodada 36), 59 técnicas, 13 decretos e as fichas novas validam', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.buildings).length, 27);   // trilho, tirar trilho, estação e fiação do capítulo 5; a embaixada (rodada 36)
-    assert.equal(Object.keys(d.techs).length, 62);   // seis do arcabuz e dos navios do Japão; onze do capítulo 5; as quatro pesquisas de era (rodada 35); a da era 6, a Bala Minié e a Artilharia raiada (rodada 38)
+    assert.equal(Object.keys(d.buildings).length, 30);   // trilho, tirar trilho, estação e fiação do capítulo 5; a embaixada (rodada 36); o Campo de aviação, a trincheira e o arame (rodada 41)
+    assert.equal(Object.keys(d.techs).length, 74);   // seis do arcabuz e dos navios do Japão; onze do capítulo 5; as quatro pesquisas de era (rodada 35); a da era 6, a Bala Minié e a Artilharia raiada (rodada 38); a da era 7, a Maxim, o motor, o ferrolho e o tiro rápido (rodada 40); a da era 8, o tanque, o gás, a máscara, a aviação, o dirigível e o bombardeiro (rodada 41)
     assert.equal(Object.keys(d.decrees.decrees).length, 13);
     for (const h of ['h.orchards', 'h.sheep', 'h.fishermen', 'h.beer', 'h.crafts', 'h.shrine', 'h.maltFestival']) assert.ok(d.history.entries[h], h);
     const errs = validateData(d);

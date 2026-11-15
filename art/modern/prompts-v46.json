@@ -1,0 +1,56 @@
+{
+  "selected": {
+    "truck-condition.png": "exec-52c300af-334c-4ccc-934f-e0f2573cca68.png",
+    "armoredCar-condition.png": "exec-1d511924-ec13-44e9-96c5-7fb9058b2176.png",
+    "rifleman-reload-nw.png": "exec-235e1ad4-bc77-437b-b195-be615d32f023.png",
+    "machineGun-deploy.png": "exec-6a66a068-8a0b-4eb6-bc6f-8a292f838392.png",
+    "cannon-crew-walk.png": "exec-c3710ef3-9ac7-48c0-a5b9-8be8d1d90e8d.png"
+  },
+  "prompts": [
+    {
+      "file": "truck-condition.png",
+      "prompt": "Edit this exact historical truck atlas into a condition atlas. Preserve exactly FOUR columns and EIGHT rows (32 full sprites), same direction per row E SE S SW W NW N NE, same camera size truck model wheelbase cabin proportions hood radiator headlights tan canvas olive green paint wood cargo bed and blue flag. Column 1 keep intact truck unchanged. Column 2 same truck with small dents, slightly torn canvas, minor soot. Column 3 same truck with substantial tears exposing SAME cargo bed, cracked glass, bent fender and soot, but intact chassis and wheel positions. Column 4 recognizable wreck of THIS EXACT truck, roof and canvas collapsed, bent wheels and broken wood within same footprint. Damage must never change the vehicle model or camera. Keep clean painted detailing and same lighting. No fire smoke people or text. True transparent alpha background, NO floor shadows baked into the art, no blurry backdrop. Generous gutters between cells."
+    },
+    {
+      "file": "truck-condition.png",
+      "prompt": "Edit ONLY the fourth (rightmost) column of this exact 4-column 8-row truck atlas. Leave columns 1 2 3 unchanged. The rightmost column must be clearly DESTROYED WRECKS, not merely torn canvas: crush the cabin roof and windshield, buckle hood and radiator, break one axle so one wheel tilts while retaining all original wheel positions, collapse cargo bed slats and canvas, blackened burned surfaces, limp or broken blue flag. Keep the same historical truck identity, wheelbase footprint, camera orientation and scale in all eight rows. No fire or smoke or people. Preserve true transparency and clean painted style, remove any backdrop and floor shadow. Eight rows exactly, four columns exactly.",
+      "revision": true
+    },
+    {
+      "file": "armoredCar-condition.png",
+      "prompt": "Edit this exact painted armored car atlas into damage progression. EXACT 4 columns x 8 rows. Keep original direction per row E SE S SW W NW N NE, same model silhouette wheelbase olive riveted body cylindrical turret rear leather packs headlights and blue flag, same camera and scale. Column1 unchanged intact. Column2 light dents scratches and a damaged headlight. Column3 heavily damaged same car with bent fenders cracked plates soot and damaged turret but no change in vehicle geometry. Column4 clearly destroyed wreck of SAME car: buckled armor panels, collapsed tilted turret, bent axle and tilted wheels, scorched surfaces and broken flag, original chassis still recognizable. Preserve footprint and placement per direction. No fire no smoke no people no backdrop no baked ground shadow. True transparent alpha and clean painted edges. Thirty-two whole sprites with generous gutters."
+    },
+    {
+      "file": "rifleman-reload-nw.png",
+      "prompt": "Edit target image 1 (four soldier figures in one row), using image 2 ONLY as character proportion reference, especially its sixth row (northwest). Keep exactly FOUR figures ONE row. Match the stockier build of the reference: broader shoulders, wider torso and upper arms, slightly shorter thicker legs, same head-to-body ratio and fuller navy coat, broad boot stance. Same navy kepi gray trousers brown crossed leather straps and rear pouch. The four poses stay: low ready in front, handle rifle receiver in front, secure rifle in front of chest, aim forward upper-left. ALL hands and rifle stay ANTERIOR to chest, never across back. Facing NW upper-left from elevated rear threequarter camera. Aim for identical recognizable character to reference row6, not a tall slim variant. Keep body height and foot baseline identical between four poses, ample margins, detailed painterly textures, clean true transparent background no halos no annotation no ground shadow."
+    },
+    {
+      "file": "machineGun-deploy.png",
+      "prompt": "Use this soldier and equipment as strict identity reference to create a deployment transition atlas for the same painted isometric RTS machine gunner. EXACT FOUR columns EIGHT rows, 32 full body sprites. Rows E SE S SW W NW N NE as reference. Columns: 1 STANDING upright holding this same machine gun at waist with tripod folded, 2 bending knees and lowering the gun toward ground and unfolding tripod, 3 one knee almost down hands securing tripod and gun at firing height, 4 fully kneeling behind the deployed machine gun matching reference. Preserve same helmet navy tunic gray trousers boots ammo belt and box, weapon proportions and camera angle, and constant anatomical size within all frames (do not enlarge crouched poses to fill cell). Common ground baseline, generously separated cells, no overlap or crop. Anatomical hands in front, gun always in front of torso. No fire smoke text annotations backdrop or ground shadows. Clean transparent alpha, painted fabric leather and metal details."
+    },
+    {
+      "file": "machineGun-deploy.png",
+      "prompt": "Correct the directional alignment of the deployment atlas in image1 using image2 as exact eight-direction reference. Keep 4 columns and 8 rows. Every row must match the facing and gun bearing of the corresponding row in image2. In particular row3 is SOUTH head-on facing camera, barrel toward bottom center, not bottom right. Row4 is SOUTHWEST, barrel toward lower LEFT. Row7 NORTH rear view, barrel extends toward TOP center, not left. Last column in every row must have the same kneeling stance and gun bearing as the FIRST column of image2. Earlier columns remain upright, bending, lowering then kneeling, with consistent body scale and foot baseline. Keep same character and equipment, painted quality. Hands and gun anterior to body. Clean transparent background, no shadow backdrop no text no muzzle flash. Exactly 32 figures.",
+      "revision": true
+    },
+    {
+      "file": "cannon-crew-walk.png",
+      "prompt": "Create a matching companion animation sprite atlas based on this cannon crew artwork. EXACTLY 8 equal columns by 8 equal rows, 64 separate full body individual soldiers. Transparent background. Same navy kepi, navy jacket, gray trousers, brown boots and bags, detailed hand painted isometric RTS art. Each row is one direction, exactly E, SE, S, SW, W, NW, N, NE from top to bottom, matching reference directions. Columns are four consecutive walking phases, each phase a pair: man with ammunition satchel then man carrying a short loading rod upright beside his FRONT shoulder. Both men walking in every cell, no kneeling no idle, left step passing right step passing. Consistent adult anatomy, body height and ground baseline across each row. Clear gaps between all cells, nothing cut off, no cannon, no rifle, no text, no floor shadow. Preserve the two men's identities from reference, crisp clean alpha."
+    },
+    {
+      "file": "cannon-crew-walk.png",
+      "revision": true,
+      "prompt": "Fix this sprite sheet layout: it currently has SEVEN columns, which is incorrect. Deliver EXACTLY EIGHT columns and EIGHT rows, 64 individual full body figures. Add the missing eighth column: the man with loading rod, completing the fourth walking phase. Each row: satchel man, rod man, satchel man, rod man, satchel man, rod man, satchel man, rod man. Four distinct walk phases alternating legs, no duplication. Keep the same eight directional rows E SE S SW W NW N NE. Increase canvas width if needed, ensure clean spacing, transparent background, feet fully visible, same detailed painted art and costumes. No labels, no floor. All 8 columns equal width."
+    },
+    {
+      "file": "machineGun-deploy.png",
+      "revision": true,
+      "prompt": "Repair sprite atlas registration. EXACTLY 4 columns by 8 rows. Keep all these same 32 soldier poses and directions. CRITICAL: within EACH ROW, ALL FOUR figures must have their FEET/ground contact on the SAME HORIZONTAL BASELINE. Standing figures have higher heads, kneeling figures lower heads, but ALL feet bottom aligns. Leave a large EMPTY horizontal transparent gutter between EVERY row, no figure may enter another row. Rows are E SE S SW W NW N NE. Columns standing carrying weapon, bending to lower gun, one knee lowering tripod, fully kneeling ready. Reduce figure size to leave 20% transparent margin within each cell if needed. Keep anatomy and equipment unchanged, no background no text, crisp clean transparent alpha, detailed painted style. Entire row must fit inside its equal-height horizontal band. No clipping."
+    },
+    {
+      "file": "machineGun-deploy.png",
+      "revision": true,
+      "prompt": "Clean alpha extraction of this sprite atlas ONLY. Preserve exactly all 32 characters, poses, positions, size, 4x8 grid, all feet aligned as they are. Remove EVERY horizontal baseline/ground line, remove the thin rectangular border, remove ALL background haze, colored fringes, red/yellow/gray debris outside the figures. The background and gutters must be FULLY transparent alpha zero, including all corners. No drawn ground or shadow. Keep soldier pixels, guns and tripod intact. Clean isolated game sprites, no added elements. Do not reposition or scale any character."
+    }
+  ]
+}

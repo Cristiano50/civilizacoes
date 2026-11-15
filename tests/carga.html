@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Carga da simulação</title>
+<style>
+  body { font: 14px/1.45 ui-monospace, monospace; background: #1c1a16; color: #f3efe4; margin: 24px; }
+  h1 { font: 18px Georgia, serif; font-weight: normal; }
+  p { max-width: 62em; color: #d9d0c0; }
+  table { border-collapse: collapse; margin-top: 16px; }
+  td, th { border-bottom: 1px solid #3c3830; padding: 6px 10px; text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  .ok { color: #c6d7a2; } .tight { color: #e6c36a; } .bad { color: #e08a72; }
+</style>
+<h1>Carga da simulação</h1>
+<p>Mede o passo fixo (10 Hz), sem desenhar. O veredito "folgada" ainda não inclui o Canvas. Para um cenário só: <code>?id=combate-240</code>.</p>
+<pre id="log">carregando dados…</pre>
+<table id="out" hidden>
+  <thead><tr><th>Cena</th><th>Unidades</th><th>Média</th><th>p95</th><th>Máx</th><th>Veredito</th><th>Fase mais cara</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script type="module">
+import { loadData } from '../src/core/data.js';
+import { scenarios, runAll } from './load.js';
+
+const log = document.querySelector('#log');
+const table = document.querySelector('#out');
+const body = table.querySelector('tbody');
+const id = new URLSearchParams(location.search).get('id');
+const data = await loadData('../');
+const list = scenarios().filter((spec) => !id || spec.id === id);
+log.textContent = 'medindo ' + list.map((s) => s.id).join(', ') + '…';
+const t0 = performance.now();
+const rows = runAll(data, list);
+log.textContent = 'pronto em ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s. Isto não é FPS: o desenho não rodou.';
+table.hidden = false;
+for (const row of rows) {
+  const top = Object.entries(row.phasePerCallMs).sort((a, b) => b[1] - a[1])[0];
+  const tr = document.createElement('tr');
+  const cls = row.verdict.startsWith('simulação') ? 'ok' : row.verdict.startsWith('apertado') || row.verdict.startsWith('quebra') ? 'tight' : 'bad';
+  tr.innerHTML = `<td>${row.id}</td><td>${row.unitsAtEnd}</td><td>${row.sim.avg.toFixed(2)} ms</td><td>${row.sim.p95.toFixed(2)} ms</td><td>${row.sim.max.toFixed(1)} ms</td><td class="${cls}">${row.verdict}</td><td>${top ? top[0] + ' ' + top[1] + ' ms' : '—'}</td>`;
+  body.append(tr);
+}
+console.log(JSON.stringify(rows, null, 2));
+</script>

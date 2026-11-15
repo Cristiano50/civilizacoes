@@ -1,3 +1,4 @@
+import {decorateCampaign,decorateBriefing} from './lobby.js';
 import {menuVisual, label} from './visual.js';
 import { vicKey } from '../core/rules.js';
 import { dataForChapter } from '../core/chapters.js';
@@ -102,6 +103,7 @@ export class Menu {
         el('label', { class: 'opt' }, this.t('menu.difficulty') + ' ', diff), diffDesc,
         B.missionList, B.campRow);
       this.layer.querySelector('.menu-box').classList.add('campaign-screen');
+      decorateCampaign(this.layer,a,campId);
     };
     const variants = d.scenarios.free_procedural.mapVariants || {};
     const mapSel = el('select', { id: 'map-variant', 'aria-label': this.t('menu.map') },
@@ -227,7 +229,7 @@ export class Menu {
       ...Object.entries((d.conducts && d.conducts.conducts) || {}).map(([id, c]) => el('option', { value: id }, this.t(c.nameKey))));
     const startFree = () => {
       // A semente sorteada sai já aqui (e não ao criar a partida), para a abertura dizer a conduta que ela sorteou.
-      const sd = seed.value.trim() === '' ? Math.floor(Math.random() * 1e9) : Number(seed.value.replace(/\D/g, '')) || 1, perspective = Number(sideSel.value) || 1;
+      const sd = seed.value.trim() === '' ? (a.previewSeed??Math.floor(Math.random() * 1e9)) : Number(seed.value.replace(/\D/g, '')) || 1, perspective = Number(sideSel.value) || 1;
       const conduct = conductSel.value;
       const id = current(), scn = d.scenarios[id];
       // Civilizações (rodada 37): a sua na vaga do lado escolhido; as outras, sorteadas pela semente ou as da Suméria.
@@ -459,6 +461,7 @@ export class Menu {
       el('div', { class: 'row' },
         el('button', { class: 'btn', onclick: () => this.main() }, this.t('ui.back')),
         el('button', { class: 'btn primary', id: 'btn-begin', onclick: () => { this.hide(); a.startNew(scenarioId, opts); } }, this.t('menu.begin'))));
+    decorateBriefing(this.layer,a,scn);
   }
 
   end() {

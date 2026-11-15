@@ -9,7 +9,7 @@ import { enqueue } from '../core/sim.js';
 import { placementStatus, buildingStatus, getCost, needsRepair, isEngine, canScale } from '../core/rules.js';
 import { lineTiles } from '../core/pathfinding.js';
 import { TERRAIN } from '../core/constants.js';
-import { isBoardable, seatsFree, nearbyTroops } from '../core/navy.js';
+import { isBoardable, seatsFree, nearbyTroops, isTransport } from '../core/navy.js';
 import { hostile } from '../core/teams.js';
 
 export class Intents {
@@ -69,7 +69,7 @@ export class Intents {
   // Capítulo 4: os soldados parados por perto sobem nos navios selecionados.
   callTroops() {
     const a = this.app, g = a.g, used = new Set();
-    for (const ship of this.ownSelectedUnits().filter((u) => u.ship)) {
+    for (const ship of this.ownSelectedUnits().filter((u) => isTransport(g, u))) {   // era 7 (rodada 40): também o caminhão
       const group = nearbyTroops(g, ship).filter((u) => !used.has(u.id)).slice(0, seatsFree(g, ship));
       for (const u of group) used.add(u.id);
       if (group.length) enqueue(g, { type: 'board', player: a.pid, unitIds: group.map((u) => u.id), shipId: ship.id });
@@ -99,7 +99,7 @@ export class Intents {
       const others = units.filter((u) => !g.data.units[u.type].gatherRate);
       const ids = (l) => l.map((u) => u.id);
       // Capítulo 4: soldados com o botão direito num navio seu sobem; navio com gente, clicando em terra, desembarca.
-      const ship = target && target.kind === 'unit' && target.ship && target.owner === pid ? target : null;
+      const ship = target && target.kind === 'unit' && isTransport(g, target) && target.owner === pid ? target : null;   // era 7 (rodada 40): o caminhão também
       const troops = units.filter((u) => isBoardable(g, u));
       if (ship && troops.length && seatsFree(g, ship) > 0) {
         enqueue(g, { type: 'board', player: pid, unitIds: ids(troops), shipId: ship.id });
@@ -109,7 +109,7 @@ export class Intents {
       if (a.mode === 'board') { a.mode = null; a.hud.refreshCommands(); return; }   // clicou fora de um navio
       const m = g.s.map, tx = Math.floor(w.x), ty = Math.floor(w.y);
       const onLand = tx >= 0 && ty >= 0 && tx < m.w && ty < m.h && m.terrain[ty * m.w + tx] !== TERRAIN.WATER;
-      const carriers = units.filter((u) => u.ship && u.cargo && u.cargo.length);
+      const carriers = units.filter((u) => isTransport(g, u) && u.cargo && u.cargo.length);
       if (carriers.length && (a.mode === 'land' || (onLand && !(target && hostile(g, pid, target.owner))))) {
         enqueue(g, { type: 'land', player: pid, unitIds: ids(carriers), x: w.x, y: w.y });
         a.ping(w, '#a8f0b0'); a.sound.play('order'); a.eduAction('cmd.land'); a.mode = null;
@@ -308,7 +308,7 @@ export class MouseKeyboard {
       if (this.app.placement) {
         // Muralha: arrastar traça a linha; as outras construções colocam-se ao clicar.
         const def = this.app.g.data.buildings[this.app.placement.type];
-        if ((def.wall && !def.gate) || def.track) { this.wallDrag = true; this.intents.beginWallDrag(p.x, p.y); } else this.intents.place(p.x, p.y, e.shiftKey);
+        if ((def.wall && !def.gate) || def.track || def.line) { this.wallDrag = true; this.intents.beginWallDrag(p.x, p.y); } else this.intents.place(p.x, p.y, e.shiftKey);   // era 8 (rodada 41): a trincheira e o arame também se traçam arrastando
         return;
       }
       if (['attackMove', 'scale', 'land', 'board'].includes(this.app.mode)) { this.intents.contextWorld(this.app.renderer.cam.toWorld(p.x, p.y), this.app.renderer.pick(this.app.g, this.app.pid, p.x, p.y, this.app.view())); return; }

@@ -1,3 +1,6 @@
+import {commandIcon} from './command-icons.js';
+import {buildLobby} from './lobby.js';
+import {modernRevision} from '../render/modern-art.js';
 import {paintedThumbnail,paintedRevision,paintedUnitReady} from '../render/painted-art.js';
 import {regionalUnitReady,regionalRevision,regionalReady} from '../render/regional-units.js';
 import {expansionThumbnail,portraitURL} from '../render/expansion-art.js';
@@ -9,6 +12,8 @@ import {nihonThumbnail} from '../render/nihon.js';
 import {industrialThumbnail,paintLocomotive} from '../render/industrial.js';
 import {paintPerson} from '../render/figures.js';
 import {paintCannon} from '../render/cannon.js';
+import {paintArmoredCar,paintTruck} from '../render/motor.js';
+import {warThumbnail} from '../render/greatwar.js';
 import {el} from './dom.js';
 let artStyle=null;
 export function setArtStyle(style){artStyle=style||null;}
@@ -55,9 +60,11 @@ export function artwork(type,faction='lagash',def=null) {
   const victorian=def?.artAs==='victorian'||artStyle==='industrial';
   faction=ART_AS[faction]||def?.artAs||faction;   // as cidades do capítulo 1 que usam a folha de Lagash ou de Umma (artAs, data/factions.json)
   if(type==='arquebusier')return el('img',{class:'art-thumb',alt:'',src:gunnerThumbnail(faction,def)});
-  if(type==='rifleman'||type==='cannon'){   // era 6 (rodada 38): o fuzileiro e o canhão, desenhados por código
-    const key='steam:'+type+':'+(def?.color||'');
-    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.translate(48,type==='cannon'?64:86);const k=type==='cannon'?1.45:1.7;x.scale(k,k);const o={anim:'idle',dir:1,frame:0,color:def?.color||'#406e91',shape:def?.marker||'square',compact:true};if(type==='cannon')paintCannon(x,o);else paintPerson(x,'rifleman',o);victorianThumbs.set(key,c.toDataURL());}
+  if(['tank','gasMortar','fighter','airship','bomber','airfield','trench','wire'].includes(type)){const url=warThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // Era 8: miniaturas pintadas, com alternativa procedural durante o carregamento.
+  if(type==='rifleman'||type==='cannon'||type==='machineGun'||type==='armoredCar'||type==='truck'||type==='gasMortar'){   // era 6 (rodada 38): o fuzileiro e o canhão; era 7 (rodada 40): a metralhadora, o carro blindado e o caminhão, desenhados por código
+    const key='steam:'+modernRevision()+':'+type+':'+(def?.color||'');
+    const car=type==='cannon'||type==='armoredCar'||type==='truck';
+    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.translate(48,car?64:86);const k=car?(type==='cannon'?.82:.78):1.7;x.scale(k,k);const o={anim:'idle',dir:1,frame:0,color:def?.color||'#406e91',shape:def?.marker||'square',compact:true,noMarker:true};if(type==='cannon')paintCannon(x,o);else if(type==='armoredCar')paintArmoredCar(x,o);else if(type==='truck')paintTruck(x,o);else paintPerson(x,type,o);victorianThumbs.set(key,c.toDataURL());}
     return el('img',{class:'art-thumb',alt:'',src:victorianThumbs.get(key)});
   }
   if(artStyle==='nihon'&&nihonThumbnail(type))return el('img',{class:'art-thumb',alt:'',src:nihonThumbnail(type)});
@@ -69,7 +76,7 @@ export function artwork(type,faction='lagash',def=null) {
   if((artStyle==='coast'||artStyle==='feitoria')&&coastThumbnail(type,artStyle))return el('img',{class:'art-thumb',alt:'',src:coastThumbnail(type,artStyle)});
   if(type==='city'&&artStyle!=='banco')type='monument';
   if(type==='ladder'||type==='siegeTower')return el('img',{class:'art-thumb',alt:'',src:engineThumbnail(type)});
-  if(type==='embassy')return el('img',{class:'art-thumb',alt:'',src:embassyThumbnail(def?.color)});   // rodada 36: a casa dos emissários, na cor do dono
+  if(type==='embassy')return el('img',{class:'art-thumb',alt:'',src:embassyThumbnail(def?.color,artStyle)});   // rodada 36: a casa dos emissários, na cor do dono
   // Capítulo 3: construções de banco e figuras desenhadas por código (render/sahel.js).
   if(['horseman','merchant','pirogue'].includes(type)||type==='slinger'&&artStyle==='banco')return el('img',{class:'art-thumb',alt:'',src:sahelThumbnail(type,def?.color)});
   if((artStyle==='banco'||type==='mosque')&&bancoThumbnail(type))return el('img',{class:'art-thumb',alt:'',src:bancoThumbnail(type)});
@@ -92,7 +99,7 @@ export function commandArtwork(btn,command,app){
   if(kind==='build'&&type)btn.prepend(artwork(type));
   else if(kind==='train')btn.prepend(artwork(type,app.g.s.players[app.pid].faction,app.g.data.factions[app.g.s.players[app.pid].faction]));
   else if(command.id==='build')btn.prepend(artwork('house'));
-  else {const marks={scale:'⇧',stop:'■',back:'↶',cancel:'×',attackMove:'➶',decrees:'≡',diplomacy:'⚑',rally:'⚑',cities:'⌂',raze:'⛏','gov:local':'☖','gov:royal':'♛'};btn.prepend(el('span',{class:'command-symbol','aria-hidden':'true',text:marks[command.id]||'◇'}));}
+  else btn.prepend(commandIcon(command.id));
   if(!command.ok && command.reasons?.length)btn.title=command.reasons.map(r=>app.i18n.t(r.key,r.params)).join('\n');
 }
 export function compactObjectives(node,app){
@@ -105,31 +112,7 @@ export function compactObjectives(node,app){
   if(note?.matches('p.small'))details.append(note);
   if(objs.length>1)node.append(details);
 }
-export function menuVisual(menu,app){
- const box=menu.querySelector('.menu-box');box.classList.add('main-menu');
- const cards=box.querySelector('.cards');
- for(const [id,type]of [['card-tut','worker'],['card-hist','monument'],['card-akkad','stele'],['card-mali','mosque'],['card-indico','dhow'],['card-teppo','arquebusier'],['card-vapor','locomotive'],['card-free','farm']]){
-   const card=box.querySelector('#'+id);if(!card)continue;
-   if(type==='locomotive'){
-    const c=document.createElement('canvas');c.width=224;c.height=192;const x=c.getContext('2d');
-    x.translate(123,124);x.scale(4.1,4.1);paintLocomotive(x,{dir:1,frame:0,color:'#527486',short:true});
-    card.prepend(el('img',{class:'art-thumb',alt:'',src:c.toDataURL()}));
-   }else if(type==='worker'||type==='arquebusier'){
-    const c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d');x.translate(112,210);x.scale(5,5);
-    paintPerson(x,type,{faction:'lagash',dir:1,anim:'idle',frame:0,compact:true,color:'#a98a4f'});
-    card.prepend(el('img',{class:'art-thumb',alt:'',src:c.toDataURL()}));
-   }else card.prepend(artwork(type));
-   const paragraphs=[...card.children].filter(n=>n.tagName==='P'&&!n.classList.contains('camp-progress'));
-   if(paragraphs.length){const info=el('details',{class:'mode-description'},el('summary',{text:label(app,'Sobre este modo','About this mode')}));paragraphs[0].before(info);paragraphs.forEach(n=>info.append(n));}
-   const config=[...card.children].filter(n=>n.matches('label')||n.querySelector('select,input'));
-   if(config.length){const details=el('details',{class:'mode-options'},el('summary',{text:label(app,'Opções da partida','Game options')}));config.forEach(n=>details.append(n));card.querySelector('button').before(details);}
- }
- const continueBtn=box.querySelector('#btn-continue');if(continueBtn){continueBtn.classList.add('primary','continue-game');cards.before(continueBtn);}
- const chapterTitle=[...box.children].find(n=>n.tagName==='H3');
- if(chapterTitle){const details=el('details',{class:'menu-library'},el('summary',{text:label(app,'Capítulos e informações do projeto','Chapters and project information')}));let n=chapterTitle.nextSibling;while(n){const next=n.nextSibling;details.append(n);n=next;}chapterTitle.replaceWith(details);}
- const demos=[...box.querySelectorAll('button')].filter(b=>[app.i18n.t('menu.fordBattle'),app.i18n.t('menu.valley')].includes(b.textContent));
- if(demos.length){const details=el('details',{class:'menu-demos'},el('summary',{text:label(app,'Explorar cenários de demonstração','Explore demonstration scenarios')}),el('div',{class:'row'},...demos));box.querySelector('.menu-library').before(details);}
-}
+export function menuVisual(menu,app){buildLobby(menu,app);}
 export function panelVisual(box,app,key){
  const body=box.querySelector('.modal-body');box.dataset.panel=key;
  if(key==='ui.settings'){
@@ -193,3 +176,4 @@ export function historyDetail(detail,id,app){
 export function rolePortrait(id,app) {
   return el('img',{class:'post-portrait',src:portraitURL(id),alt:label(app,'Ilustração do ofício','Illustration of the occupation'),loading:'lazy',decoding:'async',width:88,height:88});
 }
+

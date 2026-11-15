@@ -31,7 +31,7 @@ describe('Eras e era inicial (rodada 35)', () => {
       const errs = validateData(d, loc);
       assert.equal(errs.length, 0, lang + ': ' + errs.join('; '));
     }
-    assert.equal(d.eras.max, 6);   // a era 6, do vapor (rodada 38)
+    assert.equal(d.eras.max, 8);   // a era 6, do vapor (rodada 38); a 7, da combustão (rodada 40); a 8, da Grande Guerra (rodada 41)
     for (let n = 2; n <= d.eras.max; n++) {
       const t = d.techs[d.eras.eras[n - 1].advance];
       assert.ok(t.off && t.advancement && t.effects.some((ef) => ef.type === 'era' && ef.value === n), 'era ' + n);
@@ -55,9 +55,9 @@ describe('Eras e era inicial (rodada 35)', () => {
       assert.equal(status(unitStatus(g, 1, 'archer')), 'oculto', 'sem arco no capítulo 1');
       assert.equal(status(techStatus(g, 1, 'era2')), 'oculto', 'sem pesquisa de era');
     }
-    assert.equal(erasOption(d, { era: 3 }).max, 6, 'sem a última, vai até a 6');   // a era 6 desde a rodada 38
+    assert.equal(erasOption(d, { era: 3 }).max, 8, 'sem a última, vai até a 8');   // a era 6 desde a rodada 38; a 7 desde a rodada 40; a 8 desde a rodada 41
     assert.deepEqual(erasOption(d, { era: 4, eraMax: 2 }), { start: 4, max: 4 }, 'a última nunca fica antes da inicial');
-    assert.equal(erasOption(d, { era: 9 }).start, 6);
+    assert.equal(erasOption(d, { era: 9 }).start, 8);
     const camp = createGame(d, 'lagash_umma', { seed: 2450, era: 3 });
     assert.ok(!camp.s.eras, 'a campanha não tem eras');
   });

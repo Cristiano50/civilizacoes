@@ -594,7 +594,7 @@ export const HORSEMAN_BOX = { x0: -52, y0: -90, x1: 52, y1: 40 };
 // o: { dir, anim (idle, walk, run, attack, die), frame, color (a cloth é a cor da facção), variant (pelagem) }
 export function drawHorseman(ctx, o) {
   if(hasMaliAsset('cavalry'))shadow(ctx,1,2,o.anim==='die'?27:22,5,.18);
-  if(drawMaliPose(ctx,'cavalry',(o.dir||0)&7,cavalryColumn(o),76,72,2,o.dye?{...o.dye,skin:undefined}:null))return true;
+  if(drawMaliPose(ctx,'cavalry',(o.dir||0)&7,cavalryColumn(o),68,62,2,o.dye?{...o.dye,skin:undefined}:null))return true;
   const [view, flip] = VIEW[(o.dir || 0) & 7], c = HORSE[(o.variant | 0) % 3], cloth = o.color || '#3f5f92';
   ctx.save();
   if (o.anim === 'die') {

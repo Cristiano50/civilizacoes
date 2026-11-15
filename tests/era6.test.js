@@ -3,7 +3,7 @@
 // igual à de antes.
 import { describe, it, assert } from './harness.js';
 import { data, place, spawn } from './helpers.js';
-import { createGame } from '../src/core/state.js';
+import { createGame, removeEntity } from '../src/core/state.js';
 import { runTicks, enqueue } from '../src/core/sim.js';
 import { unitStatus, techStatus, buildingStatus, popUsed } from '../src/core/rules.js';
 import { dataForEras, nextEraTech } from '../src/core/eras.js';
@@ -39,7 +39,7 @@ describe('Era 6: o Vapor (rodada 38)', () => {
       assert.equal(errs.length, 0, lang + ': ' + errs.join('; '));
       for (const k of ['era.6', 'unit.rifleman', 'unit.cannon', 'route.coalExport', 'route.timberRail', 'ui.coalHint.era']) assert.ok(loc[k], lang + ' ' + k);
     }
-    assert.equal(d.eras.max, 6);
+    assert.ok(d.eras.max >= 6, 'a 6 existe (e a 7 desde a rodada 40)');
     assert.deepEqual(d.eras.items.techs.era6, [5, 5]);
     for (const h of ['h.era6', 'h.minie', 'h.armstrong']) assert.ok(d.history.entries[h] && d.history.entries[h].sources.length >= 1, h);
     const E = dataForEras(d);
@@ -112,7 +112,7 @@ describe('Era 6: o Vapor (rodada 38)', () => {
     assert.equal(p.era, 6);
     assert.equal(status(unitStatus(g, 1, 'arquebusier')), 'oculto', 'o arcabuzeiro sai');
     assert.equal(status(techStatus(g, 1, 'minie')), 'ok', 'a Bala Minié abre');
-    assert.equal(nextEraTech(g, 1), null, 'a 6 é a última');
+    assert.equal(nextEraTech(g, 1), 'era7', 'depois da 6 vem a 7 (rodada 40)');
   });
 
   it('o trabalhador tira carvão do veio e o leva ao depósito; o canhão fere 2,5 vezes mais a construção', async () => {
@@ -150,11 +150,27 @@ describe('Era 6: o Vapor (rodada 38)', () => {
       const wood0 = p.resources.wood;
       enqueue(g, { type: 'setRoute', player: 1, buildingId: st.id, route: 'timberRail' });
       let left = false;
-      for (let i = 0; i < 400 && p.resources.wood < wood0 + 120; i++) { runTicks(g, 10); if (mine(g, 1, 'unit', 'locomotive').length) left = true; }
+      for (let i = 0; i < 400 && p.resources.wood < wood0 + 60; i++) { runTicks(g, 10); if (mine(g, 1, 'unit', 'locomotive').length) left = true; }
       assert.ok(left, scn + ': o trem saiu');
       assert.ok(p.resources.coal <= 180, scn + ': pagou 20 de carvão');
-      assert.ok(p.resources.wood >= wood0 + 120, scn + ': voltou com a madeira');
+      assert.ok(p.resources.wood >= wood0 + 60, scn + ': voltou com 60 de madeira (rodada 39)');
     }
+  });
+
+  it('a IA para o trem quando não falta madeira nem cobre, e volta a mandá-lo quando falta (rodada 39)', async () => {
+    const d = await data();
+    const g = quiet(steamGame(d));
+    g.s.players[1].controller = 'ai';
+    const p = g.s.players[1], c = mine(g, 1, 'building', 'center')[0];
+    const st = place(g, 'station', 1, c.x + 5, c.y + 5);
+    railToEdge(g, st, 1);
+    st.route = 'timberRail';
+    Object.assign(p.resources, { food: 3000, wood: 3000, clay: 3000, copper: 2000, coal: 300 });
+    for (let i = 0; i < 20 && st.route; i++) runTicks(g, 10);
+    assert.equal(st.route, null, 'com 3 mil de madeira e 2 mil de cobre, o trem para');
+    p.resources.wood = 100;
+    for (let i = 0; i < 40 && st.route !== 'timberRail'; i++) runTicks(g, 10);
+    assert.equal(st.route, 'timberRail', 'sem madeira, o trem vai buscá-la');
   });
 
   it('IA × IA desde a era 6: a estação no veio, o trilho até a borda, o carvão, o trem, fuzileiros e canhões', async () => {
@@ -179,6 +195,31 @@ describe('Era 6: o Vapor (rodada 38)', () => {
     }
     assert.ok(trips >= 2, 'viagens do trem: ' + trips);
     assert.ok(made.has('rifleman') && made.has('cannon'), [...made].join(','));
+  });
+
+  it('a onda da era 6 leva os canhões primeiro, até metade dela, e eles atiram no centro rival (rodada 39)', async () => {
+    const d = await data();
+    const g = quiet(steamGame(d));
+    g.s.players[1].controller = 'ai';
+    for (const u of mine(g, 2, 'unit').filter((u) => u.type !== 'worker')) removeEntity(g, u);   // o rival sem soldados: a onda sai e chega
+    const home = mine(g, 1, 'building', 'center')[0];
+    const guns = [0, 1, 2].map((k) => spawn(g, 'cannon', 1, home.x - 2 - k, home.y + 4));
+    runTicks(g, 10);
+    const M = g.s.ai[1];
+    M.nextAttack = 0;
+    for (let i = 0; i < 30 && !M.attacking; i++) runTicks(g, 10);
+    assert.ok(M.attacking, 'a onda saiu');
+    const wave = M.waveIds.map((id) => g.s.entities.get(id).type);
+    assert.equal(wave.length, 4, 'a primeira onda do normal: ' + wave.join(','));
+    assert.equal(wave.filter((t) => t === 'cannon').length, 2, 'dois canhões, metade da onda: ' + wave.join(','));
+    const rival = mine(g, 2, 'building', 'center')[0];
+    let onCenter = false;
+    for (let i = 0; i < 300 && !onCenter; i++) {
+      runTicks(g, 10);
+      onCenter = guns.some((u) => u.order && u.order.type === 'attack' && u.order.target === rival.id);
+    }
+    assert.ok(onCenter, 'o canhão da onda atira no centro rival, não na casa mais perto');
+    assert.ok(!(guns[2].order && guns[2].order.type === 'attack' && guns[2].order.target === rival.id), 'o terceiro canhão ficou em casa');
   });
 
   it('salvar e carregar mantém os veios, os trilhos e o trem, e a partida segue igual', async () => {

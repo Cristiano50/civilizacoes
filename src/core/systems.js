@@ -6,10 +6,10 @@ import {navalSpaceFree,nearestNavalSpace} from './naval-space.js';
 import { DT, TERRAIN, TERRAIN_SPEED, UPKEEP_INTERVAL, AUTO_AGGRO_RADIUS, HUNGER_PENALTY, SALT_RATE, SALT_RECOVER } from './constants.js';
 import { findPath, isPassable, nearestFreeTile } from './pathfinding.js';
 import { addEntity, removeEntity, makeUnit, center, distTo, emit, entitySize, markScale, releaseScale } from './state.js';
-import { unitStat, gatherMult, farmYield, upkeepMult, saltMult, guedenaCounts, buildTimeOf, formationBonus, countBuildings, moveSpeed, shieldWall, formationDef, bonusMult, needsRepair, repairDef, repairFullCost } from './rules.js';
+import { unitStat, gatherMult, farmYield, upkeepMult, saltMult, guedenaCounts, buildTimeOf, formationBonus, countBuildings, moveSpeed, shieldWall, formationDef, bonusMult, needsRepair, repairDef, repairFullCost, isAir, canTarget } from './rules.js';
 import { waterDistance } from './map.js';
-import { canClimb, pathMode, canScale, freeWallNear, maxHpOf, cargoOf, millMult, popUsed, popCap, canAfford, pay, hillSight, hillRange, hillMult } from './rules.js';
-import { updateNavy, navyDef, seatsFree, embark, disembark, sinkCargo } from './navy.js';
+import { canClimb, pathMode, canScale, freeWallNear, maxHpOf, cargoOf, hillSight, hillRange, hillMult } from './rules.js';
+import { updateNavy, navyDef, seatsFree, embark, disembark, sinkCargo, isTransport } from './navy.js';
 import { updateDiplomacy, inTruce } from './diplomacy.js';
 import { updateQuay, updateBoat, isCarrierClass } from './trade.js';
 import { updateNetwork, updateMerchant, hasChainVictory, networkDef } from './network.js';
@@ -17,6 +17,7 @@ import { updateSeasons, farmFlooded, saltSeasonMult, leachRate, currentSeason } 
 import { updateProvinces, captureCity, hasEmpireVictory, provincesDef } from './provinces.js';
 import { hostile, allied, teamOf, teamsOn, allAllied } from './teams.js';
 import { updateRelations, relation } from './relations.js';
+import { updateIndustry } from './mills.js';
 
 const REACH = 0.95;
 
@@ -49,6 +50,7 @@ function nudge(g, u, t) {
   const d = Math.hypot(dx, dy);
   if (d < 0.1) return;
   const stepLen = Math.min(d - 0.08, moveSpeed(g, u) * DT);
+  if (isAir(g, u)) { u.x += (dx / d) * stepLen; u.y += (dy / d) * stepLen; return; }   // era 8 (rodada 41): no ar, nada no caminho
   tryShift(g.s.map, u, (dx / d) * stepLen, (dy / d) * stepLen);
 }
 
@@ -59,8 +61,24 @@ function approach(g, u, t, key, repathDelay = 0) {
   return r;
 }
 
+// Era 8 (rodada 41; ficha "A guerra no ar"): quem voa vai em linha reta ao ponto do alvo mais perto de si, por cima de
+// muralhas, água e relevo, sem busca de caminho; o caminho guardado é só esse ponto, para o desenho saber que anda.
+function flyTo(g, u, goal) {
+  const m = g.s.map;
+  const tx = Math.max(0.5, Math.min(m.w - 0.5, Math.max(goal.x0 + 0.5, Math.min(goal.x1 + 0.5, u.x))));
+  const ty = Math.max(0.5, Math.min(m.h - 0.5, Math.max(goal.y0 + 0.5, Math.min(goal.y1 + 0.5, u.y))));
+  const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy), step = moveSpeed(g, u) * DT;
+  u.stuck = 0;
+  if (Math.abs(dx - dy) > 0.01) u.face = dx - dy >= 0 ? 1 : -1;
+  if (d <= Math.max(step, 0.05)) { u.x = tx; u.y = ty; u.path = null; return 'arrived'; }
+  u.x += (dx / d) * step; u.y += (dy / d) * step;
+  u.path = [{ x: tx, y: ty }]; u.pathIdx = 0;
+  return 'moving';
+}
+
 // Retorna 'moving' | 'arrived' | 'failed'.
 function moveTo(g, u, goal, key, repathDelay = 0) {
+  if (isAir(g, u)) return flyTo(g, u, goal);
   const s = g.s;
   if (u.pathKey !== key || !u.path) {
     if (u.path && u.pathKey && repathDelay && s.tick - (u.pathTick || 0) < repathDelay) {
@@ -71,6 +89,7 @@ function moveTo(g, u, goal, key, repathDelay = 0) {
       // buscas pelo mapa inteiro por segundo (medido: 13 ms por tick na partida 2450).
       const occV = s.map.occVersion || 0;
       if (u.noPath && u.noPath.key === key && u.noPath.occ === occV && s.tick < u.noPath.until) { u.path = null; u.stuck = 4; return 'failed'; }
+      if (g.loadProfile) g.loadProfile.paths++;
       const p = findPath(s.map, Math.floor(u.x), Math.floor(u.y), goal, 9000, u.owner, pathMode(g, u));   // portões próprios contam como passagem; a infantaria sobe pelos engenhos encostados
       u.pathKey = key;
       u.pathTick = s.tick;
@@ -128,7 +147,7 @@ function faceTo(u, t) {
 
 // ------------------------------------------------------------------ buscas
 
-function isVisibleTo(g, pid, e) {
+export function isVisibleTo(g, pid, e) {
   const p = g.s.players[pid];
   const m = g.s.map;
   if (e.kind === 'unit') return p.visible[Math.floor(e.y) * m.w + Math.floor(e.x)] === 1;
@@ -138,6 +157,7 @@ function isVisibleTo(g, pid, e) {
 }
 
 export function findEnemyNear(g, u, radius, unitsFirst = true) {
+  if (g.loadProfile) g.loadProfile.scans++;
   let best = null, bestD = Infinity, bestPri = 9;
   const truce = inTruce(g);
   if (truce && !g.s.provinces) return null;   // juramento em vigor: ninguém adquire alvo rival por conta própria
@@ -149,6 +169,7 @@ export function findEnemyNear(g, u, radius, unitsFirst = true) {
     if (d > radius) continue;
     if (!isVisibleTo(g, u.owner, e)) continue;
     if (e.ship && !u.ship && unitStat(g, u.owner, u.type, 'range') < 2) continue;   // a lança não alcança o navio
+    if (!canTarget(g, u, e)) continue;   // era 8 (rodada 41): do chão, só o fuzil e a metralhadora alcançam quem voa; a bomba só cai no chão
     if (u.ship && !e.ship && d > unitStat(g, u.owner, u.type, 'range') + 1) continue;   // de bordo, só o que está ao alcance
     const pri = !unitsFirst ? 0 : e.kind === 'unit' ? (g.data.units[e.type].class === 'civilian' ? 1 : 0) : 2;
     if (pri < bestPri || (pri === bestPri && d < bestD)) { best = e; bestD = d; bestPri = pri; }
@@ -203,6 +224,17 @@ function dressRanks(g, u) {
 // Reage e procura inimigo por conta própria: só soldados. Trabalhadores lutam por ordem; engenhos não lutam.
 function fights(def) { return def.class !== 'civilian' && def.class !== 'siege'; }
 
+// Era 8 (rodada 41; ficha "A guerra de trincheiras"): a infantaria dentro de uma trincheira pronta do próprio lado (ou de
+// um aliado) ganha a armadura dela contra todo golpe. Só nas partidas que podem chegar à era 8 (map.cover).
+function trenchArmor(g, t) {
+  const m = g.s.map;
+  if (!m.cover || !m.walk) return 0;
+  const i = Math.floor(t.y) * m.w + Math.floor(t.x);
+  if (m.cover[i] !== 1 || g.data.units[t.type].class !== 'infantry') return 0;
+  const tr = g.s.entities.get(m.walk[i]);
+  return tr && tr.complete && !hostile(g, t.owner, tr.owner) ? g.data.buildings[tr.type].cover || 0 : 0;
+}
+
 function attackDamage(g, a, t) {
   const pid = a.owner;
   let atk = unitStat(g, pid, a.type, 'attack') + formationBonus(g, a);   // Formação cerrada: companheiros perto
@@ -212,7 +244,7 @@ function attackDamage(g, a, t) {
   // Contra-unidades (rodada 27; data/combat.json counters): o atirador fere mais o lanceiro fora do muro de escudos.
   if (def.bonusLoose && def.bonusLoose[t.type] && !wall) atk *= def.bonusLoose[t.type];
   atk *= bonusMult(g, pid, a.type, t.type);   // Trabalho de sapa (data/techs.json)
-  const armor = t.kind === 'unit' ? unitStat(g, t.owner, t.type, 'armor') + wall : g.data.buildings[t.type].armor;
+  const armor = t.kind === 'unit' ? unitStat(g, t.owner, t.type, 'armor') + wall + trenchArmor(g, t) : g.data.buildings[t.type].armor;
   const dmg = Math.max(1, Math.round((atk - armor) * hillMult(g, a, t) * 10) / 10);   // relevo (rodada 31): o golpe de cima vale mais
   return dmg;
 }
@@ -238,7 +270,7 @@ function dealDamage(g, a, t, damage = null) {
     const c = center(t);
     emit(g, { type: 'notify', player: t.owner, key: 'msg.underAttack', level: 'warn', x: c.x, y: c.y });
   }
-  if (t.kind === 'unit' && fights(g.data.units[t.type])) {
+  if (t.kind === 'unit' && fights(g.data.units[t.type]) && canTarget(g, t, a)) {   // era 8 (rodada 41): o bombardeado sem fuzil não persegue o avião
     const to = t.order;
     if (!to) t.order = { type: 'attack', target: a.id, auto: true, home: { x: t.x, y: t.y } };
     else if (to.type === 'attack' && !to.riposte && (!g.data.combat || g.data.combat.riposte !== false)) {
@@ -252,7 +284,7 @@ function dealDamage(g, a, t, damage = null) {
 }
 
 function kill(g, t, a) {
-  if (t.ship) sinkCargo(g, t, a);   // capítulo 4: quem está a bordo vai junto
+  if (t.kind === 'unit' && isTransport(g, t)) sinkCargo(g, t, a);   // capítulo 4: quem está a bordo vai junto; era 7 (rodada 40), também no caminhão
   removeEntity(g, t);
   const victim = g.s.players[t.owner];
   if (victim) {
@@ -489,7 +521,7 @@ function raiseEngine(g, u, o, t) {
 // Com o navio a caminho, espera na praia; navio parado e longe demais desfaz a ordem, com aviso.
 function updateBoard(g, u, o) {
   const t = g.s.entities.get(o.target);
-  if (!t || t.owner !== u.owner || !t.ship || seatsFree(g, t) <= 0) { u.order = null; u.path = null; return; }
+  if (!t || t.owner !== u.owner || !isTransport(g, t) || seatsFree(g, t) <= 0) { u.order = null; u.path = null; return; }
   if (Math.hypot(t.x - u.x, t.y - u.y) <= navyDef(g).boardReach) { embark(g, u, t); return; }
   const r = moveTo(g, u, pointGoal(t.x, t.y, g.s.map), `ship:${t.id}:${Math.floor(t.x)},${Math.floor(t.y)}`, 8);
   if (r === 'failed' && !t.order) {
@@ -529,6 +561,7 @@ function updateAttack(g, u, o) {
   };
   if (!t || allied(g, u.owner, t.owner) || (g.s.relations && t.owner && !hostile(g, u.owner, t.owner)) || t.aboard) return endAttack();   // aliado (rodada 30) não é alvo; com a diplomacia entre várias cidades, quem está em paz também não
   if (t.kind === 'unit' && !isVisibleTo(g, u.owner, t)) return endAttack();
+  if (!canTarget(g, u, t)) return endAttack();   // era 8 (rodada 41): quem não alcança o alto (ou o chão) desiste
   const gun = g.data.units[u.type].matchlock ? gunState(g, u) : null;
   const melee = gun === 'dry' || gun === 'wet' ? g.data.units[u.type].melee : null;
   const base = melee ? melee.range : unitStat(g, u.owner, u.type, 'range');
@@ -739,7 +772,7 @@ function completeBuilding(g, b) {
   freeEnclosed(g, b);   // quem ficou emparedado pela obra sai do bolsão
   b.since = g.s.tick;   // palmeiras jovens amadurecem a partir daqui (rules.orchardMaturity)
   const c = center(b);
-  if (!g.data.buildings[b.type].wall) emit(g, { type: 'notify', player: b.owner, key: 'msg.buildComplete', params: { bld: g.data.buildings[b.type].nameKey }, level: 'good', x: c.x, y: c.y });   // muralha: sem aviso por tramo
+  if (!g.data.buildings[b.type].wall && !g.data.buildings[b.type].line) emit(g, { type: 'notify', player: b.owner, key: 'msg.buildComplete', params: { bld: g.data.buildings[b.type].nameKey }, level: 'good', x: c.x, y: c.y });   // muralha, trincheira e arame (era 8, rodada 41): sem aviso por tramo
 }
 
 // Trilho pronto (capítulo 5): o canteiro some e o tile ganha o trilho do dono (map.rail), que não bloqueia a
@@ -881,14 +914,40 @@ function updateBrewery(g, b, beer, p) {
 
 // ----------------------------------------------------------- separação
 
+// Empurra quem se sobrepõe. A grade não muda o resultado do laço duplo: a célula tem o
+// tamanho da folga, cada unidade só olha as nove em volta, e os pares seguem a ordem
+// crescente do índice. Quem é empurrado troca de célula na hora — um empurrão pode
+// aproximá-lo de alguém que ainda não entrou na lista. Terra e navio não se tocam, então
+// cada grupo corre com a própria folga. `g.separatePairs` força o laço antigo.
+// `g.separateTree` força a quadtree de conferência (não é o caminho do jogo).
 function separate(g, units) {
+  if (units.length < 2) return;
+  if (g.separatePairs) { separatePairs(g, units); return; }
+  if (g.separateTree) {
+    const land = [];
+    const sea = [];
+    for (let i = 0; i < units.length; i++) (units[i].ship ? sea : land).push(units[i]);
+    if (land.length > 1) separateQuad(g, land, 0.45);
+    if (sea.length > 1) separateQuad(g, sea, 1.15);
+    return;
+  }
+  const land = [];
+  const sea = [];
+  for (let i = 0; i < units.length; i++) (units[i].ship ? sea : land).push(units[i]);
+  if (land.length > 1) separateNear(g, land, 0.45);
+  if (sea.length > 1) separateNear(g, sea, 1.15);
+}
+
+function separatePairs(g, units) {
   const map = g.s.map;
+  const prof = g.loadProfile;
   for (let i = 0; i < units.length; i++) {
     const a = units[i];
     for (let j = i + 1; j < units.length; j++) {
       const b = units[j];
-      if(!!a.ship!==!!b.ship)continue;
-      const gap=a.ship&&b.ship?1.15:.45;
+      if (!!a.ship !== !!b.ship) continue;
+      if (prof) prof.bumps = (prof.bumps || 0) + 1;
+      const gap = a.ship && b.ship ? 1.15 : 0.45;
       const dx = b.x - a.x, dy = b.y - a.y;
       if (Math.abs(dx) > gap || Math.abs(dy) > gap) continue;
       const d = Math.hypot(dx, dy);
@@ -898,6 +957,206 @@ function separate(g, units) {
       const ny = d > 1e-4 ? dy / d : ((a.id + b.id * 5) % 3) - 1 || -0.7;
       tryShift(map, a, -nx * push, -ny * push);
       tryShift(map, b, nx * push, ny * push);
+    }
+  }
+}
+
+const GRID_STRIDE = 16384;
+
+function separateNear(g, units, gap) {
+  const map = g.s.map;
+  const n = units.length;
+  const prof = g.loadProfile;
+  const cells = new Map();
+  const where = new Int32Array(n);
+  const keyOf = (x, y) => (Math.floor(x / gap) + 8192) * GRID_STRIDE + (Math.floor(y / gap) + 8192);
+  const listFor = (key) => {
+    let list = cells.get(key);
+    if (!list) { list = []; cells.set(key, list); }
+    return list;
+  };
+  for (let i = 0; i < n; i++) {
+    const key = keyOf(units[i].x, units[i].y);
+    listFor(key).push(i);
+    where[i] = key;
+  }
+  const relocate = (idx) => {
+    const u = units[idx];
+    const key = keyOf(u.x, u.y);
+    if (key === where[idx]) return;
+    const old = cells.get(where[idx]);
+    old.splice(old.indexOf(idx), 1);
+    if (!old.length) cells.delete(where[idx]);
+    listFor(key).push(idx);
+    where[idx] = key;
+  };
+  const mark = new Int32Array(n);
+  let stamp = 1;
+  const cand = [];
+  for (let i = 0; i < n; i++) {
+    const a = units[i];
+    let ax = Math.floor(a.x / gap), ay = Math.floor(a.y / gap);
+    cand.length = 0;
+    if (++stamp === 0x7fffffff) { mark.fill(0); stamp = 1; }
+    const take = (cx, cy, after) => {
+      const list = cells.get((cx + 8192) * GRID_STRIDE + (cy + 8192));
+      if (!list) return;
+      for (let k = 0; k < list.length; k++) {
+        const idx = list[k];
+        if (idx <= after || mark[idx] === stamp) continue;
+        mark[idx] = stamp;
+        cand.push(idx);
+      }
+    };
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) take(ax + dx, ay + dy, i);
+    cand.sort((p, q) => p - q);
+    for (let p = 0; p < cand.length; p++) {
+      const j = cand[p];
+      const b = units[j];
+      if (prof) prof.bumps = (prof.bumps || 0) + 1;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) > gap || Math.abs(dy) > gap) continue;
+      const d = Math.hypot(dx, dy);
+      if (d >= gap) continue;
+      const push = (gap - d) * 0.25;
+      const nx = d > 1e-4 ? dx / d : ((a.id * 7 + b.id) % 3) - 1 || 0.7;
+      const ny = d > 1e-4 ? dy / d : ((a.id + b.id * 5) % 3) - 1 || -0.7;
+      const ax0 = a.x, ay0 = a.y, bx0 = b.x, by0 = b.y;
+      tryShift(map, a, -nx * push, -ny * push);
+      tryShift(map, b, nx * push, ny * push);
+      const movedA = a.x !== ax0 || a.y !== ay0;
+      const nax = Math.floor(a.x / gap), nay = Math.floor(a.y / gap);
+      if (movedA && (nax !== ax || nay !== ay)) {
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const cx = nax + dx, cy = nay + dy;
+          if (Math.abs(cx - ax) <= 1 && Math.abs(cy - ay) <= 1) continue;
+          const list = cells.get((cx + 8192) * GRID_STRIDE + (cy + 8192));
+          if (!list) continue;
+          for (let k = 0; k < list.length; k++) {
+            const idx = list[k];
+            if (idx <= j || mark[idx] === stamp) continue;
+            mark[idx] = stamp;
+            let lo = p + 1, hi = cand.length;
+            while (lo < hi) {
+              const mid = (lo + hi) >> 1;
+              if (cand[mid] < idx) lo = mid + 1;
+              else hi = mid;
+            }
+            cand.splice(lo, 0, idx);
+          }
+        }
+        ax = nax;
+        ay = nay;
+      }
+      if (movedA) relocate(i);
+      if (b.x !== bx0 || b.y !== by0) relocate(j);
+    }
+  }
+}
+
+// Quadtree de pontos, só para conferência (`g.separateTree`, `node tools/run-quad.mjs`).
+// A consulta é o retângulo das nove células da grade, não o quadrado justo da folga:
+// um empurrão pequeno, sem trocar de célula, aproxima corpos que estavam um pouco
+// além da folga, e o laço antigo ainda os vê. A árvore fica mais lenta que a grade.
+function separateQuad(g, units, gap) {
+  const map = g.s.map;
+  const n = units.length;
+  const prof = g.loadProfile;
+  const where = new Array(n);
+  const root = { x0: 0, y0: 0, x1: map.w, y1: map.h, depth: 0, idx: [], kids: null };
+  const childAt = (node, x, y) => {
+    const east = x >= (node.x0 + node.x1) / 2 ? 1 : 0;
+    const south = y >= (node.y0 + node.y1) / 2 ? 2 : 0;
+    return node.kids[south + east];
+  };
+  const insert = (node, idx) => {
+    const u = units[idx];
+    if (node.kids) { insert(childAt(node, u.x, u.y), idx); return; }
+    node.idx.push(idx);
+    where[idx] = node;
+    const w = node.x1 - node.x0;
+    if (node.idx.length <= 8 || node.depth >= 16 || w <= gap) return;
+    const mx = (node.x0 + node.x1) / 2, my = (node.y0 + node.y1) / 2, d = node.depth + 1;
+    const own = node.idx;
+    node.idx = [];
+    node.kids = [
+      { x0: node.x0, y0: node.y0, x1: mx, y1: my, depth: d, idx: [], kids: null },
+      { x0: mx, y0: node.y0, x1: node.x1, y1: my, depth: d, idx: [], kids: null },
+      { x0: node.x0, y0: my, x1: mx, y1: node.y1, depth: d, idx: [], kids: null },
+      { x0: mx, y0: my, x1: node.x1, y1: node.y1, depth: d, idx: [], kids: null },
+    ];
+    for (let k = 0; k < own.length; k++) insert(node, own[k]);
+  };
+  const pull = (idx) => {
+    const leaf = where[idx];
+    const list = leaf.idx;
+    const at = list.indexOf(idx);
+    if (at >= 0) list.splice(at, 1);
+  };
+  for (let i = 0; i < n; i++) insert(root, i);
+  const mark = new Int32Array(n);
+  let stamp = 1;
+  const cand = [];
+  const take = (node, x0, y0, x1, y1, after) => {
+    if (node.x1 < x0 || node.x0 > x1 || node.y1 < y0 || node.y0 > y1) return;
+    if (node.kids) {
+      take(node.kids[0], x0, y0, x1, y1, after);
+      take(node.kids[1], x0, y0, x1, y1, after);
+      take(node.kids[2], x0, y0, x1, y1, after);
+      take(node.kids[3], x0, y0, x1, y1, after);
+      return;
+    }
+    const list = node.idx;
+    for (let k = 0; k < list.length; k++) {
+      const idx = list[k];
+      if (idx <= after || mark[idx] === stamp) continue;
+      mark[idx] = stamp;
+      cand.push(idx);
+    }
+  };
+  for (let i = 0; i < n; i++) {
+    const a = units[i];
+    let ax = Math.floor(a.x / gap), ay = Math.floor(a.y / gap);
+    cand.length = 0;
+    if (++stamp === 0x7fffffff) { mark.fill(0); stamp = 1; }
+    take(root, (ax - 1) * gap, (ay - 1) * gap, (ax + 2) * gap, (ay + 2) * gap, i);
+    cand.sort((p, q) => p - q);
+    for (let p = 0; p < cand.length; p++) {
+      const j = cand[p];
+      const b = units[j];
+      if (prof) prof.bumps = (prof.bumps || 0) + 1;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) > gap || Math.abs(dy) > gap) continue;
+      const d = Math.hypot(dx, dy);
+      if (d >= gap) continue;
+      const push = (gap - d) * 0.25;
+      const nx = d > 1e-4 ? dx / d : ((a.id * 7 + b.id) % 3) - 1 || 0.7;
+      const ny = d > 1e-4 ? dy / d : ((a.id + b.id * 5) % 3) - 1 || -0.7;
+      const ax0 = a.x, ay0 = a.y, bx0 = b.x, by0 = b.y;
+      tryShift(map, a, -nx * push, -ny * push);
+      tryShift(map, b, nx * push, ny * push);
+      const movedA = a.x !== ax0 || a.y !== ay0;
+      const nax = Math.floor(a.x / gap), nay = Math.floor(a.y / gap);
+      if (movedA && (nax !== ax || nay !== ay)) {
+        const oldLen = cand.length;
+        take(root, (nax - 1) * gap, (nay - 1) * gap, (nax + 2) * gap, (nay + 2) * gap, j);
+        if (cand.length > oldLen) {
+          const extra = cand.splice(oldLen).sort((p0, q0) => p0 - q0);
+          const tail = cand.splice(p + 1);
+          let ia = 0, ib = 0;
+          while (ia < tail.length && ib < extra.length) {
+            if (tail[ia] < extra[ib]) cand.push(tail[ia++]);
+            else if (extra[ib] < tail[ia]) cand.push(extra[ib++]);
+            else { cand.push(tail[ia++]); ib++; }
+          }
+          while (ia < tail.length) cand.push(tail[ia++]);
+          while (ib < extra.length) cand.push(extra[ib++]);
+        }
+        ax = nax;
+        ay = nay;
+      }
+      if (movedA) { pull(i); insert(root, i); }
+      if (b.x !== bx0 || b.y !== by0) { pull(j); insert(root, j); }
     }
   }
 }
@@ -1075,52 +1334,18 @@ function updateVictory(g) {
   if (s.winner) emit(g, { type: 'victory', player: s.winner, victoryType: s.victoryType });
 }
 
-// ---------------------------------------------------------------- capítulo 5: fiações a vapor
-
-// A cada `converts.every` segundos, a fábrica pronta gasta do estoque o algodão e o carvão (`in`) e devolve o
-// fio (`out`), se o dono tiver casas para os braços de todas as fábricas (rules.popUsed conta `hands` por
-// fábrica pronta; a Lei das Fábricas de 1833 pede mais braços por fábrica). Parada, espera sem acumular atraso.
-// A fumaça (`smoke`) tira rendimento das fazendas de qualquer dono num raio (rules.farmYield lê b.smoke).
-function updateIndustry(g) {
-  const s = g.s, staffed = new Map(), mills = [];
-  for (const e of s.entities.values()) if (e.kind === 'building' && e.complete && g.data.buildings[e.type].converts) mills.push(e);
-  for (const b of mills) {
-    const def = g.data.buildings[b.type], cv = def.converts, p = s.players[b.owner];
-    if (!p) continue;
-    if (!staffed.has(b.owner)) staffed.set(b.owner, popUsed(g, b.owner) <= popCap(g, b.owner));
-    b.millT = (b.millT || 0) + 1;
-    if (b.millT < cv.every) continue;
-    const need = {};
-    for (const [r, v] of Object.entries(cv.in)) need[r] = Math.ceil(v * (r === 'coal' ? millMult(g, b.owner, 'coal') : 1));
-    const why = !staffed.get(b.owner) ? 'hands' : !canAfford(p, need) ? 'input' : null;
-    if (why !== (b.idle || null)) {
-      b.idle = why;
-      const c = center(b);
-      if (why === 'hands') emit(g, { type: 'notify', player: b.owner, key: 'msg.millNoHands', level: 'warn', x: c.x, y: c.y });
-      else if (why === 'input') emit(g, { type: 'notify', player: b.owner, key: 'msg.millNoInput', level: 'warn', quiet: true, x: c.x, y: c.y });
-    }
-    if (why) { b.millT = cv.every; continue; }
-    b.millT = 0;
-    pay(p, need);
-    const out = {}, prod = (p.stats.produced ||= {});
-    for (const [r, v] of Object.entries(cv.out)) { const n = Math.round(v * millMult(g, b.owner, 'out')); p.resources[r] = (p.resources[r] || 0) + n; out[r] = n; prod[r] = (prod[r] || 0) + n; }
-    emit(g, { type: 'milled', id: b.id, owner: b.owner, out });
-  }
-  if (s.tick % 50 !== 0) return;
-  // Fumaça, a cada 5 s: cada fábrica pronta no raio multiplica o rendimento do campo (até o piso).
-  for (const f of s.entities.values()) {
-    if (f.kind !== 'building' || !g.data.buildings[f.type].farm) continue;
-    const fc = center(f);
-    let mult = 1;
-    for (const b of mills) {
-      const sm = g.data.buildings[b.type].smoke, c = center(b);
-      if (sm && Math.hypot(c.x - fc.x, c.y - fc.y) <= sm.radius) mult = Math.max(sm.floor ?? 0.5, mult * sm.mult);
-    }
-    if (mult < 1) f.smoke = mult; else if (f.smoke !== undefined) delete f.smoke;
-  }
-}
 
 // ---------------------------------------------------------------- tick
+
+// Sondagem opcional (tests/load.js). Sem g.loadProfile o passo não muda.
+function span(g, name, fn) {
+  const prof = g.loadProfile;
+  if (!prof) return fn();
+  const t0 = performance.now();
+  const out = fn();
+  prof.phases[name] = (prof.phases[name] || 0) + (performance.now() - t0);
+  return out;
+}
 
 // Disparos são estado da simulação: pausa, salvamento e golpe fatal seguem o mesmo relógio.
 export function updateProjectiles(g) {
@@ -1135,12 +1360,37 @@ export function updateProjectiles(g) {
       const c=center(target);emit(g,{type:'arrowReleased',sourceType:attacker.type,duration:(p.impact-p.release)*100,shotId:p.attacker.id+':'+p.release,x:attacker.x,y:attacker.y,x1:c.x,y1:c.y,target:p.target,effect:p.effect});
     }
     if(g.s.tick<p.impact)return true;
-    dealDamage(g,p.attacker,target,p.damage);return false;
+    dealDamage(g,p.attacker,target,p.damage);
+    const gas=g.data.units[p.attacker.type]?.gas;   // era 8 (rodada 41): a granada de gás deixa a nuvem onde caiu
+    if(gas)(g.s.gas||=[]).push({x:p.x1,y:p.y1,r:gas.radius,dps:gas.dps,until:g.s.tick+gas.seconds*10,owner:p.attacker.owner,src:p.attacker.id,type:p.attacker.type});
+    return false;
   });
+}
+
+// Era 8 (rodada 41; fichas "O gás na Grande Guerra" e "A máscara de gás"): uma vez por segundo, cada nuvem fere quem
+// está nela, a pé ou a cavalo, do lado inimigo de quem a lançou e sem a Máscara de gás; quem voa e os blindados
+// (`gasProof`) não sofrem. Sem perseguição: o gás não tem a quem responder. A nuvem some no prazo.
+export function updateGas(g) {
+  const s = g.s;
+  if (!s.gas || !s.gas.length || s.tick % 10 !== 0) return;
+  s.gas = s.gas.filter((c) => c.until > s.tick);
+  for (const c of s.gas) {
+    const src = { id: c.src, owner: c.owner, type: c.type, x: c.x, y: c.y };
+    for (const u of [...s.entities.values()]) {
+      if (u.kind !== 'unit' || u.aboard || Math.hypot(u.x - c.x, u.y - c.y) > c.r) continue;
+      const def = g.data.units[u.type], p = s.players[u.owner];
+      if (def.air || def.gasProof || !p || p.neutral || !hostile(g, c.owner, u.owner) || p.techs.gasMask) continue;
+      u.hp -= c.dps;
+      u.hitT = s.tick;
+      if (s.tick - (p.lastAlert || -9999) > 150) { p.lastAlert = s.tick; emit(g, { type: 'notify', player: u.owner, key: 'msg.gasAttack', level: 'warn', x: u.x, y: u.y }); }
+      if (u.hp <= 0) kill(g, u, src);
+    }
+  }
+  if (!s.gas.length) delete s.gas;
 }
 export function runSystems(g) {
   const s = g.s;
-  updateSeasons(g);   // fase do ano e cheia antes de tudo: caminhos e rendimentos dependem dela
+  span(g, 'seasons', () => updateSeasons(g));   // fase do ano e cheia antes de tudo: caminhos e rendimentos dependem dela
   const units = [];
   const buildings = [];
   for (const e of s.entities.values()) {
@@ -1156,22 +1406,25 @@ export function runSystems(g) {
       if (t && t.kind === 'building') g._farmers.set(t.id, (g._farmers.get(t.id) || 0) + 1);
     }
   }
-  for (const b of buildings) if (!b.dead) updateBuilding(g, b);
-  updateProjectiles(g);
-  for (const u of units) if (!u.dead) updateUnit(g, u);
-  separate(g, units.filter((u) => !u.dead && !u.lean && !isCarrierClass(g.data.units[u.type].class)));   // barcos ficam na água; caravanas seguem o seu caminho
-  if (s.tick % 5 === 0) updateFog(g);
-  updateUpkeep(g);
-  if (s.tick % 10 === 0) updateGuedena(g);
-  if (s.tick % 10 === 0) updateDiplomacy(g);
-  if (s.tick % 10 === 0 && s.relations) updateRelations(g);   // diplomacia entre várias cidades (rodada 36)
-  if (s.tick % 10 === 0) updateRaids(g);
-  if (s.tick % 10 === 0) updateSieges(g);
-  if (s.tick % 10 === 0 && s.provinces) updateProvinces(g);   // capítulo 2: lealdade, tributo, revoltas
-  if (s.tick % 10 === 0 && s.map.rail) updateIndustry(g);     // capítulo 5: fiações a vapor e a fumaça delas
-  if (s.tick % 10 === 0) updateNavy(g, kill);                 // capítulo 4: conserto no porto, tempestade da monção, frotas emprestadas
-  if (s.tick % 10 === 0 && s.network) updateNetwork(g);       // capítulo 3: partidas de mercadores e a cadeia do sal ao ouro
-  if (s.tick % 10 === 0) updateVictory(g);
+  span(g, 'buildings', () => { for (const b of buildings) if (!b.dead) updateBuilding(g, b); });
+  span(g, 'projectiles', () => updateProjectiles(g));
+  if (s.gas) updateGas(g);   // era 8 (rodada 41): as nuvens de gás
+  span(g, 'units', () => { for (const u of units) if (!u.dead) updateUnit(g, u); });
+  span(g, 'separate', () => separate(g, units.filter((u) => !u.dead && !u.lean && !isCarrierClass(g.data.units[u.type].class) && !g.data.units[u.type].air)));   // barcos ficam na água; caravanas seguem o seu caminho; quem voa (era 8, rodada 41) não empurra nem é empurrado
+  span(g, 'fog', () => { if (s.tick % 5 === 0) updateFog(g); });
+  span(g, 'upkeep', () => updateUpkeep(g));
+  span(g, 'periodic', () => {
+    if (s.tick % 10 === 0) updateGuedena(g);
+    if (s.tick % 10 === 0) updateDiplomacy(g);
+    if (s.tick % 10 === 0 && s.relations) updateRelations(g);   // diplomacia entre várias cidades (rodada 36)
+    if (s.tick % 10 === 0) updateRaids(g);
+    if (s.tick % 10 === 0) updateSieges(g);
+    if (s.tick % 10 === 0 && s.provinces) updateProvinces(g);   // capítulo 2: lealdade, tributo, revoltas
+    if (s.tick % 10 === 0 && s.map.rail) updateIndustry(g);     // capítulo 5: fiações a vapor e a fumaça delas
+    if (s.tick % 10 === 0) updateNavy(g, kill);                 // capítulo 4: conserto no porto, tempestade da monção, frotas emprestadas
+    if (s.tick % 10 === 0 && s.network) updateNetwork(g);       // capítulo 3: partidas de mercadores e a cadeia do sal ao ouro
+    if (s.tick % 10 === 0) updateVictory(g);
+  });
 }
 
 // Cargo ligado à construção que caiu (data/people.json): quando não resta nenhuma de pé, a

@@ -60,7 +60,7 @@ export function resolveScenarios(data) {
 }
 
 // Verifica referências cruzadas. Retorna lista de mensagens (vazia = ok).
-const RESOURCE_IDS = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds'];
+const RESOURCE_IDS = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds', 'oil'];   // o petróleo, da era 7 (rodada 40)
 
 // As fases do calendário de um cenário: as do bloco da região ou do capítulo, quando ele tem
 // fases; senão, as do capítulo 1 (o capítulo 3 só troca o aviso da abertura).
@@ -618,6 +618,13 @@ export function validateData(data, locale = null) {
       for (const x of req.techs || []) need(E.items.techs[x], `eras: a técnica ${id} pede ${x}, fora das eras`);
       for (const x of req.buildings || []) need(E.items.buildings[x], `eras: a técnica ${id} pede a obra ${x}, fora das eras`);
       need(!req.visit && !req.event, `eras: a técnica ${id} pede um navio de fora ou um evento de campanha`);
+    }
+    if (E.oil) need(data.nodes && data.nodes[E.oil.node] && E.oil.count > 0 && E.oil.to > E.oil.from, 'eras: bloco do petróleo inválido');   // era 7 (rodada 40)
+    keys.push('ui.oilHint', 'why.noTransport', 'cmd.board.truck.desc', 'cmd.land.truck.desc', 'cmd.callTroops.truck.desc', 'msg.truckLostCargo');   // era 7 (rodada 40): o petróleo e o caminhão
+    keys.push('msg.gasAttack', 'why.cantReachAir');   // era 8 (rodada 41): o gás e a camada do ar
+    for (const [id, u] of Object.entries(data.units)) {   // era 8 (rodada 41): quem voa tem alvo no chão ou no ar; o gás tem raio, dano e prazo
+      if (u.air) need((u.hitsAir || u.hitsGround !== false) && u.speed > 0, `unit ${id}: quem voa precisa de alvo e de velocidade`);
+      if (u.gas) need(u.gas.radius > 0 && u.gas.dps > 0 && u.gas.seconds > 0 && !!u.shot, `unit ${id}: gás inválido`);
     }
     keys.push('ui.coalHint.era', 'menu.era', 'menu.eraMax', 'menu.eraNote', 'menu.eraOpt', 'menu.eraIntro', 'menu.eraIntroOnly', 'menu.eraIntroAlt', 'mp.era', 'help.eras', 'ui.era', 'ui.eraStage', 'why.needEra', 'why.otherEra', 'msg.eraUp', 'msg.eraRival');
   }

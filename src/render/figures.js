@@ -1,3 +1,5 @@
+import {paintWarUnit,warRevision} from './greatwar-art.js';
+import {paintModern,modernRevision} from './modern-art.js';
 import {paintPaintedUnit,paintedUnitReady} from './painted-art.js';
 import {paintRegionalUnit,regionalRevision} from './regional-units.js';
 import {finishFace} from './finish.js';
@@ -123,13 +125,13 @@ function along(p, a, L) { return [p[0] + Math.cos(a) * L, p[1], p[2] - Math.sin(
 
 export const PERSON_BOX = { x0: -24, y0: -56, x1: 32, y1: 12 };          // x1 cobre a lança na investida
 export const PERSON_BOX_DIE = { x0: -42, y0: -56, x1: 42, y1: 24 };   // deitada: ocupa a largura e, de costas para a câmera, cai abaixo dos pés
-export function personBox(anim, type) { return type === 'spearman' || type === 'archer' ? {x0:-42,y0:-60,x1:42,y1:24} : type === 'arquebusier' || type === 'rifleman' ? GUNNER_BOX : type === 'horseman' ? HORSEMAN_BOX : anim === 'die' ? PERSON_BOX_DIE : PERSON_BOX; }
+export function personBox(anim, type) { return type === 'spearman' || type === 'archer' ? {x0:-42,y0:-60,x1:42,y1:24} : type === 'arquebusier' || type === 'rifleman' || type === 'machineGun' || type === 'gasMortar' ? GUNNER_BOX : type === 'horseman' ? HORSEMAN_BOX : anim === 'die' ? PERSON_BOX_DIE : PERSON_BOX; }
 
-const ANIM_CODE = { idle: 'i', look: 'l', walk: 'm', work: 'k', attack: 'a', die: 'd', reload:'r', melee:'c', hurt:'h' };
+const ANIM_CODE = { idle: 'i', look: 'l', walk: 'm', work: 'k', attack: 'a', die: 'd', reload:'r', melee:'c', hurt:'h', deploy:'p', ready:'q' };
 
 // o: { color, shape, bronze, dir (0–7, desenhadas 0,1,2,6,7), anim, frame, carry, tool }
 export function personKey(type, o) {
-  return `u:${regionalRevision()}:${paintedUnitReady(type,o)?1:0}:${o.hurt?1:0}:${o.arch||""}:${o.faction || ""}:${type}:${o.compact ? 1 : 0}${o.line ? "L" : ""}:${o.color}:${o.shape}:${o.bronze ? 1 : 0}:${o.dir | 0}:${ANIM_CODE[o.anim] || "i"}${o.frame | 0}:${o.carry || ""}:${o.tool || ""}`;
+  return `u:${warRevision()}:${modernRevision()}:${regionalRevision()}:${paintedUnitReady(type,o)?1:0}:${o.hurt?1:0}:${o.arch||""}:${o.faction || ""}:${type}:${o.compact ? 1 : 0}${o.line ? "L" : ""}:${o.color}:${o.shape}:${o.bronze ? 1 : 0}:${o.dir | 0}:${ANIM_CODE[o.anim] || "i"}${o.frame | 0}:${o.carry || ""}:${o.tool || ""}`;
 }
 
 // Investida da lança: avanço (dx), inclinação do tronco e passo à frente.
@@ -165,27 +167,29 @@ const VICTORIAN = { skin: '#dcaa88', skinD: '#b98262', hair: '#5a3d26', shirt: '
 const UNIFORM = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#2f3b58', vest: '#27314a', trousers: '#5e646e', boots: '#1d1915', hat: '#222a3c' };
 
 export function paintPerson(ctx, type, o) {
+  if(paintWarUnit(ctx,type,o))return;
+  if(paintModern(ctx,type,o))return;
   const anim = o.anim || 'idle', fr = o.frame | 0, dir = o.dir | 0;
   const theta = dir * Math.PI / 4;
   if(paintRegionalUnit(ctx,type,o)){
-    if(anim!=='die')marker(ctx,0,type==='horseman'?(o.compact?-76:-82):(o.compact?-44:-48),o.shape,o.color,o.compact?2.2:4.4);
+    if(anim!=='die')marker(ctx,0,type==='horseman'?(o.compact?-62:-67):(o.compact?-44:-48),o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   if(paintPaintedUnit(ctx,type,o)){
-    if(anim!=='die')marker(ctx,0,o.compact?-44:-48,o.shape,o.color,o.compact?2.2:4.4);
+    if(anim!=='die')marker(ctx,0,o.compact?-44:-48,o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   // Muro de escudos (formação em linha): o escudo erguido à frente do corpo, por cima da folha
   // de imagem; de costas para a câmera, o corpo o cobre (desenhado antes).
   if (type === 'horseman') {   // capítulo 3: cavalo e cavaleiro desenhados por código (render/sahel.js)
     drawHorseman(ctx, o);
-    if (anim !== 'die') marker(ctx, 0, o.compact ? -76 : -82, o.shape, o.color, o.compact ? 2.2 : 4.4);
+    if (anim !== 'die') marker(ctx, 0, o.compact ? -62 : -67, o.shape, o.color, o.compact ? 2.2 : 3.2);
     return;
   }
   // Arcabuzeiro (campanha do Japão): o corpo do trabalhador nas folhas de 8 direções, sem ferramenta,
   // e o arcabuz pintado por código; sem a folha, o desenho de reserva abaixo também leva a arma.
   if (type === 'arquebusier' && paintGunnerArt(ctx,o)) {
-    if(anim!=='die')marker(ctx,0,o.compact?-45:-49,o.shape,o.color,o.compact?2.2:4.4);
+    if(anim!=='die')marker(ctx,0,o.compact?-45:-49,o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   const wall = o.faction!=='nihon' && !!o.line && type === 'spearman' && anim !== 'die';
@@ -195,15 +199,15 @@ export function paintPerson(ctx, type, o) {
     const col=walking?1+Math.floor(fr/2)%6:anim==='walk'?1+Math.floor(fr/3)%2:anim==='attack'&&fr>=3&&fr<=4?3:0;
     shadow(ctx,0,1,6,2,.15);
     drawExpansion(ctx,walking?formationArt+'-walk':formationArt,dir*(walking?8:4)+col,42,38,1,o.dye,o.faction==='umma'?'red':null);
-    marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:4.4);
+    marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   if (type === 'slinger' && slingerSheetReady(o) && drawSlinger(ctx, o)) {
-    if (anim !== 'die') marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 4.4);
+    if (anim !== 'die') marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 3.2);
     return;
   }
   if (o.faction!=='nihon' && type === 'archer' && archerSheetReady(o) && drawArcher(ctx, o)) {
-    if (anim !== 'die') marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 4.4);
+    if (anim !== 'die') marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 3.2);
     return;
   }
   if (o.faction==='lagash'||o.faction==='umma') {
@@ -212,12 +216,12 @@ export function paintPerson(ctx, type, o) {
     if (behind) lineShield(ctx, o, theta);
     if (sheet && ((type==='worker' && drawVillager(ctx,o)) || (type==='spearman' && drawSpearman(ctx,o)) || (type==='archer' && drawArcher(ctx,o)))) {
       if (wall && !behind) lineShield(ctx, o, theta);
-      if(anim!=='die') marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:4.4);
+      if(anim!=='die') marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:3.2);
       return;
     }
   }
   const spear = type === 'spearman';
-  const rifle = type === 'rifleman', gunner = rifle || type === 'arquebusier';
+  const mg = type === 'machineGun', gasm = type === 'gasMortar', rifle = type === 'rifleman' || mg || gasm, gunner = rifle || type === 'arquebusier';   // era 7 (rodada 40): a metralhadora, de farda; era 8 (rodada 41): o morteiro de gás
   const jp=!rifle&&(o.arch==='nihon'||o.faction==='nihon');
   const vic = rifle||o.faction === 'victorian'||jp;
   const VIC=rifle?UNIFORM:jp?{...VICTORIAN,shirt:'#b8b3a1',vest:'#485964',trousers:'#454f57',boots:'#695a42',hat:'#a48c56',hair:'#28251f'}:VICTORIAN;   // capítulo 5: roupa de 1830 no corpo desenhado por código
@@ -497,11 +501,19 @@ export function paintPerson(ctx, type, o) {
     // arcabuz no desenho de reserva: as duas mãos na arma ao apontar e na recarga; ao ombro, uma
     const gp = gunPose(anim, fr), B = gp.butt, M = gp.muzzle;
     const at = (t) => PB(B[0] + (M[0] - B[0]) * t, B[1] + (M[1] - B[1]) * t, uu(B[2] + (M[2] - B[2]) * t));
-    const handR = at(gp.aim ? 0.16 : 0.14), handL = at(gp.aim ? 0.55 : 0.42);
+    const planted = gasm && (gp.aim || gp.reload);   // o morteiro de gás atira com o tubo plantado no chão, na frente
+    const handR = planted ? PB(10.5, 3.6, uu(gp.reload ? 17 : 12)) : at(gp.aim ? 0.16 : 0.14), handL = planted ? PB(9.5, 1.4, uu(9)) : at(gp.aim ? 0.55 : 0.42);
     arm(1, handR);
     if (gp.aim || gp.reload) arm(-1, handL); else arm(-1, PB(0.5 - swing, -7.5, uu(14)));
     const gm = at(0.5);
-    add(Math.max(handR.d, gm.d) + 0.3, () => paintGun(ctx, at(0), at(1), gp));
+    if (mg) {   // era 7 (rodada 40): a Maxim, de cano grosso com a camisa d'água; apontando, apoiada no tripé
+      const fm = B[0] + (M[0] - B[0]) * 0.62, rm = B[1] + (M[1] - B[1]) * 0.62;
+      const feet = gp.aim || gp.reload ? [PB(fm + 3.2, rm, 0), PB(fm - 2, rm + 2.6, 0), PB(fm - 2, rm - 2.6, 0)] : null;
+      add(Math.max(handR.d, gm.d) + 0.3, () => paintMaxim(ctx, at(0), at(1), at(0.62), feet));
+    } else if (gasm) {   // era 8 (rodada 41): o tubo; ao ombro andando, plantado na placa ao atirar
+      const base = planted ? PB(11.5, 3.4, 0) : at(0), top = planted ? PB(15, 3.2, uu(15)) : at(0.8);
+      add(Math.max(handR.d, base.d, top.d) + 0.3, () => paintGasTube(ctx, base, top, planted));
+    } else add(Math.max(handR.d, gm.d) + 0.3, () => paintGun(ctx, at(0), at(1), gp));
   } else if (carry === 'food') {
     arm(1, PB(0.5, 5.2, uu(35.5))); arm(-1, PB(0.5, -5.2, uu(35.5)));
     const bc = PB(0, 0, uu(39));
@@ -589,7 +601,7 @@ export function paintPerson(ctx, type, o) {
   parts.sort((a, b) => a.d - b.d);
   for (const p of parts) p.fn();
   if (type === 'archer' && anim !== 'die') paintBow(ctx, theta, anim === 'attack' ? fr : -1);
-  if (anim !== 'die') marker(ctx, 0, (o.compact ? -41 : -48) - (vic ? 3 : 0), o.shape, o.color, o.compact ? 2.2 : 4.4);   // o chapéu ergue o marcador
+  if (anim !== 'die') marker(ctx, 0, (o.compact ? -41 : -48) - (vic ? 3 : 0), o.shape, o.color, o.compact ? 2.2 : 3.2);   // o chapéu ergue o marcador
 }
 
 
@@ -603,6 +615,32 @@ function gunPose(anim, fr) {
     return { butt: [4.5, 3, 1.5], muzzle: [6, 2.4, 31], reload: true };
   }
   return { butt: [2.6, 5.4, 15], muzzle: [-3.2, 4.8, 39] };
+}
+
+// A metralhadora Maxim (era 7, rodada 40): a caixa da culatra, a camisa d'água grossa em volta do cano e a boca; com os
+// pés do tripé (feet), três pernas do meio da arma ao chão. Sem mecha: a arma é de cartucho.
+function paintMaxim(ctx, b, m, mid, feet) {
+  const at = (t) => ({ x: b.x + (m.x - b.x) * t, y: b.y + (m.y - b.y) * t });
+  if (feet) for (const f of feet) seg(ctx, mid, f, 0.9, '#3a3833');
+  seg(ctx, b, at(0.3), 2.6, '#3b3a35');
+  seg(ctx, at(0.28), at(0.9), 3.3, '#55594f');
+  seg(ctx, at(0.3), at(0.88), 0.7, '#8b9184');
+  seg(ctx, at(0.9), m, 1.2, '#24231f');
+  dot(ctx, m, 0.9, 0.9, '#141311');
+}
+
+// O morteiro de gás (era 8, rodada 41; ficha "O gás de combate"): um tubo liso curto; plantado, sobre a placa e com o
+// bipé, e com a granada de faixa amarela ao lado. Forma genérica: nenhuma peça real é copiada.
+function paintGasTube(ctx, b, m, planted) {
+  if (planted) {
+    dot(ctx, b, 3.4, 1.4, '#3b3b35');
+    seg(ctx, { x: b.x + (m.x - b.x) * 0.55, y: b.y + (m.y - b.y) * 0.55 }, { x: b.x + 3.6, y: b.y + 0.3 }, 0.8, '#3a3833');
+    dot(ctx, { x: b.x - 3.6, y: b.y + 0.6 }, 1.3, 0.8, '#6f6e58');
+    seg(ctx, { x: b.x - 4.4, y: b.y + 0.6 }, { x: b.x - 2.8, y: b.y + 0.6 }, 0.6, '#d8c04a');
+  }
+  seg(ctx, b, m, 2.7, '#454a40');
+  seg(ctx, b, m, 0.8, '#7f866f');
+  dot(ctx, m, 1.35, 1.0, '#1b1c18');
 }
 
 // Coronha de madeira, cano de ferro e a mecha acesa junto ao fecho; na recarga, a vareta.
@@ -835,3 +873,4 @@ function paintBow(ctx, theta, draw) {
   if (draw >= 0 && draw < 3) { ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-pull, 0); ctx.lineTo(10, 0); ctx.stroke(); }
   ctx.restore();
 }
+

@@ -37,7 +37,14 @@ export function createGame(baseData, scenarioId, opts = {}) {
   const map = variant.rivers ? generateRegionMap(variant, seed) : variant.ring ? generateMapRing(variant, seed) : variant.players === 4 ? generateMap4(variant, seed) : generateMap(variant, seed);   // capítulo 2: região com vários rios e o mar; quatro jogadores: simetria de 90°; de 3 a 10 (rodada 33): o anel
   // Era 6 (rodada 38; core/eras.js): só a partida que pode chegar a ela tem os veios de carvão e a grade dos trilhos.
   const steam = !!eras && eras.max >= 6;
-  const nodes = steam ? [...map.nodes, ...coalSeams(map, data)] : map.nodes;
+  const coal = steam ? coalSeams(map, data) : [];
+  // Era 7 (rodada 40): os poços de petróleo, postos depois dos veios e fora deles, só na partida que pode chegar a ela.
+  const oil = !!eras && eras.max >= 7 && data.eras.oil ? coalSeams(map, data, data.eras.oil, coal) : [];
+  // Era 8 (rodada 41): na partida que pode chegar a ela, os mesmos poços com mais petróleo (data/eras.json, oil.amountByMax).
+  const oilBy = (data.eras && data.eras.oil && data.eras.oil.amountByMax) || {};
+  const oilAmount = eras ? Object.keys(oilBy).map(Number).filter((k) => k <= eras.max).sort((a, b) => b - a).map((k) => oilBy[k])[0] : undefined;
+  if (oilAmount) for (const nd of oil) nd.amount = oilAmount;
+  const nodes = steam ? [...map.nodes, ...coal, ...oil] : map.nodes;
   const s = {
     version: SAVE_VERSION,
     scenarioId,
@@ -59,6 +66,7 @@ export function createGame(baseData, scenarioId, opts = {}) {
       scale: new Int16Array(map.w * map.h),  // dono do engenho encostado a cada tile de muralha (0 = nenhum): a infantaria dele passa (systems.updateScale)
       climb: new Uint8Array(map.w * map.h),  // passo de quem sobe por esse tile, em % (data/units.json, bloco scale)
       ...(scn.chapter === 5 || steam ? { rail: new Uint8Array(map.w * map.h) } : {}),   // capítulo 5 e era 6: trilhos prontos, com o dono de cada tile (0 = nenhum; core/trade.js railPath)
+      ...(eras && eras.max >= 8 ? { cover: new Uint8Array(map.w * map.h) } : {}),   // era 8 (rodada 41): 1 trincheira, 2 arame farpado em cada tile (setOcc); não vai ao salvamento
       riverDist: map.dist.slice(),   // distância à água de origem (rio e canais do modelo): é ela que alaga (core/seasons.js)
       flood: false,                  // cheia em vigor: vaus fechados
       ...(map.hill ? { hill: map.hill, passes: map.passes } : {}),   // relevo (rodada 31): colinas (1 = colina) e os passos das cristas, com a colina de cada um
@@ -103,7 +111,7 @@ export function createGame(baseData, scenarioId, opts = {}) {
   if (opts.conduct) for (const p of s.players) if (p && p.controller === 'ai') { const c = resolveConduct(data, opts.conduct, seed, p.id); if (c) p.conduct = c; }
 
   for (const nd of nodes) {
-    addEntity(g, { kind: 'node', type: nd.type, owner: GAIA, x: nd.x, y: nd.y, amount: data.nodes[nd.type].amount });
+    addEntity(g, { kind: 'node', type: nd.type, owner: GAIA, x: nd.x, y: nd.y, amount: nd.amount ?? data.nodes[nd.type].amount });
   }
 
   scn.players.forEach((p, i) => {
@@ -163,7 +171,7 @@ function createPlayer(g, id, p, scn, opts = {}) {
     upkeepTimer: 0,
     monumentHold: 0,
     stats: {
-      gathered: { ...Object.fromEntries(GATHERED.map((r) => [r, 0])), ...(g.s.map.rail && g.s.eras ? { coal: 0 } : {}) }, imported: { wood: 0, copper: 0 }, exported: {},   // era 6 (rodada 38): o carvão dos veios também conta
+      gathered: { ...Object.fromEntries(GATHERED.map((r) => [r, 0])), ...(g.s.map.rail && g.s.eras ? { coal: 0 } : {}), ...(g.s.eras && g.s.eras.max >= 7 ? { oil: 0 } : {}) }, imported: { wood: 0, copper: 0 }, exported: {},   // era 6 (rodada 38): o carvão dos veios também conta; era 7 (rodada 40), o petróleo dos poços
       trained: 0, lost: 0, killed: 0, traded: 0, seized: 0, plundered: 0, tributePaid: 0, tributeReceived: 0, oathsBroken: 0, repelled: 0, counterAttacks: 0, breaches: 0,
     },
   };
@@ -213,8 +221,12 @@ export function setOcc(g, e, val) {
   // Construção pisável (campo, rodada 33): marcada à parte em map.walk, para a obra nova não procurar campo entidade por
   // entidade (rules.placementStatus e a IA, em cada tile candidato). Não muda o caminho nem occVersion.
   if (e.kind === 'building' && g.data.buildings[e.type].walkable) {
-    const { w, walk } = g.s.map;
-    if (walk) for (let y = e.y; y < e.y + e.size; y++) for (let x = e.x; x < e.x + e.size; x++) { const i = y * w + x; if (val) walk[i] = val; else if (walk[i] === e.id) walk[i] = 0; }
+    const { w, walk, cover } = g.s.map, def = g.data.buildings[e.type];
+    const mark = cover && (def.trench ? 1 : def.slow ? 2 : 0);   // era 8 (rodada 41): a trincheira e o arame (rules.moveSpeed, systems.attackDamage)
+    if (walk) for (let y = e.y; y < e.y + e.size; y++) for (let x = e.x; x < e.x + e.size; x++) {
+      const i = y * w + x;
+      if (val) { walk[i] = val; if (mark) cover[i] = mark; } else if (walk[i] === e.id) { walk[i] = 0; if (mark) cover[i] = 0; }
+    }
     return;
   }
   if (!blocksTiles(g, e)) return;
@@ -228,6 +240,7 @@ export function setOcc(g, e, val) {
 export function rebuildOcc(g) {
   g.s.map.occ.fill(0);
   if (g.s.map.walk) g.s.map.walk.fill(0);
+  if (g.s.map.cover) g.s.map.cover.fill(0);
   if (g.s.map.gate) g.s.map.gate.fill(0);
   if (g.s.map.scale) { g.s.map.scale.fill(0); g.s.map.climb.fill(0); }
   for (const e of g.s.entities.values()) { setOcc(g, e, e.id); if (e.lean) markScale(g, e, true); }

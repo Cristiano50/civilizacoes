@@ -521,5 +521,103 @@
     "requires": { "techs": ["minie"] },
     "effects": [ { "type": "unlockUnit", "unit": "cannon" } ],
     "historyRef": "h.armstrong"
+  },
+  "era7": {
+    "off": true,
+    "nameKey": "tech.era7", "descKey": "tech.era7.desc",
+    "advancement": true,
+    "cost": { "food": 550, "wood": 550, "clay": 650, "copper": 120, "coal": 80 }, "time": 120,
+    "requires": { "techs": ["era6", "rifledGuns"], "population": 45, "buildings": ["station"] },
+    "effects": [ { "type": "era", "value": 7 } ],
+    "historyRef": "h.era7"
+  },
+  "maxim": {
+    "off": true,
+    "nameKey": "tech.maxim", "descKey": "tech.maxim.desc",
+    "cost": { "food": 120, "wood": 60, "copper": 60 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "machineGun" } ],
+    "historyRef": "h.maxim"
+  },
+  "combustion": {
+    "off": true,
+    "nameKey": "tech.combustion", "descKey": "tech.combustion.desc",
+    "cost": { "wood": 100, "copper": 80, "oil": 30 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "armoredCar" }, { "type": "unlockUnit", "unit": "truck" } ],
+    "historyRef": "h.era7"
+  },
+  "boltAction": {
+    "off": true,
+    "nameKey": "tech.boltAction", "descKey": "tech.boltAction.desc",
+    "cost": { "food": 100, "wood": 60, "copper": 40 }, "time": 40,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unitStat", "unit": "rifleman", "stat": "range", "add": 1 }, { "type": "unitStat", "unit": "rifleman", "stat": "cooldown", "add": -0.6 } ],
+    "historyRef": "h.lebel"
+  },
+  "quickFiring": {
+    "off": true,
+    "nameKey": "tech.quickFiring", "descKey": "tech.quickFiring.desc",
+    "cost": { "wood": 80, "copper": 60, "coal": 40 }, "time": 45,
+    "requires": { "techs": ["rifledGuns"] },
+    "effects": [ { "type": "unitStat", "unit": "cannon", "stat": "cooldown", "add": -2 } ],
+    "historyRef": "h.french75"
+  },
+  "era8": {
+    "off": true,
+    "nameKey": "tech.era8", "descKey": "tech.era8.desc",
+    "advancement": true,
+    "cost": { "food": 650, "wood": 650, "clay": 700, "copper": 60, "oil": 240 }, "time": 120,
+    "requires": { "techs": ["era7", "combustion"], "population": 50, "buildings": ["workshop"] },
+    "effects": [ { "type": "era", "value": 8 } ],
+    "historyRef": "h.era8"
+  },
+  "tanks": {
+    "off": true,
+    "nameKey": "tech.tanks", "descKey": "tech.tanks.desc",
+    "cost": { "wood": 150, "copper": 20, "oil": 90 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "tank" } ],
+    "historyRef": "h.tank"
+  },
+  "gasWarfare": {
+    "off": true,
+    "nameKey": "tech.gasWarfare", "descKey": "tech.gasWarfare.desc",
+    "cost": { "food": 100, "wood": 40, "coal": 80 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "gasMortar" } ],
+    "historyRef": "h.geneva"
+  },
+  "gasMask": {
+    "off": true,
+    "nameKey": "tech.gasMask", "descKey": "tech.gasMask.desc",
+    "cost": { "food": 120, "wood": 80 }, "time": 40,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.gasMask"
+  },
+  "aviation": {
+    "off": true,
+    "nameKey": "tech.aviation", "descKey": "tech.aviation.desc",
+    "cost": { "wood": 120, "copper": 15, "oil": 70 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "fighter" } ],
+    "historyRef": "h.fighter"
+  },
+  "airships": {
+    "off": true,
+    "nameKey": "tech.airships", "descKey": "tech.airships.desc",
+    "cost": { "wood": 100, "copper": 10, "oil": 60 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "airship" } ],
+    "historyRef": "h.zeppelin"
+  },
+  "bombers": {
+    "off": true,
+    "nameKey": "tech.bombers", "descKey": "tech.bombers.desc",
+    "cost": { "wood": 140, "copper": 20, "oil": 90 }, "time": 60,
+    "requires": { "techs": ["aviation"] },
+    "effects": [ { "type": "unlockUnit", "unit": "bomber" } ],
+    "historyRef": "h.gotha"
   }
 }

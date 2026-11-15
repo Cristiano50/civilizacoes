@@ -1,3 +1,4 @@
+import {paintModern,modernRevision,paintCannonCrew} from './modern-art.js';
 // Canhão raiado de campanha da era 6 (rodada 38; ficha "O canhão raiado de Armstrong"), desenhado por código nas 8
 // direções: a carreta de madeira com duas rodas de raios, a conteira apoiada no chão atrás e o cano de ferro escuro,
 // mais grosso na culatra, apontado para a frente. No tiro o conjunto recua e a boca solta um clarão; a bandeirinha da
@@ -9,13 +10,15 @@ export const CANNON_BOX = { x0: -84, y0: -96, x1: 84, y1: 48 };
 const SCALE = 1.75;   // do tamanho de um cavaleiro no mapa
 
 export function cannonKey(o) {
-  return `cannon:${(o.dir | 0) & 7}:${o.recoil | 0}:${o.color || '-'}:${o.shape || '-'}:${o.dying ? 1 : 0}`;
+  return `cannon:${modernRevision()}:${o.walkFrame||0}:${o.moving?1:0}:${o.servicing?1:0}:${o.serviceFrame||0}:${o.dmg?1:0}:${(o.dir | 0) & 7}:${o.recoil | 0}:${o.color || '-'}:${o.shape || '-'}:${o.dying ? 1 : 0}`;
 }
 
 const WOOD = '#6f4b2c', WOOD_D = '#4a3020', IRON = '#34383d', IRON_L = '#6d737b', TIRE = '#25282b';
 
 // o: { dir (0 a 7), recoil (0 a 4: quadros desde o tiro), color, shape, dying }
 export function paintCannon(ctx, o) {
+  paintCannonCrew(ctx,o,true);
+  if(paintModern(ctx,'cannon',o)){paintCannonCrew(ctx,o,false);return;}
   const th = ((o.dir | 0) & 7) * Math.PI / 4, ct = Math.cos(th), st = Math.sin(th);
   const back = -(o.recoil || 0) * 0.8, tilt = o.dying ? 0.35 : 0;
   // f: para a frente (para onde o cano aponta); r: para a direita; u: para cima. A tela achata o chão pela metade.
@@ -71,3 +74,4 @@ export function paintCannon(ctx, o) {
   if (!o.dying) marker(ctx, top.x, top.y - 2, o.shape || 'square', o.color || '#8a7a55', 3.2);
   ctx.restore();
 }
+

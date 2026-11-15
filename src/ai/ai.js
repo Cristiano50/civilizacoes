@@ -19,7 +19,11 @@ import {
 import { nearestNode, nearerMiddle, breachPoint } from '../core/systems.js';
 import { center, distTo } from '../core/state.js';
 import { industryTick } from './industry.js';
-import { steamTick } from './steam.js';
+import { eraCommands } from './era.js';
+import { isJapan, teppoRoute } from './powder.js';
+import { motorWave } from './combustion.js';
+import { chainTowns } from './chain.js';
+import { powerNear } from './fleet.js';   // rodada 41: a partição da IA (84993ca) levou a função para fleet.js, e a onda do capítulo 4 parou com ReferenceError
 import { TERRAIN, TERRAIN_BUILDABLE } from '../core/constants.js';
 import { inTruce, incoming, predictAnswer, proposalStatus, militaryPower, unitPower } from '../core/diplomacy.js';
 import { routeStatus, routesOf, isAllyRoute } from '../core/trade.js';
@@ -27,7 +31,7 @@ import { incomingMany, predictMany, manyProposalStatus, warsOf, alliesNow, relat
 import { nearestFreeTile, findPath } from '../core/pathfinding.js';
 import { farmFlooded, floodBlockUntil, rainBlockUntil, currentSeason, seasonTileBonus, announceIndex, boatsAground, droughtFoodPrice, farmWaterDist } from '../core/seasons.js';
 import { hasChainVictory } from '../core/network.js';
-import { navyOn, navyDef, seaClosed, nearOwnPort, sameLand, seatsOf, seatsFree, isBoardable } from '../core/navy.js';
+import { navyOn, sameLand } from '../core/navy.js';
 import { cityEntities, citiesHeld, empireNeed, governorStatus, razeStatus, soldiersNear, provincesDef, pactStatus, pactCost } from '../core/provinces.js';
 import { conductParams } from '../core/conducts.js';
 import { eraOf, nextEraTech } from '../core/eras.js';
@@ -188,19 +192,21 @@ function mem(g, pid) {
 }
 
 function snapshot(g, pid) {
-  const units = [], workers = [], military = [], engines = [], buildings = [], walls = [], garrisoned = [], ships = [], boarding = [], overseas = [];
+  const units = [], workers = [], military = [], engines = [], buildings = [], walls = [], garrisoned = [], ships = [], boarding = [], overseas = [], trucks = [], air = [], lines = [];
   const gar = g.s.ai && g.s.ai[pid] && g.s.ai[pid].garrison;   // capítulo 2: soldados deixados nas cidades não saem nas ondas
   for (const e of g.s.entities.values()) {
     if (e.owner !== pid) continue;
     if (e.kind === 'unit') {
       if (['boat', 'caravan', 'train'].includes(g.data.units[e.type].class)) continue;   // barco e caravana não recebem ordens
       if (e.ship) { ships.push(e); continue; }   // a frota tem política própria (navyPolicy)
+      if (g.data.units[e.type].transport) { trucks.push(e); continue; }   // era 7 (rodada 40): o caminhão leva as ondas (motorWave)
+      if (g.data.units[e.type].air) { air.push(e); continue; }   // era 8 (rodada 41): os aviões têm política própria (ai/greatwar.js)
       if (e.aboard) continue;                    // a bordo: sai das listas até descer
       if (e.order && e.order.type === 'board') { boarding.push(e); continue; }
       units.push(e);
       const cls = g.data.units[e.type].class;
       if (cls === 'civilian') workers.push(e); else if (cls === 'siege') engines.push(e); else if (gar && gar[e.id]) garrisoned.push(e); else military.push(e);
-    } else if (e.kind === 'building') { if (g.data.buildings[e.type].wall) walls.push(e); else buildings.push(e); }   // muralhas à parte: não entram na ordem de obras
+    } else if (e.kind === 'building') { const bd = g.data.buildings[e.type]; if (bd.wall) walls.push(e); else if (bd.line) lines.push(e); else buildings.push(e); }   // muralhas à parte: não entram na ordem de obras; trincheira e arame (era 8, rodada 41) também
   }
   const home = buildings.find((b) => b.type === 'center');
   // Capítulo 4: quem desembarcou do outro lado do mar não entra nas ondas que saem de casa.
@@ -208,12 +214,12 @@ function snapshot(g, pid) {
     const hc = center(home);
     for (let i = military.length - 1; i >= 0; i--) if (!sameLand(g, military[i], hc)) overseas.push(military.splice(i, 1)[0]);
   }
-  return { units, workers, military, engines, buildings, walls, home, garrisoned, ships, boarding, overseas, reserved: new Set() };
+  return { units, workers, military, engines, buildings, walls, home, garrisoned, ships, boarding, overseas, trucks, air, lines, reserved: new Set() };
 }
 
 // O centro rival a atacar. Com dois jogadores é o único. Com quatro (rodada 30), o mais perto do meio da equipe (no
 // todos contra todos, da própria cidade): os dois aliados escolhem o mesmo, e as ondas se somam.
-function rivalCenter(g, pid) {
+export function rivalCenter(g, pid) {
   const own = [], foes = [];
   for (const e of g.s.entities.values()) {
     if (e.kind !== 'building' || e.type !== 'center' || !e.owner) continue;
@@ -352,7 +358,7 @@ function facing(g, pid) {
 // a colina do passo próprio mais perto desse ponto, se não passa de 80% do caminho de casa ao centro do mapa: o exército
 // espera no alto, vigiando a passagem, como manda ocupar primeiro o passo e o alto (Sun Tzu, cap. X). Com um limite fixo
 // de 26 tiles, no Enorme de quatro cidades a colina ficava longe demais e a IA passava 1% a 3% do tempo nela (medido).
-function rallyPoint(g, pid, home) {
+export function rallyPoint(g, pid, home) {
   const { ox, oy } = toCenter(g, pid, home);
   const p = { x: home.x + 3 * ox, y: home.y + 3 * oy };
   return hillRally(g, pid, home, p) || p;
@@ -949,7 +955,10 @@ export function aiTick(g, pid) {
     // Japão: arcabuzeiros até a parte `share` do exército, com salitre para atirar (d.teppo.keep).
     const guns = snap.military.filter((u) => u.type === 'arquebusier').length + snap.buildings.reduce((a, q) => a + q.queue.filter((x) => x.kind === 'unit' && x.type === 'arquebusier').length, 0);
     const wantGun = !!d.teppo && (res.saltpeter || 0) >= d.teppo.keep && guns < (vsMounted ? Math.min(0.6, d.teppo.share + 0.15) : d.teppo.share) * (snap.military.length + queueLen(snap, 'barracks') + 1) && unitStatus(g, pid, 'arquebusier').ok;
-    const type = wantGun ? 'arquebusier' : wantBow ? 'archer' : wantSling ? 'slinger' : wantHorse ? 'horseman' : p.techs.wagons && !vsMounted && snap.military.length % (vsMissile ? 2 : 3) === (vsMissile ? 0 : 2) && unitStatus(g, pid, 'wagon').ok ? 'wagon' : footman;
+    // Era 7 (rodada 40): uma metralhadora a cada 4 soldados, a cada 2 contra cavalaria, com a Metralhadora Maxim.
+    const mgs = s.eras && eraNow >= 7 ? snap.military.filter((u) => u.type === 'machineGun').length + snap.buildings.reduce((a, q) => a + q.queue.filter((x) => x.kind === 'unit' && x.type === 'machineGun').length, 0) : 0;
+    const wantMg = !!s.eras && eraNow >= 7 && mgs * (vsMounted ? 2 : 4) < snap.military.length + queueLen(snap, 'barracks') && unitStatus(g, pid, 'machineGun').ok;
+    const type = wantMg ? 'machineGun' : wantGun ? 'arquebusier' : wantBow ? 'archer' : wantSling ? 'slinger' : wantHorse ? 'horseman' : p.techs.wagons && !vsMounted && snap.military.length % (vsMissile ? 2 : 3) === (vsMissile ? 0 : 2) && unitStatus(g, pid, 'wagon').ok ? 'wagon' : footman;
     // Na defesa e no cerco (vantagem a aproveitar), os soldados saem mesmo com pesquisa reservada;
     // o exército mínimo também, mas só nos 3 min antes da primeira onda (antes disso há folga, e
     // os primeiros soldados comiam a comida da irrigação enquanto a madeira do cais chegava —
@@ -958,16 +967,14 @@ export function aiTick(g, pid) {
     // Guardando para a Oficina, a pesquisa ou a torre com o exército já crescido: o engenho vem antes de mais soldados,
     // mesmo no cerco (sem isso toda a madeira virava soldado: medido, nunca mais de 74 de madeira dos 10 aos 17 min).
     if (engineGoal && !M.defending && snap.military.length >= 8) continue;
+    // Era 8 (rodada 41): o tanque querido, a que só falta população, fica com a vaga (ai/greatwar.js, warShop).
+    if (M.war && M.war.holdPop && !M.defending && popCap(g, pid) - popUsed(g, pid) < M.war.holdPop + g.data.units[type].pop) continue;
     if (!M.defending && !M.besieging && !armyUrgent && !spare('unit', type)) continue;
     if (unitStatus(g, pid, type).ok) enqueue(g, { type: 'train', player: pid, buildingId: b.id, unitType: type });
   }
 
-  // Com eras, a frota só da era 4 e com o relógio dela (o tamanho cresce a partir da entrada na era), e o arcabuz da 5,
-  // com as técnicas e as casas do salitre já devidas.
-  if (d.navy && navyOn(g) && (!s.eras || eraNow >= 4)) navyPolicy(g, pid, M, d, snap, home, s.eras ? t - (M.navyFrom ?? t) : t, season, spare);
-  if (d.teppo && (isJapan(g) || (!!s.eras && eraNow === 5))) teppoPolicy(g, pid, d, snap, home, s.eras ? Math.max(t, 1e6) : t, spare);
-  // Era 6 (rodada 38, ai/steam.js): a estação no veio de carvão, o trilho até a borda, o trem e os canhões.
-  if (s.eras && eraNow >= 6) steamTick(g, pid, d, M, snap, home, t, spare);
+  // Despacho por era (ai/era.js). A ordem é a de antes: frota, arcabuz, vapor, combustão, comboio.
+  eraCommands(g, pid, d, M, snap, home, t, season, spare, eraNow);
   const enemyBy = {};
   const enemyPower = rememberEnemies(g, pid, M, t, enemyBy);
   M.rivalArmed = enemyPower > 0;
@@ -1170,14 +1177,20 @@ export function aiTick(g, pid) {
   }
   M.goalWas = M.goalCity || null;
   if (!M.attacking && ((t >= M.nextAttack && (snap.military.length >= waveSize || ((four || !!g.s.map.hill) && decisive && snap.military.length >= d.baseWave)) && strongEnough) || counterNow)) {   // quatro cidades e relevo, batalha decisiva: sai com o que tiver
-    const wave = d.waveAll || decisive ? snap.military : snap.military.slice(0, waveSize);   // capítulo 2: depois de 20 min, a batalha decisiva (medido: partidas sem vencedor aos 40 min)   // o contra-ataque do normal sai com o tamanho da onda; o difícil vai com tudo, como sempre
+    // Era 6 (rodada 39): os canhões entram primeiro na onda, até metade dela, para o cerco do centro rival.
+    const guns = snap.military.filter((u) => g.data.units[u.type].vsBuildings).slice(0, Math.ceil(waveSize / 2));
+    const pool = guns.length ? [...guns, ...snap.military.filter((u) => !guns.includes(u))] : snap.military;
+    const wave = d.waveAll || decisive ? snap.military : pool.slice(0, waveSize);   // capítulo 2: depois de 20 min, a batalha decisiva (medido: partidas sem vencedor aos 40 min)   // o contra-ataque do normal sai com o tamanho da onda; o difícil vai com tudo, como sempre
     if (counterNow) { M.counterSeen = raid.endedAt; M.counterNext = t + cn.cooldown; M.counters = (M.counters || 0) + 1; }
     M.formed = false;
     // Se o rival domina Gu'edena, a onda passa primeiro pelas fazendas dele na planície.
     let target = rc;
     const gd = g.s.guedena;
     if (gd && gd.owner && hostile(g, pid, gd.owner)) { const f = rivalFarmInGuedena(g, pid); if (f) target = center(f); }
-    enqueue(g, { type: 'attackMove', player: pid, unitIds: wave.map((u) => u.id), x: target.x, y: target.y });
+    // Era 7 (rodada 40; ficha "Os táxis do Marne"): os caminhões em casa levam a infantaria da onda; quem não cabe vai a pé.
+    const riders = motorWave(g, pid, M, snap, home, wave, target, t);
+    const walkers = riders.size ? wave.filter((u) => !riders.has(u.id)) : wave;
+    if (walkers.length) enqueue(g, { type: 'attackMove', player: pid, unitIds: walkers.map((u) => u.id), x: target.x, y: target.y });
     if (!counterNow) M.wave++;   // o contra-ataque não conta para o tamanho das ondas seguintes
     M.nextAttack = t + d.waveEvery;
     M.attacking = true;
@@ -1215,6 +1228,9 @@ export function aiTick(g, pid) {
     const breaching = alive.some((u) => !g.data.units[u.type].shot && u.order && u.order.type === 'attack' && isRivalWall(g, pid, u.order.target));
     M.besieging = !fighting && (breaching || alive.some((u) => Math.hypot(u.x - rc.x, u.y - rc.y) < 8));
     if (M.besieging && d.siege) M.attackUntil = Math.max(M.attackUntil, t + 10);
+    // Era 6 (rodada 39): o canhão da onda que chega a 3 tiles do próprio alcance atira no centro rival, não na casa mais perto.
+    const gunsAt = alive.filter((u) => g.data.units[u.type].vsBuildings && Math.hypot(u.x - rc.x, u.y - rc.y) <= g.data.units[u.type].range + 3 && !(u.order && u.order.type === 'attack' && u.order.target === rcBuilding.id));
+    if (gunsAt.length) enqueue(g, { type: 'attack', player: pid, unitIds: gunsAt.map((u) => u.id), targetId: rcBuilding.id });
     if (d.reinforce && (d.reinforce !== 'battle' || fighting)) {
       const idle = snap.military.filter((u) => !u.order);
       if (idle.length) enqueue(g, { type: 'attackMove', player: pid, unitIds: idle.map((u) => u.id), x: rc.x, y: rc.y });
@@ -1227,259 +1243,15 @@ export function aiTick(g, pid) {
   }
 }
 
-// Capítulo 2 (core/provinces.js). A cidade a tomar: uma que se revoltou contra a IA primeiro,
-// depois a mais perto de casa; a independente pesa menos que a do rival. Sem nenhuma a tomar, uma
-// onda sim, outra não depois de 8 min e todas depois de 15 min vão ao centro rival (null): sem
-// isso, as duas IAs trocavam cidades até os 40 min sem vencedor (medido; com 10 e 20 min, 30 a 40).
-// Capítulo 4: a frota (core/navy.js). Treina no Estaleiro e pesquisa as técnicas do mar. Perto da monção
-// de sudoeste volta ao porto; fora dela acode a porto atacado e, com navios bastantes, vai à cidade da
-// costa mais perto: primeiro as que a infantaria não alcança, depois as da cadeia, depois as outras.
-function ownPorts(g, pid) {
-  const out = [];
-  for (const e of g.s.entities.values()) if (e.kind === 'building' && e.owner === pid && e.complete && (e.type === 'quay' || e.city)) out.push(center(e));
-  return out;
-}
-
-function harbor(g, pid, ships) {
-  const ports = ownPorts(g, pid);
-  if (!ports.length) return null;
-  const cx = ships.reduce((a, u) => a + u.x, 0) / ships.length, cy = ships.reduce((a, u) => a + u.y, 0) / ships.length;
-  const near = ports.reduce((b, c) => (Math.hypot(c.x - cx, c.y - cy) < Math.hypot(b.x - cx, b.y - cy) ? c : b), ports[0]);
-  return nearestFreeTile(g.s.map, Math.floor(near.x), Math.floor(near.y), 18, pid, 'naval');
-}
-
-function fleetTarget(g, pid, home) {
-  const pr = g.s.provinces, neutral = pr ? pr.neutral : -1, m = g.s.map, ports = ownPorts(g, pid);
-  if (!ports.length) return null;
-  const chain = hasChainVictory(g) ? chainTowns(g) : null;
-  const coastal = (b) => { const c = center(b); return m.dist[Math.floor(c.y) * m.w + Math.floor(c.x)] <= 9; };
-  // Partida com eras (rodada 35): sem cidades da região, a frota vai ao cais e ao centro rivais junto da água.
-  const list = [...cityEntities(g).filter((b) => b.owner !== pid), ...[...g.s.entities.values()].filter((e) => e.kind === 'building' && (e.type === 'quay' || (g.s.eras && e.type === 'center')) && e.owner !== pid && e.owner !== neutral && hostile(g, pid, e.owner))].filter(coastal);
-  if (!list.length) return null;
-  const score = (b) => {
-    const c = center(b), far = Math.min(...ports.map((q) => Math.hypot(q.x - c.x, q.y - c.y)));
-    return far + (b.city && b.owner === neutral ? 0 : g.s.eras && b.type === 'quay' ? 0 : 8) - (sameLand(g, home, c) ? 0 : 30) - (b.city && chain && chain.includes(b.city.id) ? 40 : 0);
-  };
-  return list.reduce((best, b) => (score(b) < score(best) || (score(b) === score(best) && b.id < best.id) ? b : best), list[0]);
-}
-
-// Quem desembarcou age sozinho: vai à cidade mais perto na mesma terra; sem alvo, fica onde está.
-function overseasOrders(g, pid, snap) {
-  const idle = snap.overseas.filter((u) => !u.order);
-  if (!idle.length) return;
-  const from = idle[0], list = cityEntities(g).filter((b) => b.owner !== pid && sameLand(g, from, center(b)));
-  // Japão: sem cidade a tomar nesta terra, quem desceu vai à sede rival que estiver nela (a ilha de Tanegashima)
-  if (!list.length && isJapan(g)) { const seat = [...g.s.entities.values()].find((e) => e.kind === 'building' && e.type === 'center' && e.owner !== pid && e.owner !== 0 && !g.s.players[e.owner].neutral && sameLand(g, from, center(e))); if (seat) enqueue(g, { type: 'attack', player: pid, unitIds: idle.map((u) => u.id), targetId: seat.id }); return; }
-  if (!list.length) return;
-  const far = (b) => { const c = center(b); return Math.hypot(c.x - from.x, c.y - from.y); };
-  const goal = list.reduce((best, b) => (far(b) < far(best) || (far(b) === far(best) && b.id < best.id) ? b : best), list[0]);
-  enqueue(g, { type: 'attack', player: pid, unitIds: idle.map((u) => u.id), targetId: goal.id });
-}
-
-// Soldados a pé do dono da cidade perto dela: navio não segura muro.
-function soldiersOnLand(g, b) {
-  const c = center(b), R = provincesDef(g).loyalty.radius;
-  let n = 0;
-  for (const e of g.s.entities.values()) if (e.kind === 'unit' && !e.aboard && !e.ship && e.owner === b.owner && g.data.units[e.type].class === 'infantry' && Math.hypot(e.x - c.x, e.y - c.y) <= R) n++;
-  return n;
-}
-
-// Japão: a região do cenário (core/chapters.js).
-function isJapan(g) { return (g.data.scenarios[g.s.scenarioId] || {}).region === 'jp'; }
-
 // Recursos raros do custo (ouro no Mali, prata no Japão), com folga de 10; comida, madeira e barro ficam com spare().
 function rareOk(cost, res) {
   return Object.entries(cost).every(([r, v]) => ['food', 'wood', 'clay'].includes(r) || (res[r] || 0) >= v + 10);
 }
 
-// Arcabuz (fichas "O arcabuz chega a Tanegashima" e "A cópia de Yaita Kinbei"): uma técnica por vez, na ordem
-// do nível; a compra e a rosca esperam o navio de fora sem segurar as outras. Com as armas compradas, a Forja vem
-// logo; com a cópia, as casas do salitre.
-function teppoPolicy(g, pid, d, snap, home, t, spare) {
-  const T = d.teppo, p = g.s.players[pid];
-  for (const tech of T.techs) {
-    if (p.techs[tech.id] || t < tech.at) continue;
-    if (isResearching(g, pid, tech.id)) break;
-    const st = techStatus(g, pid, tech.id);
-    if (st.hidden) continue;
-    const b = snap.buildings.find((x) => x.complete && x.queue.length < 3 && (g.data.buildings[x.type].researches || []).includes(tech.id));
-    if (b && st.ok) { enqueue(g, { type: 'research', player: pid, buildingId: b.id, techId: tech.id }); break; }
-    if (tech.id === 'gunPurchase' || tech.id === 'breechScrew') continue;
-    break;
-  }
-  const n = (type) => snap.buildings.filter((b) => b.type === type).length;
-  if (p.techs.gunPurchase && n('workshop') === 0 && spare('building', 'workshop')) tryBuild(g, pid, snap, 'workshop', home, { minR: 3, maxR: 12 });
-  else if (p.techs.gunCopy && t >= T.housesAt && n('saltpeterHouse') < T.houses && spare('building', 'saltpeterHouse')) tryBuild(g, pid, snap, 'saltpeterHouse', home, { minR: 4, maxR: 14 });
-}
-
-// Destino do Porto no Japão: salitre quando falta e há prata, com folga para não trocar a cada decisão; prata quando
-// ela falta e sobra arroz; senão fecha.
-function teppoRoute(d, res, q) {
-  const T = d.teppo, silver = res.silver || 0, salt = res.saltpeter || 0, price = 24;
-  if (silver >= price + T.silverKeep && (salt < T.keep * 3 || (q.route === 'saltpeterImport' && salt < T.keep * 6))) return 'saltpeterImport';
-  if (res.food > 250 && (silver < 40 || (q.route === 'silverTrade' && silver < 80))) return 'silverTrade';
-  return null;
-}
-
-// Força dos soldados de um dono a até R tiles de um ponto, fora dos navios (capítulo 4: quem defende a cidade colada à sede).
-function powerNear(g, owner, c, R) {
-  let sum = 0;
-  for (const e of g.s.entities.values()) {
-    if (e.kind !== 'unit' || e.owner !== owner || e.aboard || ['civilian', 'boat', 'caravan', 'train', 'siege', 'ship'].includes(g.data.units[e.type].class)) continue;
-    if (Math.hypot(e.x - c.x, e.y - c.y) <= R) sum += power(g, e);
-  }
-  return sum;
-}
-
-// Soldados rivais na mesma terra que a casa, vistos ou não (capítulo 4: quantos deixar em casa ao embarcar).
-function foesOnLand(g, pid, home) {
-  let n = 0;
-  for (const e of g.s.entities.values()) {
-    if (e.kind !== 'unit' || e.aboard || e.owner === pid || e.owner === 0 || g.s.players[e.owner].neutral || ['civilian', 'boat', 'caravan', 'train', 'siege', 'ship'].includes(g.data.units[e.type].class)) continue;
-    if (sameLand(g, home, e)) n++;
-  }
-  return n;
-}
-
-// A cidade fora da terra ligada mais perto de um porto meu: é aonde as tropas vão de navio. Sem cidade
-// alheia por lá, vale uma cidade minha sem guarnição: quem desce a segura.
-function overseasTarget(g, pid, home) {
-  const m = g.s.map, ports = ownPorts(g, pid), P = provincesDef(g);
-  if (!ports.length) return null;
-  const coastal = (b) => { const c = center(b); return m.dist[Math.floor(c.y) * m.w + Math.floor(c.x)] <= 9; };
-  const beyond = cityEntities(g).filter((b) => !sameLand(g, home, center(b)) && coastal(b));
-  let list = beyond.filter((b) => b.owner !== pid);
-  if (!list.length) list = beyond.filter((b) => soldiersOnLand(g, b) < P.loyalty.garrisonMin);
-  if (!list.length) return null;
-  const far = (b) => { const c = center(b); return Math.min(...ports.map((q) => Math.hypot(q.x - c.x, q.y - c.y))); };
-  return list.reduce((best, b) => (far(b) < far(best) || (far(b) === far(best) && b.id < best.id) ? b : best), list[0]);
-}
-
-// Tropas pelo mar (ficha "Tropas a bordo"): escolhe soldados parados perto do Estaleiro, enche os navios
-// livres, espera embarcar e manda desembarcar junto da cidade. Só para o que a infantaria não alcança.
-function landingPolicy(g, pid, M, N, snap, home, t, season, next) {
-  const L = N.landing, carried = (u) => !!u.cargo && u.cargo.length > 0, ids = (list) => list.map((u) => u.id);
-  const ships = snap.ships.filter((u) => seatsOf(g, u) > 0);
-  const sail = (list, goal) => { const c = center(goal); enqueue(g, { type: 'land', player: pid, unitIds: ids(list), x: c.x, y: c.y }); };
-  const stop = () => { M.landing = null; M.landingAt = t + L.every; };
-  if (M.landing) {
-    const T = M.landing, group = ships.filter((u) => T.ships.includes(u.id));
-    if (T.phase === 'load') {
-      if (snap.boarding.length && t < T.until) return;
-      const full = group.filter(carried), goal = g.s.entities.get(T.goal);
-      if (!full.length || !goal) return stop();
-      sail(full, goal);
-      T.phase = 'sail';
-    } else if (!group.some(carried)) stop();
-    return;
-  }
-  if (t < L.at || t < (M.landingAt || 0)) return;
-  if (season && next.sea === 'closed' && season.left <= N.homeBefore + 30) return;
-  const goal = overseasTarget(g, pid, home);
-  if (!goal) return;
-  const waiting = ships.filter(carried);
-  if (waiting.length) {   // voltaram da monção com gente a bordo: partem primeiro
-    sail(waiting, goal);
-    M.landing = { goal: goal.id, ships: ids(waiting), phase: 'sail' };
-    return;
-  }
-  const quay = snap.buildings.find((b) => b.type === 'quay' && b.complete);
-  if (!quay) return;
-  const qc = center(quay), near = (u) => Math.hypot(u.x - qc.x, u.y - qc.y);
-  let crew = snap.military.filter((u) => (!u.order || u.order.type === 'move') && isBoardable(g, u) && near(u) <= 26).sort((a, b) => near(a) - near(b) || a.id - b.id).slice(0, L.size);
-  // Difícil: fica em casa ao menos L.keep dos soldados rivais na mesma terra (medido no estreito: embarcava 6 de 9 com 17
-  // rivais do mesmo lado do mar; a sede caiu, e os que desceram ficaram parados em Sumatra).
-  if (L.keep) crew = crew.slice(0, Math.max(0, snap.military.filter((u) => !u.aboard && sameLand(g, home, u)).length - Math.ceil(L.keep * foesOnLand(g, pid, home))));
-  if (crew.length < L.min) return;
-  const boats = ships.filter((u) => !u.order || u.order.type !== 'attack').sort((a, b) => seatsOf(g, b) - seatsOf(g, a) || near(a) - near(b) || a.id - b.id);
-  const T = { goal: goal.id, ships: [], phase: 'load', until: t + L.wait };
-  let rest = crew;
-  for (const b of boats) {
-    if (!rest.length) break;
-    const n = seatsFree(g, b);
-    if (n <= 0) continue;
-    enqueue(g, { type: 'board', player: pid, unitIds: ids(rest.slice(0, n)), shipId: b.id });
-    rest = rest.slice(n);
-    T.ships.push(b.id);
-  }
-  if (T.ships.length) M.landing = T;
-}
-
-function navyPolicy(g, pid, M, d, snap, home, t, season, spare) {
-  const N = d.navy, s = g.s, p = s.players[pid];
-  // Uma técnica do mar por vez, na ordem do nível; as que a facção não pode ter ficam de fora.
-  // Enquanto a vez é de uma técnica sem recursos, os navios esperam, depois da frota mínima.
-  let techDue = false;
-  for (const tech of N.techs) {
-    if (p.techs[tech.id] || t < tech.at) continue;
-    if (isResearching(g, pid, tech.id)) break;
-    const st = techStatus(g, pid, tech.id);
-    if (st.hidden) continue;
-    const b = snap.buildings.find((x) => x.complete && x.queue.length < 4 && (g.data.buildings[x.type].researches || []).includes(tech.id));   // a fila de navios não pode barrar a pesquisa
-    if (b && st.ok) enqueue(g, { type: 'research', player: pid, buildingId: b.id, techId: tech.id });
-    else if (b) techDue = true;
-    break;
-  }
-  const quays = snap.buildings.filter((b) => b.type === 'quay' && b.complete);
-  const queued = (type) => quays.reduce((a, q) => a + q.queue.filter((x) => x.kind === 'unit' && (!type || x.type === type)).length, 0);
-  const fleet = snap.ships.length + queued();
-  const want = Math.min(N.max, N.base + Math.floor(Math.max(0, t - N.from) * N.perMin / 60));
-  for (const q of quays) {
-    if (q.queue.length >= 2 || fleet >= want || p.hungry || (techDue && fleet >= N.base)) continue;
-    const naus = snap.ships.filter((u) => u.type === 'nau').length + queued('nau');
-    const nauTurn = !!p.techs.bombards && naus * N.nauEvery <= fleet;
-    if (nauTurn && !unitStatus(g, pid, 'nau').ok && fleet >= N.base && t >= N.from + 120) continue;   // a vez da nau: junta madeira e ouro para ela
-    const type = nauTurn && unitStatus(g, pid, 'nau').ok ? 'nau' : unitStatus(g, pid, 'dhow').ok ? 'dhow' : 'prau';
-    if (unitStatus(g, pid, type).ok && (type === 'nau' || spare('unit', type))) enqueue(g, { type: 'train', player: pid, buildingId: q.id, unitType: type });
-  }
-  if (t < (M.navyAt || 0)) return;
-  M.navyAt = t + N.think;
-  overseasOrders(g, pid, snap);
-  if (!snap.ships.length) return;
-  const ids = (list) => list.map((u) => u.id);
-  const goHome = (list) => {
-    const away = list.filter((u) => !nearOwnPort(g, u, navyDef(g).portRadius - 1));
-    if (!away.length) return;
-    const spot = harbor(g, pid, away);
-    if (spot) enqueue(g, { type: 'move', player: pid, unitIds: ids(away), x: spot.x + 0.5, y: spot.y + 0.5 });
-  };
-  // A monção vem ou já chegou: todos para o porto.
-  const next = season && g.data.seasons.phases[(season.index + 1) % g.data.seasons.phases.length];
-  if (seaClosed(g) || (season && next.sea === 'closed' && season.left <= N.homeBefore)) { goHome(snap.ships); M.fleetGoal = null; M.landing = null; return; }
-  if (N.landing) landingPolicy(g, pid, M, N, snap, home, t, season, next);
-  const warships = M.landing ? snap.ships.filter((u) => !M.landing.ships.includes(u.id)) : snap.ships;
-  if (!warships.length) return;
-  // Navio rival perto de um porto meu.
-  const vis = p.visible, ports = ownPorts(g, pid);
-  let foe = null, foeD = Infinity;
-  for (const e of s.entities.values()) {
-    if (e.kind !== 'unit' || !e.ship || e.owner === pid || !vis[Math.floor(e.y) * s.map.w + Math.floor(e.x)]) continue;
-    const dd = Math.min(...ports.map((c) => Math.hypot(c.x - e.x, c.y - e.y)));
-    if (dd <= N.guard && dd < foeD) { foe = e; foeD = dd; }
-  }
-  if (foe) {
-    const free = warships.filter((u) => !u.order || u.order.type !== 'attack');
-    if (free.length) enqueue(g, { type: 'attack', player: pid, unitIds: ids(free), targetId: foe.id });
-    return;
-  }
-  // Frota muito ferida volta para consertar e só sai de novo refeita.
-  const health = warships.reduce((a, u) => a + u.hp / g.data.units[u.type].hp, 0) / warships.length;
-  if (M.fleetRepair && health >= 0.8) M.fleetRepair = false;
-  if (M.fleetGoal && N.retreatAt && health < N.retreatAt) { M.fleetRepair = true; M.fleetGoal = null; }
-  if (M.fleetRepair) { goHome(warships); return; }
-  let goal = M.fleetGoal ? s.entities.get(M.fleetGoal) : null;
-  if (!goal || goal.owner === pid) {
-    M.fleetGoal = null;
-    if (warships.length < N.wave + (M.fleetWave || 0) * N.waveGrowth) return;
-    goal = fleetTarget(g, pid, home);
-    if (!goal) return;
-    M.fleetGoal = goal.id;
-    M.fleetWave = (M.fleetWave || 0) + 1;
-  }
-  const c = center(goal), spot = nearestFreeTile(s.map, Math.floor(c.x), Math.floor(c.y), 18, pid, 'naval');
-  const free = warships.filter((u) => !u.order || u.order.type !== 'attack');
-  if (spot && free.length) enqueue(g, { type: 'attackMove', player: pid, unitIds: ids(free), x: spot.x + 0.5, y: spot.y + 0.5 });
-}
+// Capítulo 2 (core/provinces.js). A cidade a tomar: uma que se revoltou contra a IA primeiro,
+// depois a mais perto de casa; a independente pesa menos que a do rival. Sem nenhuma a tomar, uma
+// onda sim, outra não depois de 8 min e todas depois de 15 min vão ao centro rival (null): sem
+// isso, as duas IAs trocavam cidades até os 40 min sem vencedor (medido; com 10 e 20 min, 30 a 40).
 
 function cityGoal(g, pid, M, home, t) {
   const pr = g.s.provinces;
@@ -1511,12 +1283,6 @@ function leaveGarrison(g, M, d, b, units) {
   if (near.length) enqueue(g, { type: 'move', player: b.owner, unitIds: near.map((u) => u.id), x: c.x + 3, y: c.y + 3 });
 }
 
-// As cidades da rota principal, da mina de sal ao ouro.
-function chainTowns(g) {
-  const N = g.s.network, f = N.flows[0], out = [f.from];
-  for (const [li, fwd] of f.route) out.push(fwd ? N.links[li].b : N.links[li].a);
-  return out;
-}
 
 // Capítulo 3: uma aliança por vez com a cidade independente mais perto de casa, deixando uma folga
 // de cada recurso pago (os mesmos motivos que a interface mostra).
@@ -1872,7 +1638,7 @@ function calmAt(g, pid, x, y, r = 8) {
 }
 
 // Força aproximada de uma unidade — a mesma medida da diplomacia (core/diplomacy.js).
-function power(g, u) {
+export function power(g, u) {
   return unitPower(g, u);
 }
 
@@ -1997,6 +1763,7 @@ function enemyPowerNear(g, pid, group) {
   }
   return enemy;
 }
+
 
 function rivalMonument(g, pid) {
   for (const e of g.s.entities.values()) {

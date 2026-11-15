@@ -32,6 +32,10 @@ export function nearOwnPort(g, u, radius = navyDef(g).portRadius) {
 // nas entidades com u.aboard (id do navio) e u.abroad, que já a tiram do desenho e da visão; o navio guarda
 // a lista em ship.cargo. Quem está a bordo afunda com o navio. A ficha "Tropas a bordo" dá as fontes.
 
+// Caminhão da era 7 (rodada 40; ficha "Os táxis do Marne"): o transporte por terra usa o mesmo embarque, marcado com
+// `transport` nos dados da unidade. Anda em terra, como as outras unidades, e desce quem leva em volta de si.
+export function isTransport(g, u) { return !!u && u.kind === 'unit' && (!!u.ship || !!g.data.units[u.type].transport); }
+
 export function seatsOf(g, ship) { return g.data.units[ship.type].seats || 0; }
 export function seatsFree(g, ship) { return seatsOf(g, ship) - (ship.cargo ? ship.cargo.length : 0); }
 
@@ -80,7 +84,7 @@ export function sinkCargo(g, ship, attacker) {
     n++;
   }
   delete ship.cargo;
-  if (n) emit(g, { type: 'notify', player: ship.owner, key: 'msg.shipLostCargo', params: { n }, level: 'warn', x: ship.x, y: ship.y });
+  if (n) emit(g, { type: 'notify', player: ship.owner, key: ship.ship ? 'msg.shipLostCargo' : 'msg.truckLostCargo', params: { n }, level: 'warn', x: ship.x, y: ship.y });
 }
 
 // Soldados a pé parados perto do navio, do mais perto para o mais longe (botão "Chamar soldados").

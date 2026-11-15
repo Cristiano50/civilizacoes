@@ -1,3 +1,4 @@
+import {warRevision} from '../render/greatwar-art.js';
 import {gunCycle,gunStatusText} from '../core/gun-state.js';
 import {passengerGroups,passengerRoster} from './passenger-roster.js';
 import {dhowCondition} from '../render/dhow-cycle.js';
@@ -36,7 +37,7 @@ import { LockTip } from './lock-tip.js';
 import { governorStatus, razeStatus, tributeNow, soldiersNear, loyaltyDecay, citiesHeld, empireNeed, hasEmpireVictory, pactStatus, pactCost } from '../core/provinces.js';
 import { chainStatus, hasChainVictory , chainText } from '../core/network.js';
 import { vicKey, cargoOf } from '../core/rules.js';
-import { seaClosed, navyOn, seatsOf, seatsFree, isBoardable, nearbyTroops } from '../core/navy.js';
+import { seaClosed, navyOn, seatsOf, seatsFree, isBoardable, nearbyTroops, isTransport } from '../core/navy.js';
 import { maxHpOf } from '../core/rules.js';
 import { eraOf, nextEraTech } from '../core/eras.js';
 import { betrayStatus, incomingMany, relation } from '../core/relations.js';
@@ -56,7 +57,7 @@ const SPEEDS = [0.5, 1, 2, 3];
 const SEASON_ICON = { sowing: '🌱', winter: '🌧', flood: '🌊', summer: '☀', ne: '⛵', pre: '🌤', sw: '⛈', post: '🌾', niRains: '🌧', niFlood: '🌊', niFall: '🌾', niDry: '☀' };   // símbolo da estação no relógio
 
 // Recursos que só existem em alguns capítulos: a ficha some fora deles e o título diz de onde vêm.
-const EXTRA_HINT = { salt: 'ui.saltHint', gold: 'ui.goldHint', pepper: 'ui.pepperHint', silver: 'ui.silverHint', saltpeter: 'ui.saltpeterHint', coal: 'ui.coalHint', iron: 'ui.ironHint', cotton: 'ui.cottonHint', yarn: 'ui.yarnHint', pounds: 'ui.poundsHint' };
+const EXTRA_HINT = { salt: 'ui.saltHint', gold: 'ui.goldHint', pepper: 'ui.pepperHint', silver: 'ui.silverHint', saltpeter: 'ui.saltpeterHint', coal: 'ui.coalHint', iron: 'ui.ironHint', cotton: 'ui.cottonHint', yarn: 'ui.yarnHint', pounds: 'ui.poundsHint', oil: 'ui.oilHint' };
 
 export class Hud {
   constructor(app, root) {
@@ -135,7 +136,7 @@ export class Hud {
       e.currentTarget.textContent=expanded?'−':'+';e.currentTarget.setAttribute('aria-pressed',String(expanded));e.currentTarget.setAttribute('aria-label',mapLabel());e.currentTarget.title=mapLabel();
       a.minimap.resize(window.devicePixelRatio||1);e.currentTarget.blur();
     }},'+');
-    this.miniWrap.append(el('div', { class: 'mini-tools' }, this.idleBtn,this.mapSizeBtn, this.alertBtn));
+    this.miniWrap.append(el('div', { class: 'mini-tools' }, this.idleBtn,this.mapSizeBtn, this.alertBtn),el('div',{class:'mini-legend',text:a.i18n.primary==='en'?'● You · ◆ Allies · ▲ Hostiles · light outline: camera':'● Você · ◆ Aliados · ▲ Hostis · contorno claro: câmera'}));
     a.minimapCanvas.title = this.t('ui.miniLegend');
     this.selEl = el('section', { id: 'selection', 'aria-label': this.t('ui.selection') });
     this.cmdWrap = el('section', { id: 'commands', 'aria-label': this.t('ui.commands') });
@@ -190,7 +191,8 @@ export class Hud {
       if (!EXTRA_HINT[r]) e.chip.style.display = (g.data.scenarios[g.s.scenarioId].hideResources || []).includes(r) ? 'none' : '';   // capítulo 5: sem cobre
       if (EXTRA_HINT[r]) {   // só existem nos capítulos 3 e 4 (a prata e o salitre, só no Japão)
         const steamCoal = r === 'coal' && !!g.s.eras && g.s.eras.max >= 6;   // era 6 (rodada 38): o carvão dos veios
-        e.chip.style.display = steamCoal || (g.data.scenarios[g.s.scenarioId].extraResources || []).includes(r) ? '' : 'none';
+        const wellOil = r === 'oil' && !!g.s.eras && g.s.eras.max >= 7;   // era 7 (rodada 40): o petróleo dos poços
+        e.chip.style.display = steamCoal || wellOil || (g.data.scenarios[g.s.scenarioId].extraResources || []).includes(r) ? '' : 'none';
         e.chip.title = this.t(steamCoal ? 'ui.coalHint.era' : EXTRA_HINT[r]);
       }
     }
@@ -294,7 +296,7 @@ export class Hud {
 
   signature() {
     const a = this.app, g = a.g, p = g.s.players[a.pid];
-    const parts = [this.submenu, a.placement && a.placement.type, a.mode, Object.keys(p.techs).join(), a.i18n.density, a.settings.pronunciation];
+    const parts = [warRevision(),this.submenu, a.placement && a.placement.type, a.mode, Object.keys(p.techs).join(), a.i18n.density, a.settings.pronunciation];
     for (const id of a.selection) {
       const e = g.s.entities.get(id);
       if (!e) continue;
@@ -322,7 +324,7 @@ export class Hud {
     const sel = this.selected();
     this.selEl.classList.toggle('naval-selection',sel.length===1&&!!sel[0].ship);
     this.bottom.classList.toggle('selection-empty',!sel.length && !a.placement && !a.mode);
-    const key = sel.map((e) => e.id).join(',');
+    const key = warRevision()+':'+sel.map((e) => e.id).join(',');
     if (key !== this._selKey) { this._selKey = key; this.selEl.replaceChildren(); this._selBuilt = null; }
     if (!sel.length) {
       if (!this._selBuilt) { this.selEl.append(el('p', { class: 'hint', text: this.t('ui.noSelection') })); this._selBuilt = 'empty'; }
@@ -415,7 +417,7 @@ export class Hud {
       rows.push(this.t('ui.hp', { hp: Math.ceil(e.hp), max }));
       rows.push(this.t('ui.attackArmor', { atk: unitStat(g, e.owner, e.type, 'attack'), arm: unitStat(g, e.owner, e.type, 'armor') }));
       const ct = this.counterShort(e.type); if (ct) rows.push(ct);   // contra-unidades (rodada 27), sem precisar abrir os detalhes
-      if (e.ship && seatsOf(g, e)) rows.push(this.t('ui.aboard', { n: e.cargo ? e.cargo.length : 0, max: seatsOf(g, e) }));
+      if (isTransport(g, e) && seatsOf(g, e)) rows.push(this.t('ui.aboard', { n: e.cargo ? e.cargo.length : 0, max: seatsOf(g, e) }));   // era 7 (rodada 40): também no caminhão
       if(e.type!=='arquebusier'||e.owner!==a.pid||gunCycle(g,e).phase==='ready')rows.push(this.t('ui.status', { s: repairKeys[repairStage(g,e)] || clayKeys[clayStage(g,e)] || foodKeys[foodStage(g,e)] || constructionKeys[constructionStage(g,e)] || woodStageKey[woodStage(g,e)] || this.statusKey(e) }));
       if(e.type==='arquebusier'&&e.owner===a.pid)rows.push(gunStatusText(gunCycle(g,e),en));
       if(e.ship){const n=dhowCondition(g,e);rows.push(n.repairing?(en?'Repairing at port: +':'Reparando no porto: +')+n.repair+' '+(en?'HP/s':'vida/s'):n.near?(en?'Sheltered at your port':'Protegido no seu porto'):n.storm?(en?'Monsoon damage: −':'Dano da monção: −')+n.loss.toFixed(1)+' '+(en?'HP/s · seek your port':'vida/s · busque seu porto'):(en?'Open sea · approach your port to repair':'Mar aberto · aproxime-se do seu porto para reparar'));}
@@ -575,17 +577,19 @@ export class Hud {
       if (g.data.combat && g.data.combat.scale && units.some((u) => isEngine(g, u))) {
         cmds.push({ id: 'scale', key: 'cmd.scale', edu: true, ok: true, descKey: 'cmd.scale.desc', historyRef: g.data.combat.scale.historyRef, run: () => { a.mode = 'scale'; this.refreshCommands(); } });
       }
-      // Capítulo 4: embarque e desembarque (core/navy.js).
+      // Capítulo 4: embarque e desembarque (core/navy.js). Era 7 (rodada 40): o caminhão também, com os textos dele.
       if (navyOn(g)) {
-        const carriers = units.filter((u) => u.ship && seatsOf(g, u) > 0);
-        if (carriers.some((u) => u.cargo && u.cargo.length)) cmds.push({ id: 'land', key: 'cmd.land', edu: true, ok: true, descKey: 'cmd.land.desc', historyRef: 'h.landings', run: () => { a.mode = 'land'; this.refreshCommands(); } });
+        const carriers = units.filter((u) => isTransport(g, u) && seatsOf(g, u) > 0);
+        const trucks = carriers.length > 0 && carriers.every((u) => !u.ship);
+        if (carriers.some((u) => u.cargo && u.cargo.length)) cmds.push({ id: 'land', key: 'cmd.land', edu: true, ok: true, descKey: trucks ? 'cmd.land.truck.desc' : 'cmd.land.desc', historyRef: trucks ? 'h.marneTaxis' : 'h.landings', run: () => { a.mode = 'land'; this.refreshCommands(); } });
         if (carriers.length) {
           const can = carriers.some((u) => seatsFree(g, u) > 0 && nearbyTroops(g, u).length > 0);
-          cmds.push({ id: 'callTroops', key: 'cmd.callTroops', edu: true, ok: can, reasons: can ? [] : [{ key: 'why.noTroopsNear' }], descKey: 'cmd.callTroops.desc', historyRef: 'h.landings', run: () => a.intents.callTroops() });
+          cmds.push({ id: 'callTroops', key: 'cmd.callTroops', edu: true, ok: can, reasons: can ? [] : [{ key: 'why.noTroopsNear' }], descKey: trucks ? 'cmd.callTroops.truck.desc' : 'cmd.callTroops.desc', historyRef: trucks ? 'h.marneTaxis' : 'h.landings', run: () => a.intents.callTroops() });
         }
         if (units.some((u) => isBoardable(g, u))) {
-          const free = [...g.s.entities.values()].some((e) => e.ship && e.owner === pid && seatsFree(g, e) > 0);
-          cmds.push({ id: 'board', key: 'cmd.board', edu: true, ok: free, reasons: free ? [] : [{ key: 'why.noShip' }], descKey: 'cmd.board.desc', historyRef: 'h.landings', run: () => { a.mode = 'board'; this.refreshCommands(); } });
+          const mine = [...g.s.entities.values()].filter((e) => e.kind === 'unit' && e.owner === pid && isTransport(g, e));
+          const free = mine.some((e) => seatsFree(g, e) > 0), anyTruck = mine.some((e) => !e.ship);
+          cmds.push({ id: 'board', key: 'cmd.board', edu: true, ok: free, reasons: free ? [] : [{ key: anyTruck ? 'why.noTransport' : 'why.noShip' }], descKey: anyTruck ? 'cmd.board.truck.desc' : 'cmd.board.desc', historyRef: anyTruck ? 'h.marneTaxis' : 'h.landings', run: () => { a.mode = 'board'; this.refreshCommands(); } });
         }
       }
       cmds.push({ id: 'stop', key: 'cmd.stop', edu: true, ok: true, run: () => enqueue(g, { type: 'stop', player: pid, unitIds: units.map((u) => u.id) }) });

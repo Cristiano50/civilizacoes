@@ -27,6 +27,11 @@ export function natureKind(type,theme=''){
  return ['fruit','coalSeam','ironstone','clay','palm'].includes(type)?type:null;
 }
 export function paintNature(ctx,type,o={}){
+ // Ground fragments belong to the cached resource sprite, never to a per-frame map pass.
+ if(['tree','palm','clay','coalSeam','ironstone'].includes(type)){
+  ctx.save();ctx.fillStyle=type==='tree'||type==='palm'?'rgba(91,100,48,.19)':'rgba(113,89,58,.20)';
+  for(let j=0;j<7;j++){const th=j*2.399+(o.variant||0)*.73,r=9+(j*7+(o.variant||0)*3)%12;ctx.beginPath();ctx.ellipse(Math.cos(th)*r,Math.sin(th)*r*.28,1.1+(j%3)*.3,.65,th,0,Math.PI*2);ctx.fill();}ctx.restore();
+ }
  const stage=Math.min(3,Math.max(0,Math.floor((1-Math.max(0,Math.min(1,o.frac??1)))*4))),v=((o.variant||0)%3+3)%3;
  if(['fruit','palm'].includes(type)&&detailReady('food')){
   contactShadow(ctx,type==='palm'?7:9,2.8,.17);

@@ -198,10 +198,23 @@ export class Minimap {
       if(objectives.has(b.city.id)){ctx.strokeStyle='#ffe8a0';ctx.lineWidth=1.5;ctx.strokeRect(p.x-6,p.y-6,12,12);}
       if(risk){ctx.fillStyle='#211b15';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillText('!',p.x,p.y+3);}
     }
+    // Screen-sized tactical dots remain legible at distant zoom. Never expose hidden units.
+    const bins=new Set(),relations=new Map();
+    for(const e of g.s.entities.values()){
+      if(e.kind!=='unit'||e.abroad)continue;
+      if(e.owner!==pid&&!revealAll&&!g.s.players[pid].visible[Math.floor(e.y)*m.w+Math.floor(e.x)])continue;
+      if(!relations.has(e.owner))relations.set(e.owner,e.owner===pid?'own':allied(g,pid,e.owner)?'ally':hostile(g,pid,e.owner)?'enemy':'neutral');
+      const rel=relations.get(e.owner),p=this.toMini(e.x,e.y),key=rel+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);if(bins.has(key))continue;bins.add(key);
+      ctx.fillStyle=rel==='own'?'#8bcaff':rel==='ally'?'#9fdfa9':rel==='enemy'?'#ff8d77':'#e6ca7c';ctx.strokeStyle='#17201c';ctx.lineWidth=.8;ctx.beginPath();
+      if(rel==='enemy'){ctx.moveTo(p.x,p.y-3);ctx.lineTo(p.x+3,p.y+2);ctx.lineTo(p.x-3,p.y+2);ctx.closePath();}
+      else if(rel==='ally'){ctx.moveTo(p.x,p.y-3);ctx.lineTo(p.x+3,p.y);ctx.lineTo(p.x,p.y+3);ctx.lineTo(p.x-3,p.y);ctx.closePath();}
+      else ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
     this.drawPings(ctx, now);
     // retângulo da câmera
     const pts = [cam.toWorld(0, 0), cam.toWorld(cam.w, 0), cam.toWorld(cam.w, cam.h), cam.toWorld(0, cam.h)].map((p) => this.toMini(p.x, p.y));
     ctx.strokeStyle = '#fff6dc'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();ctx.strokeStyle='#1c231d';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#fff4cb';ctx.lineWidth=1.4;ctx.stroke();
   }
 }
+

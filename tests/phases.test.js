@@ -44,8 +44,8 @@ async function ready() {
 describe('Fases: dados', () => {
   it('62 técnicas com 7 avanços (as fases e, desde a rodada 35, as eras; a 6 desde a rodada 38), 13 decretos em 6 grupos, 4 fichas novas; efeitos inválidos são apontados', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.techs).length, 62);   // a era 6 (rodada 38)
-    assert.equal(Object.values(d.techs).filter((t) => t.advancement).length, 7);   // a pesquisa da era 6 (rodada 38)
+    assert.equal(Object.keys(d.techs).length, 74);   // a era 6 (rodada 38); a 7 (rodada 40); a 8 (rodada 41)
+    assert.equal(Object.values(d.techs).filter((t) => t.advancement).length, 9);   // a pesquisa da era 6 (rodada 38), a da 7 (rodada 40) e a da 8 (rodada 41)
     assert.equal(Object.keys(d.decrees.decrees).length, 13);
     assert.equal(Object.keys(d.decrees.groups).length, 6);
     for (const h of ['h.hegemony', 'h.plow', 'h.seals', 'h.measures']) assert.ok(d.history.entries[h], h);

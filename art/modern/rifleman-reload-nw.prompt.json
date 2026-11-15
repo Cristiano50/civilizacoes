@@ -1,0 +1,14 @@
+{
+  "asset": "rifleman-reload-nw.png",
+  "tool": "image_gen (builtin)",
+  "source": "exec-d70f82a4-7bda-43d9-9f26-76e28fe50d19.png",
+  "layout": {
+    "columns": 4,
+    "rows": 1,
+    "direction": "NW"
+  },
+  "prompt": "Edit the attached four-pose historical soldier strip. Preserve the same painted navy uniform, gray trousers, boots, rear three-quarter northwest facing, four evenly spaced full-body figures in one row. CORRECT ANATOMY: both hands and rifle must be IN FRONT of chest/abdomen in all four poses, never behind the back. In this rear view the torso OCCLUDES the hands and rifle stock. Remove the rear-reaching hand in first pose. Remove the rifle crossing the back and hand on rear shoulder in last pose. First pose holding rifle low in front; second handling receiver in front; third securing rifle in front chest; last holding rifle forward toward upper left, stock touching FRONT shoulder, elbows forward beside ribs, with most stock hidden by torso. Do not expose a hand or rifle across the visible back. Keep back straps unobstructed in every pose. No firing, smoke, sparks, annotations or red markings. Clean true transparent alpha background, no gray halo. Exactly four columns one row.",
+  "validation": "Visual review: rear hand removed, rifle held anteriorly in all four poses; actionCell maps NW frames 0-3 to this sheet.",
+  "anatomySource": "exec-1ee91efa-eecd-418d-9861-06e8bc6b6ca2.png",
+  "cleanupPrompt": "Edit this four-pose soldier sprite strip ONLY to clean transparency edges. Preserve all four poses, anterior rifle and hand placement, painted textures, uniform, scale, direction and layout exactly. Remove tiny red, yellow, green and magenta fringe pixels around hands boots rifle and silhouette. Clean antialiased natural edges with true transparent background; no added outline, no new colors, no repositioning."
+}

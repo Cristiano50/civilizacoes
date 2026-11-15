@@ -53,7 +53,7 @@ export function openGlobe(app, opts = {}) {
   const fac = (id) => data.factions[C[id].factions[0]];
   let sel = opts.current && C[opts.current] ? opts.current : ids[0];
   const view = { lon0: C[sel].at[0], lat0: Math.max(-60, Math.min(60, C[sel].at[1])), zoom: 1 };
-  let world = null, raf = 0, anim = null, hover = null, closed = false;
+  let world = null, raf = 0, anim = null, hover = null, closed = false, lastPaint = '';
 
   const canvas = el('canvas', { class: 'globe-canvas', role: 'img', 'aria-label': t('civ.globeAlt') });
   const side = el('div', { class: 'globe-side' });
@@ -123,18 +123,20 @@ export function openGlobe(app, opts = {}) {
   function draw() {
     if (closed) return;
     const { w, h, dpr } = size(), ctx = canvas.getContext('2d');
+    const signature=[w,h,dpr,view.lon0,view.lat0,view.zoom,hover,sel,!!world].join(':');
+    if(signature===lastPaint)return;lastPaint=signature;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const cx = w / 2, cy = h / 2, R = radius(w, h);
     // halo
     const halo = ctx.createRadialGradient(cx, cy, R * 0.95, cx, cy, R * 1.12);
-    halo.addColorStop(0, 'rgba(120,170,220,0.35)'); halo.addColorStop(1, 'rgba(120,170,220,0)');
+    halo.addColorStop(0, 'rgba(200,174,112,0.22)'); halo.addColorStop(1, 'rgba(200,174,112,0)');
     ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); ctx.fill();
     // mar
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
     const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
-    sea.addColorStop(0, '#3f7fae'); sea.addColorStop(0.7, '#1f4f78'); sea.addColorStop(1, '#14334f');
+    sea.addColorStop(0, '#668d89'); sea.addColorStop(0.7, '#365e63'); sea.addColorStop(1, '#233d49');
     ctx.fillStyle = sea; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
     // paralelos e meridianos
     ctx.strokeStyle = 'rgba(220,235,255,0.12)'; ctx.lineWidth = 1;
@@ -148,16 +150,19 @@ export function openGlobe(app, opts = {}) {
       for (const poly of world.land) {
         if (!visibleAny(poly.pts)) continue;
         ctx.beginPath(); pathOf(ctx, poly.pts, cx, cy, R, true);
-        ctx.fillStyle = poly.id === 'antarctica' || poly.id === 'greenland' ? '#dfe6ea' : '#c8b07a';
+        const land=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);land.addColorStop(0,'#e6d4a4');land.addColorStop(.45,'#b6ad7e');land.addColorStop(1,'#8c875f');
+        ctx.fillStyle = poly.id === 'antarctica' || poly.id === 'greenland' ? '#dfe1cd' : land;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(70,52,28,0.75)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(239,222,171,.65)';ctx.lineWidth=3;ctx.stroke();
+        ctx.strokeStyle = 'rgba(70,62,37,0.65)'; ctx.lineWidth = .8; ctx.stroke();
+        ctx.save();ctx.clip();ctx.fillStyle='rgba(80,64,36,.08)';for(let j=0;j<420;j++){const x=((j*7919)%997)/997*w,y=((j*3571)%991)/991*h;ctx.fillRect(x,y,1.2,1.2);}ctx.restore();
       }
       for (const poly of world.lakes) {
         if (!visibleAny(poly.pts)) continue;
         ctx.beginPath(); pathOf(ctx, poly.pts, cx, cy, R, true);
-        ctx.fillStyle = '#27618f'; ctx.fill(); ctx.strokeStyle = 'rgba(70,52,28,0.6)'; ctx.stroke();
+        ctx.fillStyle = '#527d80'; ctx.fill(); ctx.strokeStyle = 'rgba(70,52,28,0.6)'; ctx.stroke();
       }
-      ctx.strokeStyle = '#3d86c6'; ctx.lineWidth = view.zoom >= 3 ? 2 : 1.2;
+      ctx.strokeStyle = '#6c9997'; ctx.lineWidth = view.zoom >= 3 ? 2 : 1.2;
       ctx.beginPath(); for (const r of world.rivers) lineOf(ctx, r.pts, cx, cy, R); ctx.stroke();
     }
     // a região da civilização marcada
@@ -176,17 +181,19 @@ export function openGlobe(app, opts = {}) {
     for (const id of ids) {
       const c = C[id], q = project(c.at[0], c.at[1], view.lon0, view.lat0);
       if (q.z <= 0.05) continue;
-      const x = cx + q.x * R, y = cy - q.y * R, on = id === sel, isTaken = taken.has(id) && id !== opts.current;
+      let x = cx + q.x * R, y = cy - q.y * R; const anchorX=x,anchorY=y, on = id === sel, isTaken = taken.has(id) && id !== opts.current;
       if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+      for(let attempt=0;attempt<24&&marks.some(m=>Math.hypot(m.x-x,m.y-y)<23);attempt++){const a=attempt*2.4,r=12+attempt*2;x=Math.max(12,Math.min(w-12,anchorX+Math.cos(a)*r));y=Math.max(12,Math.min(h-12,anchorY+Math.sin(a)*r));}
+      if(Math.hypot(x-anchorX,y-anchorY)>1){ctx.strokeStyle='rgba(244,225,178,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(anchorX,anchorY);ctx.lineTo(x,y);ctx.stroke();}
       marks.push({ id, x, y });
       ctx.beginPath(); ctx.arc(x, y, on ? 8 : 5.5, 0, Math.PI * 2);
       ctx.fillStyle = isTaken ? '#6b6258' : fac(id).color; ctx.fill();
       ctx.lineWidth = on ? 3 : 1.5; ctx.strokeStyle = on ? '#fff3c4' : '#1b140c'; ctx.stroke();
-      if (on || id === hover || view.zoom >= 2.2) {
+      if (on || id === hover) {
         const label = t(c.nameKey) + (isTaken ? ' · ' + t('civ.taken') : '');
         const tw = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(20,15,10,0.78)'; ctx.fillRect(x + 10, y - 9, tw + 8, 18);
-        ctx.fillStyle = on ? '#fff3c4' : '#f3e7cc'; ctx.fillText(label, x + 14, y);
+        ctx.fillStyle = 'rgba(20,15,10,0.78)'; ctx.fillRect(Math.min(w-tw-12,x+10), y - 9, tw + 8, 18);
+        ctx.fillStyle = on ? '#fff3c4' : '#f3e7cc'; ctx.fillText(label, Math.min(w-tw-8,x+14), y);
       }
     }
   }
@@ -272,11 +279,10 @@ export function openGlobe(app, opts = {}) {
           el('dt', { text: t('fac.limits') }), el('dd', { text: t(f.limitsKey) }),
           el('dt', { text: t('fac.contacts') }), el('dd', { text: t(f.contactsKey) })),
         ...hist.map((h) => { const e = data.history.entries[h], tx = e[lang] || e['pt-BR']; return el('button', { class: 'btn link', onclick: () => app.panels.open('history', h) }, '📜 ' + (tx ? tx.title : h)); })),
-      el('h4', { text: t('civ.package') }),
-      el('table', { class: 'globe-pack' }, ...rows),
+      el('details', {class:'globe-package'},el('summary', { text: t('civ.package') }),el('table', { class: 'globe-pack' }, ...rows)),
       el('p', { class: 'small', text: t('civ.packageNote') }),
       el('p', { class: 'small', text: t('civ.rulesNote') }),
-      opts.onPick ? el('div', { class: 'row' },
+      opts.onPick ? el('div', { class: 'row globe-choice' },
         el('button', { class: 'btn primary' + (isTaken ? ' disabled' : ''), 'aria-disabled': isTaken ? 'true' : null, 'data-civ-pick': sel,
           onclick: () => { if (isTaken) return; opts.onPick(sel); close(); } }, isTaken ? t('civ.taken') : t('civ.choose', { c: c.nameKey }))) : null);
   }
@@ -291,3 +297,4 @@ export function openGlobe(app, opts = {}) {
   goTo(sel, false);
   return { close, select: (id) => select(id, true), view, overlay };
 }
+

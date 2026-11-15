@@ -354,3 +354,14 @@ canvas.mp-emblem { width:24px; height:24px; flex:0 0 24px; }
 .globe-pack td { padding: 0.2rem 0; border-bottom: 1px solid var(--line); }
 .civ-pick-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 @media (max-width: 860px) { .globe-main { grid-template-columns: 1fr; } .globe-canvas { height: 46vh; } }
+
+
+/* v44: atlas histórico e decisão sempre acessível. */
+.globe-box{background:linear-gradient(125deg,#29291f,#181e20);border-color:#a28d60}
+.globe-canvas{background:radial-gradient(ellipse,#344444 0%,#1c292d 65%,#172124 100%);border:1px solid #766b4e}
+.globe-side{position:relative;padding-bottom:0}.globe-side h3{color:#e6cf9b;letter-spacing:.025em}
+.globe-package{border-top:1px solid #796d4844;padding-top:12px;margin-top:12px}
+.globe-package summary{cursor:pointer;color:#dfcc9e;font-weight:600;padding:8px 0}
+.globe-choice{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,#202521 15%);z-index:2}
+.globe-choice .btn{width:100%;white-space:normal}.globe-pack{font-size:12px}.globe-pack td{padding:6px}
+.globe-side .era-chips{gap:4px}.globe-side .era-chip{font-size:11px;padding:3px 6px}

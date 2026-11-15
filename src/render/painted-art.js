@@ -1,3 +1,4 @@
+import {paintFoundation} from './foundation.js';
 // Atlases pintados: seis estados por edifício e oito direções por ação.
 // Catálogo explícito: falha de arquivo mantém o desenho anterior disponível.
 import {drawDyed} from './dye.js';
@@ -118,14 +119,7 @@ export function paintedBuildingMetrics(type,size,o){
 export function paintPaintedBuilding(ctx,b,o){
  const m=paintedBuildingMetrics(b.type,b.size,{...o,cityKind:b.city?.kind||o.cityKind});if(!m)return false;const {s,c,k,foot}=m;
  if(!['farm','pasture','fishery','quay'].includes(b.type)){
-  // Solo pisado e sombra de contato sob a pintura, sem cobrir a fachada.
-  ctx.save();ctx.translate(0,foot*.35);ctx.scale(b.size*29,b.size*13);
-  const dirt=ctx.createRadialGradient(0,0,.35,0,0,1.08);dirt.addColorStop(0,'rgba(113,91,60,.20)');dirt.addColorStop(.8,'rgba(125,101,66,.12)');dirt.addColorStop(1,'rgba(125,101,66,0)');
-  ctx.fillStyle=dirt;ctx.fillRect(-1.08,-1.08,2.16,2.16);ctx.restore();
-  ctx.save();ctx.translate(2,foot*.6);ctx.scale(b.size*25,b.size*7);
-  const shade=ctx.createRadialGradient(0,0,.1,0,0,1);shade.addColorStop(0,'rgba(35,31,24,.24)');shade.addColorStop(.65,'rgba(35,31,24,.10)');shade.addColorStop(1,'rgba(35,31,24,0)');ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
-  ctx.save();ctx.translate(0,foot+2);ctx.scale(b.size*7,7);
-  const entry=ctx.createRadialGradient(0,0,0,0,0,1);entry.addColorStop(0,'rgba(153,123,78,.25)');entry.addColorStop(1,'rgba(153,123,78,0)');ctx.fillStyle=entry;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  paintFoundation(ctx,b.size,foot);
  }
  const draw=cell=>drawDyed(ctx,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,-(cell.r-cell.l+1)*k/2,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
  if(b.type==='farm'&&o.complete&&o.salt>0){

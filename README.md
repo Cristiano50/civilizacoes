@@ -20,10 +20,11 @@ Mali, pelo oceano Índico e pelo Japão até a Inglaterra das primeiras ferrovia
 
 ## Por onde começar
 
-1. **Tutorial: primeiros passos**, de 5 a 10 minutos.
-2. Campanha **Primeiras cidades**, primeira missão, por Lagash, no Normal, de 20 a 30 minutos.
-   A primeira onda de ataque chega por volta dos 9 minutos.
-3. Depois, se quiser: a Partida livre, outra campanha ou o Multijogador.
+1. **Tutorial: primeiros passos**, na aba Aprender a jogar do menu, de 5 a 10 minutos.
+2. Na aba Campanhas, **Primeiras cidades**, primeira missão, por Lagash, no Normal, de 20 a 30
+   minutos. A primeira onda de ataque chega por volta dos 9 minutos.
+3. Depois, se quiser: a aba Partida livre, com eras da Idade do Bronze à Grande Guerra, outra
+   campanha ou a aba Multijogador.
 
 Controles: clique seleciona, botão direito dá a ordem, a roda do mouse aproxima e afasta,
 P pausa, F1 abre a ajuda, F2 a história e F3 o glossário.
@@ -36,7 +37,7 @@ ajudam muito. Mande para quem lhe passou o link.
 
 ## Versão
 
-Versão para avaliação de 13 de novembro de 2026: os mesmos arquivos do executável dessa
+Versão para avaliação de 15 de novembro de 2026: os mesmos arquivos do executável dessa
 versão para Windows.
 
 Licença MIT; veja [LICENSE](LICENSE).

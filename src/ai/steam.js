@@ -1,4 +1,4 @@
-// IA da era 6 do mapa livre (rodada 38; Parte 7 de docs/MULTIJOGADOR.md). ai.js chama steamTick quando a cidade está
+// IA da era 6 do mapa livre (rodada 38; Parte 7 de docs/MULTIJOGADOR.md). ai/era.js chama steamTick quando a cidade está
 // na era 6. Age só por comandos, como o jogador: a estação junto do veio de carvão mais perto de casa (ela recebe o
 // carvão e é o começo do trilho); trabalhadores no carvão; o trilho da estação até a borda do mapa, com o mesmo
 // planejador do capítulo 5 (ai/industry.js, railPolicy); a rota do trem pelo que falta; e o canhão na Oficina, um para
@@ -51,12 +51,15 @@ export function steamTick(g, pid, d, M, snap, home, t, spare) {
   // 3) O trilho da estação até a borda do mapa (o planejador do capítulo 5, que na era 6 só usa trilho próprio).
   if (g.s.map.rail && stations.length) railPolicy(g, pid, L, S, snap, t);
 
-  // 4) A rota do trem: madeira quando falta; cobre com o carvão que sobra do guardado para canhões e pesquisas.
+  // 4) A rota do trem pelo que falta, com folga para não trocar a cada viagem: madeira abaixo de 300 até passar de 600;
+  // cobre com o carvão que sobra do guardado para canhões e pesquisas, abaixo de 250 até passar de 400. Sem falta, o
+  // trem para e o carvão fica (rodada 39: com a rota mantida, a IA juntava até 5 mil de madeira e mil de cobre sem uso).
   if (station) {
-    const wantWood = (res.wood || 0) < 300 && (res.coal || 0) >= 20;
-    const wantCopper = (res.coal || 0) >= 40 + L.keepCoal && (res.copper || 0) < 250;
-    const want = wantWood ? 'timberRail' : wantCopper ? 'coalExport' : station.route || null;
-    if (want !== station.route && t >= S.switchT && (!want || routeStatus(g, pid, station, want).ok)) {
+    const wood = res.wood || 0, coal = res.coal || 0, copper = res.copper || 0, on = station.route || null;
+    const wantWood = coal >= 20 && (wood < 300 || (on === 'timberRail' && wood < 600));
+    const wantCopper = coal >= 40 + L.keepCoal && (copper < 250 || (on === 'coalExport' && copper < 400));
+    const want = wantWood ? 'timberRail' : wantCopper ? 'coalExport' : null;
+    if (want !== on && t >= S.switchT && (!want || routeStatus(g, pid, station, want).ok)) {
       enqueue(g, { type: 'setRoute', player: pid, buildingId: station.id, route: want });
       S.switchT = t + 30;
     }

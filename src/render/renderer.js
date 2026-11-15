@@ -1,3 +1,8 @@
+import {loadWarArt,warReady,warHeight,paintMaskBadge} from './greatwar-art.js';
+import {selectionFootprint,selectionHeight} from './selection-style.js';
+import {machinePosture,smokeOpacity} from './modern-continuity.js';
+import {modernReady,modernRevision,loadModernArt} from './modern-art.js';
+import {modernCombatPose,vehicleTurn,modernMuzzle} from './modern-cycle.js';
 import {setPaintedArchitectures,paintedUnitReady,paintedBuildingReady,paintedBuildingMetrics,paintedBuildingCovers,paintedAnchors} from './painted-art.js';
 import {setRegionalArchitectures,regionalUnitReady,regionalReady} from './regional-units.js';
 import {towPose,paintTowHorse,paintWaterContact} from './transport-detail.js';
@@ -5,6 +10,8 @@ import { trainPoses, trainSocket } from './train.js';
 import {TRAIN_SCALE} from './rail-geometry.js';
 import { trainPartKey, paintTrainPart, TRAIN_PART_BOX } from './industrial.js';
 import { paintCannon, cannonKey, CANNON_BOX } from './cannon.js';   // era 6 (rodada 38): o canhão raiado
+import { paintArmoredCar, armoredCarKey, paintTruck, truckKey, MOTOR_BOX } from './motor.js';   // era 7 (rodada 40): o carro blindado e o caminhão
+import { paintTank, tankKey, TANK_BOX, paintAircraft, airKey, AIR_BOX, AIR_ALT, AIR_SHADOW, WRECK_ARTS, paintGasCloud } from './greatwar.js';   // era 8 (rodada 41): o tanque, os aviões e o gás
 import {residenceReady,residenceTop,RESIDENCE_ANCHORS} from './residence-art.js';
 import {gunCycle} from '../core/gun-state.js';
 import {gunnerReady,paintGunBadge} from './gunner-art.js';
@@ -85,16 +92,19 @@ function skinDye(faction, dye, skin) {
   return dyesWithSkin.get(faction);
 }
 const CANOPY = ['tree', 'palm', 'acacia', 'baobab'];
-const shooter = (type) => type === 'archer' || type === 'slinger' || type === 'arquebusier' || type === 'rifleman' || type === 'cannon';   // disparo em voo (data/units.json, shot): sem faísca nem golpe na hora
+const shooter = (type) => type === 'archer' || type === 'slinger' || type === 'arquebusier' || type === 'rifleman' || type === 'cannon' || type === 'machineGun' || type === 'armoredCar' || type === 'tank' || type === 'gasMortar' || type === 'fighter' || type === 'airship' || type === 'bomber';   // disparo em voo (data/units.json, shot): sem faísca nem golpe na hora
 // Arcabuzeiro com seis folhas próprias em oito direções.
-const hasDir = (type, o) => regionalUnitReady(type,o)||paintedUnitReady(type,o)||(type === 'arquebusier' ? gunnerReady() : hasDirectional(type, o));
+const hasDir = (type, o) => warReady(type)||modernReady(type)||regionalUnitReady(type,o)||paintedUnitReady(type,o)||(type === 'arquebusier' ? gunnerReady() : hasDirectional(type, o));
 // Boca do cano medida na pose de disparo, para alinhar projétil e fumaça.
 function muzzleAt(cam, f) {
   const p = cam.toScreen(f.x, f.y), dx = (f.x1 ?? f.x) - f.x, dy = (f.y1 ?? f.y) - f.y, th = Math.atan2(dx + dy, dx - dy), z = cam.zoom;
-  const anchors=[[20,-35],[13,-28],[0,-24],[-12,-29],[-20,-35],[-16,-39],[-5,-42],[15,-39]],a=anchors[dirFromDelta(dx,dy)];
+  const anchors=[[20,-35],[13,-28],[0,-24],[-12,-29],[-20,-35],[-16,-39],[-5,-42],[15,-39]],dir=dirFromDelta(dx,dy),a=modernMuzzle(f.sourceType,dir)||anchors[dir];
   return { x: p.x+a[0]*z, y:p.y+a[1]*z, cx:Math.cos(th),cy:Math.sin(th)*.5 };
 }
-const EFFECT_MS = { gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
+// A altura do avião no ar (era 8, rodada 41; render/greatwar.js), pelo tipo da unidade; 0 para quem anda no chão.
+const airAltOf = (g, type) => { const def = type && g.data.units[type]; return def && def.air ? AIR_ALT[def.art] || 56 : 0; };
+const BOMB_BLAST_MS = 420;
+const EFFECT_MS = { bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
 // Luz da estação sobre o terreno (core/seasons.js): véu leve — verão seco mais quente,
 // inverno e cheia mais frios. Só apresentação.
 const SEASON_TINT = { sowing: 'rgba(150,110,60,0.05)', winter: 'rgba(90,130,190,0.06)', flood: 'rgba(60,120,170,0.05)', summer: 'rgba(255,190,80,0.11)', ne: 'rgba(255,220,150,0.04)', pre: 'rgba(255,190,110,0.07)', sw: 'rgba(60,90,140,0.13)', post: 'rgba(120,170,120,0.05)', niRains: 'rgba(90,130,190,0.06)', niFlood: 'rgba(60,120,170,0.05)', niFall: 'rgba(150,140,70,0.05)', niDry: 'rgba(255,190,80,0.11)' };
@@ -147,7 +157,8 @@ export class Renderer {
   // unidade tinha (pelo id), para cair como estava virada.
   addEffect(type, x, y, extra = {}) {
     const f = { type, x, y, t0: this.vt, ...extra };
-    if (type === 'gunshot') this.effects.push({ type: 'gunsmoke', x, y, x1: extra.x1, y1: extra.y1, t0: this.vt });   // a fumaça dura mais que a bala
+    if (type === 'gunshot') this.effects.push({ type: 'gunsmoke', sourceType:extra.sourceType, x, y, x1: extra.x1, y1: extra.y1, t0: this.vt });   // a fumaça dura mais que a bala
+    if (type === 'bomb') { f.fall = extra.duration || 900; f.duration = f.fall + BOMB_BLAST_MS; }   // era 8: a queda e depois a explosão
     if(type==='dhowSink'||type==='ancientWreck'){const a=this.anim.get(extra.id);f.dir=a?.dir??extra.dir??2;f.x=a?.x??x;f.y=a?.y??y;}
     if(type==='ruin')f.wallMask=this.fortMasks?.get(extra.id)??0;
     if (type === 'corpse' && extra.id !== undefined) { const an = this.anim.get(extra.id); if (an) {f.dir = an.dir;if(hasMeleePresentation(extra.unitType)||shooter(extra.unitType)){f.x=an.x;f.y=an.y;}} }
@@ -197,6 +208,8 @@ export class Renderer {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#16130f';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if(Object.values(g.s.players).some(p=>p?.era>=8))loadWarArt();
+    loadModernArt(Math.max(1,...Object.values(g.s.players).filter(Boolean).map(p=>p.era||1)),Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.ownerStyle(g,Number(id)).arch));
     setPaintedArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
     setRegionalArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
     this.terrain.setMap(m, this.railPalette(g), g.s.civs ? '' : this.ownerStyle(g,view.pid).arch||'');   // civilizações (rodada 37): o chão é o do mapa, não o da civilização de quem olha
@@ -238,7 +251,8 @@ export class Renderer {
         if (e.kind === 'node') { if (!me.explored[e.y * m.w + e.x]) continue; remembered = true; }
         if (e.kind === 'building') { if (!me.seen.has(e.id)) continue; remembered = true; }
       }
-      const depth = e.kind === 'building' ? (e.type === 'farm' ? -1000 + c.x + c.y : e.x + e.y + entitySize(e) * 2 - 0.5) : c.x + c.y + (e.kind === 'unit' && climbing(m, e, c) ? 1 : 0);   // quem sobe aparece por cima do muro
+      // Os aviões (era 8) vêm depois de tudo, no ar; a trincheira e o arame, rentes ao chão, antes, como a fazenda.
+      const depth = e.kind === 'building' ? (e.type === 'farm' || g.data.buildings[e.type].line ? -1000 + c.x + c.y : e.x + e.y + entitySize(e) * 2 - 0.5) : e.kind === 'unit' && g.data.units[e.type].air ? 1e6 + c.x + c.y : c.x + c.y + (e.kind === 'unit' && climbing(m, e, c) ? 1 : 0);   // quem sobe aparece por cima do muro
       list.push({ e, c, depth, remembered });
     }
     if (m.guedena && s.diplomacy?.treaty) {
@@ -268,9 +282,17 @@ export class Renderer {
     if(this.activityGame!==g || this.activityTick!==s.tick) {
       this.working=productionActivity(g);this.activityGame=g;this.activityTick=s.tick;
     }
-    for (const it of list) this.drawEntity(g, it, view);
+    let gasDrawn = !s.gas;   // era 8 (rodada 41): a nuvem de gás no chão, antes dos aviões
+    for (const it of list) {
+      if (!gasDrawn && it.depth >= 1e6) { this.drawGas(g, view); gasDrawn = true; }
+      this.drawEntity(g, it, view);
+    }
+    if (!gasDrawn) this.drawGas(g, view);
     this.drawHidden(g, list, view);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    for(const it of list)if(it.e?.kind==='building'&&sel.has(it.e.id)){
+      const e=it.e,sz=entitySize(e),p=this.cam.toScreen(e.x+sz,e.y+sz);ctx.save();ctx.strokeStyle='#ffe9a8';ctx.lineWidth=2;ctx.shadowColor='#171b16';ctx.shadowBlur=3;ctx.beginPath();ctx.moveTo(p.x-14,p.y-7);ctx.lineTo(p.x,p.y);ctx.lineTo(p.x+14,p.y-7);ctx.stroke();ctx.restore();
+    }
     this.ambient(g, list);
     this.industrialLight(g, 'air');
     this.updateBirds(view);
@@ -286,12 +308,13 @@ export class Renderer {
     // Reconstitui o trecho restante de uma flecha ao carregar durante o voo.
     for(const p of s.projectiles||[]){
       const shotId=p.attacker.id+':'+p.release;
-      if(!p.launched||this.effects.some(f=>(f.type==='arrow'||f.type==='stone'||f.type==='cannon'||f.type==='gunshot')&&f.shotId===shotId))continue;
-      const age=Math.max(0,(s.tick-p.release-1)*100);
-      this.effects.push({type:p.effect||'arrow',sourceType:p.attacker.type,duration:(p.impact-p.release)*100,shotId,target:p.target,x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});
-      if(p.effect==='gunshot')this.effects.push({type:'gunsmoke',x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});   // tiro reconstituído também solta fumaça
+      if(!p.launched||this.effects.some(f=>(f.type==='arrow'||f.type==='stone'||f.type==='cannon'||f.type==='gunshot'||f.type==='bomb')&&f.shotId===shotId))continue;
+      const age=Math.max(0,(s.tick-p.release-1)*100),flight=(p.impact-p.release)*100;
+      this.effects.push({type:p.effect||'arrow',sourceType:p.attacker.type,duration:flight+(p.effect==='bomb'?BOMB_BLAST_MS:0),fall:p.effect==='bomb'?flight:undefined,shotId,target:p.target,x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});
+      if(p.effect==='gunshot')this.effects.push({type:'gunsmoke',sourceType:p.attacker.type,x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});   // tiro reconstituído também solta fumaça
     }
     this.drawEffects(g,view);
+    for(const it of list){const e=it.e;if(e?.kind!=='unit'||e.owner!==view.pid||g.data.units[e.type].class!=='infantry'||!g.s.players[e.owner]?.techs.gasMask||(!sel.has(e.id)&&e.id!==this.hoverId))continue;const p=cam.toScreen(it.c.x,it.c.y);ctx.save();ctx.setTransform(this.dpr,0,0,this.dpr,0,0);paintMaskBadge(ctx,p.x+12,p.y-selectionHeight(e.type,this.anim.get(e.id)?.poseCurrent)*cam.zoom-8);ctx.restore();}
     if (view.marker) this.tutorialMarker(g, view);
     if (view.placement) this.placementGhost(g, view);
     if (view.drag) {
@@ -499,7 +522,7 @@ export class Renderer {
     ctx.save();ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
     for(const it of list){
       const e=it.e;
-      if(!e||e.kind!=='building'||['farm','canal','quay'].includes(e.type))continue;
+      if(!e||e.kind!=='building'||['farm','canal','quay','trench','wire','airfield'].includes(e.type))continue;
       const p=this.cam.toScreen(it.c.x,it.c.y),w=(e.size*24+10)*z,h=(e.size*12+5)*z;
       ctx.save();ctx.translate(p.x,p.y+2*z);ctx.scale(1,h/w);
       const grad=ctx.createRadialGradient(0,0,w*.45,0,0,w);
@@ -690,11 +713,11 @@ export class Renderer {
     if (e.kind === 'node') {
       const offset=e.type==='clay'?.26:.38;
       const sp=this.device(cam.toScreen(e.x+.5+(rnd(e.x,e.y,70)-.5)*offset,e.y+.5+(rnd(e.x,e.y,72)-.5)*offset));
-      const o = { theme:this.terrain.theme, frac: e.amount / g.data.nodes[e.type].amount, variant: Math.floor(rnd(e.x,e.y,143)*9) };
+      const o = { theme:this.terrain.theme, frac: e.amount / g.data.nodes[e.type].amount, variant: (Math.floor(rnd(e.x,e.y,143)*9)+Math.floor(e.x)+Math.floor(e.y)*2)%9 };
       // vento: copa inclina devagar; cada árvore na sua fase
       const sway = e.type === 'tree' ? Math.sin(this.vt / 1150 + e.id * 1.7) * 0.03 : e.type === 'palm' ? Math.sin(this.vt / 900 + e.id * 1.3) * 0.045 : 0;
       const art = g.data.nodes[e.type].art || e.type;   // Japão: o nó de comida é desenhado como árvores de fruto (data/nodes.json, bloco jp)
-      this.blit(nodeKey({ type: art }, o), NODE_BOX[art] || NODE_BOX.clay, (x) => paintNode(x, art, o), sp, 1, remembered ? 0.7 : this.canopyOpacity(e), { ...(xf || {}), k:(xf?.k || 1)*(CANOPY.includes(e.type) ? .87+rnd(e.x,e.y,98)*.25 : e.type==='clay'?.92+rnd(e.x,e.y,98)*.16:1), shear:sway });
+      this.blit(nodeKey({ type: art }, o), NODE_BOX[art] || NODE_BOX.clay, (x) => paintNode(x, art, o), sp, 1, remembered ? 0.7 : this.canopyOpacity(e), { ...(xf || {}), k:(xf?.k || 1)*(CANOPY.includes(e.type) ? .84+rnd(Math.floor(e.x/4),Math.floor(e.y/4),98)*.14+rnd(e.x,e.y,98)*.18 : e.type==='clay'?.92+rnd(e.x,e.y,98)*.16:1), shear:sway });
       return;
     }
     const st = this.ownerStyle(g, e.owner);
@@ -703,7 +726,7 @@ export class Renderer {
       const def = g.data.buildings[e.type];
       const frac = e.hp / (e.city?maxHpOf(g,e):def.hp);
       const o = {
-        ...st, hideMarker: (!!paintedAnchors(e.type,e.size,st.arch,0,e.city?.kind)?.flag || e.type==='wall'&&(e.owner===view.pid||(e.x+e.y)%4!==0)) && !view.selection?.has(e.id) && this.hoverId!==e.id, complete: e.complete, progress: e.progress / def.buildTime,
+        ...st, hideMarker: (!!paintedAnchors(e.type,e.size,st.arch,0,e.city?.kind)?.flag || (e.type==='wall'||def.line)&&(e.owner===view.pid||(e.x+e.y)%4!==0)) && !view.selection?.has(e.id) && this.hoverId!==e.id, complete: e.complete, progress: e.progress / def.buildTime,
         irrigated: e.type === 'farm' && hasIrrigation(g, e.owner), tradeBlocked: !!((e.tradeBlocked || e.aground) && e.route),
         salt: e.type === 'farm' ? Math.round(Math.max(0,Math.min(1,e.salt || 0)) * 8) / 8 : 0,   // nove níveis visuais com cache limitado
         young: e.type === 'orchard' && (orchardMaturity(g, e) ?? 1) < 1,   // palmeiras jovens (chave do sprite)
@@ -713,6 +736,16 @@ export class Renderer {
         if(this.fortGame!==g||this.fortPid!==view.pid){this.fortGame=g;this.fortPid=view.pid;this.fortMasks=new Map();}
         if(!remembered){o.wallMask=connectionMask(g,e,n=>view.revealAll||this.isVisible(g,g.s.players[view.pid],n));this.fortMasks.set(e.id,o.wallMask);}
         else o.wallMask=this.fortMasks.get(e.id)??0;
+      }
+      if (def.line) {   // era 8 (rodada 41): a trincheira e o arame emendam com os vizinhos do mesmo tipo que se veem
+        const m = g.s.map, me = g.s.players[view.pid];
+        o.wallMask = 0;
+        [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([dx, dy], k) => {
+          const x = e.x + dx, y = e.y + dy;
+          if (x < 0 || y < 0 || x >= m.w || y >= m.h) return;
+          const n = g.s.entities.get(m.walk[y * m.w + x]);
+          if (n && n.type === e.type && (view.revealAll || !me || this.isVisible(g, me, n) || me.seen.has(n.id))) o.wallMask |= 1 << k;
+        });
       }
       if (e.city) {o.razed=!!e.city.razed;o.cityVariant=[...e.city.id].reduce((n,c)=>n+c.charCodeAt(0),0)%3+(st.arch==='industrial'?({colliery:10,port:20})[e.city.kind]||0:0);}   // capítulo 5: a mina e o porto têm desenho próprio (render/industrial.js)
       const sp = this.device(cam.toScreen(c.x, c.y));
@@ -804,10 +837,43 @@ export class Renderer {
       }
       return;
     }
-    if (artKind === 'cannon') {   // era 6 (rodada 38): o canhão raiado, desenhado por código (render/cannon.js); recua no tiro
+    if (artKind === 'cannon') {
       const an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : 99;
-      const co = { dir: an.dir, recoil: age >= 0 && age < 4 ? 4 - age : 0, color: st.color, shape: st.shape };
+      const target=e.order?.target?g.s.entities.get(e.order.target):null;
+      if(target&&!e.path&&age>=0&&age<g.data.units[e.type].cooldown*10){const tc=center(target);an.dir=dirFromDelta(tc.x-c.x,tc.y-c.y);}
+      const shotAge=age-g.data.units[e.type].shot.release;
+      const co = { ...st, moving:!!e.path?.length, walkFrame:Math.floor(an.dist/.76*4)%4, servicing:age>=0&&age<g.data.units[e.type].cooldown*10, serviceFrame:Math.min(3,Math.floor(age/6)), dmg:e.hp<g.data.units[e.type].hp*.5, dir: an.dir, recoil: shotAge >= 0 && shotAge < 4 ? 4 - shotAge : 0, color: st.color, shape: st.shape };
       this.blit(cannonKey(co), CANNON_BOX, (x) => paintCannon(x, co), this.device(sp0), 1, 1, xf);
+      return;
+    }
+    if (artKind === 'armoredCar' || artKind === 'truck') {
+      const an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : 99;
+      const moving = !!(e.path && e.path.length);
+      const target=e.order?.target?g.s.entities.get(e.order.target):null;
+      if(target&&!moving&&artKind==='armoredCar'&&age>=0&&age<8){const tc=center(target);an.dir=dirFromDelta(tc.x-c.x,tc.y-c.y);}
+      const co = { ...st, integrity:e.hp/g.data.units[e.type].hp, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, dmg:e.hp<g.data.units[e.type].hp*.5, dir: this.transportDirection(an), moving, frame: moving ? Math.floor(an.dist / 0.3) % 4 : 0, fire: artKind === 'armoredCar' && age >= 0 && age < 2, load: !!(e.cargo && e.cargo.length), color: st.color, shape: st.shape };   // parado desde que saiu, de três quartos: de frente, o carro parece uma torre
+      const turn=vehicleTurn(an,co.dir,this.vt),paint=artKind==='truck'?paintTruck:paintArmoredCar,key=artKind==='truck'?truckKey:armoredCarKey;
+      if(turn.mix<1){const old={...co,dir:turn.previous};this.blit(key(old),MOTOR_BOX,x=>paint(x,old),this.device(sp0),1,1-turn.mix,xf);}
+      if(turn.mix>0)this.blit(key(co),MOTOR_BOX,x=>paint(x,co),this.device(sp0),1,turn.mix,xf);
+      return;
+    }
+    if (artKind === 'tank') {   // era 8 (rodada 41): desenhado por código (render/greatwar.js); as sapatas correm ao andar
+      const an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : 99;
+      const moving = !!(e.path && e.path.length);
+      const target=g.s.entities.get(e.order?.targetId??e.order?.target);if(target&&age>=0&&age<g.data.units[e.type].cooldown*10){const q=center(target);an.dir=dirFromDelta(q.x-c.x,q.y-c.y);}
+      const release=g.data.units[e.type].shot.release,co={...st,integrity:e.hp/g.data.units[e.type].hp,dir:an.dir??1,moving,frame:moving?Math.floor(an.dist/.25)%4:0,fire:age>=release&&age<release+2};
+      const turn=vehicleTurn(an,co.dir,this.vt);if(turn.mix<1){const old={...co,dir:turn.previous};this.blit(tankKey(old),TANK_BOX,x=>paintTank(x,old),this.device(sp0),1,1-turn.mix,xf);}if(turn.mix>0)this.blit(tankKey(co),TANK_BOX,x=>paintTank(x,co),this.device(sp0),1,turn.mix,xf);
+      return;
+    }
+    if (artKind === 'fighter' || artKind === 'bomber' || artKind === 'airship') {   // era 8: no ar, com a sombra no chão; balança de leve
+      const an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), z = cam.zoom, age = e.atkT != null ? g.s.tick - e.atkT : 99;
+      const sh = AIR_SHADOW[artKind], alt = AIR_ALT[artKind] + Math.sin(this.vt / 700 + e.id) * 1.6, ctx = this.ctx;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.fillStyle = 'rgba(20,18,12,0.2)'; ctx.beginPath(); ctx.ellipse(sp0.x, sp0.y, sh[0] * z, sh[1] * z, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      const release=g.data.units[e.type].shot.release,co={...st,integrity:e.hp/g.data.units[e.type].hp,dir:an.dir??1,frame:artKind==='airship'?0:Math.floor(this.vt/70)%2,fire:artKind==='fighter'&&age>=release&&age<release+2};
+      const turn=vehicleTurn(an,co.dir,this.vt),bank=artKind==='airship'?0:Math.sin(turn.mix*Math.PI)*.045,tx={...(xf||{}),rot:bank},ap=this.device({x:sp0.x,y:sp0.y-alt*z});
+      if(turn.mix<1){const old={...co,dir:turn.previous};this.blit(airKey(artKind,old),AIR_BOX,x=>paintAircraft(x,artKind,old),ap,1,1-turn.mix,tx);}if(turn.mix>0)this.blit(airKey(artKind,co),AIR_BOX,x=>paintAircraft(x,artKind,co),ap,1,turn.mix,tx);
       return;
     }
     if (g.data.units[e.type].class === 'caravan') {
@@ -876,7 +942,7 @@ export class Renderer {
       }
       anim = 'attack'; frame = shooter(e.type) ? Math.min(5,Math.max(0,g.s.tick-e.atkT)) : Math.min(FRAMES.attack - 1, Math.floor((this.vt - an.atk0) / ATTACK_FRAME_MS));
     } else if (walking) {
-      const stride = (e.type==='arquebusier'||e.type==='rifleman'?.76:STRIDE[e.type]||.76) * (e.carry?.amt > .5 ? .82 : 1);
+      const stride = (e.type==='arquebusier'||e.type==='rifleman'||e.type==='machineGun'||e.type==='gasMortar'?.76:STRIDE[e.type]||.76) * (e.carry?.amt > .5 ? .82 : 1);
       anim = 'walk';
       frame = melee?workerFrame:(Math.floor(an.dist / stride * FRAMES.walk) + e.id % FRAMES.walk) % FRAMES.walk;
     } else if (working) {
@@ -901,6 +967,17 @@ export class Renderer {
       else frame = Math.floor((this.vt + e.id * 97) / 900) % FRAMES.idle;
     }
     // O ciclo do arcabuz acompanha o disparo real e todo o tempo de recarga.
+    if((e.type==='rifleman'||e.type==='machineGun'||e.type==='gasMortar')&&!walking){
+      const age=e.atkT==null?Infinity:g.s.tick-e.atkT+(view.running?(view.alpha||0):0),def=g.data.units[e.type];
+      const pose=modernCombatPose(age,def.shot.release,def.cooldown*10);
+      if(pose){anim=pose.anim;frame=pose.frame;}
+      if(this.vt-(an.damageStart??-1e9)<180){anim='hurt';frame=0;}
+    }
+    if(e.type==='machineGun'||e.type==='gasMortar'){
+      const age=e.atkT==null?Infinity:g.s.tick-e.atkT+(view.running?(view.alpha||0):0);
+      const def=g.data.units[e.type],posture=machinePosture(an,walking,this.vt,age<def.cooldown*10?age:Infinity,def.shot.release);
+      if(posture&&anim!=='hurt'&&(posture.anim==='deploy'||!['attack','reload'].includes(anim))){anim=posture.anim;frame=posture.frame;}
+    }
     const gc=e.type==='arquebusier'?gunCycle(g,e):null;
     if(gc&&!walking){
       if(gc.phase==='fire'){anim='attack';frame=gc.frame;}
@@ -928,13 +1005,13 @@ export class Renderer {
       const alts = anim === 'idle' ? [] : [this.alt({ ...fo, frame: 0 }, e.type), this.alt({ ...fo, anim: 'idle', frame: 0 }, e.type)];
       // Short pose blend at action boundaries; no new intermediate atlas/cache entries.
       const action=anim+':'+(carry||'')+':'+(e.stance||'');
-      if(melee&&an.poseAction!==action){
+      if((melee||e.type==='gasMortar')&&an.poseAction!==action){
         an.poseFrom=anim==='attack'?null:an.poseCurrent;an.poseStart=this.vt;an.poseAction=action;
       }
       const k=Math.min(1,Math.max(0,(this.vt-(an.poseStart??-1000))/140));
       const previous=an.poseFrom;
       let blended=false;
-      if(melee&&previous&&k<1&&previous.dir===fo.dir){
+      if((melee||e.type==='gasMortar')&&previous&&k<1&&previous.dir===fo.dir){
         const pk=personKey(e.type,previous);
         if(this.sprites.has(pk,this.cam.scale)){
           blended=this.sprites.draw(this.ctx,pk,this.cam.scale,personBox(previous.anim, e.type),()=>{},sp.x,sp.y,dd.face,1-k,xf);
@@ -976,7 +1053,7 @@ export class Renderer {
     const cam = this.cam, z = cam.zoom;
     const blds = [];
     for (const it of list) {
-      if (!it.e || it.e.kind !== 'building' || it.e.type === 'farm') continue;
+      if (!it.e || it.e.kind !== 'building' || it.e.type === 'farm' || g.data.buildings[it.e.type].line) continue;   // a trincheira e o arame não escondem ninguém
       const b = buildingBox(it.e.type, it.e.size), p = cam.toScreen(it.c.x, it.c.y);
       const e=it.e,def=g.data.buildings[e.type],frac=e.hp/(e.city?maxHpOf(g,e):def.hp);
       const options={...this.ownerStyle(g,e.owner),complete:e.complete,progress:e.progress/def.buildTime,dmg:e.complete?(frac<.3?2:frac<.6?1:0):0,cityKind:e.city?.kind,razed:!!e.city?.razed};
@@ -984,7 +1061,7 @@ export class Renderer {
     }
     if (!blds.length) return;
     for (const it of list) {
-      if (!it.e || it.e.kind !== 'unit' || ['boat', 'caravan', 'siege', 'train'].includes(g.data.units[it.e.type].class)) continue;   // o trem (capítulo 5) não tem silhueta de pessoa
+      if (!it.e || it.e.kind !== 'unit' || ['boat', 'caravan', 'siege', 'train', 'air'].includes(g.data.units[it.e.type].class)) continue;   // o trem (capítulo 5) não tem silhueta de pessoa; o avião (era 8) está sempre por cima
       if(!view.selection.has(it.e.id)&&it.e.id!==this.hoverId&&!this.orderTargets?.has(it.e.id))continue;
       const p = cam.toScreen(it.c.x, it.c.y), hx = p.x, hy = p.y - 18 * z;
       let covered = false;
@@ -1040,7 +1117,18 @@ export class Renderer {
         const alpha = age < CORPSE_MS - 2000 ? 1 : Math.max(0, (CORPSE_MS - age) / 2000);
         const dd = drawnDir(f.dir !== undefined ? f.dir : f.face === -1 ? 3 : 1);
         const o = { ...st, bronze: !!g.s.players[f.owner].techs.bronze, dir: dd.d, anim: 'idle', frame: 0, carry: null, tool: null };
-        if (f.unitType === 'wagon') {
+        const wart = g.data.units[f.unitType]?.art;
+        if (['cannon','armoredCar','truck'].includes(f.unitType)) {
+          const wo={...st,dir:f.dir??1,dying:true,destroyed:true,noMarker:true};
+          const box=f.unitType==='cannon'?CANNON_BOX:MOTOR_BOX;
+          this.blit('modern-wreck:'+modernRevision()+':'+f.unitType+':'+wo.dir+':'+st.color,box,x=>f.unitType==='cannon'?paintCannon(x,wo):f.unitType==='truck'?paintTruck(x,wo):paintArmoredCar(x,wo),sp,1,alpha,xf0);
+        } else if (WRECK_ARTS.has(wart)) {   // era 8 (rodada 41): o tanque e os aviões deixam destroço, não corpo; o avião cai do alto
+          const air = !!g.data.units[f.unitType].air, k = air ? Math.min(1, age / (wart === 'airship' ? 1600 : 700)) : 1;
+          const wo = {...st,dir:f.dir??1,frame:0,integrity:.1,falling:air&&k<1,dying:!air||k>=1,noMarker:true};
+          const pos = { x: sp.x, y: sp.y - (air ? (1 - k * k) * AIR_ALT[wart] * z * this.dpr : 0) };
+          if (wart === 'tank') this.blit(tankKey(wo), TANK_BOX, (x) => paintTank(x, wo), pos, 1, alpha, xf0);
+          else this.blit(airKey(wart, wo), AIR_BOX, (x) => paintAircraft(x, wart, wo), pos, 1, alpha, xf0);
+        } else if (f.unitType === 'wagon') {
           const w=wagonWreckPose(age);o.dir=f.dir??(f.face===-1?3:1);o.wrecking=true;
           if(w.live>0)this.blit(wagonKey(o),WAGON_BOX,x=>paintWagon(x,o),{x:sp.x,y:sp.y+w.sink*z*this.dpr},1,alpha*w.live,{...(xf0||{}),rot:w.tilt});
           this.blit('wreck:'+o.faction+':'+o.dir,WAGON_BOX,x=>paintWagonWreck(x,o),sp,1,alpha*w.wreck,xf0);
@@ -1056,7 +1144,7 @@ export class Renderer {
         st.wallMask=f.wallMask??0;
         const sp = this.device(cam.toScreen(f.x, f.y));
         if (age < 700) {
-          const k = age / 700, b = { type, size }, o = { ...st, complete: true, progress: 1, irrigated: false, tradeBlocked: false, dmg: 2 };
+          const k = age / 700, b = { type, size }, o = { ...st, complete: true, progress: 1, irrigated: false, tradeBlocked: false, dmg: 2, ruin:type==='embassy'||type==='airfield' };
           this.blit(buildingKey(b, o), buildingBox(type, size), (x) => paintBuilding(x, b, o), { x: sp.x, y: sp.y + k * k * 16 * z * this.dpr }, 1, 1 - k * k, xf0);
         } else {
           const alpha = age < RUBBLE_MS - 6000 ? 1 : Math.max(0, (RUBBLE_MS - age) / 6000);
@@ -1071,7 +1159,7 @@ export class Renderer {
     const ctx = this.ctx, cam = this.cam, z = cam.zoom, vt = this.vt;
     for (const it of list) {
       const e = it.e;
-      if (!e || e.kind !== 'building' || !e.complete) continue;
+      if (!e || e.kind !== 'building' || !e.complete || g.data.buildings[e.type].line) continue;   // a trincheira e o arame não queimam nem têm bandeira
       const arch=this.ownerStyle(g,e.owner).arch,painted=paintedAnchors(e.type,e.size,arch,e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0,e.city?.kind),an=painted|| (e.type==='quay'&&['coast','feitoria'].includes(arch)?QUAY_ANCHORS:e.type==='center'&&arch==='nihon'&&residenceReady()?RESIDENCE_ANCHORS:arch==='industrial'&&industrialAnchors(e.type,e.size,e.city?.kind)||buildingAnchors(e.type,e.size));
       const frac = e.hp / (e.city?maxHpOf(g,e):g.data.buildings[e.type].hp);
       const burning = !!an.fire && !it.remembered && frac < 0.3, smoking = !!an.fire && !it.remembered && frac < 0.6;   // fazendas não queimam
@@ -1316,16 +1404,17 @@ export class Renderer {
 
   selectionRing(e, c) {
     const ctx = this.ctx, z = this.cam.zoom;
-    ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2;
+    ctx.save();ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 1.8;ctx.shadowColor='#171b16';ctx.shadowBlur=2;
     if (e.kind === 'unit') {
       const p = this.cam.toScreen(c.x, c.y);
-      const r = e.type === 'locomotive' ? 30 : e.type === 'wagon' || e.type === 'boat' || e.type === 'caravan' || e.type === 'siegeTower' ? 24 : e.type === 'ladder' ? 18 : 12;
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, r * z, r * 0.5 * z, 0, 0, Math.PI * 2); ctx.stroke();
+      const [rx,ry] = selectionFootprint(e.type);
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * z, ry * z, 0, 0, Math.PI * 2); ctx.stroke();
     } else {
       const sz = entitySize(e);
       const pts = [[e.x, e.y], [e.x + sz, e.y], [e.x + sz, e.y + sz], [e.x, e.y + sz]].map(([x, y]) => this.cam.toScreen(x, y));
       ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke();
     }
+    ctx.restore();
   }
 
   // Altura aproximada (px de sprite) do topo de uma construção acima do centro do terreno.
@@ -1333,6 +1422,7 @@ export class Renderer {
     if(g){const m=paintedBuildingMetrics(e.type,e.size,{arch:this.ownerStyle(g,e.owner).arch,cityKind:e.city?.kind,razed:e.city?.razed,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime,dmg:e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0});if(m)return m.top;}
     if(g&&e.type==='center'&&this.ownerStyle(g,e.owner).arch==='nihon'&&residenceReady())return residenceTop({complete:e.complete,progress:e.progress/g.data.buildings.center.buildTime,dmg:e.hp/g.data.buildings.center.hp<.3?2:e.hp/g.data.buildings.center.hp<.6?1:0});
     if(g&&e.type==='quay'&&['coast','feitoria'].includes(this.ownerStyle(g,e.owner).arch))return quayArtTop({arch:this.ownerStyle(g,e.owner).arch,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime});
+    if(e.type==='airfield')return 106;
     if (e.type === 'city') return 64;   // topo da muralha de trás, na folha
     const H = WALL_H[e.type] || 16;
     const tiers = e.type === 'monument' ? 3 : e.type === 'center' ? 2 : 1;
@@ -1342,10 +1432,10 @@ export class Renderer {
   healthBar(g, e, c, selected) {
     const ctx = this.ctx, z = this.cam.zoom;
     let max, top;
-    if (e.kind === 'unit') { max = g.data.units[e.type].hp; const p = this.cam.toScreen(c.x, c.y); top = { x: p.x, y: p.y - (FLEET_SIZE[g.data.units[e.type].art]?fleetMastHeight(g.data.units[e.type].art,this.anim.get(e.id)?.dir):g.data.units[e.type].art==='dhow'?dhowMastHeight(this.anim.get(e.id)?.dir):58) * z }; }
+    if (e.kind === 'unit') { max = g.data.units[e.type].hp; const p = this.cam.toScreen(c.x, c.y), alt = airAltOf(g, e.type); top = { x: p.x, y: p.y - (alt ? alt + warHeight(e.type,this.anim.get(e.id)?.dir)/2+8 : FLEET_SIZE[g.data.units[e.type].art]?fleetMastHeight(g.data.units[e.type].art,this.anim.get(e.id)?.dir):g.data.units[e.type].art==='dhow'?dhowMastHeight(this.anim.get(e.id)?.dir):e.type==='tank'?warHeight('tank',this.anim.get(e.id)?.dir)+8:selectionHeight(e.type,this.anim.get(e.id)?.poseCurrent)) * z }; }
     else if (e.kind === 'building') { max = e.city?maxHpOf(g,e):g.data.buildings[e.type].hp; const p = this.cam.toScreen(c.x, c.y); top = { x: p.x, y: p.y - (this.buildingTop(e,g) + 8) * z }; }
     else return;
-    const w = (e.kind === 'unit' ? 24 : 44) * z, h = 4;
+    const w = (e.kind === 'unit' ? Math.max(24,selectionFootprint(e.type)[0]) : 44) * z, h = 4;
     const f = Math.max(0, e.hp / max);
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(top.x - w / 2 - 1, top.y - 1, w + 2, h + 2);
     ctx.fillStyle = f > 0.6 ? '#4caf50' : f > 0.3 ? '#e0b030' : '#d84a3a';
@@ -1416,9 +1506,29 @@ export class Renderer {
   // Efeitos curtos em px de tela: anel de ordem, bandeira no ponto da ordem de mover,
   // nuvem de poeira da queda, poeira e lascas da ferramenta, faísca do golpe, peixe
   // saltando. Figuras caídas e ruínas são copiadas em drawGround.
+  // Era 8 (rodada 41): as nuvens de gás (core/systems.js, updateGas), só onde quem olha enxerga; somem nos últimos 3 s.
+  drawGas(g, view) {
+    const s = g.s, ctx = this.ctx, z = this.cam.zoom, me = s.players[view.pid], w = s.map.w;
+    if (!s.gas || !s.gas.length) return;
+    ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    for (const c of s.gas) {
+      if (!view.revealAll && me && !me.visible[Math.floor(c.y) * w + Math.floor(c.x)]) continue;
+      const p = this.cam.toScreen(c.x, c.y), reach = c.r * TW * z;
+      if (p.x < -reach || p.x > this.cam.w + reach || p.y < -reach || p.y > this.cam.h + reach) continue;
+      const alpha = Math.max(0, Math.min(1, (c.until - s.tick) / 30));
+      paintGasCloud(ctx, p.x, p.y, c.r, z, alpha, this.vt, Math.floor(c.x * 7 + c.y * 13));
+    }
+    ctx.restore();
+  }
+
   drawEffects(g,view={}) {
     const ctx = this.ctx, now = this.vt, z = this.cam.zoom;
     this.effects = this.effects.filter((f) => now - f.t0 < (f.duration || EFFECT_MS[f.type] || 700));
+    const smokeCells=new Map(),smokeCell=p=>Math.floor(p.x/72)+':'+Math.floor(p.y/72);
+    for(const f of this.effects)if(f.type==='gunsmoke'&&now>=f.t0){
+      if(!view.revealAll&&view.pid!=null&&!g.s.players[view.pid]?.visible[Math.floor(f.y)*g.s.map.w+Math.floor(f.x)])continue;
+      const key=smokeCell(this.cam.toScreen(f.x,f.y));smokeCells.set(key,(smokeCells.get(key)||0)+1);
+    }
     for (const f of this.effects) {
       const age = now - f.t0;
       if (age < 0 || f.type === 'corpse' || f.type === 'ruin'||f.type==='ancientWreck') continue;
@@ -1481,7 +1591,8 @@ export class Renderer {
       } else if (f.type === 'gunshot' || f.type === 'gunsmoke') {
         // arcabuz: clarão curto na boca do cano, um risco curtíssimo e a nuvem que sobe e se desfaz
         if (!view.revealAll && view.pid != null && !g.s.players[view.pid].visible[Math.floor(f.y) * g.s.map.w + Math.floor(f.x)]) continue;
-        const m = muzzleAt(this.cam, f);
+        const m = muzzleAt(this.cam, f), sa = airAltOf(g, f.sourceType);
+        if (sa) { const q0 = this.cam.toScreen(f.x, f.y); m.x = q0.x; m.y = q0.y - sa * z; }   // era 8: o caça atira lá do alto
         if (f.type === 'gunshot') {
           const k = Math.min(1, age / (f.duration || EFFECT_MS.gunshot));
           if (age < 90) {
@@ -1489,7 +1600,8 @@ export class Renderer {
             glow.addColorStop(0, 'rgba(255,250,220,0.95)'); glow.addColorStop(0.45, 'rgba(255,190,80,0.8)'); glow.addColorStop(1, 'rgba(255,140,40,0)');
             ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, Math.PI * 2); ctx.fill();
           }
-          const q = this.cam.toScreen(f.x1 ?? f.x, f.y1 ?? f.y), tx = q.x, ty = q.y - 14 * z;
+          const te = f.target != null ? g.s.entities.get(f.target) : null, ta = te && te.kind === 'unit' ? airAltOf(g, te.type) : 0;   // o tiro contra o avião sobe até ele
+          const q = this.cam.toScreen(f.x1 ?? f.x, f.y1 ?? f.y), tx = q.x, ty = q.y - (ta || 14) * z;
           const ax = m.x + (tx - m.x) * k, ay = m.y + (ty - m.y) * k, n = Math.hypot(tx - m.x, ty - m.y) || 1;
           ctx.strokeStyle = 'rgba(245,238,220,0.7)'; ctx.lineWidth = Math.max(0.8, 1 * z); ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - (tx - m.x) / n * 5 * z, ay - (ty - m.y) / n * 5 * z); ctx.stroke();
@@ -1498,9 +1610,26 @@ export class Renderer {
           for (let i = 0; i < 3; i++) {
             const t = Math.min(1, k * (1 + i * 0.25));
             const x = m.x + (m.cx * (3 + 6 * t) + (i - 1) * 2) * z, y = m.y + (m.cy * (3 + 6 * t) - 9 * t - i * 2) * z;
-            ctx.fillStyle = `rgba(236,233,226,${(0.55 * (1 - t)).toFixed(3)})`;
+            ctx.fillStyle = `rgba(236,233,226,${(smokeOpacity(smokeCells.get(smokeCell(p))||1) * (1 - t)).toFixed(3)})`;
             ctx.beginPath(); ctx.ellipse(x, y, (2.5 + 5 * t + i) * z, (2 + 3.6 * t + i * 0.6) * z, 0, 0, Math.PI * 2); ctx.fill();
           }
+        }
+      } else if (f.type === 'bomb') {   // era 8 (rodada 41): a bomba cai do avião e explode no alvo
+        const target = g.s.entities.get(f.target); if (target) { const c = center(target); f.x1 = c.x; f.y1 = c.y; }
+        const bx0 = Math.floor(f.x1 ?? f.x), by0 = Math.floor(f.y1 ?? f.y);
+        if (!view.revealAll && view.pid != null && !g.s.players[view.pid].visible[by0 * g.s.map.w + bx0]) continue;
+        const fall = f.fall || Math.max(200, (f.duration || EFFECT_MS.bomb) - BOMB_BLAST_MS), q = this.cam.toScreen(f.x1 ?? f.x, f.y1 ?? f.y);
+        if (age < fall) {
+          const k = age / fall, sy = p.y - airAltOf(g, f.sourceType) * z;
+          const bx = p.x + (q.x - p.x) * k, by = sy + (q.y - 4 * z - sy) * k * k;
+          ctx.fillStyle = '#25231f'; ctx.beginPath(); ctx.ellipse(bx, by, 1.3 * z, 2.6 * z, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const t = (age - fall) / BOMB_BLAST_MS, r = (5 + 15 * t) * z, cy = q.y - 6 * z;
+          const gl = ctx.createRadialGradient(q.x, cy, 0, q.x, cy, r);
+          gl.addColorStop(0, `rgba(255,236,170,${(0.95 * (1 - t)).toFixed(3)})`); gl.addColorStop(0.5, `rgba(240,140,50,${(0.7 * (1 - t)).toFixed(3)})`); gl.addColorStop(1, 'rgba(90,60,40,0)');
+          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(q.x, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(70,62,54,${(0.5 * (1 - t)).toFixed(3)})`;
+          for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4; ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * r * 0.8, cy - t * 14 * z + Math.sin(a) * r * 0.3, (3 + 6 * t) * z, 0, Math.PI * 2); ctx.fill(); }
         }
       } else if (f.type === 'arrow' || f.type === 'stone' || f.type === 'cannon') {
         // flecha ou bala de barro em arco baixo, de quem atira até o alvo
@@ -1635,8 +1764,9 @@ export class Renderer {
       if (e.kind === 'unit') {
         const c = this.pos(e, view);
         const p = this.cam.toScreen(c.x, c.y);
-        const d = Math.hypot(p.x - sx, p.y - (e.ship ? 26 : 17) * this.cam.zoom - sy);
-        if (d < (e.ship ? 36 : 20) * this.cam.zoom) score = d - 100;   // unidades têm prioridade; navios são maiores
+        const alt = airAltOf(g, e.type);   // o avião (era 8) se escolhe no alto, onde é desenhado
+        const d = Math.hypot(p.x - sx, p.y - (alt ? alt + 4 : e.ship ? 26 : 17) * this.cam.zoom - sy);
+        if (d < (alt ? 30 : e.ship ? 36 : 20) * this.cam.zoom) score = d - 100 - (alt ? 5 : 0);   // unidades têm prioridade; navios são maiores; o avião fica por cima
         if (score === Infinity && e.trade && e.trade.path && g.data.units[e.type].class === 'train') {   // capítulo 5: os vagões atrás da locomotiva também selecionam o trem
           for(const car of trainPoses(c,e.trade)){
             const q=this.cam.toScreen(car.x,car.y),d2=Math.hypot(q.x-sx,q.y-8*this.cam.zoom-sy);
@@ -1666,6 +1796,7 @@ export class Renderer {
       if (e.kind !== 'unit' || e.owner !== pid || ['boat', 'caravan', 'train'].includes(g.data.units[e.type].class)) continue;   // barcos, caravanas e trens não entram na seleção em caixa
       const c = this.pos(e, view);
       const p = this.cam.toScreen(c.x, c.y);
+      p.y -= airAltOf(g, e.type) * this.cam.zoom;   // o avião (era 8) conta onde é desenhado, no alto
       if (p.x >= x0 && p.x <= x1 && p.y - 12 >= y0 - 12 && p.y - 12 <= y1) out.push(e);
     }
     return out;
@@ -1677,6 +1808,7 @@ export class Renderer {
     return p.x >= 0 && p.y >= 0 && p.x <= this.cam.w && p.y <= this.cam.h;
   }
 }
+
 
 
 

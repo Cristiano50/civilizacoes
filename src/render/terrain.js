@@ -425,6 +425,14 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
     ctx.restore();
   }
 
+  // Broad, deterministic soil washes, clipped to land; cached with the terrain chunk.
+  ctx.save();ctx.clip(earth);
+  for(const {x,y} of tiles)if(x%4===0&&y%4===0){
+    const p=P(x+rnd(x,y,1701)*2,y+rnd(x,y,1702)*2),r=70+rnd(x,y,1703)*70;
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);const wash=ctx.createRadialGradient(0,0,0,0,0,r);
+    wash.addColorStop(0,rnd(x,y,1704)>.5?'rgba(111,122,64,.12)':'rgba(198,166,108,.13)');wash.addColorStop(1,'rgba(145,132,85,0)');
+    ctx.fillStyle=wash;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+  }ctx.restore();
   // detalhes
   for (const { x, y, i } of tiles) {
     const t = map.terrain[i];
@@ -443,8 +451,9 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
         const [dx,dy]=approach;
         const a=P(x+.5-dx*.32,y+.5-dy*.32), b=P(x+.5+dx*.5,y+.5+dy*.5);
         const g=ctx.createRadialGradient(a.x,a.y,1,b.x,b.y,28);
-        g.addColorStop(0,'rgba(177,144,95,.60)');g.addColorStop(1,'rgba(171,142,97,0)');
+        g.addColorStop(0,'rgba(177,144,95,.67)');g.addColorStop(1,'rgba(171,142,97,0)');
         ctx.fillStyle=g;ctx.beginPath();ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,24,8,Math.atan2(b.y-a.y,b.x-a.x),0,Math.PI*2);ctx.fill();
+
        } else if ((info[i]&15)&&rnd(x,y,380)>.56) {
         shoreDetail(ctx,x,y,info[i]);
         const anchor=shoreAnchor(map,x,y);

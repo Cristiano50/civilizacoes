@@ -447,7 +447,7 @@ class App {
         if(['wood','food','clay'].includes(ev.res)&&ev.owner===this.pid&&this.selection.has(ev.id)&&this.seen(ev.x,ev.y))
           this.renderer.addEffect('delivery',ev.x,ev.y,{amount:ev.amount,res:ev.res});
       } else if(ev.type==='arrowReleased'){
-        if(this.seen(ev.x,ev.y)){this.renderer.addEffect(ev.effect||'arrow',ev.x,ev.y,{sourceType:ev.sourceType,duration:ev.duration,x1:ev.x1,y1:ev.y1,target:ev.target,shotId:ev.shotId});if(ev.effect==='cannon'){this.renderer.addEffect('dust',ev.x,ev.y,{});if(this.running)this.sound.play('hit',spatial(cam,ev.x,ev.y));}}
+        if(this.seen(ev.x,ev.y)){this.renderer.addEffect(ev.effect||'arrow',ev.x,ev.y,{sourceType:ev.sourceType,duration:ev.duration,x1:ev.x1,y1:ev.y1,target:ev.target,shotId:ev.shotId});if(ev.effect==='cannon'){this.renderer.addEffect('dust',ev.x,ev.y,{});if(this.running)this.sound.play('hit',spatial(cam,ev.x,ev.y));}if(ev.effect==='bomb'&&this.running)this.sound.play('collapse',spatial(cam,ev.x1??ev.x,ev.y1??ev.y));}   // era 8: a bomba
       } else if(ev.type==='meleeCombatHit'){
         if(!this.seen(ev.x,ev.y))continue;
         if(['worker','spearman','wagon','archer','slinger','horseman'].includes(ev.attackerType)){this.renderer.addEffect('hit',ev.x,ev.y,{unit:ev.targetKind==='unit'});if(this.running)this.sound.play('hit',spatial(cam,ev.x,ev.y));}
@@ -466,7 +466,7 @@ class App {
         if (engine) this.renderer.addEffect('chips', ev.x, ev.y, { ox: 0, oy: -12 });   // engenho desfeito: lascas, sem corpo
         else if (ev.kind === 'unit') this.renderer.addEffect('corpse', ev.x, ev.y, { unitType: ev.entityType, owner: ev.owner, face: ev.face || 1, id: ev.id });
         else if (ev.kind === 'building') this.renderer.addEffect('ruin', ev.x, ev.y, { building: ev.entityType, owner: ev.owner, id:ev.id });
-        this.sound.play(ev.kind === 'building' || engine || ev.entityType==='wagon' ? 'collapse' : 'death', spatial(cam, ev.x, ev.y));
+        this.sound.play(ev.kind === 'building' || engine || ev.entityType==='wagon' || (ev.kind === 'unit' && ['vehicle', 'air'].includes(g.data.units[ev.entityType].class)) ? 'collapse' : 'death', spatial(cam, ev.x, ev.y));   // veículos e aviões (rodada 41): destroço, não grito
       } else if (ev.type === 'notify' && (ev.player === this.pid || (ev.forAll && !(ev.except && ev.except.includes(this.pid))))) {   // except (rodada 36): o aviso do par vai às duas à parte
         this.hud.notify(ev);
         if (ev.key === 'msg.underAttack') this.lastThreat = performance.now();

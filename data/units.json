@@ -206,7 +206,7 @@
     "speed": 2.0, "sight": 8, "pop": 1, "upkeep": 2,
     "cost": { "food": 50, "wood": 20, "copper": 10 }, "trainTime": 18,
     "requires": ["minie"],
-    "bonus": { "horseman": 1.6 },
+    "bonus": { "horseman": 1.6 }, "hitsAir": true,
     "shot": { "release": 2, "impact": 3, "effect": "gunshot" },
     "historyRef": "h.minie"
   },
@@ -216,8 +216,87 @@
     "speed": 1.3, "sight": 9, "pop": 2, "upkeep": 3,
     "cost": { "wood": 80, "copper": 30, "coal": 40 }, "trainTime": 30,
     "requires": ["rifledGuns"],
-    "vsBuildings": 2.5, "bonus": { "rifleman": 1.3, "spearman": 1.3 },
+    "vsBuildings": 2.5, "bonus": { "rifleman": 1.3, "spearman": 1.3, "armoredCar": 1.5, "tank": 1.5 },
     "shot": { "release": 3, "impact": 8, "effect": "cannon" },
     "historyRef": "h.armstrong"
+  },
+  "machineGun": {
+    "nameKey": "unit.machineGun", "descKey": "unit.machineGun.desc", "class": "infantry", "off": true,
+    "hp": 70, "armor": 0, "attack": 5, "range": 6, "cooldown": 0.6,
+    "speed": 1.5, "sight": 8, "pop": 2, "upkeep": 3,
+    "cost": { "food": 60, "wood": 30, "copper": 30 }, "trainTime": 22,
+    "requires": ["maxim"],
+    "bonus": { "horseman": 1.6 }, "hitsAir": true,
+    "shot": { "release": 1, "impact": 2, "effect": "gunshot" },
+    "historyRef": "h.maxim"
+  },
+  "armoredCar": {
+    "nameKey": "unit.armoredCar", "descKey": "unit.armoredCar.desc", "class": "vehicle", "off": true, "art": "armoredCar",
+    "hp": 180, "armor": 4, "attack": 7, "range": 5, "cooldown": 0.8,
+    "speed": 3.0, "sight": 8, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 60, "copper": 40, "oil": 40 }, "trainTime": 30,
+    "requires": ["combustion"],
+    "bonus": { "rifleman": 1.3, "machineGun": 1.3 }, "gasProof": true,
+    "shot": { "release": 1, "impact": 2, "effect": "gunshot" },
+    "historyRef": "h.armoredCar"
+  },
+  "truck": {
+    "nameKey": "unit.truck", "descKey": "unit.truck.desc", "class": "transport", "off": true, "art": "truck", "seats": 6, "transport": true,
+    "hp": 90, "armor": 1, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 3.4, "sight": 6, "pop": 1, "upkeep": 1,
+    "cost": { "wood": 50, "copper": 20, "oil": 30 }, "trainTime": 20,
+    "requires": ["combustion"], "gasProof": true,
+    "historyRef": "h.marneTaxis"
+  },
+  "tank": {
+    "nameKey": "unit.tank", "descKey": "unit.tank.desc", "class": "vehicle", "off": true, "art": "tank",
+    "hp": 320, "armor": 6, "attack": 14, "range": 5, "cooldown": 1.6,
+    "speed": 1.1, "sight": 7, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 110, "oil": 110 }, "trainTime": 40,
+    "requires": ["tanks"],
+    "vsBuildings": 1.5, "crushesWire": true, "gasProof": true,
+    "bonus": { "machineGun": 1.5, "rifleman": 1.2 },
+    "shot": { "release": 1, "impact": 3, "effect": "gunshot" },
+    "historyRef": "h.tank"
+  },
+  "gasMortar": {
+    "nameKey": "unit.gasMortar", "descKey": "unit.gasMortar.desc", "class": "infantry", "off": true,
+    "hp": 60, "armor": 0, "attack": 6, "range": 8, "cooldown": 7,
+    "speed": 1.4, "sight": 8, "pop": 2, "upkeep": 2,
+    "cost": { "food": 50, "wood": 40, "coal": 40 }, "trainTime": 26,
+    "requires": ["gasWarfare"],
+    "gas": { "radius": 2.2, "dps": 3, "seconds": 18 },
+    "shot": { "release": 3, "impact": 10, "effect": "cannon" },
+    "historyRef": "h.gas"
+  },
+  "fighter": {
+    "nameKey": "unit.fighter", "descKey": "unit.fighter.desc", "class": "air", "off": true, "art": "fighter", "air": true, "hitsAir": true,
+    "hp": 90, "armor": 0, "attack": 8, "range": 3, "cooldown": 0.9,
+    "speed": 4.6, "sight": 9, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 60, "oil": 55 }, "trainTime": 28,
+    "requires": ["aviation"],
+    "bonus": { "airship": 2.5, "bomber": 1.6 },
+    "shot": { "release": 1, "impact": 1, "effect": "gunshot" },
+    "historyRef": "h.fighter"
+  },
+  "airship": {
+    "nameKey": "unit.airship", "descKey": "unit.airship.desc", "class": "air", "off": true, "art": "airship", "air": true,
+    "hp": 260, "armor": 1, "attack": 26, "range": 1.5, "cooldown": 8,
+    "speed": 1.3, "sight": 13, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 110, "oil": 70 }, "trainTime": 40,
+    "requires": ["airships"],
+    "vsBuildings": 2.5,
+    "shot": { "release": 2, "impact": 8, "effect": "bomb" },
+    "historyRef": "h.zeppelin"
+  },
+  "bomber": {
+    "nameKey": "unit.bomber", "descKey": "unit.bomber.desc", "class": "air", "off": true, "art": "bomber", "air": true,
+    "hp": 150, "armor": 1, "attack": 34, "range": 1.5, "cooldown": 9,
+    "speed": 2.6, "sight": 9, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 90, "oil": 90 }, "trainTime": 36,
+    "requires": ["bombers"],
+    "vsBuildings": 3,
+    "shot": { "release": 2, "impact": 6, "effect": "bomb" },
+    "historyRef": "h.gotha"
   }
 }

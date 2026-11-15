@@ -29,6 +29,7 @@ const regular = (ctx, x, y, r, n, rot = -Math.PI / 2, inner = 0) => {
 export function marker(ctx, x, y, shape, color, s = 5) {
   // Complex silhouettes need a little more area at tactical scale.
   if(['hexagon','pentagon','star','cross','hourglass','chevron'].includes(shape))s=Math.max(s,3.2);
+  ctx.save();if(s<=3){s*=.82;ctx.globalAlpha*=.82;}
   ctx.fillStyle = color;
   ctx.strokeStyle = 'rgba(30,29,22,.8)';
   ctx.lineWidth = .7;
@@ -47,7 +48,7 @@ export function marker(ctx, x, y, shape, color, s = 5) {
   } else {
     ctx.rect(x - s * 0.85, y - s * 0.85, s * 1.7, s * 1.7);
   }
-  ctx.fill(); ctx.stroke();
+  ctx.fill(); ctx.stroke();ctx.restore();
 }
 
 // Bandeira animada: mastro e pano ondulando (phase em radianos).

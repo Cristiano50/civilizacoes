@@ -347,7 +347,7 @@ export function orchardMaturity(g, b) {
 // alagado, verão longe da água), vezes as técnicas do tipo e a maturidade das palmeiras.
 export function farmYield(g, b) {
   const wk = g.data.buildings[b.type].work;
-  if (!wk) return farmFertility(g, b) * (1 - SALT_YIELD * (b.salt || 0)) * seasonMultOf(g, b) * (b.smoke ?? 1);   // capítulo 5: fumaça das fábricas (systems.updateIndustry)
+  if (!wk) return farmFertility(g, b) * (1 - SALT_YIELD * (b.salt || 0)) * seasonMultOf(g, b) * (b.smoke ?? 1);   // capítulo 5: fumaça das fábricas (mills.updateIndustry, chamado por systems.runSystems)
   return farmFertility(g, b) * seasonMultOf(g, b) * workYieldMult(g, b.owner, wk.kind) * (orchardMaturity(g, b) ?? 1) * (b.smoke ?? 1);
 }
 
@@ -675,7 +675,36 @@ export function canForm(g, u) {
 export function moveSpeed(g, u) {
   const v = unitStat(g, u.owner, u.type, 'speed');
   const f = formationDef(g);
-  return f && u.stance === 'line' ? Math.min(v, f.pace) : v;
+  const base = f && u.stance === 'line' ? Math.min(v, f.pace) : v;
+  // Era 8 (rodada 41; ficha "O arame farpado"): no arame do rival, quem anda no chão vai devagar; o tanque passa por cima,
+  // e quem voa nem o vê. Só nas partidas que podem chegar à era 8 (map.cover: 1 trincheira, 2 arame).
+  const m = g.s.map;
+  if (m.cover && m.walk) {
+    const i = Math.floor(u.y) * m.w + Math.floor(u.x), id = m.walk[i];
+    if (id && m.cover[i] === 2) {
+      const def = g.data.units[u.type], w = g.s.entities.get(id);
+      if (!def.air && !def.crushesWire && w && w.complete && hostile(g, u.owner, w.owner)) return base * (g.data.buildings[w.type].slow || 0.35);
+    }
+  }
+  return base;
+}
+
+// Era 8 (rodada 41; ficha "A defesa aérea de Londres"): a camada do ar. Quem voa (data/units.json, `air`) passa por cima de
+// muralhas, água e relevo; do chão, só quem tem `hitsAir` (o fuzil e a metralhadora) o alcança; o dirigível e o
+// bombardeiro só atacam o chão (`hitsGround`, que vale para quem voa), e o caça ataca os dois. `a` pode ser o retrato
+// de quem atirou (core/systems.js, disparos em voo), sem `kind`.
+export function isAir(g, e) {
+  if (!e || (e.kind && e.kind !== 'unit')) return false;
+  const def = g.data.units[e.type];
+  return !!(def && def.air);
+}
+
+export function canTarget(g, a, t) {
+  const da = g.data.units[a.type];
+  if (!da) return true;
+  if (isAir(g, t)) return !!da.hitsAir;
+  if (da.air) return da.hitsGround !== false;
+  return true;
 }
 
 // Muro de escudos: armadura extra de um soldado em formação com `allies` companheiros também

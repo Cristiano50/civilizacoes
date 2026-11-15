@@ -8,14 +8,14 @@ import {
   getCost, pay, refund, buildingStatus, placementStatus, unitStatus, techStatus,
   decreeStatus, researchTimeMult, unitStat, appointStatus, dismissStatus, postHolderId, exchangeStatus, exchangeAmount, marketDef,
 } from './rules.js';
-import { canForm, needsRepair, isEngine, canScale, freeWallNear } from './rules.js';
+import { canForm, needsRepair, isEngine, canScale, freeWallNear, canTarget, isAir } from './rules.js';
 import { isPassable, nearestFreeTile } from './pathfinding.js';
 import { inTruce, proposalStatus, termsFor, messengerDelay, resolveProposal, breakOath, payDebt } from './diplomacy.js';
 import { routeStatus, routeDef, isCarrierClass } from './trade.js';
 import { allied, hostile } from './teams.js';
 import { manyProposalStatus, proposeMany, answerMany, betrayStatus, betray } from './relations.js';
 import { governorStatus, setGovernor, razeStatus, razeCity, pactStatus, makePact } from './provinces.js';
-import { isBoardable, seatsFree } from './navy.js';
+import { isBoardable, seatsFree, isTransport } from './navy.js';
 
 const MAX_QUEUE = 5;
 
@@ -151,29 +151,37 @@ const handlers = {
   },
 
   // Capítulo 4: os selecionados vão ao navio; o navio que não está em combate vem à costa mais perto deles.
+  // Era 7 (rodada 40): o caminhão (core/navy.js, isTransport) embarca do mesmo jeito e vem por terra até eles.
   board(g, cmd) {
     const ship = g.s.entities.get(cmd.shipId);
-    if (!ship || ship.kind !== 'unit' || !ship.ship || ship.owner !== cmd.player) return fail('noShip');
+    if (!ship || ship.kind !== 'unit' || !isTransport(g, ship) || ship.owner !== cmd.player) return fail('noShip');
     const units = ownUnits(g, cmd).filter((u) => isBoardable(g, u));
     if (!units.length) return fail('noBoardable');
     if (seatsFree(g, ship) <= 0) return fail('shipFull');
     for (const u of units) setOrder(u, { type: 'board', target: ship.id });
     if (!ship.order || ship.order.type === 'move' || ship.order.type === 'attackMove') {
       const cx = units.reduce((a, u) => a + u.x, 0) / units.length, cy = units.reduce((a, u) => a + u.y, 0) / units.length;
-      const t = nearestFreeTile(g.s.map, Math.floor(cx), Math.floor(cy), 26, cmd.player, 'naval');
+      const t = nearestFreeTile(g.s.map, Math.floor(cx), Math.floor(cy), 26, cmd.player, ship.ship ? 'naval' : undefined);
       if (t) setOrder(ship, { type: 'move', x: t.x + 0.5, y: t.y + 0.5 });
     }
     return ok();
   },
 
-  // O navio vai à água mais perto do ponto e desce quem está a bordo; quem desce avança até o ponto.
+  // O navio vai à água mais perto do ponto e desce quem está a bordo; quem desce avança até o ponto. O caminhão vai ao
+  // chão livre mais perto do ponto e desce todos em volta de si.
   land(g, cmd) {
-    const ships = ownUnits(g, cmd).filter((u) => u.ship && u.cargo && u.cargo.length);
-    if (!ships.length) return fail('noCargo');
-    const near = nearestFreeTile(g.s.map, Math.floor(cmd.x), Math.floor(cmd.y), 26, cmd.player, 'naval');
-    if (!near) return fail('noCoast');
-    const spots = spreadTargets(g, ships.length, near.x + 0.5, near.y + 0.5, cmd.player, 'naval');
-    ships.forEach((u, i) => { const t = spots[i] || spots[0] || { x: near.x + 0.5, y: near.y + 0.5 }; setOrder(u, { type: 'land', x: t.x, y: t.y, gx: cmd.x, gy: cmd.y }); });
+    const carriers = ownUnits(g, cmd).filter((u) => isTransport(g, u) && u.cargo && u.cargo.length);
+    if (!carriers.length) return fail('noCargo');
+    for (const naval of [true, false]) {
+      const group = carriers.filter((u) => !!u.ship === naval);
+      if (!group.length) continue;
+      const mode = naval ? 'naval' : undefined;
+      const near = nearestFreeTile(g.s.map, Math.floor(cmd.x), Math.floor(cmd.y), 26, cmd.player, mode);
+      if (!near) { if (naval && carriers.every((u) => u.ship)) return fail('noCoast'); continue; }
+      const spots = spreadTargets(g, group.length, near.x + 0.5, near.y + 0.5, cmd.player, mode);
+      // gx, gy: aonde quem desce avança; a IA da era 7 desce longe do alvo e manda seguir até ele (cmd.gx, cmd.gy).
+      group.forEach((u, i) => { const t = spots[i] || spots[0] || { x: near.x + 0.5, y: near.y + 0.5 }; setOrder(u, { type: 'land', x: t.x, y: t.y, gx: cmd.gx ?? cmd.x, gy: cmd.gy ?? cmd.y }); });
+    }
     return ok();
   },
 
@@ -264,9 +272,10 @@ const handlers = {
     if (g.data.scenarios[g.s.scenarioId].peace) return fail('peace');   // capítulo 5: corrida entre companhias, ninguém ataca ninguém
     if (t.kind === 'unit' && isCarrierClass(g.data.units[t.type].class)) return fail('boatTarget');   // barcos e caravanas se retêm, não se atacam
     if (t.owner !== 0 && !g.s.players[t.owner].neutral && inTruce(g)) return fail('truce');   // juramento em vigor: romper antes, no painel (as cidades independentes não juraram nada)
-    const units = ownUnits(g, cmd).filter((u) => !isEngine(g, u));   // engenhos não atacam
+    const all = ownUnits(g, cmd).filter((u) => !isEngine(g, u));   // engenhos não atacam
+    const units = all.filter((u) => canTarget(g, u, t));   // era 8 (rodada 41): do chão, só o fuzil e a metralhadora alcançam quem voa
     for (const u of units) setOrder(u, { type: 'attack', target: t.id });
-    return units.length ? ok() : fail('noUnits');
+    return units.length ? ok() : fail(all.length && isAir(g, t) ? 'cantReachAir' : 'noUnits');
   },
 
   // Escada e torre (data/units.json, bloco scale): cada engenho vai ao tramo clicado ou, se ele já

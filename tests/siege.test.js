@@ -39,10 +39,10 @@ function hasEvent(g, type, key) { return g.events.some((ev) => ev.type === type 
 function goalOf(b) { return { x0: b.x - 1, y0: b.y - 1, x1: b.x + b.size, y1: b.y + b.size, touch: true }; }
 
 describe('Muralhas e cerco: dados', () => {
-  it('27 construções (a cidade do capítulo 2; muralha e portão; a Grande Mesquita; a casa do salitre; trilho, tirar trilho, estação e fiação; a embaixada), 59 técnicas (Trabalho de sapa, Torres de cerco), fichas da muralha e do cerco; dados inválidos são apontados', async () => {
+  it('30 construções (a cidade do capítulo 2; muralha e portão; a Grande Mesquita; a casa do salitre; trilho, tirar trilho, estação e fiação; a embaixada), 59 técnicas (Trabalho de sapa, Torres de cerco), fichas da muralha e do cerco; dados inválidos são apontados', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.buildings).length, 27);
-    assert.equal(Object.keys(d.techs).length, 62);   // a era 6 (rodada 38)
+    assert.equal(Object.keys(d.buildings).length, 30);   // o Campo de aviação, a trincheira e o arame da era 8 (rodada 41)
+    assert.equal(Object.keys(d.techs).length, 74);   // a era 6 (rodada 38); a 7, com mais quatro técnicas (rodada 40); a 8, com mais seis (rodada 41)
     assert.ok(d.buildings.wall.wall && d.buildings.gate.gate && d.buildings.gate.wall, 'muralha e portão marcados');
     assert.ok(d.buildings.barracks.researches.includes('sapping'), 'o quartel pesquisa a sapa');
     assert.equal(d.units.worker.bonus.wall, 3, 'sapadores');
@@ -516,7 +516,7 @@ describe('IA: reparo', () => {
 describe('Escadas e torres: dados', () => {
   it('a Oficina treina os dois engenhos e pesquisa a torre; fichas e parâmetros; dados inválidos são apontados', async () => {
     const d = await data();
-    assert.deepEqual(d.buildings.workshop.trains, ['ladder', 'siegeTower', 'cannon']);   // o canhão da era 6 (rodada 38), escondido fora das eras
+    assert.deepEqual(d.buildings.workshop.trains, ['ladder', 'siegeTower', 'cannon', 'armoredCar', 'truck', 'tank', 'gasMortar']);   // o canhão da era 6 (rodada 38), o carro blindado e o caminhão da 7 (rodada 40) e o tanque e o morteiro de gás da 8 (rodada 41), escondidos fora das eras
     assert.ok(d.buildings.workshop.researches.includes('towers'), 'a Oficina pesquisa as torres');
     assert.ok(d.techs.towers.requires.techs.includes('citystate'), 'a torre pede a Cidade-Estado');
     assert.deepEqual(d.units.ladder.requires, ['citystate']);

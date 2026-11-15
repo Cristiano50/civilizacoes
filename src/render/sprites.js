@@ -1,3 +1,6 @@
+import {paintWarStructure,warRevision,warReady} from './greatwar-art.js';
+import {paintFoundation} from './foundation.js';
+import {paintModern,modernRevision,modernReady} from './modern-art.js';
 import {paintRegionalCycle} from './regional-units.js';
 import {paintPaintedBuilding,paintedBuildingReady} from './painted-art.js';
 import {paintRegionalPose,regionalRevision,regionalPoseTop,regionalReady} from './regional-units.js';
@@ -10,6 +13,8 @@ import { paintBanco, paintSahelNode, SAHEL_NODE_BOX } from './sahel.js';
 import { paintCoast } from './coast.js';
 import { paintNihon } from './nihon.js';
 import { paintIndustrial, paintIndustrialNode, INDUSTRIAL_NODE_BOX } from './industrial.js';
+import { paintMotorNode, MOTOR_NODE_BOX } from './motor.js';   // era 7 (rodada 40): o poço de petróleo
+import { paintWarBuilding } from './greatwar.js';   // era 8 (rodada 41): o Campo de aviação, a trincheira e o arame
 import {drawExpansion,expansionFrame,hasExpansion} from './expansion-art.js';
 import {drawBearer,drawTowerSheet} from './villager.js';
 // Arte procedural do protótipo (sem arquivos de imagem; ver docs/RECURSOS.md).
@@ -39,7 +44,8 @@ export {
 } from './figures.js';
 
 const SPRITE_BUDGET = 160 * 1024 * 1024;  // memória de sprites guardados (direções × quadros × escalas)
-const MAX_CACHED = 1.6e6;                 // pixels; acima disso desenha direto, sem guardar
+const MAX_SIDE = 4096;                    // limite usual de um canvas; acima disso desenha direto
+const MAX_SPRITE = SPRITE_BUDGET / 4;     // uma figura não toma mais que um quarto do orçamento
 
 export const PALETTE = {
   1: { wall: '#cdb080', wallL: '#d8bc8c', wallR: '#a8885e', roof: '#e2cfa4', roofIn: '#cdb784', trim: '#8a6a45', line: 'rgba(55,35,15,0.55)' },
@@ -67,7 +73,12 @@ export class Sprites {
     const k = (xf && xf.k) || 1, shear = (xf && xf.shear) || 0, rot = (xf && xf.rot) || 0;
     const w = Math.ceil((box.x1 - box.x0) * S) + 2, h = Math.ceil((box.y1 - box.y0) * S) + 2;
     let c = null;
-    const direct = w * h > MAX_CACHED;
+    // O teto antigo (1,6 milhão de pixels) deixava a cidade de fora a partir do zoom
+    // 2,5 numa tela de densidade 2, e o centro a partir do 3,2: a construção, parada,
+    // era repintada todo quadro. O orçamento em bytes já expulsa o que não cabe. O que
+    // passa daqui é só uma figura grande demais para um canvas, ou sozinha maior que
+    // um quarto da memória.
+    const direct = w > MAX_SIDE || h > MAX_SIDE || w * h * 4 > MAX_SPRITE;
     if (!direct) {
       const id = key + '@' + S;
       c = this.cache.get(id);
@@ -281,7 +292,8 @@ const PLOTS = new Set(['farm', 'orchard', 'pasture']);
 
 // Caixa da construção (px de sprite): pátio batido, terreno, paredes, estandarte e sombra.
 export function buildingBox(type, s) {
-  const h = (WALL_H[type] || 16) * (type === 'monument' ? 3 : type === 'center' || type === 'city' ? 2 : 1) + 42;
+  if(type==='airfield')return {x0:-118,y0:-140,x1:118,y1:65};
+  const h = (type==='embassy'?38:(WALL_H[type] || 16)) * (type === 'monument' ? 3 : type === 'center' || type === 'city' ? 2 : 1) + 42;
   return { x0: -s * TW / 2 - 22, y0: -s * TH / 2 - h, x1: s * TW / 2 + 22 + s * 5, y1: s * TH / 2 + 12 + s * 2.5 };
 }
 
@@ -331,7 +343,7 @@ export function buildingAnchors(type, s) {
 export function buildingKey(b, o) {
   const painted=paintedBuildingReady(b.type,o.arch,{...o,cityKind:b.city?.kind});
   const pb = o.complete ? 'c' : b.type === 'canal' ? canalStage(o.progress) : Math.min(9, Math.floor(o.progress * 10));
-  return `b:${painted?1:0}:${b.type}:${o.arch || ''}:${b.size}:${o.stage >= 2 ? 2 : 1}:${pb}:${o.color}:${o.shape}:${o.irrigated ? 1 : 0}:${o.tradeBlocked ? 1 : 0}:${o.dmg | 0}:${o.salt || 0}:${o.young ? 1 : 0}:${o.wallVariant||0}:${o.wallMask??-1}:${o.hideMarker?1:0}${o.razed?':r':''}:${o.cityVariant||0}`;
+  return `b:${warRevision()}:${modernRevision()}:${o.ruin?1:0}:${painted?1:0}:${b.type}:${o.arch || ''}:${b.size}:${o.stage >= 2 ? 2 : 1}:${pb}:${o.color}:${o.shape}:${o.irrigated ? 1 : 0}:${o.tradeBlocked ? 1 : 0}:${o.dmg | 0}:${o.salt || 0}:${o.young ? 1 : 0}:${o.wallVariant||0}:${o.wallMask??-1}:${o.hideMarker?1:0}${o.razed?':r':''}:${o.cityVariant||0}`;
 }
 
 // Palmeiral: lote de terra regada com quatro tamareiras (as imagens das tamareiras do mapa,
@@ -502,6 +514,18 @@ function drawSaltFarm(ctx,salt,width,height,foot) {
 
 // o: { color, shape, stage, complete, progress, irrigated, tradeBlocked, dmg, salt }
 export function paintBuilding(ctx, b, o) {
+  if(b.type==='embassy'&&modernReady('embassy-'+o.arch)&&paintModern(ctx,'embassy',o)){if(!o.hideMarker&&!o.ruin)marker(ctx,0,27,o.shape,o.color,3.2);return;}
+  if(b.type==='embassy'&&paintedBuildingReady('tablethouse',o.arch)){
+    paintPaintedBuilding(ctx,{...b,type:'tablethouse'},{...o,dmg:o.ruin?2:o.dmg});
+    if(o.complete&&!o.ruin){
+      // Selo diplomático e dois estandartes distinguem a embaixada do arquivo regional.
+      ctx.fillStyle='#e2cf9a';ctx.fillRect(-8,8,16,11);ctx.strokeStyle='#675032';ctx.lineWidth=1;ctx.strokeRect(-8,8,16,11);
+      ctx.beginPath();ctx.arc(0,13.5,3,0,Math.PI*2);ctx.stroke();
+      for(const x of [-18,18]){ctx.strokeStyle='#5b4932';ctx.beginPath();ctx.moveTo(x,24);ctx.lineTo(x,0);ctx.stroke();ctx.fillStyle=o.color||'#597a95';ctx.fillRect(x,1,7,10);}
+    }
+    if(!o.hideMarker&&!o.ruin)marker(ctx,0,26,o.shape,o.color,4);return;
+  }
+  if(b.type==='embassy'&&paintModern(ctx,'embassy',o)){if(!o.hideMarker&&!o.ruin)marker(ctx,0,10,o.shape,o.color,4);return;}
   const col = o.stage >= 2 ? PALETTE[2] : PALETTE[1];
   const s = b.size;
   const prog = o.complete ? 1 : Math.max(0.08, o.progress);
@@ -511,6 +535,8 @@ export function paintBuilding(ctx, b, o) {
     return;
   }
   if (b.type === 'canal') { paintCanal(ctx, prog); return; }
+  // Era 8 do mapa livre (rodada 41; render/greatwar.js): o Campo de aviação, a trincheira e o arame, os mesmos em toda arquitetura.
+  if (paintWarBuilding(ctx, b, o, prog)) { if (b.type === 'airfield' && o.complete && o.dmg&&!warReady('airfield')) damage(ctx, b, o); return; }
   // Capítulo 3: construções de banco (render/sahel.js).
   // Capítulo 5: tijolo e ardósia da Inglaterra de 1825 a 1850 (render/industrial.js). O campo e o trilho
   // em obra dispensam o andaime; o trilho pronto é camada do mapa e não tem marcador.
@@ -533,11 +559,7 @@ export function paintBuilding(ctx, b, o) {
   if (!PLOTS.has(b.type)) {
     const width=s*TW*.46, foot=s*TH*.47;
     if(b.type!=='quay'){
-      const soil=ctx.createRadialGradient(0,0,.23,0,0,1);
-      soil.addColorStop(0,'rgba(153,116,74,.68)');
-      soil.addColorStop(.72,'rgba(178,144,97,.46)');soil.addColorStop(1,'rgba(179,148,101,0)');
-      ctx.save();ctx.translate(0,foot*.45);ctx.scale(width*1.12,foot*.76);
-      ctx.fillStyle=soil;ctx.fillRect(-1,-1,2,2);ctx.restore();
+      paintFoundation(ctx,s,foot);
     }
     if(o.complete){
       ctx.save();ctx.translate(-width*.39,foot*.78);
@@ -697,11 +719,17 @@ function paintGate(ctx, b, o, col, prog) {
 // ------------------------------------------------------------- ruínas e barco
 
 export const RUBBLE_MS = 40000;          // a ruína fica 40 s e esmaece nos últimos 6 s
-export function rubbleKey(type, s, o) { return `r:${type}:${s}:${o.stage >= 2 ? 2 : 1}:${o.wallMask??-1}`; }
+export function rubbleKey(type, s, o) { return `r:${type}:${s}:${warRevision()}:${o.stage >= 2 ? 2 : 1}:${o.wallMask??-1}`; }
 
 // Ruína de uma construção destruída: chão escurecido, tocos de parede irregulares,
 // tijolos espalhados e vigas caídas, dentro da mesma caixa da construção.
 export function paintRubble(ctx, type, s, o) {
+  if(paintWarStructure(ctx,{type,size:s},{...o,ruin:true,hideMarker:true}))return;
+  if(type==='embassy'){
+    if(modernReady('embassy-'+o.arch)&&paintModern(ctx,'embassy',{...o,ruin:true,noMarker:true}))return;
+    if(paintedBuildingReady('tablethouse',o.arch)){paintPaintedBuilding(ctx,{type:'tablethouse',size:s},{...o,complete:true,dmg:2});return;}
+    if(paintModern(ctx,'embassy',{...o,ruin:true,noMarker:true}))return;
+  }
   if(['wall','gate'].includes(type)&&drawFortification(ctx,type,{...o,ruin:true}))return;
   if(drawExpansion(ctx,type,expansionFrame(type,{...o,ruin:true}),s*TW*.99,s*TH+buildingTopH(type,s),s*TH*.48))return;
   const col = o.stage >= 2 ? PALETTE[2] : PALETTE[1];
@@ -1133,10 +1161,10 @@ function scaffold(ctx, s, prog) {
 
 // ------------------------------------------------------------- recursos naturais
 
-export const NODE_BOX = { tree: { x0: -29, y0: -74, x1: 29, y1: 8 }, fruit: { x0: -29, y0: -74, x1: 29, y1: 8 }, palm: { x0: -30, y0: -69, x1: 30, y1: 8 }, clay: { x0: -25, y0: -20, x1: 25, y1: 11 }, ...SAHEL_NODE_BOX, ...INDUSTRIAL_NODE_BOX };
+export const NODE_BOX = { tree: { x0: -29, y0: -74, x1: 29, y1: 8 }, fruit: { x0: -29, y0: -74, x1: 29, y1: 8 }, palm: { x0: -30, y0: -69, x1: 30, y1: 8 }, clay: { x0: -25, y0: -20, x1: 25, y1: 11 }, ...SAHEL_NODE_BOX, ...INDUSTRIAL_NODE_BOX, ...MOTOR_NODE_BOX };
 
 export function nodeKey(n, o) {
-  return `n:${natureRevision()}:${n.type}:${o.theme||''}:${Math.min(3, Math.max(0, Math.floor((1-o.frac) * 4)))}:${o.variant | 0}`;
+  return `n:${modernRevision()}:${natureRevision()}:${n.type}:${o.theme||''}:${Math.min(3, Math.max(0, Math.floor((1-o.frac) * 4)))}:${o.variant | 0}`;
 }
 
 // o: { frac (quanto resta), variant (0–2: formas diferentes) }
@@ -1153,6 +1181,7 @@ export function paintNode(ctx, type, o) {
   }
   if (paintSahelNode(ctx, type, o)) return;
   if (paintIndustrialNode(ctx, type, o)) return;   // capítulo 5: carvão e minério de ferro (render/industrial.js)
+  if (paintMotorNode(ctx, type, o)) return;   // era 7 (rodada 40): o poço de petróleo (render/motor.js)
   const f = 0.6 + 0.4 * Math.min(1, o.frac);
   const v = (o.variant | 0) % 3;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -1330,15 +1359,15 @@ export function engineThumbnail(type) {
 }
 
 // Miniatura da embaixada (rodada 36), desenhada pelo mesmo código do mapa, com a cor do dono.
-export function embassyThumbnail(color = '#406e91') {
-  const thumbKey = 'embassy:' + color;
+export function embassyThumbnail(color = '#406e91',arch = '') {
+  const thumbKey = 'embassy:' + modernRevision() + ':' + color+':'+arch;
   if (!engineThumbs.has(thumbKey)) {
     const c = document.createElement('canvas');
     c.width = 112; c.height = 112;
     const x = c.getContext('2d'), box = buildingBox('embassy', 2);
     const k = Math.min(104 / (box.x1 - box.x0), 104 / (box.y1 - box.y0));
     x.translate(56 - k * (box.x0 + box.x1) / 2, 56 - k * (box.y0 + box.y1) / 2); x.scale(k, k);
-    paintBuilding(x, { type: 'embassy', size: 2 }, { complete: true, progress: 1, color, shape: 'square', stage: 1, arch: '', hideMarker: true });
+    paintBuilding(x, { type: 'embassy', size: 2 }, { complete: true, progress: 1, color, shape: 'square', stage: 1, arch, hideMarker: true });
     engineThumbs.set(thumbKey, c.toDataURL());
   }
   return engineThumbs.get(thumbKey);
@@ -1455,4 +1484,5 @@ export function paintTower(ctx, o) {
   if (o.up) ladderRails(ctx, 0, -H + 2, o.dx * 0.85, o.dy * 0.85 - 16, 5, 7);
   marker(ctx, 0, -H - 14, o.shape, o.color, 4);
 }
+
 
