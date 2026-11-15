@@ -1,0 +1,81 @@
+/* Informações essenciais ficam visíveis; detalhes continuam acessíveis por teclado. */
+#bottom{height:clamp(176px,18vh,180px);min-height:0;max-height:32vh;grid-template-columns:164px minmax(260px,1fr) minmax(370px,1.5fr);padding:.4rem;gap:.5rem}
+#minimap{width:152px;height:96px}
+#selection{min-width:0;overflow:auto}
+.sel-head{grid-template-columns:44px minmax(0,1fr);gap:.1rem .45rem}
+.sel-head>.art-thumb{width:44px;height:44px}
+.sel-head>.owner{grid-column:1/-1;font-size:.72rem}
+.sel-head>.unit-health{grid-column:1/-1;height:5px}
+.sel-head>.art-thumb{grid-row:1}
+.sel-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .4rem;margin-top:.2rem;line-height:1.25}
+.sel-body>div:nth-child(n+3){grid-column:1/-1}
+.selection-details,.command-details{font-size:.82rem;margin-top:.2rem}
+.selection-details summary,.command-details summary{cursor:pointer;color:#e8ca87;min-height:24px;padding:2px 0}
+.selection-details summary:focus-visible,.command-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.selection-details .desc{line-height:1.35}
+#commands{grid-template-rows:auto auto;align-content:start;gap:.15rem}
+.cmd{min-height:64px;padding:3px 4px}
+.cmd>.art-thumb{width:40px;height:28px}.cmd>.unit-thumb{width:28px;height:28px}
+.command-symbol{height:28px;font-size:23px}
+.cmd-info{min-height:0;max-height:140px;margin:.2rem 0;overflow:auto}
+.cmd-info:empty{display:none}
+#bottom.selection-empty{height:112px;min-height:0}
+#objectives:not(.coach){width:min(17rem,31vw);max-height:30vh}
+@media(max-width:1100px){#bottom{grid-template-columns:132px minmax(220px,1fr) minmax(310px,1.4fr)}#minimap{width:120px;height:84px}.cmd-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){#bottom{height:min(270px,42vh);max-height:42vh;grid-template-columns:120px minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(72px,1fr)}#commands{grid-column:1/-1;max-height:none}.cmd-grid{grid-template-columns:repeat(5,minmax(0,1fr))}#minimap{width:110px;height:75px}#bottom.selection-empty{height:110px;grid-template-rows:1fr}.sel-body{font-size:.85rem}}
+
+
+/* Revisão do capítulo 3: mais área útil sem esconder comandos. */
+#topbar .res-group{gap:3px}#topbar .res-group .chip{padding:3px 6px;gap:4px}
+#topbar.compact .res-group .bi .l{display:none}
+#topbar.compact .res-group .say:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);position:absolute}
+#topbar.compact{gap:4px;padding:4px 6px}
+#bottom.selection-empty{background:transparent;border:0;box-shadow:none;pointer-events:none;grid-template-columns:164px minmax(0,1fr);align-items:end}
+#bottom.selection-empty #miniwrap{background:rgba(24,22,17,.94);border:1px solid #716044;border-radius:8px;pointer-events:auto}
+#bottom.selection-empty #selection{justify-self:start;background:rgba(24,22,17,.88);border-radius:6px;padding:6px 10px;max-width:32rem;pointer-events:auto}
+#bottom.selection-empty #commands{display:none}
+.main-menu .cards>.card{padding:10px 12px;gap:6px 12px}.main-menu .cards>.card h2{font-size:1.12rem;margin:0}
+.main-menu .cards>.card .art-thumb{width:62px;height:68px}.main-menu .cards>.card{grid-template-columns:62px minmax(0,1fr)}
+.mode-description summary{cursor:pointer;color:#e8ca87;font-size:.82rem;padding:3px 0}.mode-description p{line-height:1.35}
+.trade-overview{padding:12px;border:1px solid #79613b;border-radius:8px;background:#27251e;margin-bottom:12px}.trade-overview progress{width:100%;height:12px;accent-color:#d4b36c}.trade-route{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.trade-route .owned{color:#a6d7b2}.trade-route .missing{color:#f0c782}.trade-overview .small{margin:6px 0}
+@media(max-width:820px){#bottom.selection-empty{grid-template-columns:120px minmax(0,1fr)}#bottom.selection-empty #selection{font-size:.8rem}}
+
+/* Passageiros: composição e capacidade sem ampliar a caixa de seleção. */
+.naval-selection .sel-head .bi .l{display:none}
+.naval-selection .sel-head>.owner{font-size:.68rem}
+.sel-body.naval-body{font-size:.76rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px}
+.sel-body.naval-body>div:nth-child(n+3){grid-column:auto}
+.sel-body.naval-body>.passenger-roster{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-height:26px}
+.passenger-group{display:inline-flex;align-items:center;gap:1px;border:1px solid #726044;border-radius:4px;background:#343025;padding:0 4px;font-size:.74rem}
+.passenger-group .art-thumb{width:24px;height:25px;flex:none}
+.naval-selection .selection-details{margin:0;font-size:.72rem}
+.naval-selection .selection-details summary{min-height:19px;padding:1px 0}
+@media(min-width:1920px){#objectives:not(.coach){max-width:19rem}.cmd-grid{gap:6px}}
+/* Enquadramento comum: a miniatura é uma ilustração, não um ícone minúsculo. */
+.main-menu .cards>.card{grid-template-columns:88px minmax(0,1fr);border-top:2px solid #9c8051}
+.main-menu .cards>.card>.art-thumb{width:88px;height:96px;object-fit:contain;box-sizing:border-box;padding:6px;background:radial-gradient(ellipse at 50% 65%,#9c805142,transparent 70%);filter:drop-shadow(0 4px 3px #0005);align-self:center}
+.main-menu .cards>.card>.unit-thumb{padding:0;background-color:transparent;background-origin:border-box;filter:none;border-radius:6px}
+.main-menu .cards>.card>.art-thumb{padding:2px}
+/* Expand over the map instead of widening the selection panel. */
+#miniwrap.expanded{position:absolute;left:0;bottom:0;z-index:4;background:#211d16f5;box-shadow:0 8px 28px #0008}
+#miniwrap.expanded #minimap{width:min(420px,70vw);height:min(260px,36vh)}
+#btn-map-size{font-size:17px;line-height:14px;min-width:28px}
+.mini-tool{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.mini-tool .ico{width:14px;height:14px;display:inline-block}
+.main-menu .mode-badge{line-height:1.4;border-color:#8e7649}
+@media(min-width:2560px){#topbar{font-size:1.1em}#topbar button{font-size:1em}#objectives:not(.coach){font-size:1.1em;width:21rem;max-width:21rem}.main-menu{max-width:88rem}.main-menu .cards>.card{grid-template-columns:112px minmax(0,1fr);min-height:180px}.main-menu .cards>.card>.art-thumb{width:112px;height:124px}.main-menu .cards>.card h2{font-size:1.25rem}}
+@media(max-width:820px){.main-menu .cards>.card{grid-template-columns:64px minmax(0,1fr)}.main-menu .cards>.card>.art-thumb{width:64px;height:76px}}
+
+/* v36: individual floating panels; the unused map remains visible and clickable. */
+#bottom{background:transparent;border:0;box-shadow:none;pointer-events:none;align-items:end;grid-template-columns:164px minmax(260px,390px) minmax(300px,600px);height:auto;min-height:112px;max-height:32vh}
+#bottom>#miniwrap,#bottom>#selection,#bottom>#commands{pointer-events:auto;background:rgba(27,25,19,.95);border:1px solid #766345;border-radius:8px;padding:8px;box-sizing:border-box;max-height:29vh;overflow:auto}
+#bottom>#selection{align-self:end}#bottom>#commands:empty{display:none}
+#bottom .unit-health{max-width:340px}#bottom .sel-body{font-size:.78rem}
+.main-menu .cards>.card{align-content:start}.main-menu .cards>.card>.art-thumb{width:88px;height:96px;object-fit:contain;padding:0;filter:drop-shadow(0 3px 2px #0005)}
+.main-menu .cards>.card h2{min-height:2.5em}.main-menu .cards>.card>.primary{align-self:end}
+@media(max-width:1100px){#bottom{grid-template-columns:132px minmax(220px,320px) minmax(280px,1fr)}}
+@media(max-width:820px){#bottom{grid-template-columns:120px minmax(0,1fr);height:auto;max-height:42vh}#bottom>#commands{grid-column:1/-1;max-height:19vh}#bottom>#selection{max-height:20vh}}
+#bottom.selection-empty{grid-template-columns:164px minmax(0,390px)}
+@media(max-width:820px){#bottom.selection-empty{grid-template-columns:120px minmax(0,1fr)}}
+
+#bottom>#commands.commands-empty{display:none}#bottom>#miniwrap{padding:4px;overflow:visible}#bottom>#miniwrap #minimap{max-width:100%;display:block}

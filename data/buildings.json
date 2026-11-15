@@ -1,0 +1,274 @@
+{
+  "center": {
+    "ch5": { "nameKey": "bld.center.en", "descKey": "bld.center.en.desc", "historyRef": "h.sdr", "dropoff": ["food", "wood", "clay", "coal", "iron"], "researches": [] },
+    "jp": { "nameKey": "bld.center.jp", "descKey": "bld.center.jp.desc", "historyRef": "h.nagashinoSiege" },
+    "ch4": { "nameKey": "bld.center.in", "descKey": "bld.center.in.desc", "historyRef": "h.zamorin" },
+    "ch3": { "nameKey": "bld.center.ml", "descKey": "bld.center.ml.desc", "historyRef": "h.maliCourt" },
+    "nameKey": "bld.center", "descKey": "bld.center.desc",
+    "size": 3, "hp": 1500, "armor": 3, "sight": 8, "popCap": 10,
+    "cost": {}, "buildTime": 120, "buildable": false, "repairCost": { "wood": 150, "clay": 150 },
+    "dropoff": ["food", "wood", "clay"],
+    "trains": ["worker"], "researches": ["citystate", "hegemony", "era2", "era3", "era4", "era5", "era6"],
+    "historyRef": "h.templeHousehold"
+  },
+  "house": {
+    "ch5": { "nameKey": "bld.house.en", "descKey": "bld.house.en.desc", "historyRef": "h.ancoats" },
+    "jp": { "nameKey": "bld.house.jp", "descKey": "bld.house.jp.desc", "historyRef": "h.ashigaru" },
+    "ch3": { "nameKey": "bld.house.ml", "descKey": "bld.house.ml.desc", "historyRef": "h.banco" },
+    "nameKey": "bld.house", "descKey": "bld.house.desc",
+    "size": 2, "hp": 300, "armor": 1, "sight": 3, "popCap": 5,
+    "cost": { "wood": 30, "clay": 20 }, "buildTime": 15,
+    "costGrowth": { "freeCount": 3, "perExtra": 0.12 },
+    "historyRef": "h.mudbrick"
+  },
+  "granary": {
+    "ch5": { "nameKey": "bld.granary.en", "descKey": "bld.granary.en.desc", "researches": [], "historyRef": "h.englishFields" },
+    "jp": { "nameKey": "bld.granary.jp", "descKey": "bld.granary.jp.desc", "historyRef": "h.ashigaru" },
+    "ch4": { "historyRef": "h.pepper" },
+    "ch3": { "descKey": "bld.granary.ml.desc", "historyRef": "h.sahelFood" },
+    "nameKey": "bld.granary", "descKey": "bld.granary.desc",
+    "size": 2, "hp": 450, "armor": 1, "sight": 4,
+    "cost": { "wood": 60 }, "buildTime": 20,
+    "dropoff": ["food"], "researches": ["irrigation", "canals", "dikes", "nets", "weaving", "plow"],
+    "historyRef": "h.rations"
+  },
+  "storehouse": {
+    "ch5": { "nameKey": "bld.storehouse.en", "descKey": "bld.storehouse.en.desc", "dropoff": ["wood", "clay", "coal", "iron"], "researches": [], "historyRef": "h.staiths" },
+    "jp": { "nameKey": "bld.storehouse.jp", "descKey": "bld.storehouse.jp.desc", "historyRef": "h.sakai" },
+    "ch4": { "historyRef": "h.calicutPort" },
+    "ch3": { "historyRef": "h.banco" },
+    "nameKey": "bld.storehouse", "descKey": "bld.storehouse.desc",
+    "size": 2, "hp": 450, "armor": 1, "sight": 4,
+    "cost": { "wood": 60 }, "buildTime": 20,
+    "dropoff": ["wood", "clay"], "researches": ["tools"],
+    "historyRef": "h.mudbrick"
+  },
+  "farm": {
+    "ch5": { "nameKey": "bld.farm.en", "descKey": "bld.farm.en.desc", "work": { "kind": "field", "base": 1.0 }, "historyRef": "h.englishFields" },
+    "jp": { "nameKey": "bld.farm.jp", "descKey": "bld.farm.jp.desc", "historyRef": "h.ashigaru" },
+    "ch4": { "nameKey": "bld.farm.in", "descKey": "bld.farm.in.desc", "historyRef": "h.pepper" },
+    "ch3": { "nameKey": "bld.farm.ml", "descKey": "bld.farm.ml.desc", "historyRef": "h.sahelFood" },
+    "nameKey": "bld.farm", "descKey": "bld.farm.desc",
+    "size": 2, "hp": 120, "armor": 0, "sight": 1,
+    "cost": { "wood": 50 }, "buildTime": 12,
+    "walkable": true, "farm": true,
+    "costGrowth": { "freeCount": 6, "perExtra": 0.08 },
+    "historyRef": "h.irrigation"
+  },
+  "tablethouse": {
+    "ch5": { "nameKey": "bld.tablethouse.en", "descKey": "bld.tablethouse.en.desc", "researches": ["staiths", "telegraph", "rateCut", "secondLocks"], "historyRef": "h.telegraph" },
+    "jp": { "nameKey": "bld.tablethouse.jp", "descKey": "bld.tablethouse.jp.desc", "historyRef": "h.sakai" },
+    "ch4": { "nameKey": "bld.tablethouse.in", "descKey": "bld.tablethouse.in.desc", "historyRef": "h.calicutPort" },
+    "ch3": { "nameKey": "bld.tablethouse.ml", "descKey": "bld.tablethouse.ml.desc", "historyRef": "h.courtFaith" },
+    "nameKey": "bld.tablethouse", "descKey": "bld.tablethouse.desc",
+    "size": 2, "hp": 500, "armor": 1, "sight": 4,
+    "cost": { "wood": 80, "clay": 80 }, "buildTime": 25,
+    "researches": ["writing", "accounting", "law", "seals", "measures", "gurAgade", "royalKin", "staiths", "telegraph", "rateCut", "secondLocks"],
+    "historyRef": "h.cuneiform"
+  },
+  "barracks": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "bld.barracks.jp", "descKey": "bld.barracks.jp.desc", "historyRef": "h.ashigaru" },
+    "ch4": { "nameKey": "bld.barracks.in", "descKey": "bld.barracks.in.desc", "historyRef": "h.nairs" },
+    "ch3": { "nameKey": "bld.barracks.ml", "descKey": "bld.barracks.ml.desc", "historyRef": "h.maliArmy" },
+    "nameKey": "bld.barracks", "descKey": "bld.barracks.desc",
+    "size": 3, "hp": 700, "armor": 2, "sight": 5,
+    "cost": { "wood": 120, "clay": 50 }, "buildTime": 30,
+    "trains": ["spearman", "slinger", "wagon", "archer", "horseman", "arquebusier", "rifleman"], "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie"],
+    "historyRef": "h.vultures"
+  },
+  "quay": {
+    "ch5": { "nameKey": "bld.quay.en", "descKey": "bld.quay.en.desc", "historyRef": "h.bridgewater", "trains": [], "researches": [], "factions": ["bridgewater", "mcconnel", "murray"], "trade": { "routes": ["cottonCanal", "cottonBuyCanal", "yarnCanal"] } },
+    "jp": { "nameKey": "bld.quay.jp", "descKey": "bld.quay.jp.desc", "historyRef": "h.nanbanTrade", "trains": ["prau", "dhow", "nau"] },
+    "ch4": { "nameKey": "bld.quay.in", "descKey": "bld.quay.in.desc", "historyRef": "h.beypore", "trains": ["prau", "dhow", "nau"], "needsNetwork": true },
+    "ch3": { "nameKey": "bld.quay.ml", "descKey": "bld.quay.ml.desc", "historyRef": "h.niger", "needsNetwork": true },
+    "nameKey": "bld.quay", "descKey": "bld.quay.desc",
+    "size": 2, "hp": 400, "armor": 1, "sight": 5,
+    "cost": { "wood": 90, "clay": 40 }, "buildTime": 25,
+    "needsWater": true,
+    "researches": ["bombards", "monsoonPilots", "teak", "cartaz", "gunPurchase", "atakebune"],
+    "trade": { "routes": ["mountains", "dilmun", "elam", "magan", "meluhha", "deltaRice", "redSea", "carreira", "coromandel", "beyporeWood"] },
+    "historyRef": "h.trade"
+  },
+  "canal": {
+    "chapter": [1, 2],
+    "nameKey": "bld.canal", "descKey": "bld.canal.desc",
+    "size": 1, "hp": 80, "armor": 0, "sight": 2,
+    "cost": { "wood": 15 }, "buildTime": 25,
+    "needsWater": true, "canal": true,
+    "historyRef": "h.irrigation"
+  },
+  "monument": {
+    "ch5": { "off": true },
+    "nameKey": "bld.monument", "descKey": "bld.monument.desc",
+    "size": 3, "hp": 1800, "armor": 3, "sight": 7,
+    "cost": { "food": 300, "wood": 300, "clay": 500, "copper": 40 }, "buildTime": 90,
+    "requires": ["citystate"], "maxCount": 1,
+    "victoryHold": 120,
+    "historyRef": "h.terraceTemple"
+  },
+  "orchard": {
+    "chapter": [1, 2],
+    "nameKey": "bld.orchard", "descKey": "bld.orchard.desc",
+    "size": 2, "hp": 150, "armor": 0, "sight": 2,
+    "cost": { "wood": 40, "clay": 10 }, "buildTime": 30,
+    "walkable": true, "farm": true, "waterWithin": 3,
+    "work": { "kind": "orchard", "base": 0.9, "waterNear": 3, "waterFar": 6, "farMult": 0.7, "beyondMult": 0.4, "mature": 60, "phase": { "sowing": 0.8, "winter": 0.8, "flood": 1.0, "summer": 1.3 }, "flooded": 0.5, "drySummer": 1.0, "dryFar": 0.6 },
+    "costGrowth": { "freeCount": 3, "perExtra": 0.1 },
+    "historyRef": "h.orchards"
+  },
+  "pasture": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "bld.pasture.jp", "descKey": "bld.pasture.jp.desc", "historyRef": "h.takedaArmy" },
+    "ch3": { "historyRef": "h.sahelFood", "work": { "kind": "pasture", "base": 0.7, "steppeBonus": 0.1, "phase": { "niDry": 0.85 }, "flooded": 0.5, "drySummer": 0.6 } },
+    "nameKey": "bld.pasture", "descKey": "bld.pasture.desc",
+    "size": 2, "hp": 150, "armor": 0, "sight": 2,
+    "cost": { "wood": 40 }, "buildTime": 15,
+    "walkable": true, "farm": true, "maxCount": 4,
+    "work": { "kind": "pasture", "base": 0.7, "steppeBonus": 0.1, "phase": { "summer": 0.85 }, "flooded": 0.5, "drySummer": 0.6 },
+    "historyRef": "h.sheep"
+  },
+  "fishery": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "bld.fishery.jp", "descKey": "bld.fishery.jp.desc", "historyRef": "h.ashigaru" },
+    "ch3": { "historyRef": "h.niger", "work": { "kind": "fishery", "base": 0.8, "marshBonus": 0.3, "phase": { "niFlood": 0.8 }, "flooded": 0.8, "dryFlood": 1.0, "drySummer": 0.7 } },
+    "nameKey": "bld.fishery", "descKey": "bld.fishery.desc",
+    "size": 1, "hp": 100, "armor": 0, "sight": 3,
+    "cost": { "wood": 35 }, "buildTime": 15,
+    "walkable": true, "farm": true, "needsWater": true, "maxCount": 4,
+    "work": { "kind": "fishery", "base": 0.8, "marshBonus": 0.3, "phase": { "flood": 1.3 }, "flooded": 1.3, "dryFlood": 1.0, "drySummer": 0.7 },
+    "historyRef": "h.fishermen"
+  },
+  "brewery": {
+    "chapter": [1, 2],
+    "nameKey": "bld.brewery", "descKey": "bld.brewery.desc",
+    "size": 2, "hp": 400, "armor": 1, "sight": 4,
+    "cost": { "wood": 60, "clay": 50 }, "buildTime": 25, "maxCount": 1,
+    "beer": { "every": 30, "food": 6, "minFood": 40, "lasts": 35, "effects": [ { "type": "gatherMult", "resource": "all", "add": 0.08 }, { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 1 } ] },
+    "researches": ["maltFestival"],
+    "historyRef": "h.beer"
+  },
+  "workshop": {
+    "ch5": { "nameKey": "bld.workshop.en", "descKey": "bld.workshop.en.desc", "trains": [], "researches": ["locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule"], "historyRef": "h.rocket" },
+    "jp": { "nameKey": "bld.workshop.jp", "descKey": "bld.workshop.jp.desc", "historyRef": "h.kinbei" },
+    "ch4": { "nameKey": "bld.workshop.in", "descKey": "bld.workshop.in.desc", "historyRef": "h.carrack" },
+    "ch3": { "nameKey": "bld.workshop.ml", "descKey": "bld.workshop.ml.desc", "historyRef": "h.numu" },
+    "nameKey": "bld.workshop", "descKey": "bld.workshop.desc",
+    "size": 2, "hp": 450, "armor": 1, "sight": 4,
+    "cost": { "wood": 70, "clay": 60 }, "buildTime": 25, "maxCount": 1,
+    "trains": ["ladder", "siegeTower", "cannon"],
+    "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "lacquerBox", "locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule", "rifledGuns"],
+    "historyRef": "h.crafts"
+  },
+  "shrine": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "bld.shrine.jp", "descKey": "bld.shrine.jp.desc", "historyRef": "h.honkokuji" },
+    "ch4": { "nameKey": "bld.shrine.in", "descKey": "bld.shrine.in.desc", "historyRef": "h.zamorin" },
+    "ch3": { "nameKey": "bld.shrine.ml", "descKey": "bld.shrine.ml.desc", "historyRef": "h.courtFaith" },
+    "nameKey": "bld.shrine", "descKey": "bld.shrine.desc",
+    "size": 2, "hp": 500, "armor": 2, "sight": 6, "popCap": 4,
+    "cost": { "wood": 60, "clay": 120 }, "buildTime": 35, "maxCount": 1,
+    "historyRef": "h.shrine"
+  },
+  "market": {
+    "ch5": { "nameKey": "bld.market.en", "descKey": "bld.market.en.desc", "historyRef": "h.coalPrices", "researches": [], "trade": { "carrier": "caravan", "routes": ["coalCart", "ironCart", "cottonCart"] }, "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay", "coal", "iron", "pounds"], "value": { "food": 1, "wood": 1, "clay": 1, "coal": 0.6, "iron": 2.5, "pounds": 1.5 } } },
+    "jp": { "nameKey": "bld.market.jp", "descKey": "bld.market.jp.desc", "historyRef": "h.sakai", "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay", "silver", "saltpeter"], "value": { "silver": 5, "saltpeter": 4 } } },
+    "ch4": { "nameKey": "bld.market.in", "descKey": "bld.market.in.desc", "historyRef": "h.calicutPort" },
+    "researches": ["camels", "tollPosts", "shahbandar"],
+    "ch3": { "descKey": "bld.market.ml.desc", "historyRef": "h.saltGold" },
+    "nameKey": "bld.market", "descKey": "bld.market.desc",
+    "size": 2, "hp": 350, "armor": 1, "sight": 5,
+    "cost": { "wood": 70, "clay": 80 }, "buildTime": 30,
+    "requires": ["writing"], "maxCount": 1,
+    "trade": { "routes": ["highlands", "elamLand", "saltNorth", "goldSouth", "takedda", "hajj"], "carrier": "caravan" },
+    "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay"] },
+    "historyRef": "h.market"
+  },
+  "wall": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "bld.wall.jp", "descKey": "bld.wall.jp.desc", "historyRef": "h.nagashino", "cost": { "wood": 8 }, "hp": 260, "armor": 2, "buildTime": 4 },
+    "ch4": { "nameKey": "bld.wall.in", "descKey": "bld.wall.in.desc", "historyRef": "h.albuquerque" },
+    "ch3": { "nameKey": "bld.wall.ml", "descKey": "bld.wall.ml.desc", "historyRef": "h.banco" },
+    "nameKey": "bld.wall", "descKey": "bld.wall.desc",
+    "size": 1, "hp": 500, "armor": 4, "sight": 2,
+    "cost": { "clay": 15 }, "buildTime": 6,
+    "wall": true,
+    "historyRef": "h.cityWall"
+  },
+  "gate": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "bld.gate.jp", "descKey": "bld.gate.jp.desc", "historyRef": "h.nagashino", "cost": { "wood": 30 }, "hp": 240, "armor": 2 },
+    "ch4": { "historyRef": "h.albuquerque" },
+    "ch3": { "historyRef": "h.banco" },
+    "nameKey": "bld.gate", "descKey": "bld.gate.desc",
+    "size": 1, "hp": 400, "armor": 3, "sight": 3,
+    "cost": { "wood": 25, "clay": 15 }, "buildTime": 10,
+    "wall": true, "gate": true,
+    "historyRef": "h.cityWall"
+  },
+  "city": {
+    "ch5": { "nameKey": "bld.city.en", "descKey": "bld.city.en.desc", "historyRef": "h.collieries", "popCap": 0 },
+    "jp": { "nameKey": "bld.city.jp", "descKey": "bld.city.jp.desc", "historyRef": "h.sakai" },
+    "ch4": { "historyRef": "h.calicutPort" },
+    "ch3": { "historyRef": "h.maliProvinces" },
+    "nameKey": "bld.city", "descKey": "bld.city.desc",
+    "size": 4, "hp": 1200, "armor": 3, "sight": 7, "popCap": 5,
+    "cost": {}, "buildTime": 120, "buildable": false, "repairCost": { "wood": 80, "clay": 160 },
+    "historyRef": "h.subjectCities"
+  },
+  "mosque": {
+    "nameKey": "bld.mosque", "descKey": "bld.mosque.desc", "chapter": 3,
+    "size": 3, "hp": 1200, "cost": { "wood": 120, "clay": 260, "gold": 60 }, "buildTime": 60,
+    "requires": ["hajj"], "researches": ["quranSchools"], "popCap": 6, "historyRef": "h.djinguereber"
+  },
+  "embassy": {
+    "chapter": [1],
+    "nameKey": "bld.embassy", "descKey": "bld.embassy.desc",
+    "size": 2, "hp": 350, "armor": 1, "sight": 6,
+    "cost": {}, "buildTime": 1, "buildable": false, "embassy": true,
+    "historyRef": "h.embassy"
+  },
+  "saltpeterHouse": {
+    "nameKey": "bld.saltpeterHouse", "descKey": "bld.saltpeterHouse.desc", "chapter": 4, "off": true,
+    "jp": { "off": false },
+    "size": 2, "hp": 260, "armor": 1, "sight": 3,
+    "cost": { "wood": 60, "clay": 30 }, "buildTime": 25,
+    "requires": ["gunCopy"], "yields": { "saltpeter": 0.12 },
+    "historyRef": "h.saltpeter"
+  },
+  "rail": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "bld.rail", "descKey": "bld.rail.desc",
+    "size": 1, "hp": 60, "armor": 0, "sight": 1,
+    "cost": { "wood": 2, "iron": 3 }, "buildTime": 4,
+    "track": true,
+    "historyRef": "h.wroughtRails"
+  },
+  "unrail": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "bld.unrail", "descKey": "bld.unrail.desc",
+    "size": 1, "hp": 1, "armor": 0, "sight": 0,
+    "cost": {}, "buildTime": 1,
+    "track": true, "unrail": true, "refund": { "iron": 1 },
+    "historyRef": "h.wroughtRails"
+  },
+  "station": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "bld.station", "descKey": "bld.station.desc",
+    "size": 2, "hp": 500, "armor": 1, "sight": 5,
+    "cost": { "wood": 80, "clay": 80, "iron": 10, "pounds": 40 }, "buildTime": 25,
+    "dropoff": ["coal", "iron"],
+    "trade": { "carrier": "train", "routes": ["coalPort", "cottonRail", "cottonBuyRail", "passengers", "yarnRail"] },
+    "historyRef": "h.sdr"
+  },
+  "mill": {
+    "chapter": 5, "factions": ["mcconnel", "murray"],
+    "nameKey": "bld.mill", "descKey": "bld.mill.desc",
+    "size": 3, "hp": 900, "armor": 1, "sight": 4,
+    "cost": { "wood": 100, "clay": 160, "iron": 30, "pounds": 80 }, "buildTime": 40,
+    "hands": 4,
+    "converts": { "in": { "cotton": 10, "coal": 4 }, "out": { "yarn": 8 }, "every": 12 },
+    "smoke": { "radius": 7, "mult": 0.8, "floor": 0.5 },
+    "historyRef": "h.murraysMills"
+  }
+}

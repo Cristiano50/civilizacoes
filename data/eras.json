@@ -1,0 +1,86 @@
+{
+  "about": "Eras da partida livre e do multijogador (rodada 35; Parte 4 de docs/MULTIJOGADOR.md). Cada jogador está numa era, de 1 a 6, e avança pesquisando a próxima no centro da cidade. items: de que era a que era cada coisa existe, [primeira, última]; antes da primeira, a coisa aparece travada só na era anterior a ela, e depois da última some (a unidade velha não se treina mais, mas a que já existe continua). Fora das listas, a coisa não existe nas partidas com eras. overlay: o que muda numa coisa nas partidas com eras (nome, descrição, ficha, custo, requisitos), porque o texto e o custo de origem são de uma região (o ouro do Mali, a prata do Japão). start: o que cada cidade tem ao começar numa era depois da 1: trabalhadores, recursos, obras e soldados, além de todas as técnicas das eras anteriores, menos as dos ramos que se excluem, que ficam para escolher. A região de todas as eras é a Mesopotâmia, a das cidades do jogo, e as unidades vêm dos capítulos que já existem: a era 2 do capítulo 2, a 3 do 3, a 4 do Índico, a 5 do Japão e a 6, a do vapor (rodada 38), da Inglaterra do capítulo 5, com o fuzileiro e o canhão raiado novos (fichas h.era1 a h.era6). Nas partidas que chegam à era 6, o mapa ganha veios de carvão em volta de cada cidade (core/eras.js, coalSeams) e a grade dos trilhos.",
+  "historyRef": "h.eras",
+  "max": 6,
+  "coal": { "node": "coalSeam", "count": 5, "from": 9, "to": 13, "spread": 2.2, "about": "Veios de carvão da era 6 (core/eras.js, coalSeams): count veios por cidade, o primeiro a from até to tiles do início e os outros a até spread tiles dele; 400 de carvão em cada (data/nodes.json). Números de jogo." },
+  "eras": [
+    { "n": 1, "id": "bronze", "nameKey": "era.1", "periodKey": "era.1.period", "descKey": "era.1.desc", "historyRef": "h.era1" },
+    { "n": 2, "id": "iron", "nameKey": "era.2", "periodKey": "era.2.period", "descKey": "era.2.desc", "historyRef": "h.era2", "advance": "era2",
+      "start": { "workers": 8, "resources": { "food": 600, "wood": 500, "clay": 400, "copper": 40 }, "buildings": ["house", "house", "granary", "storehouse", "tablethouse", "barracks"], "units": { "spearman": 3 } } },
+    { "n": 3, "id": "medieval", "nameKey": "era.3", "periodKey": "era.3.period", "descKey": "era.3.desc", "historyRef": "h.era3", "advance": "era3",
+      "start": { "workers": 10, "resources": { "food": 800, "wood": 600, "clay": 500, "copper": 80 }, "buildings": ["house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market"], "units": { "spearman": 3, "archer": 2 } } },
+    { "n": 4, "id": "navigation", "nameKey": "era.4", "periodKey": "era.4.period", "descKey": "era.4.desc", "historyRef": "h.era4", "advance": "era4",
+      "start": { "workers": 12, "resources": { "food": 1000, "wood": 800, "clay": 600, "copper": 120 }, "buildings": ["house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay"], "units": { "spearman": 3, "archer": 2, "horseman": 1 } } },
+    { "n": 5, "id": "gunpowder", "nameKey": "era.5", "periodKey": "era.5.period", "descKey": "era.5.desc", "historyRef": "h.era5", "advance": "era5",
+      "start": { "workers": 14, "resources": { "food": 1200, "wood": 900, "clay": 700, "copper": 160 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "spearman": 3, "archer": 2, "horseman": 2 } } },
+    { "n": 6, "id": "steam", "nameKey": "era.6", "periodKey": "era.6.period", "descKey": "era.6.desc", "historyRef": "h.era6", "advance": "era6",
+      "start": { "workers": 16, "resources": { "food": 1400, "wood": 1000, "clay": 800, "copper": 200, "coal": 100 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "rifleman": 4, "horseman": 2 } } }
+  ],
+  "items": {
+    "units": {
+      "worker": [1, 6], "spearman": [1, 5], "slinger": [1, 2], "wagon": [1, 2], "ladder": [1, 6], "siegeTower": [1, 3],
+      "archer": [2, 5], "horseman": [3, 6], "prau": [4, 6], "dhow": [4, 6], "nau": [4, 6], "arquebusier": [5, 5],
+      "rifleman": [6, 6], "cannon": [6, 6], "locomotive": [6, 6],
+      "boat": [1, 6], "caravan": [1, 6]
+    },
+    "buildings": {
+      "center": [1, 6], "house": [1, 6], "farm": [1, 6], "granary": [1, 6], "storehouse": [1, 6], "barracks": [1, 6], "quay": [1, 6],
+      "workshop": [1, 6], "market": [1, 6], "tablethouse": [1, 6], "shrine": [1, 6], "wall": [1, 6], "gate": [1, 6], "fishery": [1, 6],
+      "pasture": [1, 6], "brewery": [1, 6], "orchard": [1, 6], "canal": [1, 6], "monument": [1, 6],
+      "mosque": [3, 6], "saltpeterHouse": [5, 5], "embassy": [1, 6],
+      "station": [6, 6], "rail": [6, 6], "unrail": [6, 6]
+    },
+    "techs": {
+      "writing": [1, 6], "irrigation": [1, 6], "pottery": [1, 6], "nets": [1, 6], "weaving": [1, 6], "accounting": [1, 6], "law": [1, 6],
+      "seals": [1, 6], "measures": [1, 6], "citystate": [1, 6], "hegemony": [1, 6], "shields": [1, 6], "helmets": [1, 6], "sapping": [1, 6],
+      "bronze": [1, 6], "tools": [1, 6], "bitumen": [1, 6], "canals": [1, 6], "dikes": [1, 6], "plow": [1, 6], "maltFestival": [1, 6],
+      "phalanx": [1, 6], "sling": [1, 2], "wagons": [1, 2], "towers": [1, 3],
+      "era2": [1, 1], "compositeBow": [2, 5], "camels": [2, 6],
+      "era3": [2, 2], "horses": [3, 6], "quranSchools": [3, 6],
+      "era4": [3, 3], "bombards": [4, 6], "teak": [4, 6],
+      "era5": [4, 4], "gunCopy": [5, 5], "hayago": [5, 5], "breechScrew": [5, 5],
+      "era6": [5, 5], "minie": [6, 6], "rifledGuns": [6, 6], "locomotion": [6, 6], "wroughtRails": [6, 6], "telegraph": [6, 6]
+    },
+    "routes": {
+      "mountains": [1, 6], "highlands": [1, 6], "dilmun": [1, 6], "elam": [1, 6], "elamLand": [1, 6], "magan": [2, 6], "meluhha": [2, 6], "embassy": [1, 6],
+      "coalExport": [6, 6], "timberRail": [6, 6]
+    }
+  },
+  "overlay": {
+    "units": {
+      "worker": { "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "farm": 0.6 } },
+      "horseman": { "descKey": "unit.horseman.era.desc", "cost": { "food": 70, "copper": 12 }, "requires": ["horses"] },
+      "prau": { "nameKey": "unit.prau.era", "descKey": "unit.prau.era.desc", "historyRef": "h.era4" },
+      "dhow": { "descKey": "unit.dhow.era.desc", "cost": { "wood": 80, "copper": 8 }, "historyRef": "h.era4" },
+      "nau": { "descKey": "unit.nau.era.desc", "cost": { "wood": 180, "copper": 30 }, "requires": ["bombards"] },
+      "arquebusier": { "descKey": "unit.arquebusier.era.desc", "cost": { "food": 40, "wood": 20, "copper": 10 }, "requires": ["gunCopy"], "historyRef": "h.era5" },
+      "archer": { "descKey": "unit.archer.era.desc" }
+    },
+    "buildings": {
+      "quay": { "descKey": "bld.quay.era.desc", "trains": ["prau", "dhow", "nau"], "researches": ["bombards", "teak"] },
+      "mosque": { "descKey": "bld.mosque.era.desc", "cost": { "clay": 260, "wood": 120, "copper": 40 }, "requires": [], "historyRef": "h.era3" },
+      "saltpeterHouse": { "descKey": "bld.saltpeterHouse.era.desc", "requires": ["gunCopy"], "historyRef": "h.era5" },
+      "barracks": { "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie"] },
+      "workshop": { "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "rifledGuns"] },
+      "market": { "researches": ["camels"] },
+      "storehouse": { "dropoff": ["wood", "clay", "coal"] },
+      "station": { "descKey": "bld.station.era.desc", "factions": null, "cost": { "wood": 120, "clay": 120, "copper": 30 }, "dropoff": ["coal"], "trade": { "carrier": "train", "routes": ["coalExport", "timberRail"] }, "researches": ["locomotion", "wroughtRails", "telegraph"], "historyRef": "h.era6" },
+      "rail": { "descKey": "bld.rail.era.desc", "factions": null, "cost": { "wood": 2, "copper": 1 } },
+      "unrail": { "descKey": "bld.unrail.era.desc", "factions": null, "refund": { "wood": 1 } }
+    },
+    "techs": {
+      "compositeBow": { "descKey": "tech.compositeBow.era.desc", "requires": { "techs": [] }, "historyRef": "h.era2" },
+      "camels": { "descKey": "tech.camels.era.desc", "cost": { "food": 80, "copper": 10 }, "historyRef": "h.era2" },
+      "horses": { "nameKey": "tech.horses.era", "descKey": "tech.horses.era.desc", "cost": { "food": 120, "copper": 20 }, "historyRef": "h.era3" },
+      "quranSchools": { "nameKey": "tech.quranSchools.era", "descKey": "tech.quranSchools.era.desc", "cost": { "clay": 60, "food": 80, "copper": 20 }, "historyRef": "h.era3" },
+      "bombards": { "descKey": "tech.bombards.era.desc" },
+      "teak": { "nameKey": "tech.teak.era", "descKey": "tech.teak.era.desc", "cost": { "wood": 150, "copper": 15 }, "historyRef": "h.era4" },
+      "gunCopy": { "nameKey": "tech.gunCopy.era", "descKey": "tech.gunCopy.era.desc", "cost": { "food": 100, "wood": 80, "copper": 20 }, "requires": { "techs": [] }, "historyRef": "h.era5" },
+      "breechScrew": { "descKey": "tech.breechScrew.era.desc", "cost": { "wood": 40, "copper": 20 }, "requires": { "techs": ["gunCopy"] }, "historyRef": "h.era5" },
+      "hayago": { "nameKey": "tech.hayago.era", "descKey": "tech.hayago.era.desc", "historyRef": "h.era5" },
+      "locomotion": { "factions": null, "cost": { "wood": 60, "copper": 30, "coal": 30 }, "requires": { "techs": [] } },
+      "wroughtRails": { "factions": null, "cost": { "wood": 40, "copper": 20 } },
+      "telegraph": { "factions": null, "cost": { "copper": 40, "coal": 20 } }
+    }
+  }
+}

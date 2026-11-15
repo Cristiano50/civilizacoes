@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Arqueiro — conferência visual</title>
+<style>body{background:#25231d;color:#eee0bd;font:16px system-ui;margin:20px}canvas{display:block;max-width:100%;height:auto;background:#929777}select,button{font:inherit;padding:8px;margin:8px}</style>
+<h1>Arqueiro — oito direções</h1><p>Marcha, disparo e queda. Cada coluna conserva sua direção; o controle pausa a animação.</p>
+<label>Equipe <select id="team"><option value="#19b5a5">Akkad</option><option value="#c8432b">Uruk</option><option value="#d9a21b">Kish</option><option value="#8a4fc7">Gutium</option><option value="#9a8f7a">Cidades independentes</option></select></label><button id="pause">Pausar</button>
+<canvas width="1280" height="660"></canvas>
+<script type="module">
+import {loadUnitArt} from '../src/render/villager.js';import {paintPerson} from '../src/render/figures.js';
+await loadUnitArt();const c=document.querySelector('canvas'),x=c.getContext('2d'),team=document.querySelector('select'),button=document.querySelector('button');let paused=false,clock=0,last=performance.now();
+const dyes={'#19b5a5':{h:172,s:.62,v:.5},'#c8432b':{h:5,s:.7,v:.45},'#d9a21b':{h:43,s:.7,v:.62},'#8a4fc7':{h:283,s:.5,v:.42},'#9a8f7a':{h:38,s:.1,v:.55}};
+button.onclick=()=>{paused=!paused;button.textContent=paused?'Continuar':'Pausar';};
+function draw(now){if(!paused)clock+=Math.min(100,now-last);last=now;x.clearRect(0,0,c.width,c.height);
+for(let dir=0;dir<8;dir++){x.fillStyle='#20251c';x.font='bold 16px system-ui';x.textAlign='center';x.fillText(['L','SE','S','SO','O','NO','N','NE'][dir],80+dir*160,24);
+for(let row=0;row<3;row++){const anim=['walk','attack','die'][row],frame=anim==='walk'?Math.floor(clock/100)%12:Math.min(5,Math.floor(clock%1600/160));x.save();x.translate(80+dir*160,170+row*200);x.scale(2.5,2.5);paintPerson(x,'archer',{faction:'lagash',dir,anim,frame,color:team.value,shape:'diamond',dye:dyes[team.value]});x.restore();}}
+requestAnimationFrame(draw);}requestAnimationFrame(draw);
+</script></html>

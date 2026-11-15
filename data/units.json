@@ -1,0 +1,223 @@
+{
+  "worker": {
+    "ch5": { "nameKey": "unit.worker.en", "descKey": "unit.worker.en.desc", "historyRef": "h.collieries", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "iron": 0.4, "farm": 0.6 } },
+    "jp": { "nameKey": "unit.worker.jp", "descKey": "unit.worker.jp.desc", "historyRef": "h.ashigaru" },
+    "ch4": { "historyRef": "h.calicutPort" },
+    "ch3": { "historyRef": "h.maliEmpire" },
+    "nameKey": "unit.worker",
+    "descKey": "unit.worker.desc",
+    "class": "civilian",
+    "hp": 40, "armor": 0, "attack": 3, "range": 0.9, "cooldown": 1.5,
+    "speed": 2.2, "sight": 5, "pop": 1, "upkeep": 1,
+    "cost": { "food": 50 }, "trainTime": 12,
+    "carry": 10,
+    "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "farm": 0.6 },
+    "bonus": { "wall": 3, "gate": 3 },
+    "buildRate": 1,
+    "historyRef": "h.rations"
+  },
+  "spearman": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "unit.spearman.jp", "descKey": "unit.spearman.jp.desc", "historyRef": "h.ashigaru" },
+    "ch4": { "nameKey": "unit.spearman.in", "descKey": "unit.spearman.in.desc", "historyRef": "h.nairs" },
+    "ch3": { "nameKey": "unit.spearman.ml", "descKey": "unit.spearman.ml.desc", "historyRef": "h.maliArmy" },
+    "nameKey": "unit.spearman",
+    "descKey": "unit.spearman.desc",
+    "class": "infantry",
+    "hp": 70, "armor": 1, "attack": 6, "range": 1.0, "cooldown": 1.5,
+    "speed": 2.0, "sight": 6, "pop": 1, "upkeep": 2,
+    "cost": { "food": 50, "wood": 25 }, "trainTime": 16,
+    "bonus": { "wagon": 1.75, "horseman": 1.75 },
+    "historyRef": "h.vultures"
+  },
+  "wagon": {
+    "nameKey": "unit.wagon",
+    "descKey": "unit.wagon.desc",
+    "class": "vehicle",
+    "chapter": 1,
+    "hp": 140, "armor": 2, "attack": 10, "range": 1.1, "cooldown": 1.8,
+    "speed": 3.2, "sight": 7, "pop": 2, "upkeep": 3,
+    "cost": { "food": 70, "wood": 60, "clay": 30 }, "trainTime": 22,
+    "requires": ["wagons"],
+    "bonus": { "slinger": 1.5, "archer": 1.5 },
+    "historyRef": "h.standardUr"
+  },
+  "ladder": {
+    "ch5": { "off": true },
+    "nameKey": "unit.ladder",
+    "descKey": "unit.ladder.desc",
+    "class": "siege",
+    "hp": 45, "armor": 0, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 1.7, "sight": 4, "pop": 1, "upkeep": 1,
+    "cost": { "wood": 50 }, "trainTime": 12,
+    "requires": ["citystate"],
+    "scale": { "setup": 3, "climb": 40 },
+    "historyRef": "h.ladders"
+  },
+  "siegeTower": {
+    "chapter": [1, 2],
+    "nameKey": "unit.siegeTower",
+    "descKey": "unit.siegeTower.desc",
+    "class": "siege",
+    "hp": 350, "armor": 3, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 0.9, "sight": 9, "pop": 3, "upkeep": 2,
+    "cost": { "wood": 110, "clay": 80 }, "trainTime": 40,
+    "requires": ["towers"],
+    "scale": { "setup": 6, "climb": 90 },
+    "historyRef": "h.towers"
+  },
+  "boat": {
+    "ch5": { "nameKey": "unit.boat.en", "descKey": "unit.boat.en.desc", "art": "barge", "carrierSpeedMult": 0.45, "historyRef": "h.bridgewater" },
+    "jp": { "nameKey": "unit.boat.jp", "descKey": "unit.boat.jp.desc", "art": "prau", "historyRef": "h.nanbanTrade" },
+    "ch4": { "nameKey": "unit.boat.in", "descKey": "unit.boat.in.desc", "art": "dhow", "historyRef": "h.dhow" },
+    "ch3": { "nameKey": "unit.boat.ml", "descKey": "unit.boat.ml.desc", "art": "pirogue", "historyRef": "h.niger" },
+    "nameKey": "unit.boat",
+    "descKey": "unit.boat.desc",
+    "class": "boat",
+    "hp": 60, "armor": 0, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 3.0, "sight": 4, "pop": 0, "upkeep": 0,
+    "cost": {}, "trainTime": 0,
+    "historyRef": "h.trade"
+  },
+  "caravan": {
+    "ch5": { "nameKey": "unit.caravan.en", "descKey": "unit.caravan.en.desc", "art": "cart", "carrierSpeedMult": 0.8, "historyRef": "h.coalPrices" },
+    "ch3": { "nameKey": "unit.caravan.ml", "descKey": "unit.caravan.ml.desc", "art": "camel", "historyRef": "h.sahara" },
+    "nameKey": "unit.caravan",
+    "descKey": "unit.caravan.desc",
+    "class": "caravan",
+    "hp": 50, "armor": 0, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 1.5, "sight": 4, "pop": 0, "upkeep": 0,
+    "cost": {}, "trainTime": 0,
+    "historyRef": "h.caravans"
+  },
+  "archer": {
+    "jp": { "nameKey": "unit.archer.jp", "descKey": "unit.archer.jp.desc", "historyRef": "h.ashigaru", "trainTime": 24 },
+    "ch4": { "descKey": "unit.archer.in.desc", "historyRef": "h.nairs" },
+    "ch3": { "nameKey": "unit.archer.ml", "descKey": "unit.archer.ml.desc", "historyRef": "h.maliArmy" },
+    "nameKey": "unit.archer",
+    "descKey": "unit.archer.desc",
+    "class": "infantry",
+    "chapter": [2, 3, 4],
+    "hp": 45, "armor": 0, "attack": 5, "range": 5, "cooldown": 1.8,
+    "speed": 2.1, "sight": 7, "pop": 1, "upkeep": 2,
+    "cost": { "food": 50, "wood": 40 }, "trainTime": 18,
+    "requires": ["compositeBow"],
+    "shot": { "release": 3, "impact": 6, "effect": "arrow" },
+    "bonusLoose": { "spearman": 2.5 },
+    "historyRef": "h.akkadBow"
+  },
+  "slinger": {
+    "nameKey": "unit.slinger",
+    "descKey": "unit.slinger.desc",
+    "class": "infantry",
+    "chapter": 1,
+    "hp": 40, "armor": 0, "attack": 5, "range": 4, "cooldown": 1.8,
+    "speed": 2.0, "sight": 7, "pop": 1, "upkeep": 1,
+    "cost": { "food": 40, "clay": 20 }, "trainTime": 13,
+    "requires": ["sling"],
+    "shot": { "release": 3, "impact": 6, "effect": "stone" },
+    "bonusLoose": { "spearman": 2.5 },
+    "historyRef": "h.slingers"
+  },
+  "horseman": {
+    "nameKey": "unit.horseman", "descKey": "unit.horseman.desc", "class": "vehicle", "chapter": [3, 4],
+    "ch4": { "off": true },
+    "jp": { "nameKey": "unit.horseman.jp", "descKey": "unit.horseman.jp.desc", "cost": { "food": 70, "silver": 14 }, "historyRef": "h.takedaArmy" },
+    "hp": 95, "armor": 1, "attack": 8, "range": 1.0, "cooldown": 1.5, "speed": 3.3, "sight": 8,
+    "pop": 2, "upkeep": 2, "cost": { "food": 70, "gold": 14 }, "trainTime": 22, "requires": ["horses"],
+    "bonus": { "archer": 1.5, "slinger": 1.5, "arquebusier": 1.5, "cannon": 2.0 }, "historyRef": "h.maliCavalry"
+  },
+  "merchant": {
+    "nameKey": "unit.merchant", "descKey": "unit.merchant.desc", "class": "caravan", "chapter": 3, "art": "camel",
+    "hp": 50, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 1.8, "sight": 4,
+    "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.wangara"
+  },
+  "pirogue": {
+    "nameKey": "unit.pirogue", "descKey": "unit.pirogue.desc", "class": "boat", "chapter": 3, "art": "pirogue",
+    "hp": 50, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 2.6, "sight": 4,
+    "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.niger"
+  }
+,
+  "prau": {
+    "jp": { "nameKey": "unit.prau.jp", "descKey": "unit.prau.jp.desc", "historyRef": "h.atakebune" },
+    "nameKey": "unit.prau", "descKey": "unit.prau.desc", "class": "ship", "chapter": 4, "art": "prau", "seats": 2,
+    "hp": 70, "armor": 0, "attack": 4, "range": 3, "cooldown": 1.6, "speed": 4.0, "sight": 7,
+    "pop": 1, "upkeep": 1, "cost": { "wood": 40, "food": 20 }, "trainTime": 14,
+    "shot": { "release": 2, "impact": 5, "effect": "arrow" }, "historyRef": "h.kunjali"
+  },
+  "dhow": {
+    "jp": { "nameKey": "unit.dhow.jp", "descKey": "unit.dhow.jp.desc", "cost": { "wood": 90, "food": 20 }, "historyRef": "h.atakebune" },
+    "nameKey": "unit.dhow", "descKey": "unit.dhow.desc", "class": "ship", "chapter": 4, "art": "dhow", "seats": 4,
+    "hp": 140, "armor": 1, "attack": 7, "range": 4.5, "cooldown": 2.0, "speed": 3.2, "sight": 8,
+    "pop": 2, "upkeep": 2, "cost": { "wood": 80, "gold": 8 }, "trainTime": 20,
+    "shot": { "release": 3, "impact": 6, "effect": "arrow" }, "historyRef": "h.dhow"
+  },
+  "nau": {
+    "jp": { "nameKey": "unit.nau.jp", "descKey": "unit.nau.jp.desc", "cost": { "wood": 180, "silver": 30 }, "requires": ["atakebune"], "historyRef": "h.atakebune" },
+    "nameKey": "unit.nau", "descKey": "unit.nau.desc", "class": "ship", "chapter": 4, "art": "nau", "seats": 8,
+    "hp": 320, "armor": 3, "attack": 18, "range": 6, "cooldown": 3.6, "speed": 2.3, "sight": 9,
+    "pop": 4, "upkeep": 3, "cost": { "wood": 180, "gold": 30 }, "trainTime": 34, "requires": ["bombards"],
+    "shot": { "release": 3, "impact": 8, "effect": "cannon" }, "historyRef": "h.carrack"
+  },
+  "junk": {
+    "jp": { "off": true },
+    "nameKey": "unit.junk", "descKey": "unit.junk.desc", "class": "ship", "chapter": 4, "art": "junk",
+    "hp": 500, "armor": 3, "attack": 14, "range": 5, "cooldown": 3.0, "speed": 2.4, "sight": 10,
+    "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0,
+    "shot": { "release": 3, "impact": 7, "effect": "stone" }, "historyRef": "h.zhengHe"
+  },
+  "seaMerchant": {
+    "jp": { "off": true },
+    "nameKey": "unit.seaMerchant", "descKey": "unit.seaMerchant.desc", "class": "boat", "chapter": 4, "art": "dhow",
+    "hp": 60, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 3.2, "sight": 4,
+    "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.calicutPort"
+  },
+  "arquebusier": {
+    "nameKey": "unit.arquebusier", "descKey": "unit.arquebusier.desc", "class": "infantry", "chapter": 4, "off": true,
+    "jp": { "off": false },
+    "hp": 50, "armor": 0, "attack": 16, "range": 6, "cooldown": 6.0,
+    "speed": 2.0, "sight": 7, "pop": 1, "upkeep": 2,
+    "cost": { "food": 40, "wood": 20, "silver": 16 }, "trainTime": 16,
+    "requires": ["gunCopy"],
+    "matchlock": true, "powder": 0.5,
+    "melee": { "attack": 3, "range": 1.0, "cooldown": 1.6 },
+    "bonus": { "horseman": 1.5 },
+    "shot": { "release": 2, "impact": 3, "effect": "gunshot" },
+    "historyRef": "h.matchlock"
+  },
+  "tradeJunk": {
+    "nameKey": "unit.tradeJunk", "descKey": "unit.tradeJunk.desc", "class": "ship", "chapter": 4, "off": true, "art": "junk",
+    "jp": { "off": false },
+    "hp": 400, "armor": 2, "attack": 0, "range": 0, "cooldown": 1, "speed": 2.2, "sight": 6,
+    "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.tanegashima1543"
+  },
+  "locomotive": {
+    "chapter": 5,
+    "nameKey": "unit.locomotive", "descKey": "unit.locomotive.desc",
+    "class": "train", "art": "locomotive",
+    "hp": 200, "armor": 2, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 2.0, "sight": 4, "pop": 0, "upkeep": 0,
+    "cost": {}, "trainTime": 0,
+    "historyRef": "h.locomotion"
+  },
+  "rifleman": {
+    "nameKey": "unit.rifleman", "descKey": "unit.rifleman.desc", "class": "infantry", "off": true,
+    "hp": 60, "armor": 0, "attack": 15, "range": 7, "cooldown": 3.0,
+    "speed": 2.0, "sight": 8, "pop": 1, "upkeep": 2,
+    "cost": { "food": 50, "wood": 20, "copper": 10 }, "trainTime": 18,
+    "requires": ["minie"],
+    "bonus": { "horseman": 1.6 },
+    "shot": { "release": 2, "impact": 3, "effect": "gunshot" },
+    "historyRef": "h.minie"
+  },
+  "cannon": {
+    "nameKey": "unit.cannon", "descKey": "unit.cannon.desc", "class": "vehicle", "off": true, "art": "cannon",
+    "hp": 110, "armor": 1, "attack": 24, "range": 9, "cooldown": 6.0,
+    "speed": 1.3, "sight": 9, "pop": 2, "upkeep": 3,
+    "cost": { "wood": 80, "copper": 30, "coal": 40 }, "trainTime": 30,
+    "requires": ["rifledGuns"],
+    "vsBuildings": 2.5, "bonus": { "rifleman": 1.3, "spearman": 1.3 },
+    "shot": { "release": 3, "impact": 8, "effect": "cannon" },
+    "historyRef": "h.armstrong"
+  }
+}

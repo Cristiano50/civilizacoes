@@ -1,0 +1,525 @@
+{
+  "writing": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.writing.jp", "descKey": "tech.writing.jp.desc", "historyRef": "h.sakai" },
+    "ch4": { "nameKey": "tech.writing.in", "descKey": "tech.writing.in.desc", "historyRef": "h.calicutPort" },
+    "ch3": { "nameKey": "tech.writing.ml", "descKey": "tech.writing.ml.desc", "historyRef": "h.courtFaith" },
+    "nameKey": "tech.writing", "descKey": "tech.writing.desc",
+    "cost": { "food": 100, "clay": 50 }, "time": 35,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "gatherMult", "resource": "all", "add": 0.15 } ],
+    "historyRef": "h.cuneiform"
+  },
+  "irrigation": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.irrigation.jp", "descKey": "tech.irrigation.jp.desc", "historyRef": "h.tsuyu" },
+    "ch4": { "nameKey": "tech.irrigation.in", "descKey": "tech.irrigation.in.desc", "historyRef": "h.pepper" },
+    "ch3": { "nameKey": "tech.irrigation.ml", "descKey": "tech.irrigation.ml.desc", "historyRef": "h.sahelFood" },
+    "nameKey": "tech.irrigation", "descKey": "tech.irrigation.desc",
+    "cost": { "food": 100, "wood": 80 }, "time": 40,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "irrigation" } ],
+    "historyRef": "h.irrigation"
+  },
+  "citystate": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.citystate.jp", "descKey": "tech.citystate.jp.desc", "historyRef": "h.nagashinoSiege" },
+    "ch4": { "nameKey": "tech.citystate.in", "descKey": "tech.citystate.in.desc", "historyRef": "h.calicutPort" },
+    "ch3": { "nameKey": "tech.citystate.ml", "descKey": "tech.citystate.ml.desc", "historyRef": "h.gbara" },
+    "nameKey": "tech.citystate", "descKey": "tech.citystate.desc",
+    "advancement": true,
+    "cost": { "food": 300, "wood": 200, "clay": 200 }, "time": 60,
+    "requires": {
+      "techs": ["writing", "irrigation"],
+      "population": 14,
+      "buildings": ["granary", "storehouse", "tablethouse"]
+    },
+    "effects": [ { "type": "stage", "value": 2 }, { "type": "gatherMult", "resource": "farm", "add": 0.1 } ],
+    "historyRef": "h.cityState"
+  },
+  "bronze": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.bronze.jp", "descKey": "tech.bronze.jp.desc", "historyRef": "h.ashigaru", "cost": { "food": 120, "wood": 100, "clay": 60 } },
+    "ch4": { "nameKey": "tech.bronze.in", "descKey": "tech.bronze.in.desc", "historyRef": "h.nairs", "cost": { "food": 120, "wood": 100, "clay": 60 } },
+    "ch3": { "nameKey": "tech.bronze.ml", "descKey": "tech.bronze.ml.desc", "historyRef": "h.numu", "cost": { "food": 120, "wood": 100, "clay": 60 } },
+    "nameKey": "tech.bronze", "descKey": "tech.bronze.desc",
+    "cost": { "food": 120, "wood": 100, "clay": 60, "copper": 60 }, "time": 45,
+    "requires": { "techs": ["writing"], "tradeContact": true },
+    "excludes": ["tools"],
+    "effects": [
+      { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 3 },
+      { "type": "unitStat", "unit": "spearman", "stat": "armor", "add": 1 }
+    ],
+    "historyRef": "h.bronze"
+  },
+  "tools": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.tools.jp", "descKey": "tech.tools.jp.desc", "historyRef": "h.kinbei", "cost": { "food": 100, "wood": 60, "clay": 60 } },
+    "ch4": { "nameKey": "tech.tools.in", "descKey": "tech.tools.in.desc", "historyRef": "h.beypore", "cost": { "food": 100, "wood": 60, "clay": 60 } },
+    "ch3": { "nameKey": "tech.tools.ml", "descKey": "tech.tools.ml.desc", "historyRef": "h.numu", "cost": { "food": 100, "wood": 60, "clay": 60 } },
+    "nameKey": "tech.tools", "descKey": "tech.tools.desc",
+    "cost": { "food": 100, "wood": 60, "clay": 60, "copper": 40 }, "time": 40,
+    "requires": { "techs": ["writing"], "tradeContact": true },
+    "excludes": ["bronze"],
+    "effects": [
+      { "type": "gatherMult", "resource": "wood", "add": 0.2 },
+      { "type": "gatherMult", "resource": "clay", "add": 0.2 },
+      { "type": "unitStat", "unit": "worker", "stat": "buildRate", "add": 0.2 }
+    ],
+    "historyRef": "h.bronze"
+  },
+  "accounting": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.accounting.jp", "descKey": "tech.accounting.jp.desc", "historyRef": "h.silver" },
+    "ch4": { "nameKey": "tech.accounting.in", "descKey": "tech.accounting.in.desc", "historyRef": "h.calicutPort" },
+    "ch3": { "nameKey": "tech.accounting.ml", "descKey": "tech.accounting.ml.desc", "historyRef": "h.saltGold" },
+    "nameKey": "tech.accounting", "descKey": "tech.accounting.desc",
+    "cost": { "food": 80, "clay": 60 }, "time": 30,
+    "requires": { "techs": ["writing"] },
+    "excludes": ["law"],
+    "effects": [
+      { "type": "gatherMult", "resource": "food", "add": 0.1 },
+      { "type": "gatherMult", "resource": "clay", "add": 0.1 },
+      { "type": "tradeMult", "add": 0.25 }
+    ],
+    "historyRef": "h.rations"
+  },
+  "law": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.law.jp", "descKey": "tech.law.jp.desc", "historyRef": "h.sakai" },
+    "ch4": { "nameKey": "tech.law.in", "descKey": "tech.law.in.desc", "historyRef": "h.malaccaPort" },
+    "ch3": { "nameKey": "tech.law.ml", "descKey": "tech.law.ml.desc", "historyRef": "h.gbara" },
+    "nameKey": "tech.law", "descKey": "tech.law.desc",
+    "cost": { "food": 80, "clay": 60 }, "time": 30,
+    "requires": { "techs": ["writing"] },
+    "excludes": ["accounting"],
+    "effects": [
+      { "type": "decreeGroup", "group": "rule" },
+      { "type": "decreeCooldownMult", "mult": 0.5 },
+      { "type": "decreeCostMult", "mult": 0.5 }
+    ],
+    "historyRef": "h.reforms"
+  },
+  "canals": {
+    "chapter": [1, 2],
+    "nameKey": "tech.canals", "descKey": "tech.canals.desc",
+    "cost": { "food": 90, "wood": 70 }, "time": 35,
+    "requires": { "techs": ["irrigation"] },
+    "excludes": ["dikes"],
+    "effects": [
+      { "type": "irrigationReach", "add": 2 },
+      { "type": "gatherMult", "resource": "farm", "add": 0.05 }
+    ],
+    "historyRef": "h.irrigation"
+  },
+  "dikes": {
+    "chapter": [1, 2],
+    "nameKey": "tech.dikes", "descKey": "tech.dikes.desc",
+    "cost": { "food": 90, "wood": 70 }, "time": 35,
+    "requires": { "techs": ["irrigation"] },
+    "excludes": ["canals"],
+    "effects": [
+      { "type": "costGrowthFree", "building": "farm", "add": 4 },
+      { "type": "gatherMult", "resource": "farm", "add": 0.1 },
+      { "type": "saltMult", "mult": 0.5 }
+    ],
+    "historyRef": "h.irrigation"
+  },
+  "wagons": {
+    "nameKey": "tech.wagons", "descKey": "tech.wagons.desc",
+    "chapter": 1,
+    "cost": { "food": 150, "wood": 150 }, "time": 50,
+    "requires": { "techs": ["citystate"] },
+    "effects": [ { "type": "unlockUnit", "unit": "wagon" } ],
+    "historyRef": "h.standardUr"
+  },
+  "nets": {
+    "ch5": { "off": true },
+    "jp": { "historyRef": "h.ashigaru" },
+    "ch4": { "historyRef": "h.calicutPort" },
+    "ch3": { "historyRef": "h.niger" },
+    "nameKey": "tech.nets", "descKey": "tech.nets.desc",
+    "cost": { "food": 60, "wood": 40 }, "time": 25,
+    "requires": { "techs": [], "buildings": ["fishery"] },
+    "effects": [ { "type": "workYieldMult", "work": "fishery", "add": 0.25 } ],
+    "historyRef": "h.fishermen"
+  },
+  "weaving": {
+    "chapter": [1, 2, 3],
+    "ch3": { "nameKey": "tech.weaving.ml", "descKey": "tech.weaving.ml.desc", "historyRef": "h.sahelFood" },
+    "nameKey": "tech.weaving", "descKey": "tech.weaving.desc",
+    "cost": { "food": 80, "clay": 40 }, "time": 30,
+    "requires": { "techs": [], "buildings": ["pasture"] },
+    "effects": [
+      { "type": "workYieldMult", "work": "pasture", "add": 0.1 },
+      { "type": "tradePerBuilding", "building": "pasture", "add": 0.08, "max": 3 }
+    ],
+    "historyRef": "h.sheep"
+  },
+  "pottery": {
+    "ch5": { "off": true },
+    "jp": { "historyRef": "h.sakai" },
+    "ch4": { "historyRef": "h.calicutPort" },
+    "ch3": { "historyRef": "h.banco" },
+    "nameKey": "tech.pottery", "descKey": "tech.pottery.desc",
+    "cost": { "food": 60, "clay": 50 }, "time": 30,
+    "requires": { "techs": [] },
+    "effects": [
+      { "type": "costResMult", "kind": "building", "resource": "clay", "mult": 0.9 },
+      { "type": "gatherMult", "resource": "clay", "add": 0.1 }
+    ],
+    "historyRef": "h.crafts"
+  },
+  "bitumen": {
+    "chapter": [1, 2],
+    "nameKey": "tech.bitumen", "descKey": "tech.bitumen.desc",
+    "cost": { "food": 70, "wood": 50 }, "time": 30,
+    "requires": { "techs": [], "tradeContact": true },
+    "effects": [
+      { "type": "boatSpeedMult", "mult": 1.25 },
+      { "type": "buildTimeMult", "building": "canal", "mult": 0.7 },
+      { "type": "buildingCostMult", "building": "quay", "mult": 0.8 }
+    ],
+    "historyRef": "h.crafts"
+  },
+  "helmets": {
+    "chapter": [1, 2],
+    "nameKey": "tech.helmets", "descKey": "tech.helmets.desc",
+    "cost": { "food": 80, "wood": 40, "copper": 30 }, "time": 35,
+    "requires": { "techs": [], "tradeContact": true },
+    "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "armor", "add": 1 } ],
+    "historyRef": "h.vultures"
+  },
+  "maltFestival": {
+    "chapter": [1, 2],
+    "nameKey": "tech.maltFestival", "descKey": "tech.maltFestival.desc",
+    "cost": { "food": 100, "clay": 40 }, "time": 30,
+    "requires": { "techs": [], "buildings": ["shrine"] },
+    "effects": [ { "type": "seasonGather", "phase": "sowing", "add": 0.1 } ],
+    "historyRef": "h.maltFestival"
+  },
+  "plow": {
+    "chapter": [1, 2],
+    "nameKey": "tech.plow", "descKey": "tech.plow.desc",
+    "cost": { "food": 120, "wood": 80 }, "time": 40,
+    "requires": { "techs": ["irrigation"] },
+    "effects": [ { "type": "gatherMult", "resource": "farm", "add": 0.15 } ],
+    "historyRef": "h.plow"
+  },
+  "seals": {
+    "chapter": [1, 2],
+    "nameKey": "tech.seals", "descKey": "tech.seals.desc",
+    "cost": { "food": 80, "clay": 60 }, "time": 30,
+    "requires": { "techs": ["writing"] },
+    "effects": [ { "type": "tradeMult", "add": 0.2 }, { "type": "decreeCostMult", "mult": 0.9 } ],
+    "historyRef": "h.seals"
+  },
+  "measures": {
+    "chapter": [1, 2],
+    "nameKey": "tech.measures", "descKey": "tech.measures.desc",
+    "cost": { "food": 100, "clay": 80 }, "time": 35,
+    "requires": { "techs": ["citystate"] },
+    "effects": [ { "type": "upkeepMult", "mult": 0.9 }, { "type": "gatherMult", "resource": "food", "add": 0.05 } ],
+    "historyRef": "h.measures"
+  },
+  "sling": {
+    "nameKey": "tech.sling", "descKey": "tech.sling.desc",
+    "chapter": 1,
+    "cost": { "food": 60, "clay": 50 }, "time": 20,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "slinger" } ],
+    "historyRef": "h.slingers"
+  },
+  "shields": {
+    "ch5": { "off": true },
+    "jp": { "nameKey": "tech.shields.jp", "descKey": "tech.shields.jp.desc", "historyRef": "h.nagashino" },
+    "ch4": { "historyRef": "h.nairs" },
+    "ch3": { "historyRef": "h.maliArmy" },
+    "nameKey": "tech.shields", "descKey": "tech.shields.desc",
+    "cost": { "food": 100, "wood": 120 }, "time": 40,
+    "requires": { "techs": ["citystate"] },
+    "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "armor", "add": 1 } ],
+    "historyRef": "h.vultures"
+  },
+  "hegemony": {
+    "chapter": [1, 2, 3],
+    "ch3": { "nameKey": "tech.hegemony.ml", "descKey": "tech.hegemony.ml.desc", "historyRef": "h.maliProvinces", "cost": { "food": 400, "wood": 250, "clay": 250, "gold": 60 } },
+    "nameKey": "tech.hegemony", "descKey": "tech.hegemony.desc",
+    "advancement": true,
+    "cost": { "food": 400, "wood": 250, "clay": 250, "copper": 30 }, "time": 75,
+    "requires": { "techs": ["citystate"], "population": 24, "buildings": ["shrine", "workshop", "barracks"], "tradeContact": true },
+    "effects": [ { "type": "stage", "value": 3 }, { "type": "popCapAdd", "add": 10 }, { "type": "gatherMult", "resource": "all", "add": 0.05 } ],
+    "historyRef": "h.hegemony"
+  },
+  "phalanx": {
+    "chapter": [1, 2],
+    "nameKey": "tech.phalanx", "descKey": "tech.phalanx.desc",
+    "cost": { "food": 150, "wood": 100 }, "time": 45,
+    "requires": { "techs": ["hegemony", "shields"] },
+    "effects": [ { "type": "formationBonus", "unit": "spearman", "allies": 2, "radius": 1.5, "attack": 2 } ],
+    "historyRef": "h.vultures"
+  },
+  "sapping": {
+    "ch5": { "off": true },
+    "jp": { "historyRef": "h.takedaArmy" },
+    "ch4": { "historyRef": "h.albuquerque" },
+    "ch3": { "historyRef": "h.banco" },
+    "nameKey": "tech.sapping", "descKey": "tech.sapping.desc",
+    "cost": { "food": 80, "wood": 60 }, "time": 30,
+    "requires": { "techs": ["citystate"] },
+    "effects": [
+      { "type": "unitBonus", "unit": "spearman", "target": "wall", "mult": 2 },
+      { "type": "unitBonus", "unit": "spearman", "target": "gate", "mult": 2 }
+    ],
+    "historyRef": "h.siege"
+  },
+  "towers": {
+    "chapter": [1, 2],
+    "nameKey": "tech.towers", "descKey": "tech.towers.desc",
+    "cost": { "food": 120, "wood": 60, "clay": 120 }, "time": 40,
+    "requires": { "techs": ["citystate"] },
+    "effects": [ { "type": "unlockUnit", "unit": "siegeTower" } ],
+    "historyRef": "h.towers"
+  },
+  "compositeBow": {
+    "jp": { "nameKey": "tech.compositeBow.jp", "descKey": "tech.compositeBow.jp.desc", "historyRef": "h.ashigaru", "cost": { "food": 100, "wood": 90 } },
+    "ch4": { "nameKey": "tech.compositeBow.in", "descKey": "tech.compositeBow.in.desc", "historyRef": "h.nairs", "cost": { "food": 100, "wood": 90 } },
+    "ch3": { "nameKey": "tech.compositeBow.ml", "descKey": "tech.compositeBow.ml.desc", "historyRef": "h.maliArmy", "cost": { "food": 100, "wood": 90 } },
+    "nameKey": "tech.compositeBow", "descKey": "tech.compositeBow.desc",
+    "chapter": [2, 3, 4],
+    "cost": { "food": 120, "wood": 100, "copper": 20 }, "time": 40,
+    "requires": { "techs": ["citystate"] },
+    "effects": [],
+    "historyRef": "h.akkadBow"
+  },
+  "gurAgade": {
+    "nameKey": "tech.gurAgade", "descKey": "tech.gurAgade.desc",
+    "chapter": 2,
+    "cost": { "food": 100, "clay": 120 }, "time": 40,
+    "requires": { "techs": ["citystate"] },
+    "effects": [ { "type": "tributeMult", "mult": 1.15 } ],
+    "historyRef": "h.gurAgade"
+  },
+  "royalKin": {
+    "nameKey": "tech.royalKin", "descKey": "tech.royalKin.desc",
+    "chapter": 2,
+    "cost": { "food": 120, "clay": 80, "copper": 20 }, "time": 45,
+    "requires": { "techs": ["gurAgade"] },
+    "effects": [ { "type": "loyaltyDecayMult", "gov": "royal", "mult": 0.7 }, { "type": "tributeMult", "gov": "royal", "mult": 1.1 } ],
+    "historyRef": "h.royalKin"
+  },
+  "horses": {
+    "nameKey": "tech.horses", "descKey": "tech.horses.desc", "chapter": [3, 4],
+    "ch4": { "off": true },
+    "jp": { "nameKey": "tech.horses.jp", "descKey": "tech.horses.jp.desc", "cost": { "food": 120, "silver": 20 }, "historyRef": "h.takedaArmy" },
+    "cost": { "food": 120, "gold": 20 }, "time": 35, "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "horseman" } ], "historyRef": "h.maliCavalry"
+  },
+  "camels": {
+    "nameKey": "tech.camels", "descKey": "tech.camels.desc", "chapter": 3,
+    "cost": { "food": 80, "gold": 15 }, "time": 30, "requires": { "techs": [] },
+    "effects": [ { "type": "boatSpeedMult", "mult": 1.25 }, { "type": "tradeMult", "add": 0.1 } ], "historyRef": "h.sahara"
+  },
+  "tollPosts": {
+    "nameKey": "tech.tollPosts", "descKey": "tech.tollPosts.desc", "chapter": 3,
+    "cost": { "food": 80, "clay": 60, "gold": 10 }, "time": 30, "requires": { "techs": ["writing"] },
+    "effects": [ { "type": "tollMult", "add": 0.25 } ], "historyRef": "h.saltGold"
+  },
+  "quranSchools": {
+    "nameKey": "tech.quranSchools", "descKey": "tech.quranSchools.desc", "chapter": 3,
+    "cost": { "food": 80, "clay": 60, "gold": 25 }, "time": 40, "requires": { "techs": ["writing"], "buildings": ["mosque"] },
+    "effects": [ { "type": "researchTimeMult", "mult": 0.85 }, { "type": "loyaltyDecayMult", "mult": 0.9 } ], "historyRef": "h.courtFaith"
+  },
+  "hajj": {
+    "nameKey": "tech.hajj", "descKey": "tech.hajj.desc", "chapter": 3,
+    "cost": {}, "time": 1, "requires": { "techs": [] }, "effects": [], "historyRef": "h.musa"
+  }
+,
+  "bombards": {
+    "jp": { "off": true },
+    "nameKey": "tech.bombards", "descKey": "tech.bombards.desc", "chapter": 4,
+    "cost": { "food": 100, "wood": 120, "copper": 20 }, "time": 40, "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "nau" } ], "historyRef": "h.carrack"
+  },
+  "monsoonPilots": {
+    "jp": { "off": true },
+    "nameKey": "tech.monsoonPilots", "descKey": "tech.monsoonPilots.desc", "chapter": 4,
+    "cost": { "food": 80, "gold": 20 }, "time": 30, "requires": { "techs": [] },
+    "effects": [ { "type": "stormMult", "mult": 0.5 }, { "type": "boatSpeedMult", "mult": 1.15 } ], "historyRef": "h.monsoon"
+  },
+  "teak": {
+    "jp": { "off": true },
+    "nameKey": "tech.teak", "descKey": "tech.teak.desc", "chapter": 4,
+    "cost": { "wood": 150, "gold": 15 }, "time": 35, "requires": { "techs": [] },
+    "effects": [ { "type": "unitCostMult", "unit": "prau", "mult": 0.85 }, { "type": "unitCostMult", "unit": "dhow", "mult": 0.85 }, { "type": "unitCostMult", "unit": "nau", "mult": 0.85 } ], "historyRef": "h.beypore"
+  },
+  "shahbandar": {
+    "jp": { "off": true },
+    "nameKey": "tech.shahbandar", "descKey": "tech.shahbandar.desc", "chapter": 4,
+    "cost": { "food": 80, "clay": 60, "gold": 10 }, "time": 30, "requires": { "techs": ["writing"] },
+    "effects": [ { "type": "tollMult", "add": 0.25 } ], "historyRef": "h.malaccaPort"
+  },
+  "cartaz": {
+    "jp": { "off": true },
+    "nameKey": "tech.cartaz", "descKey": "tech.cartaz.desc", "chapter": 4, "factions": ["portugal"],
+    "cost": { "clay": 60, "gold": 40 }, "time": 35, "requires": { "techs": ["bombards"] },
+    "effects": [ { "type": "tollMult", "add": 0.1 } ], "historyRef": "h.cartaz"
+  },
+  "gunPurchase": {
+    "nameKey": "tech.gunPurchase", "descKey": "tech.gunPurchase.desc", "chapter": 4, "off": true, "jp": { "off": false },
+    "cost": { "food": 60, "silver": 30 }, "time": 15, "requires": { "techs": [], "visit": true },
+    "effects": [ { "type": "grantUnits", "unit": "arquebusier", "count": 2 }, { "type": "grantResource", "resource": "saltpeter", "amount": 40 } ], "historyRef": "h.tanegashima1543"
+  },
+  "gunCopy": {
+    "nameKey": "tech.gunCopy", "descKey": "tech.gunCopy.desc", "chapter": 4, "off": true, "jp": { "off": false },
+    "cost": { "food": 100, "wood": 80, "silver": 20 }, "time": 60, "requires": { "techs": ["gunPurchase"] },
+    "effects": [ { "type": "unlockUnit", "unit": "arquebusier" } ], "historyRef": "h.kinbei"
+  },
+  "breechScrew": {
+    "nameKey": "tech.breechScrew", "descKey": "tech.breechScrew.desc", "chapter": 4, "off": true, "jp": { "off": false },
+    "cost": { "wood": 40, "silver": 20 }, "time": 30, "requires": { "techs": ["gunCopy"], "visit": true },
+    "effects": [ { "type": "unitCostMult", "unit": "arquebusier", "mult": 0.75 } ], "historyRef": "h.kinbei"
+  },
+  "hayago": {
+    "nameKey": "tech.hayago", "descKey": "tech.hayago.desc", "chapter": 4, "off": true, "jp": { "off": false },
+    "cost": { "food": 60, "wood": 60 }, "time": 30, "requires": { "techs": ["gunCopy"] },
+    "effects": [ { "type": "unitStat", "unit": "arquebusier", "stat": "cooldown", "add": -1.2 } ], "historyRef": "h.matchlock"
+  },
+  "lacquerBox": {
+    "nameKey": "tech.lacquerBox", "descKey": "tech.lacquerBox.desc", "chapter": 4, "off": true, "jp": { "off": false },
+    "cost": { "wood": 40, "silver": 25 }, "time": 30, "requires": { "techs": ["gunCopy"] },
+    "effects": [ { "type": "rainFire" } ], "historyRef": "h.matchlock"
+  },
+  "atakebune": {
+    "nameKey": "tech.atakebune", "descKey": "tech.atakebune.desc", "chapter": 4, "off": true, "jp": { "off": false },
+    "cost": { "wood": 120, "silver": 20 }, "time": 40, "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "nau" } ], "historyRef": "h.atakebune"
+  },
+  "locomotion": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "tech.locomotion", "descKey": "tech.locomotion.desc",
+    "cost": { "pounds": 80, "iron": 20 }, "time": 30, "requires": { "techs": [] },
+    "effects": [ { "type": "trainSpeedMult", "mult": 1.6 } ], "historyRef": "h.locomotion"
+  },
+  "wroughtRails": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "tech.wroughtRails", "descKey": "tech.wroughtRails.desc",
+    "cost": { "pounds": 60, "wood": 40 }, "time": 25, "requires": { "techs": [] },
+    "effects": [ { "type": "buildingCostMult", "building": "rail", "mult": 0.7 } ], "historyRef": "h.wroughtRails"
+  },
+  "blastpipe": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "tech.blastpipe", "descKey": "tech.blastpipe.desc",
+    "cost": { "pounds": 100, "iron": 20 }, "time": 30, "requires": { "techs": ["locomotion"] },
+    "effects": [ { "type": "trainSpeedMult", "mult": 1.15 } ], "historyRef": "h.rocket"
+  },
+  "multitube": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "tech.multitube", "descKey": "tech.multitube.desc",
+    "cost": { "pounds": 140, "iron": 30 }, "time": 35, "requires": { "techs": ["blastpipe"], "event": "rainhill" },
+    "effects": [ { "type": "trainSpeedMult", "mult": 1.3 } ], "historyRef": "h.rainhill"
+  },
+  "floatingRails": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "tech.floatingRails", "descKey": "tech.floatingRails.desc",
+    "cost": { "pounds": 80, "wood": 80 }, "time": 30, "requires": { "techs": [] },
+    "effects": [ { "type": "railOnMarsh" } ], "historyRef": "h.chatMoss"
+  },
+  "staiths": {
+    "chapter": 5, "factions": ["sdr", "clarence"],
+    "nameKey": "tech.staiths", "descKey": "tech.staiths.desc",
+    "cost": { "pounds": 90, "wood": 60 }, "time": 30, "requires": { "techs": [] },
+    "effects": [ { "type": "trainStopMult", "mult": 0.6 } ], "historyRef": "h.staiths"
+  },
+  "telegraph": {
+    "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
+    "nameKey": "tech.telegraph", "descKey": "tech.telegraph.desc",
+    "cost": { "pounds": 150, "iron": 20 }, "time": 40, "requires": { "techs": ["locomotion"] },
+    "effects": [ { "type": "trainStopMult", "mult": 0.75 } ], "historyRef": "h.telegraph"
+  },
+  "selfActingMule": {
+    "chapter": 5, "factions": ["mcconnel", "murray"],
+    "nameKey": "tech.selfActingMule", "descKey": "tech.selfActingMule.desc",
+    "cost": { "pounds": 120, "iron": 30 }, "time": 35, "requires": { "techs": [] },
+    "effects": [ { "type": "millMult", "part": "out", "mult": 1.25 } ], "historyRef": "h.selfActingMule"
+  },
+  "factoryAct": {
+    "chapter": 5,
+    "nameKey": "tech.factoryAct", "descKey": "tech.factoryAct.desc", "scriptOnly": true,
+    "cost": {}, "time": 1, "requires": { "techs": [] },
+    "effects": [ { "type": "millHands", "add": 2 } ], "historyRef": "h.factoryAct"
+  },
+  "rateCut": {
+    "chapter": 5, "factions": ["bridgewater"],
+    "nameKey": "tech.rateCut", "descKey": "tech.rateCut.desc",
+    "cost": { "pounds": 60 }, "time": 25, "requires": { "techs": [] },
+    "effects": [ { "type": "tradeMult", "add": 0.2 } ], "historyRef": "h.bridgewater"
+  },
+  "secondLocks": {
+    "chapter": 5, "factions": ["bridgewater"],
+    "nameKey": "tech.secondLocks", "descKey": "tech.secondLocks.desc",
+    "cost": { "pounds": 90, "clay": 80 }, "time": 30, "requires": { "techs": [] },
+    "effects": [ { "type": "boatSpeedMult", "mult": 1.25 } ], "historyRef": "h.bridgewater"
+  },
+  "era2": {
+    "off": true,
+    "nameKey": "tech.era2", "descKey": "tech.era2.desc",
+    "advancement": true,
+    "cost": { "food": 500, "wood": 300, "clay": 300, "copper": 40 }, "time": 80,
+    "requires": { "techs": ["hegemony"], "population": 26, "buildings": ["barracks"] },
+    "effects": [ { "type": "era", "value": 2 }, { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 1 } ],
+    "historyRef": "h.era2"
+  },
+  "era3": {
+    "off": true,
+    "nameKey": "tech.era3", "descKey": "tech.era3.desc",
+    "advancement": true,
+    "cost": { "food": 600, "wood": 400, "clay": 400, "copper": 60 }, "time": 90,
+    "requires": { "techs": ["era2", "compositeBow"], "population": 30, "buildings": ["market"] },
+    "effects": [ { "type": "era", "value": 3 } ],
+    "historyRef": "h.era3"
+  },
+  "era4": {
+    "off": true,
+    "nameKey": "tech.era4", "descKey": "tech.era4.desc",
+    "advancement": true,
+    "cost": { "food": 700, "wood": 500, "clay": 400, "copper": 80 }, "time": 100,
+    "requires": { "techs": ["era3", "horses"], "population": 34, "buildings": ["quay"] },
+    "effects": [ { "type": "era", "value": 4 } ],
+    "historyRef": "h.era4"
+  },
+  "era5": {
+    "off": true,
+    "nameKey": "tech.era5", "descKey": "tech.era5.desc",
+    "advancement": true,
+    "cost": { "food": 800, "wood": 600, "clay": 500, "copper": 100 }, "time": 110,
+    "requires": { "techs": ["era4", "bombards"], "population": 38, "buildings": ["workshop"] },
+    "effects": [ { "type": "era", "value": 5 } ],
+    "historyRef": "h.era5"
+  },
+  "era6": {
+    "off": true,
+    "nameKey": "tech.era6", "descKey": "tech.era6.desc",
+    "advancement": true,
+    "cost": { "food": 500, "wood": 500, "clay": 700, "copper": 100 }, "time": 120,
+    "requires": { "techs": ["era5", "gunCopy"], "population": 40, "buildings": ["workshop"] },
+    "effects": [ { "type": "era", "value": 6 } ],
+    "historyRef": "h.era6"
+  },
+  "minie": {
+    "off": true,
+    "nameKey": "tech.minie", "descKey": "tech.minie.desc",
+    "cost": { "food": 120, "wood": 80, "copper": 30 }, "time": 45,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "rifleman" } ],
+    "historyRef": "h.minie"
+  },
+  "rifledGuns": {
+    "off": true,
+    "nameKey": "tech.rifledGuns", "descKey": "tech.rifledGuns.desc",
+    "cost": { "wood": 120, "copper": 60, "coal": 60 }, "time": 60,
+    "requires": { "techs": ["minie"] },
+    "effects": [ { "type": "unlockUnit", "unit": "cannon" } ],
+    "historyRef": "h.armstrong"
+  }
+}

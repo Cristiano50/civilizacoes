@@ -1,0 +1,42 @@
+# Civilizações: Legado dos Séculos
+
+Jogo de estratégia histórica em tempo real, com pausa, todo em português. Você conduz uma
+cidade: coleta recursos, constrói, pesquisa, treina soldados e negocia com as cidades
+vizinhas. As campanhas começam na Suméria, por volta de 2450 a.C., e passam por Akkad, pelo
+Mali, pelo oceano Índico e pelo Japão até a Inglaterra das primeiras ferrovias.
+
+É um protótipo em avaliação.
+
+## Jogar
+
+**[Abrir o jogo no navegador](https://cristiano50.github.io/civilizacoes/)**
+
+- Computador com Edge, Chrome ou outro navegador atual, mouse e teclado.
+- Tela de 1366 por 768 ou maior. Não funciona em celular nem em tablet.
+- A primeira abertura baixa as imagens do jogo e pode levar alguns minutos numa conexão lenta.
+- O som começa no primeiro clique.
+- Os salvamentos ficam no navegador. Para guardar uma partida em arquivo, use Salvar/Carregar e
+  depois Exportar.
+
+## Por onde começar
+
+1. **Tutorial: primeiros passos**, de 5 a 10 minutos.
+2. Campanha **Primeiras cidades**, primeira missão, por Lagash, no Normal, de 20 a 30 minutos.
+   A primeira onda de ataque chega por volta dos 9 minutos.
+3. Depois, se quiser: a Partida livre, outra campanha ou o Multijogador.
+
+Controles: clique seleciona, botão direito dá a ordem, a roda do mouse aproxima e afasta,
+P pausa, F1 abre a ajuda, F2 a história e F3 o glossário.
+
+## Como avaliar
+
+Anote o que confundiu, o que travou e o que agradou, com o minuto da partida, que aparece no
+relógio do alto da tela. Capturas de tela, com Windows + Shift + S, e a partida exportada
+ajudam muito. Mande para quem lhe passou o link.
+
+## Versão
+
+Versão para avaliação de 13 de novembro de 2026: os mesmos arquivos do executável dessa
+versão para Windows.
+
+Licença MIT; veja [LICENSE](LICENSE).

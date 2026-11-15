@@ -1,0 +1,81 @@
+{
+  "version": 19,
+  "date": "2026-11-09",
+  "tool": "image_gen",
+  "directions": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "assets": [
+    {
+      "file": "buildings.png",
+      "columns": 4,
+      "rows": 3,
+      "prompt": "Create a detailed realistic prerendered isometric RTS GAME ASSET ATLAS for medieval Mali / western Sahel. EXACT 4 columns x3 rows, 12 separate assets, no text/gridlines. Transparent background alpha zero, each building wholly within own cell with 10% margin, each asset on a minimal irregular earth foundation not a square platform. Camera orthographic ground 2:1 isometric, top-left sunlight, warm ochre banco/adobe plaster with subtle cracks, visible wooden toron, straw fibers, baskets, sacks, cast contact shadows. Match polished historical strategy game detail, not flat vector, not cartoon. ROW1 left-right: 1 royal courtyard compound with earthen hall and conical buttresses, 2 two small round adobe homes with conical thatched roofs, 3 three raised round grain silos with thatched caps and sacks, 4 compact walled Sahel town with a central earthen hall and round houses. ROW2: 5 military courtyard with spear racks and stable, 6 earthen storehouse with timber door and crates, 7 market three woven fabric stalls with salt slabs pots and baskets, 8 earthen mosque with tapered buttresses projecting timber beams and a modest square minaret, no modern elements. ROW3: 9 small manuscript school with earthen rooms, 10 blacksmith workshop with straw canopy and clay furnace, 11 small earthen sanctuary with courtyard, 12 wooden river landing with mooring poles and a dugout canoe. All twelve equally crisp, no people, no writing, no flags, no monumental modern mosque replica, consistent 2:1 camera.",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "cavalry.png",
+      "columns": 8,
+      "rows": 8,
+      "prompt": "Production game sprite atlas of ONE medieval West African Malian cavalry lancer mounted on a brown horse, dark skin, ivory cotton tunic and wrapped head cloth, blue sash and saddle blanket for team color, small round leather shield, short iron-tipped spear. Detailed realistic painted prerendered RTS style with fine cloth folds, leather tack, horse anatomy, upper-left daylight, orthographic isometric camera, genuinely transparent background. EXACT 8 COLUMNS x8 ROWS equal square cells =64 poses. ROW directions in order right profile E, SE down-right, S front, SW down-left, W left profile, NW up-left rear, N rear, NE up-right rear. COLUMNS: 1 standing idle, 2 walk left legs forward, 3 walk right legs forward, 4 prepare spear attack, 5 spear thrust, 6 recoil/hit while mounted, 7 horse and rider falling together, 8 horse lying down with rider fallen alongside. Same rider and horse every cell, entire spear and both bodies contained within each cell, all cells have 12% empty transparent margin. No detached limbs, no writing/gridlines, no floor tile, no extra figures. Keep feet consistent baseline 85% each cell when standing. Square high resolution atlas, individual figures fit inside cells.",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "transports.png",
+      "columns": 4,
+      "rows": 8,
+      "prompt": "A production isometric RTS TRANSPORT SPRITE ATLAS, detailed realistic pre-rendered West African medieval Sahel, transparent background, exact 4 columns x8 rows. Each row is a facing direction, in order E right profile, SE down-right, S front, SW down-left, W left, NW rear-left, N rear, NE rear-right. COLUMN1 a walking laden tan dromedary camel, left leg forward. COLUMN2 same camel right leg forward. Camel wears leather harness, beige woven saddlebags and small blue team-color blanket, no rider. COLUMN3 a narrow wooden dugout pirogue with dark-skinned seated boatman in ivory cotton clothes, paddle reaching forward, two woven cargo baskets. COLUMN4 same canoe boatman paddle pulling back. Render canoes truly oriented in all eight directions, not just mirrored. All same scale within each subject, consistent base anchor 85% cell. Boatman alive, accurate anatomy. Natural materials, fine texture, soft upper-left lighting, no water patch, no land, no large shadows, no writing, no grid lines. Each whole subject fits within central 76% of its cell with completely empty transparent margins. Portrait1:2 canvas.",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "trees.png",
+      "columns": 2,
+      "rows": 2,
+      "prompt": "Create a polished realistic pre-rendered isometric strategy game vegetation atlas for West African Sahel, exact 2 columns x2 rows on genuinely transparent alpha background. Row1: two different mature acacia trees with spreading asymmetric flat umbrella canopies, fine clustered leaves, visible complex branching, dry bark and warm olive-green foliage. Row2: two different mature African baobab trees with thick textured gray-brown trunks, irregular branching and sparse leafy crowns. Same orthographic elevated camera and upper-left warm light as a historical RTS, natural organic silhouettes, intricate bark, realistic shading and contact shadow limited to roots. Each entire tree inside its cell, 12% transparent margins, no crop, no ground tile or scenic backdrop, no text, no grid. Individual leaves should read as organic clusters, not flat circles. Square high resolution atlas.",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "siege.png",
+      "columns": 4,
+      "rows": 2,
+      "prompt": "Production isometric historical RTS sprite atlas of a mobile wooden siege tower, exact 4 columns x2 rows on transparent background. Eight views of ONE identical ancient wooden wheeled siege tower: top row E profile facing right, SE, S front, SW; bottom row W left profile, NW rear, N rear, NE. The forward side carries a small lowered timber boarding bridge on the top platform; the rear has a ladder, so direction must be clearly visible. Four solid timber wheels, two platforms, rawhide shielding, wicker parapet, ropes, sturdy square timber posts. Detailed realistic pre-rendered warm brown materials, upper-left natural light, 2:1 ground isometric projection. Match an ancient Mesopotamian strategy game without medieval metal embellishments. Each tower fits wholly inside its equal square cell, 12% completely empty transparent margins, baseline at 86% cell height. Same scale, no people, no text, no background, no gridlines.",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "slinger-walk.png",
+      "columns": 4,
+      "rows": 8,
+      "prompt": "Edit this game sprite atlas preserving EXACTLY its regular 4 columns x 8 rows, same 32 body poses, directions and in-cell foot pivots. Replace the character with a consistent medieval Malian Mandé slinger: dark brown skin, short natural hair, cream cotton short-sleeved knee-length tunic, indigo-blue waist sash and narrow indigo hem, leather sandals and small leather sling-stone pouch. No metal armor. Keep fabric wrinkles and realistic painterly RTS detail. Same character costume in every cell. Eight direction rows east, southeast, south, southwest, west, northwest, north, northeast. Retain all animation poses from reference, no duplicate actions. Transparent alpha background, no labels. Each figure must fit its own cell with 8% padding, without clipping or crossing grid boundaries. ",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "slinger-attack.png",
+      "columns": 4,
+      "rows": 8,
+      "prompt": "Edit this game sprite atlas preserving EXACTLY its regular 4 columns x 8 rows, same 32 body poses, directions and in-cell foot pivots. Replace the character with a consistent medieval Malian Mandé slinger: dark brown skin, short natural hair, cream cotton short-sleeved knee-length tunic, indigo-blue waist sash and narrow indigo hem, leather sandals and small leather sling-stone pouch. No metal armor. Keep fabric wrinkles and realistic painterly RTS detail. Same character costume in every cell. Eight direction rows east, southeast, south, southwest, west, northwest, north, northeast. Retain all animation poses from reference, no duplicate actions. Transparent alpha background, no labels. Each figure must fit its own cell with 8% padding, without clipping or crossing grid boundaries. ",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    },
+    {
+      "file": "slinger-die.png",
+      "columns": 4,
+      "rows": 8,
+      "prompt": "Edit this game sprite atlas preserving EXACTLY its regular 4 columns x 8 rows, same 32 body poses, directions and in-cell foot pivots. Replace the character with a consistent medieval Malian Mandé slinger: dark brown skin, short natural hair, cream cotton short-sleeved knee-length tunic, indigo-blue waist sash and narrow indigo hem, leather sandals and small leather sling-stone pouch. No metal armor. Keep fabric wrinkles and realistic painterly RTS detail. Same character costume in every cell. Eight direction rows east, southeast, south, southwest, west, northwest, north, northeast. Retain all animation poses from reference, no duplicate actions. Transparent alpha background, no labels. Each figure must fit its own cell with 8% padding, without clipping or crossing grid boundaries. ",
+      "finalAdjustments": "Transparent alpha; spacing revised to keep individual frames separate. Slinger costume corrected against the attack sheet: cream short-sleeved cotton tunic, dark skin, indigo belt. Runtime UV rectangles follow transparent row/column gaps; the PNG is unchanged."
+    }
+  ],
+  "notes": [
+    "Original game illustrations, not ripped Age of Empires assets.",
+    "Cavalry columns: idle, walk A, walk B, preparation, thrust, hit, fall, prone.",
+    "Transport columns: camel A/B, pirogue A/B.",
+    "Slinger has four frames per action in each of eight directions. Faction color applies to the blue belt without recoloring skin.",
+    "Buildings in row-major order: center, house, granary, city, barracks, storehouse, market, mosque, tablethouse, workshop, shrine, quay.",
+    "Trees: two acacias, then two baobabs. Siege: eight directions in row-major order."
+  ]
+}

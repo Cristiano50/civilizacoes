@@ -1,0 +1,81 @@
+{
+  "about": "Condutas da IA (rodada 29; docs/REVISAO.md, proposta 3; ficha h.conducts). Na partida livre, cada jogador da IA segue uma conduta: a escolhida no cartão ou uma das de `random`, sorteada pela semente (core/conducts.js resolveConduct). `ai` muda os parâmetros do nível de ai/ai.js (DIFFICULTY) e `industry` os da IA do capítulo 5 (ai/industry.js, INDUSTRY), em ordem, cada passo [caminho, operação, valor]: mul e add só agem sobre números finitos (o que o nível desliga com Infinity ou null continua desligado); min e max também preenchem o que falta; set troca; front põe os itens dados na frente da lista, sem acrescentar os que o nível não tem. Nenhuma conduta dá recurso, visão, produção ou reação mais rápida: muda o que a IA prioriza dentro do nível. `strength`: o quanto de cada passo vale em cada nível (mul m vira 1 + (m - 1) × força; add a vira a × força); o difícil, afinado para o ataque cedo e sempre curto de comida, leva metade: com a conduta inteira ele perdia para o normal (medido na rodada 29). `fixed`: o que a conduta não muda em cada nível; no difícil, o plano de ataque (quartel, primeiro ataque, ondas, exército, força exigida, desembarques, os decretos do governo e do reino que barateiam o lanceiro e a ordem dos cargos, que começa pelo capitão): é ele que faz o difícil, e a construtora que o atrasava perdia para o normal equilibrado (medido). Sem conduta, ou com a equilibrada, a IA é a das campanhas.",
+  "random": ["builder", "warrior", "merchant"],
+  "strength": { "easy": 1, "normal": 1, "hard": 0.5 },
+  "fixed": { "hard": ["barracksAt", "barracks2At", "firstAttack", "waveEvery", "baseWave", "armyBase", "armyPerMin", "armyMax", "attackRatio", "cities.firstWave", "navy.base", "navy.perMin", "navy.landing.at", "teppo.share", "decrees.rule", "decrees.realm", "posts"] },
+  "conducts": {
+    "balanced": {
+      "nameKey": "conduct.balanced", "descKey": "conduct.balanced.desc", "historyRef": "h.conducts",
+      "ai": [],
+      "industry": []
+    },
+    "builder": {
+      "nameKey": "conduct.builder", "descKey": "conduct.builder.desc", "peaceDescKey": "conduct.builder.peace", "historyRef": "h.conducts",
+      "ai": [
+        ["maxWorkers", "add", 2], ["workersPerMin", "mul", 1.1],
+        ["barracksAt", "mul", 1.25], ["armyPerMin", "mul", 0.75], ["armyMax", "mul", 0.85],
+        ["firstAttack", "mul", 1.3], ["waveEvery", "mul", 1.15], ["baseWave", "add", 2],
+        ["monumentAfter", "add", -240], ["hegemonyAt", "add", -120],
+        ["crafts.fisheryAt", "add", -90], ["crafts.orchardAt", "add", -90], ["crafts.pastureAt", "add", -90],
+        ["crafts.workshopAt", "add", -90], ["crafts.breweryAt", "add", -90], ["crafts.shrineAt", "add", -90],
+        ["canalAt", "add", -120], ["maxCanals", "add", 2],
+        ["walls.at", "add", -180], ["walls.max", "mul", 1.25],
+        ["repair.crew", "add", 1], ["repair.below", "add", 0.1],
+        ["decrees.rule", "set", "temple"], ["decrees.cult", "set", "offerings"],
+        ["decrees.realm", "set", "kingsWorks"], ["decrees.toll", "set", "lowToll"], ["decrees.faith", "set", "mandeCustom"],
+        ["posts", "front", ["architect", "headFarmer", "steward", "scribe"]],
+        ["diplomacy.tolerance", "mul", 1.15],
+        ["cities.firstWave", "mul", 1.25],
+        ["navy.base", "add", 1], ["navy.landing.at", "mul", 1.25],
+        ["teppo.houses", "add", 1]
+      ],
+      "industry": [
+        ["railBatch", "add", 4], ["crew", "add", 2], ["stations", "add", 1], ["mills", "add", 1], ["quays", "add", 1]
+      ]
+    },
+    "warrior": {
+      "nameKey": "conduct.warrior", "descKey": "conduct.warrior.desc", "peaceDescKey": "conduct.warrior.peace", "historyRef": "h.conducts",
+      "ai": [
+        ["barracksAt", "mul", 0.7], ["barracks2At", "mul", 0.8], ["barracks2At", "min", 660],
+        ["armyBase", "add", 1], ["armyPerMin", "mul", 1.3], ["armyMax", "mul", 1.2],
+        ["firstAttack", "mul", 0.8], ["waveEvery", "mul", 0.85],
+        ["maxWorkers", "mul", 0.9],
+        ["monumentAfter", "add", 300],
+        ["crafts.fisheryAt", "add", 120], ["crafts.orchardAt", "add", 120], ["crafts.pastureAt", "add", 120],
+        ["crafts.breweryAt", "add", 120], ["crafts.shrineAt", "add", 120],
+        ["trade.marketAt", "add", 180],
+        ["walls.at", "add", 300], ["walls.max", "mul", 0.5],
+        ["slingers.at", "mul", 0.85],
+        ["counter.after", "mul", 0.75], ["counter.ratio", "mul", 0.9],
+        ["decrees.labour", "set", "rations"], ["decrees.rule", "set", "palace"], ["decrees.realm", "set", "standingArmy"], ["decrees.toll", "set", "highToll"],
+        ["posts", "front", ["captain", "general", "admiral"]],
+        ["diplomacy.tolerance", "mul", 0.85], ["diplomacy.demandRatio", "set", 1.5],
+        ["cities.firstWave", "mul", 0.75],
+        ["navy.landing.at", "mul", 0.8], ["navy.perMin", "mul", 1.2],
+        ["teppo.share", "add", 0.1]
+      ],
+      "industry": [
+        ["techAt", "mul", 0.5], ["railBatch", "add", 2], ["workers.1", "add", 1], ["more", "set", 0]
+      ]
+    },
+    "merchant": {
+      "nameKey": "conduct.merchant", "descKey": "conduct.merchant.desc", "peaceDescKey": "conduct.merchant.peace", "historyRef": "h.conducts",
+      "ai": [
+        ["tabletWorkers", "set", 10], ["trade.marketAt", "add", -180], ["trade.copperAt", "add", -120],
+        ["trade.exchangeHigh", "set", 250], ["trade.exchangeLow", "set", 100],
+        ["trade.caravanWood", "set", 250], ["trade.caravanFood", "set", 150],
+        ["crafts.fisheryAt", "add", -60], ["crafts.orchardAt", "add", -60], ["crafts.pastureAt", "add", -60], ["crafts.breweryAt", "add", -60],
+        ["guedenaAt", "add", -120], ["guedenaFarms", "add", 1],
+        ["armyPerMin", "mul", 0.9], ["firstAttack", "mul", 1.15], ["attackRatio", "mul", 1.15],
+        ["diplomacy.tolerance", "mul", 1.25], ["diplomacy.treatyRatio", "set", 1.2],
+        ["decrees.rule", "set", "temple"], ["decrees.cult", "set", "festivals"], ["decrees.realm", "set", "kingsWorks"],
+        ["decrees.toll", "set", "highToll"], ["decrees.faith", "set", "courtLetters"],
+        ["posts", "front", ["merchant", "steward", "scribe"]],
+        ["cities.pactAt", "mul", 0.6], ["cities.pactEvery", "mul", 0.6], ["cities.hajjAt", "add", -180]
+      ],
+      "industry": [
+        ["pactAt", "mul", 0.5], ["pactEvery", "mul", 0.6], ["more", "add", 1], ["ironLow", "set", 60]
+      ]
+    }
+  }
+}

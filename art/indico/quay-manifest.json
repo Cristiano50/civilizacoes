@@ -1,0 +1,23 @@
+{
+  "asset": "art/indico/quay.png",
+  "tool": "image_gen (built-in)",
+  "prompt": "Production game asset atlas for an isometric historical Indian Ocean RTS, detailed hand-painted realistic 3D look matching richly painted wooden dhow ship sprites. Transparent background. Exactly FOUR columns and TWO rows, eight isolated sprites in equal square cells, substantial 12% transparent padding on every side. No labels, no text, no water plane, no scenery outside footprint, no units, no ships. All sprites show the SAME small shipyard and wooden quay at the SAME fixed isometric camera and scale, base diamond has 2:1 screen width:height, front corner points screen down, lighting upper left. The whole dock occupies a compact square footprint, low sturdy teak pier planks, piles descend a little below deck, mooring bollards, coiled ropes, wooden tool racks, stacked teak beams, barrels, subtle salt wear and strong ambient occlusion between planks. A modest roofed shipwright workshop occupies the REAR LEFT quarter only, the CENTER and FRONT RIGHT deck remain OPEN and EMPTY so the game can place its own animated boat there. Keep architecture low, no huge warehouse, no masts, no flags. ROW 1: Malabar coastal wood workshop, weathered warm ochre palm thatch roof, carved wooden braces. ROW 2: Portuguese trading-post variation with white limewashed stone workshop, warm terracotta tile roof, same teak jetty. COLUMNS 1 foundation construction: piles, joists and timber laid out, low stone foundation for workshop. 2 mid-construction: partly planked deck, workshop timber frame and incomplete roof, tools, no scaffolding outside base. 3 complete intact: richly detailed workshop and finished quay. 4 heavily damaged but recognizable: some broken planks, damaged roof and rails, loose ropes, no fire or smoke (engine supplies these). Consistent footprint, alignment and structure across columns. Professional small-scale RTS readability with distinct materials, avoid flat vector art. High resolution rectangular landscape atlas.",
+  "refinements": [
+    "Remove background haze; keep true transparent alpha.",
+    "Reduce each sprite within its existing cell to retain transparent gutters."
+  ],
+  "layout": {
+    "columns": [
+      "foundation",
+      "construction",
+      "complete",
+      "damaged"
+    ],
+    "rows": [
+      "coast",
+      "feitoria"
+    ]
+  },
+  "integration": "Runtime alpha bounds, common scale, row baseline, construction/damage states. No simulation or footprint changes.",
+  "validation": "149 targeted tests passed; final harbor/render recheck: 33 passed. Browser review at 1366x768, 1920x1080, 3840x2160."
+}

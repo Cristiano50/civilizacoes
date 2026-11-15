@@ -1,0 +1,15 @@
+{
+  "about": "Rede de caravanas do capítulo 3 (core/network.js). Mercadores independentes vão de uma ponta a outra da rede pelos trechos do cenário (map.links em scenarios.json, chave network): por terra, pelo deserto ou de piroga. Em cada cidade governada, o dono cobra o pedágio da carga que chega; cada cidade a mais ligada ao mesmo dono rende chain.step a mais, até chain.max. Soldados de quem não governa nenhuma das pontas do trecho retêm o mercador a até block.radius tiles e, passados block.seizeAfter segundos, ficam com a carga; o trecho assusta os próximos por fear segundos. Cada cidade governada consome saltUse.perCity de sal a cada remessa de tributo; sem sal, perde lealdade saltUse.decayMult vezes mais depressa. Quem mantém ligadas as duas pontas do cenário por chainHold segundos vence, onde a vitória 'chain' existe. Todos os números são de jogo; as fichas (historyRef) dizem o que é documentado.",
+  "historyRef": "h.saltGold",
+  "speed": { "land": 1.8, "river": 2.6, "sea": 3.2, "desertMult": 0.85 },
+  "max": 9,
+  "turnaround": 4,
+  "block": { "radius": 2.0, "seaRadius": 3.0, "seizeAfter": 12 },
+  "fear": 45,
+  "toll": { "salt": 2, "gold": 2, "copper": 2, "pepper": 3 },
+  "cargo": { "salt": 40, "gold": 20, "copper": 20, "pepper": 30 },
+  "chain": { "step": 0.2, "max": 1.8 },
+  "saltUse": { "perCity": 3, "decayMult": 1.4 },
+  "chainHold": 180,
+  "navy": { "portRadius": 6, "repair": 2.5, "storm": 1.4, "cartazFee": 2, "boardReach": 3.2, "landRadius": 6, "unloadTicks": 5, "callRadius": 10, "boardable": ["civilian", "infantry"], "historyRef": "h.monsoon" }
+}

@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Inspeção visual da expansão</title>
+<style>body{margin:0;background:#252b25}canvas{display:block}</style><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+import {newGame,place,spawn} from './helpers.js';
+import {Renderer} from '../src/render/renderer.js';
+import {loadScenery} from '../src/render/scenery.js';
+import {loadUnitArt} from '../src/render/villager.js';
+await Promise.all([loadScenery(),loadUnitArt()]);
+const g=await newGame();g.s.entities.clear();g.s.map.occ.fill(0);g.s.map.terrain.fill(0);
+g.s.players[1].explored.fill(1);g.s.players[1].visible.fill(1);
+const items=[['market',20,20],['workshop',24,20],['brewery',28,20],['shrine',32,20],['orchard',20,25],['pasture',24,25],['fishery',28,25],['center',32,25]];
+for(const [type,x,y] of items)place(g,type,1,x,y);
+for(let x=18;x<=35;x++)place(g,x===27?'gate':'wall',1,x,30);
+for(let y=21;y<30;y++)place(g,'wall',1,18,y);
+for(let i=0;i<8;i++){const e=spawn(g,'spearman',i<4?1:2,22+i,28);e.stance='line';}
+const caravan=spawn(g,'caravan',1,27,27);caravan.trade={state:'out',cargo:{food:20}};
+const r=new Renderer(c,{t:k=>k},{textScale:1,renderScale:'native'});r.density=()=>1;
+r.dpr=1;r.cam.dpr=1;r.cam.w=1920;r.cam.h=1080;r.cam.setZoom(2);r.cam.centerOn(27,25);
+const view={pid:1,selection:new Set(),placement:null,drag:null,prev:new Map(),alpha:0,revealAll:true,marker:null,running:false,dt:0};
+for(let i=0;i<12;i++)r.draw(g,view);
+window.ready=true;
+</script>

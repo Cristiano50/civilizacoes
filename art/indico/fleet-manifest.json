@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "generatedWith": "OpenAI built-in image generation",
+  "assets": [
+    "prau.png",
+    "nau.png",
+    "junk.png"
+  ],
+  "rows": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "columns": [
+    "idle",
+    "sail_or_oar_a",
+    "sail_or_oar_b",
+    "prepare",
+    "release",
+    "recover",
+    "repair",
+    "heavy_damage"
+  ],
+  "frames": 192,
+  "commonPrompt": "Production RTS sprite atlas, transparent background, 8 columns by 8 rows of equally sized cells, 64 fully separated sprites. No text or grid. Detailed warm wood, ivory sails, rope rigging and tiny cream-clothed crew, blue team pennants, realistic hand-painted isometric 3D aesthetic matching a detailed dhow. Fixed camera elevation 35 degrees, fixed scale and lighting top left, centered hull, ample empty margins. ROWS exactly: 1 bow pointing screen RIGHT E, 2 DOWN RIGHT SE, 3 DOWN toward viewer S, 4 DOWN LEFT SW, 5 LEFT W, 6 UP LEFT NW showing stern, 7 UP away from viewer N showing stern, 8 UP RIGHT NE showing stern. COLUMNS exactly: 1 idle, 2 movement stroke A, 3 movement stroke B, 4 attack preparation, 5 attack release, 6 attack recovery, 7 crew repairing hull, 8 heavily damaged with torn sails and broken rails but intact recognizable hull. All cells same ship model, direction changes rotate entire ship, never mirror front for rear. No ocean, ground, shadows outside hull, smoke or particles; animations handled by engine. ",
+  "subjects": {
+    "prau": "Small fast narrow wooden Indian Ocean rowing warboat, one triangular ivory lateen sail, four pairs of long oars with seated rowers, pointed low bow, no castles or cannons. Movement alternates oars and sail billow; bow archer draws, releases and lowers bow.",
+    "nau": "Large Portuguese-style early ocean carrack with three masts, broad rounded wooden hull, high sterncastle and forecastle, ivory square mainsails and triangular mizzen, intricate rigging and black cannon ports. Blue pennants, no painted crosses; game adds faction insignia. Crew loads, fires and reloads cannons.",
+    "junk": "Large Chinese Indian Ocean wooden war junk, broad hull, high square transom stern, three tan-ivory fan-shaped battened sails with bamboo ribs, dark red-brown railings, blue pennants, deck crew and stone thrower. Crew tensions, releases and resets launcher."
+  },
+  "finalEdit": {
+    "junk": "Remove all background, fog, colored haze, drop shadows and translucent plates. Perfectly transparent outside ship geometry, preserving all 64 ships and headings."
+  },
+  "runtime": {
+    "prauRowBoundaryCorrection": "Third row starts 1% of atlas height before nominal boundary, preserving mast pixels; source image unchanged.",
+    "framesCached": true,
+    "overlayEffects": [
+      "wake",
+      "arrow bow",
+      "cannon flash",
+      "stone launcher",
+      "impact",
+      "repair",
+      "sinking"
+    ],
+    "projectileFlightMs": {
+      "prau": 300,
+      "nau": 500,
+      "junk": 400
+    },
+    "sinkingMs": 4200
+  },
+  "validation": {
+    "tests": 136,
+    "scenarios": [
+      "in_malacca",
+      "in_calicut",
+      "in_diu"
+    ],
+    "viewport": "1366x768",
+    "hardwareFpsBenchmark": false
+  }
+}

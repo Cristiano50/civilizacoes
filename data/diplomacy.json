@@ -1,0 +1,29 @@
+{
+  "about": "Diplomacia entre as duas cidades. Propostas viajam com um emissário (messenger.base + distância entre as cidades × messenger.perTile, em segundos), esperam resposta por 'expiry' segundos e caducam; recusa ou caducidade impede repropor o mesmo tipo por 'answerCooldown' segundos. Trégua: ninguém ataca por truce.term. Tributo (exigido ou oferecido): o pagador entrega 'amount' de alimento a cada 'every' segundos por 'term' segundos, com trégua no prazo; parcela não paga vira dívida com juros de 'interest' por minuto, e a dívida que sobra trava novas propostas até ser quitada. Fronteira jurada: o rival reconhece Gu'edena de quem a domina por treaty.term segundos, sem plantar nela nem atacar; se a planície continuar do mesmo dono ao fim do prazo, vitória por tratado. Romper um juramento custa até breach.compensation de alimento ao rival e breach.distrust segundos em que a IA recusa propostas de quem rompeu. As regras de resposta da IA estão em src/core/diplomacy.js (predictAnswer) e são as mesmas que a interface mostra como resposta provável.",
+  "messenger": { "base": 10, "perTile": 0.4 },
+  "expiry": 60,
+  "answerCooldown": 90,
+  "truce": { "term": 180 },
+  "tribute": { "amount": 40, "every": 30, "term": 180, "interest": 0.34 },
+  "treaty": { "term": 240 },
+  "breach": { "compensation": 100, "distrust": 360 },
+  "kinds": {
+    "truce": { "nameKey": "dip.k.truce", "descKey": "dip.k.truce.desc", "historyRef": "h.brotherhood" },
+    "demand": { "nameKey": "dip.k.demand", "descKey": "dip.k.demand.desc", "historyRef": "h.barley" },
+    "offer": { "nameKey": "dip.k.offer", "descKey": "dip.k.offer.desc", "historyRef": "h.barley" },
+    "treaty": { "nameKey": "dip.k.treaty", "descKey": "dip.k.treaty.desc", "historyRef": "h.oaths" }
+  },
+  "many": {
+    "about": "Diplomacia entre três ou mais cidades (rodada 36; Parte 5 de docs/MULTIJOGADOR.md; core/relations.js). Cada par de cidades está em guerra, em paz ou aliado; a partida começa em guerra entre todas, ou com as equipes aliadas. A paz e a aliança se propõem com um emissário, que leva messenger.base + distância × messenger.perTile segundos, e a proposta espera resposta por 'expiry' segundos; a recusa impede repropor o mesmo tipo à mesma cidade por 'answerCooldown' segundos. A guerra se declara e a aliança se desfaz também por emissário, sem resposta. Aliadas, as duas cidades trocam embaixadas: cada uma ganha a sua na cidade da outra, que lhe dá a visão do que o aliado vê e a rota de comércio do Mercado até ela (data/trade.json, rota embassy). Atacar a embaixada do aliado na própria cidade é traição: guerra na hora, o fim da visão e do comércio entre as duas e a desconfiança de todas as cidades da IA por betrayal.distrust segundos.",
+    "expiry": 60,
+    "answerCooldown": 90,
+    "kinds": {
+      "peace": { "nameKey": "dip.m.peace", "descKey": "dip.m.peace.desc", "historyRef": "h.manyPacts" },
+      "alliance": { "nameKey": "dip.m.alliance", "descKey": "dip.m.alliance.desc", "historyRef": "h.manyPacts" },
+      "war": { "nameKey": "dip.m.war", "descKey": "dip.m.war.desc", "historyRef": "h.manyPacts" },
+      "leave": { "nameKey": "dip.m.leave", "descKey": "dip.m.leave.desc", "historyRef": "h.manyPacts" }
+    },
+    "embassy": { "historyRef": "h.embassy" },
+    "betrayal": { "distrust": 600, "historyRef": "h.envoys" }
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Aldeão — ciclo de barro</title>
+<style>body{margin:0;background:#201c15;color:#f2e6cb;font:16px system-ui}header{padding:12px 24px;display:flex;gap:20px;align-items:center}button{padding:8px 16px;background:#5b4729;color:inherit;border:1px solid #bfa06a;border-radius:5px}canvas{display:block;width:100%;height:calc(100vh - 110px)}p{margin:6px 24px;font-size:13px}strong{color:#ffe3a2}</style>
+<header><b>Ciclo de barro do aldeão</b><button id="pause">Pausar</button><button id="speed">Velocidade: 1×</button><strong id="status"></strong></header>
+<p>Partida de demonstração com coleta real. A entrega credita o estoque; o consumo dos habitantes continua ativo. <span id="stock"></span></p><canvas id="c"></canvas>
+<script type="module">
+import {clayScenario} from './clay-scenario.js';
+import {step} from '../src/core/sim.js';
+import {Renderer} from '../src/render/renderer.js';
+import {loadScenery} from '../src/render/scenery.js';
+import {loadUnitArt,drawVillager} from '../src/render/villager.js';
+import {clayStage} from '../src/render/clay.js';
+await Promise.all([loadScenery(),loadUnitArt()]);
+const {g,u}=await clayScenario(),r=new Renderer(c,{t:k=>k==='res.clay'?'barro':k},{renderScale:'native'});
+r.cam.setZoom(3.2);r.cam.centerOn(22.5,23);r.cam.snap();
+const view={pid:1,selection:new Set([u.id]),placement:null,drag:null,prev:new Map(),alpha:0,revealAll:true,marker:null,running:true,dt:0};
+let paused=false,speed=1,last=performance.now(),acc=0;
+pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Continuar':'Pausar'};
+document.getElementById('speed').onclick=()=>{speed=speed===1?4:1;document.getElementById('speed').textContent='Velocidade: '+speed+'×'};
+const stages={approach:'Indo extrair',work:'Extraindo barro',search:'Procurando barro',haul:'Levando barro ao depósito',return:'Voltando à coleta'};
+window.clayDemo={g,u,r,view};
+window.advanceClay=(ticks)=>{for(let i=0;i<ticks;i++)step(g);r.draw(g,{...view,running:true,dt:.1});return clayStage(g,u)};
+window.captureStage=(stage)=>{paused=true;for(let i=0;i<1600&&clayStage(g,u)!==stage;i++)step(g);r.draw(g,{...view,running:true,dt:.1});for(let i=0;i<5;i++)r.draw(g,{...view,running:true,dt:.11});return c.toDataURL()};
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!paused){acc+=dt*speed;while(acc>=.1){view.prev=new Map([...g.s.entities.values()].filter(e=>e.kind==='unit').map(e=>[e.id,{x:e.x,y:e.y}]));step(g);acc-=.1;}}
+  for(const ev of g.events)if(ev.type==='resourceDelivered'&&ev.id===u.id)r.addEffect('delivery',ev.x,ev.y,{amount:ev.amount,res:ev.res});g.events=[];
+  view.running=!paused;view.dt=paused?0:dt*speed;view.alpha=acc/.1;r.draw(g,view);r.workSounds=[];
+  document.getElementById('status').textContent=stages[clayStage(g,u)]||'Sem ordem';
+  document.getElementById('stock').textContent='Carga: '+(u.carry?.amt||0).toFixed(1)+' / Depósito: '+g.s.players[1].resources.clay.toFixed(1);
+  requestAnimationFrame(loop);
+}window.ready=true;requestAnimationFrame(loop);
+</script></html>
+

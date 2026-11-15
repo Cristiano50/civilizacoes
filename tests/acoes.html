@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Ações em oito direções</title>
+<style>body{background:#252c27;color:#eee4cf;font:16px system-ui;margin:25px auto;max-width:1160px}select,button{font:inherit;padding:6px}canvas{width:100%;height:auto}h1{font-family:Georgia}</style>
+<h1>Ações em oito direções</h1><label>Facção <select id="faction"><option value="lagash">Lagash</option><option value="umma">Umma</option></select></label> <button id="pause">Pausar</button>
+<p>Oito orientações por ação, quatro poses por ciclo. Oeste, sudoeste e noroeste são espelhos das vistas correspondentes.</p>
+<canvas id="chart" width="1160" height="1000"></canvas><pre id="report">Carregando imagens…</pre>
+<script type="module">
+import {loadUnitArt,hasDirectional} from '../src/render/villager.js';
+import {paintPerson} from '../src/render/figures.js';
+const roles=[['worker','axe','Madeira'],['worker','mallet','Construção'],['worker','hoe','Solo'],['worker','pick','Argila'],['worker','sickle','Cereais'],['worker','harvest','Frutos'],['worker','attack','Defesa'],['worker','die','Queda'],['spearman','attack','Lança'],['spearman','die','Queda · lança']];
+await loadUnitArt();
+const errors=[];
+for(const f of ['lagash','umma']) for(const [type,action] of roles){
+ const o={faction:f,anim:['attack','die'].includes(action)?action:'work',tool:action,carry:null};
+ if(!hasDirectional(type,o))errors.push('Folha ausente: '+f+'-'+type+'-'+action);
+ const im=new Image();await new Promise(resolve=>{im.onload=resolve;im.onerror=()=>{errors.push('Falha ao abrir '+im.src);resolve()};im.src='../art/acoes/'+f+'-'+type+'-'+action+'.png'});
+ if(im.width!==768||im.height!==1536)errors.push('Dimensões inválidas: '+im.src);
+ if(!im.width)continue;
+ const q=document.createElement('canvas');q.width=192;q.height=192;const qc=q.getContext('2d',{willReadFrequently:true});
+ for(let d=0;d<8;d++)for(let frame=0;frame<4;frame++){
+  qc.clearRect(0,0,192,192);qc.drawImage(im,frame*192,d*192,192,192,0,0,192,192);
+  const data=qc.getImageData(0,0,192,192).data;let solid=0;for(let i=3;i<data.length;i+=4)if(data[i]>32)solid++;
+  if(solid<100||solid>32000)errors.push('Célula vazia ou fundo opaco: '+f+' '+type+' '+action+' '+d+' '+frame);
+ }
+}
+window.__artResults={sheets:20,cells:640,errors};report.textContent=errors.length?errors.join('\n'):'20 folhas · 640 células verificadas · nenhum arquivo ausente';
+const ctx=chart.getContext('2d');let tick=0,paused=false;
+faction.value=new URLSearchParams(location.search).get('faction')==='umma'?'umma':'lagash';
+function paint(){
+ ctx.fillStyle='#384038';ctx.fillRect(0,0,1160,1000);ctx.font='16px system-ui';ctx.fillStyle='#eee4cf';ctx.textAlign='center';
+ ['Leste →','Sudeste ↘','Sul ↓','Sudoeste ↙','Oeste ←','Noroeste ↖','Norte ↑','Nordeste ↗'].forEach((s,d)=>ctx.fillText(s,180+128*d,25));
+ roles.forEach(([type,action,label],i)=>{const y=35+i*96;ctx.fillStyle=i%2?'#40483f':'#465047';ctx.fillRect(0,y,1160,95);ctx.textAlign='left';ctx.fillStyle='#eee4cf';ctx.fillText(label,8,y+50);
+  for(let dir=0;dir<8;dir++){ctx.save();ctx.translate(180+128*dir,y+90);ctx.scale(2.25,2.25);paintPerson(ctx,type,{faction:faction.value,compact:true,color:faction.value==='lagash'?'#3468ab':'#a44130',shape:faction.value==='lagash'?'square':'triangle',anim:['attack','die'].includes(action)?action:'work',tool:action,dir,frame:[0,2,3,5][tick%4],carry:null});ctx.restore()}
+ });
+}
+pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Retomar':'Pausar'};faction.onchange=paint;paint();window.__paintActions=()=>{tick=2;paint()};setInterval(()=>{if(!paused){tick++;paint()}},200);
+</script></html>
+

@@ -1,0 +1,19 @@
+{
+  "tool": "image_gen integrada",
+  "assets": [
+    {
+      "path": "caravan-walk.png",
+      "prompt": "Expand this existing caravan walking sprite sheet into EXACTLY EIGHT columns by EIGHT rows, 64 frames total on a SQUARE canvas. Preserve SAME donkey, panniers, ropes, cream-tunic handler, scale, face, costume and realistic isometric RTS style. Each row is ONE direction, unchanged order screen E SE S SW W NW N NE. Each row has EIGHT distinct consecutive smooth walk-cycle poses, contact/recoil/passing/high-point then opposite leg sequence. Animate donkey legs and handler gait coherently, do not change bags or body dimensions. Same foot anchor in every cell, all characters including staff fully contained in each equal square cell, ample transparent margins. Preserve upper-left lighting and fully transparent alpha background; NO text grid lines or labels. This replaces 4-step walking with 8-step walking, must have eight sprites per row.",
+      "finalEdit": "Fix cell padding of this 8-column by 8-row caravan sprite atlas ONLY. Keep EXACTLY 64 sprites in eight equal columns and eight equal rows, same walking poses and directions and identity. Shrink each donkey-and-handler group uniformly to occupy 75 percent of its own square cell, centered horizontally with identical foot baseline. Reconstruct any cropped outer staff, hand or donkey tail at right and left edges so every full subject is intact. Every cell MUST have clear transparent padding on all four sides. Maintain rich original materials, face and cream costume, pack gear, same light. Genuine transparent alpha, no text no grid. Do not change count or direction ordering."
+    },
+    {
+      "path": "formation-walk.png",
+      "prompt": "Expand the exact BLUE-skirt armored spearman in the reference into square sprite atlas EIGHT columns x EIGHT rows (64 sprites). Keep same bronze torso armor and helmet, beard, boots, BLUE cream-trim skirt, large rectangular brown leather shield and spear. Rows unchanged screen E SE S SW W NW N NE. Columns: first braced idle; next SIX columns consecutive smooth marching phases completing left and right gait; last column spear-thrust attack around shield. Same character scale, camera, equipment and footprint all cells. Full head/boots/spear entirely within each cell, reserve 15% transparent padding every side, do NOT let weapons cross grid cells or canvas edges. Orthographic isometric historical RTS realism. SQUARE high-resolution atlas preferably 2048x2048, authentic transparent alpha background, no labels text or grid. Left arm bears shield with natural hand connection. Preserve existing lighting and rendering quality."
+    },
+    {
+      "path": "formation-umma-walk.png",
+      "prompt": "Expand this exact RED-skirt armored spearman into square sprite atlas EIGHT columns by EIGHT rows, 64 poses. Preserve SAME bronze armor torso and helmet, beard, red skirt with cream trim, boots, RED rectangular shield with cream triangle team emblem and spear. Eight rows same screen directions E SE S SW W NW N NE. Column1 braced idle, columns2-7 SIX smooth consecutive marching gait poses, column8 short spear thrust around shield. Same character size, identity, foot baseline, equipment and light upper left all cells. Entire head boots and spear strictly INSIDE each square cell with empty 15 percent padding, nothing cropped by cell or outside canvas. High-resolution square atlas, realistic isometric historical RTS. Actual transparent alpha, no grid labels or text. Original red uniform identity must not change."
+    }
+  ],
+  "layout": "8 columns x 8 directions; caravan uses 8 walking poses; formations use columns 2-7 for walking, retain previous idle/attack sprites"
+}

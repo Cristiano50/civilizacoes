@@ -1,0 +1,287 @@
+{
+  "about": "Governantes documentados de Lagash e Umma (Dinástico Arcaico IIIb), em ordem cronológica por cidade. Cada um traz uma vantagem situacional pequena, inspirada no que as inscrições registram do seu governo — escolha de jogabilidade, com ficha e fonte (historyRef), nunca um fato medido. Os efeitos usam os mesmos tipos das tecnologias e dos decretos. Datas na cronologia média, aproximadas. As missões fixam o governante de cada cidade (data/scenarios.json); no modo livre o jogador escolhe ou sorteia um por cidade (src/ui/menu.js).",
+  "rulers": {
+    "tokitaka": {
+      "faction": "tanegashima", "period": "1528–1579 d.C.",
+      "nameKey": "rul.tokitaka", "titleKey": "rul.tokitaka.title", "bioKey": "rul.tokitaka.bio", "traitKey": "rul.tokitaka.trait",
+      "effects": [ { "type": "researchTimeMult", "mult": 0.85 } ],
+      "historyRef": "h.tanegashima1543"
+    },
+    "shigetake": {
+      "faction": "nejime", "period": "c. 1543 d.C.",
+      "nameKey": "rul.shigetake", "titleKey": "rul.shigetake.title", "bioKey": "rul.shigetake.bio", "traitKey": "rul.shigetake.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "prau", "mult": 0.85 } ],
+      "historyRef": "h.yakushima"
+    },
+    "nobunaga": {
+      "faction": "oda", "period": "1534–1582 d.C.",
+      "nameKey": "rul.nobunaga", "titleKey": "rul.nobunaga.title", "bioKey": "rul.nobunaga.bio", "traitKey": "rul.nobunaga.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "arquebusier", "mult": 0.9 } ],
+      "historyRef": "h.teppoSpread"
+    },
+    "nagayasu": {
+      "faction": "miyoshi", "period": "c. 1564–1573 d.C.",
+      "nameKey": "rul.nagayasu", "titleKey": "rul.nagayasu.title", "bioKey": "rul.nagayasu.bio", "traitKey": "rul.nagayasu.trait",
+      "effects": [ { "type": "pactCostMult", "mult": 0.85 } ],
+      "historyRef": "h.honkokuji"
+    },
+    "ieyasu": {
+      "faction": "tokugawa", "period": "1543–1616 d.C.",
+      "nameKey": "rul.ieyasu", "titleKey": "rul.ieyasu.title", "bioKey": "rul.ieyasu.bio", "traitKey": "rul.ieyasu.trait",
+      "effects": [ { "type": "buildTimeMult", "building": "wall", "mult": 0.85 } ],
+      "historyRef": "h.nagashinoSiege"
+    },
+    "katsuyori": {
+      "faction": "takeda", "period": "1546–1582 d.C.",
+      "nameKey": "rul.katsuyori", "titleKey": "rul.katsuyori.title", "bioKey": "rul.katsuyori.bio", "traitKey": "rul.katsuyori.trait",
+      "effects": [ { "type": "unitStat", "unit": "horseman", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.takedaArmy"
+    },
+    "urnanshe": {
+      "faction": "lagash", "period": "c. 2500 a.C.",
+      "nameKey": "rul.urnanshe", "titleKey": "rul.urnanshe.title", "bioKey": "rul.urnanshe.bio", "traitKey": "rul.urnanshe.trait",
+      "effects": [ { "type": "unitStat", "unit": "worker", "stat": "buildRate", "add": 0.15 }, { "type": "tradeMult", "add": 0.25 } ],
+      "historyRef": "h.urnanshe"
+    },
+    "akurgal": {
+      "faction": "lagash", "period": "c. 2460 a.C.",
+      "nameKey": "rul.akurgal", "titleKey": "rul.akurgal.title", "bioKey": "rul.akurgal.bio", "traitKey": "rul.akurgal.trait",
+      "effects": [ { "type": "buildingCostMult", "building": "shrine", "mult": 0.8 }, { "type": "buildTimeMult", "building": "shrine", "mult": 0.8 } ],
+      "historyRef": "h.akurgal"
+    },
+    "eannatum": {
+      "faction": "lagash", "period": "c. 2450 a.C.",
+      "nameKey": "rul.eannatum", "titleKey": "rul.eannatum.title", "bioKey": "rul.eannatum.bio", "traitKey": "rul.eannatum.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.vultures"
+    },
+    "enannatum1": {
+      "faction": "lagash", "period": "c. 2425 a.C.",
+      "nameKey": "rul.enannatum1", "titleKey": "rul.enannatum1.title", "bioKey": "rul.enannatum1.bio", "traitKey": "rul.enannatum1.trait",
+      "effects": [ { "type": "gatherMult", "resource": "farm", "add": 0.1 }, { "type": "buildingCostMult", "building": "monument", "mult": 0.85 } ],
+      "historyRef": "h.enannatum1"
+    },
+    "enmetena": {
+      "faction": "lagash", "period": "c. 2400 a.C.",
+      "nameKey": "rul.enmetena", "titleKey": "rul.enmetena.title", "bioKey": "rul.enmetena.bio", "traitKey": "rul.enmetena.trait",
+      "effects": [ { "type": "irrigationReach", "add": 1 }, { "type": "decreeCostMult", "mult": 0.75 } ],
+      "historyRef": "h.enmetena"
+    },
+    "enannatum2": {
+      "faction": "lagash", "period": "c. 2400 a.C.",
+      "nameKey": "rul.enannatum2", "titleKey": "rul.enannatum2.title", "bioKey": "rul.enannatum2.bio", "traitKey": "rul.enannatum2.trait",
+      "effects": [ { "type": "buildingCostMult", "building": "brewery", "mult": 0.75 }, { "type": "buildTimeMult", "building": "brewery", "mult": 0.75 } ],
+      "historyRef": "h.enannatum2"
+    },
+    "enentarzi": {
+      "faction": "lagash", "period": "c. 2400–2384 a.C.",
+      "nameKey": "rul.enentarzi", "titleKey": "rul.enentarzi.title", "bioKey": "rul.enentarzi.bio", "traitKey": "rul.enentarzi.trait",
+      "effects": [ { "type": "researchTimeMult", "mult": 0.9 }, { "type": "decreeCooldownMult", "mult": 0.75 } ],
+      "historyRef": "h.enentarzi"
+    },
+    "lugalanda": {
+      "faction": "lagash", "period": "c. 2380 a.C.",
+      "nameKey": "rul.lugalanda", "titleKey": "rul.lugalanda.title", "bioKey": "rul.lugalanda.bio", "traitKey": "rul.lugalanda.trait",
+      "effects": [ { "type": "gatherMult", "resource": "farm", "add": 0.1 }, { "type": "researchTimeMult", "mult": 0.9 } ],
+      "historyRef": "h.baranamtarra"
+    },
+    "urukagina": {
+      "faction": "lagash", "period": "c. 2350 a.C.",
+      "nameKey": "rul.urukagina", "titleKey": "rul.urukagina.title", "bioKey": "rul.urukagina.bio", "traitKey": "rul.urukagina.trait",
+      "effects": [ { "type": "decreeCooldownMult", "mult": 0.5 }, { "type": "decreeCostMult", "mult": 0.5 } ],
+      "historyRef": "h.reforms"
+    },
+    "pabilgagaltuku": {
+      "faction": "umma", "period": "c. 2500 a.C.",
+      "nameKey": "rul.pabilgagaltuku", "titleKey": "rul.pabilgagaltuku.title", "bioKey": "rul.pabilgagaltuku.bio", "traitKey": "rul.pabilgagaltuku.trait",
+      "effects": [ { "type": "buildingCostMult", "building": "house", "mult": 0.8 }, { "type": "gatherMult", "resource": "clay", "add": 0.1 } ],
+      "historyRef": "h.urnansheWar"
+    },
+    "ush": {
+      "faction": "umma", "period": "c. 2500 a.C.",
+      "nameKey": "rul.ush", "titleKey": "rul.ush.title", "bioKey": "rul.ush.bio", "traitKey": "rul.ush.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "trainTime", "add": -2 } ],
+      "historyRef": "h.enmetena"
+    },
+    "enakale": {
+      "faction": "umma", "period": "c. 2450 a.C.",
+      "nameKey": "rul.enakale", "titleKey": "rul.enakale.title", "bioKey": "rul.enakale.bio", "traitKey": "rul.enakale.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "armor", "add": 1 } ],
+      "historyRef": "h.enmetena"
+    },
+    "urlumma": {
+      "faction": "umma", "period": "c. 2400 a.C.",
+      "nameKey": "rul.urlumma", "titleKey": "rul.urlumma.title", "bioKey": "rul.urlumma.bio", "traitKey": "rul.urlumma.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "spearman", "mult": 0.9 } ],
+      "historyRef": "h.enmetena"
+    },
+    "il": {
+      "faction": "umma", "period": "c. 2400 a.C.",
+      "nameKey": "rul.il", "titleKey": "rul.il.title", "bioKey": "rul.il.bio", "traitKey": "rul.il.trait",
+      "effects": [ { "type": "upkeepMult", "mult": 0.85 } ],
+      "historyRef": "h.enmetena"
+    },
+    "gishakidu": {
+      "faction": "umma", "period": "c. 2400 a.C.",
+      "nameKey": "rul.gishakidu", "titleKey": "rul.gishakidu.title", "bioKey": "rul.gishakidu.bio", "traitKey": "rul.gishakidu.trait",
+      "effects": [ { "type": "buildingCostMult", "building": "canal", "mult": 0.8 }, { "type": "buildTimeMult", "building": "canal", "mult": 0.8 } ],
+      "historyRef": "h.gishakidu"
+    },
+    "ukush": {
+      "faction": "umma", "period": "c. 2360 a.C.",
+      "nameKey": "rul.ukush", "titleKey": "rul.ukush.title", "bioKey": "rul.ukush.bio", "traitKey": "rul.ukush.trait",
+      "effects": [ { "type": "popCapAdd", "add": 3 }, { "type": "unitStat", "unit": "spearman", "stat": "trainTime", "add": -1 } ],
+      "historyRef": "h.ukush"
+    },
+    "lugalzagesi": {
+      "faction": "umma", "period": "c. 2350 a.C.",
+      "nameKey": "rul.lugalzagesi", "titleKey": "rul.lugalzagesi.title", "bioKey": "rul.lugalzagesi.bio", "traitKey": "rul.lugalzagesi.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 1 }, { "type": "unitCostMult", "unit": "spearman", "mult": 0.9 } ],
+      "historyRef": "h.lugalzagesi"
+    },
+    "sargon": {
+      "faction": "akkad", "period": "c. 2334–2279 a.C.",
+      "nameKey": "rul.sargon", "titleKey": "rul.sargon.title", "bioKey": "rul.sargon.bio", "traitKey": "rul.sargon.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "spearman", "mult": 0.9 }, { "type": "tributeMult", "mult": 1.1 } ],
+      "historyRef": "h.fiveThousand"
+    },
+    "naramsin": {
+      "faction": "akkad", "period": "c. 2254–2218 a.C.",
+      "nameKey": "rul.naramsin", "titleKey": "rul.naramsin.title", "bioKey": "rul.naramsin.bio", "traitKey": "rul.naramsin.trait",
+      "effects": [ { "type": "loyaltyDecayMult", "mult": 0.85 }, { "type": "unitStat", "unit": "archer", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.naramSinGod"
+    },
+    "sharkalisharri": {
+      "faction": "akkad", "period": "c. 2217–2193 a.C.",
+      "nameKey": "rul.sharkalisharri", "titleKey": "rul.sharkalisharri.title", "bioKey": "rul.sharkalisharri.bio", "traitKey": "rul.sharkalisharri.trait",
+      "effects": [ { "type": "upkeepMult", "mult": 0.9 }, { "type": "loyaltyDecayMult", "mult": 0.9 } ],
+      "historyRef": "h.sharkalisharri"
+    },
+    "lugalzagesiUruk": {
+      "faction": "uruk", "period": "c. 2358–2334 a.C.",
+      "nameKey": "rul.lugalzagesi", "titleKey": "rul.lugalzagesiUruk.title", "bioKey": "rul.lugalzagesiUruk.bio", "traitKey": "rul.lugalzagesiUruk.trait",
+      "effects": [ { "type": "tributeMult", "mult": 1.1 }, { "type": "loyaltyDecayMult", "mult": 0.9 } ],
+      "historyRef": "h.lugalzagesi"
+    },
+    "iphurkish": {
+      "faction": "kish", "period": "c. 2240 a.C.",
+      "nameKey": "rul.iphurkish", "titleKey": "rul.iphurkish.title", "bioKey": "rul.iphurkish.bio", "traitKey": "rul.iphurkish.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "spearman", "mult": 0.9 } ],
+      "historyRef": "h.greatRevolt"
+    },
+    "sharlag": {
+      "faction": "gutium", "period": "c. 2200 a.C.",
+      "nameKey": "rul.sharlag", "titleKey": "rul.sharlag.title", "bioKey": "rul.sharlag.bio", "traitKey": "rul.sharlag.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "speed", "add": 0.2 } ],
+      "historyRef": "h.gutians"
+    },
+    "sundiata": {
+      "faction": "mali", "period": "c. 1235–1255 d.C.",
+      "nameKey": "rul.sundiata", "titleKey": "rul.sundiata.title", "bioKey": "rul.sundiata.bio", "traitKey": "rul.sundiata.trait",
+      "effects": [ { "type": "pactCostMult", "mult": 0.8 }, { "type": "unitStat", "unit": "archer", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.sundiata"
+    },
+    "soumaoro": {
+      "faction": "sosso", "period": "c. 1200–1235 d.C.",
+      "nameKey": "rul.soumaoro", "titleKey": "rul.soumaoro.title", "bioKey": "rul.soumaoro.bio", "traitKey": "rul.soumaoro.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.soumaoro"
+    },
+    "musa": {
+      "faction": "mali", "period": "c. 1312–1337 d.C.",
+      "nameKey": "rul.musa", "titleKey": "rul.musa.title", "bioKey": "rul.musa.bio", "traitKey": "rul.musa.trait",
+      "effects": [ { "type": "tollMult", "mult": 1.1 }, { "type": "tributeMult", "mult": 1.1 } ],
+      "historyRef": "h.musa"
+    },
+    "sulayman": {
+      "faction": "mali", "period": "c. 1341–1360 d.C.",
+      "nameKey": "rul.sulayman", "titleKey": "rul.sulayman.title", "bioKey": "rul.sulayman.bio", "traitKey": "rul.sulayman.trait",
+      "effects": [ { "type": "upkeepMult", "mult": 0.92 }, { "type": "decreeCostMult", "mult": 0.85 } ],
+      "historyRef": "h.sulayman"
+    },
+    "aliKulun": {
+      "faction": "gao", "period": "século XIV d.C.",
+      "nameKey": "rul.aliKulun", "titleKey": "rul.aliKulun.title", "bioKey": "rul.aliKulun.bio", "traitKey": "rul.aliKulun.trait",
+      "effects": [ { "type": "loyaltyDecayMult", "mult": 0.9 }, { "type": "tollMult", "mult": 1.05 } ],
+      "historyRef": "h.songhaiRise"
+    },
+    "akil": {
+      "faction": "tuareg", "period": "c. 1433 d.C.",
+      "nameKey": "rul.akil", "titleKey": "rul.akil.title", "bioKey": "rul.akil.bio", "traitKey": "rul.akil.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "horseman", "mult": 0.9 }, { "type": "unitStat", "unit": "horseman", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.tuaregTimbuktu"
+    },
+    "parameswara": {
+      "faction": "malacca", "period": "c. 1402–1414 d.C.",
+      "nameKey": "rul.parameswara", "titleKey": "rul.parameswara.title", "bioKey": "rul.parameswara.bio", "traitKey": "rul.parameswara.trait",
+      "effects": [ { "type": "tollMult", "mult": 1.1 }, { "type": "pactCostMult", "mult": 0.85 } ],
+      "historyRef": "h.parameswara"
+    },
+    "nakhonIn": {
+      "faction": "siam", "period": "c. 1409–1424 d.C.",
+      "nameKey": "rul.nakhonIn", "titleKey": "rul.nakhonIn.title", "bioKey": "rul.nakhonIn.bio", "traitKey": "rul.nakhonIn.trait",
+      "effects": [ { "type": "unitStat", "unit": "spearman", "stat": "attack", "add": 1 } ],
+      "historyRef": "h.siamMalacca"
+    },
+    "manavikrama": {
+      "faction": "calicut", "period": "c. 1498–1504 d.C.",
+      "nameKey": "rul.manavikrama", "titleKey": "rul.manavikrama.title", "bioKey": "rul.manavikrama.bio", "traitKey": "rul.manavikrama.trait",
+      "effects": [ { "type": "tollMult", "mult": 1.1 }, { "type": "unitCostMult", "unit": "prau", "mult": 0.85 } ],
+      "historyRef": "h.zamorin"
+    },
+    "gama": {
+      "faction": "portugal", "period": "1498–1503 d.C.",
+      "nameKey": "rul.gama", "titleKey": "rul.gama.title", "bioKey": "rul.gama.bio", "traitKey": "rul.gama.trait",
+      "effects": [ { "type": "unitStat", "unit": "nau", "stat": "attack", "add": 2 } ],
+      "historyRef": "h.gama1498"
+    },
+    "almeida": {
+      "faction": "portugal", "period": "1505–1509 d.C.",
+      "nameKey": "rul.almeida", "titleKey": "rul.almeida.title", "bioKey": "rul.almeida.bio", "traitKey": "rul.almeida.trait",
+      "effects": [ { "type": "stormMult", "mult": 0.7 }, { "type": "unitCostMult", "unit": "nau", "mult": 0.9 } ],
+      "historyRef": "h.almeida"
+    },
+    "malikAyyaz": {
+      "faction": "gujarat", "period": "c. 1507–1522 d.C.",
+      "nameKey": "rul.malikAyyaz", "titleKey": "rul.malikAyyaz.title", "bioKey": "rul.malikAyyaz.bio", "traitKey": "rul.malikAyyaz.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "dhow", "mult": 0.9 }, { "type": "tributeMult", "mult": 1.05 } ],
+      "historyRef": "h.malikAyyaz"
+    },
+    "pease": {
+      "faction": "sdr", "period": "1767–1858",
+      "nameKey": "rul.pease", "titleKey": "rul.pease.title", "bioKey": "rul.pease.bio", "traitKey": "rul.pease.trait",
+      "effects": [ { "type": "pactCostMult", "mult": 0.85 } ],
+      "historyRef": "h.sdr"
+    },
+    "tennant": {
+      "faction": "clarence", "period": "promotor da linha de 1823 a 1832",
+      "nameKey": "rul.tennant", "titleKey": "rul.tennant.title", "bioKey": "rul.tennant.bio", "traitKey": "rul.tennant.trait",
+      "effects": [ { "type": "buildingCostMult", "building": "rail", "mult": 0.9 } ],
+      "historyRef": "h.clarence"
+    },
+    "booth": {
+      "faction": "lmr", "period": "1788–1869",
+      "nameKey": "rul.booth", "titleKey": "rul.booth.title", "bioKey": "rul.booth.bio", "traitKey": "rul.booth.trait",
+      "effects": [ { "type": "trainStopMult", "mult": 0.85 } ],
+      "historyRef": "h.lmr"
+    },
+    "bradshaw": {
+      "faction": "bridgewater", "period": "superintendente de 1803 a 1834",
+      "nameKey": "rul.bradshaw", "titleKey": "rul.bradshaw.title", "bioKey": "rul.bradshaw.bio", "traitKey": "rul.bradshaw.trait",
+      "effects": [ { "type": "tradeMult", "add": 0.15 } ],
+      "historyRef": "h.bridgewater"
+    },
+    "hmcconnel": {
+      "faction": "mcconnel", "period": "sócio desde 1826",
+      "nameKey": "rul.hmcconnel", "titleKey": "rul.hmcconnel.title", "bioKey": "rul.hmcconnel.bio", "traitKey": "rul.hmcconnel.trait",
+      "effects": [ { "type": "millMult", "part": "out", "mult": 1.1 } ],
+      "historyRef": "h.mcconnel"
+    },
+    "gmurray": {
+      "faction": "murray", "period": "1761–1855",
+      "nameKey": "rul.gmurray", "titleKey": "rul.gmurray.title", "bioKey": "rul.gmurray.bio", "traitKey": "rul.gmurray.trait",
+      "effects": [ { "type": "boatSpeedMult", "mult": 1.15 } ],
+      "historyRef": "h.murraysMills"
+    }
+  }
+}

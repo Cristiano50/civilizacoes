@@ -1,0 +1,48 @@
+{
+  "asset": "dhow",
+  "version": 1,
+  "generatedWith": "OpenAI image generation",
+  "rows": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "atlases": [
+    {
+      "file": "dhow.png",
+      "columns": [
+        "idle",
+        "sail_a",
+        "sail_b",
+        "heavy_damage"
+      ]
+    },
+    {
+      "file": "dhow-actions.png",
+      "columns": [
+        "prepare_arrow",
+        "release_arrow",
+        "recover_arrow",
+        "repair"
+      ]
+    }
+  ],
+  "runtime": "Canvas2D; alpha-bounded cells; fixed row waterline; blue pennants dyed to owner color; wake, impact, repair and sinking rendered procedurally. Sinking lasts 4200 ms and obeys fog visibility and paused visual time.",
+  "prompt": "Original high detail painted isometric RTS sprite atlas for a medieval Indian Ocean DHOW. Exactly FOUR equal columns and EIGHT equal rows (32 sprites) on true transparent alpha. SAME boat in all frames: elongated stitched teak timber hull, raised stern deck, one mast with huge triangular ivory lateen sail with seams, rigging ropes, 3 tiny brown-skinned sailors wearing cream clothes, small blue team pennant. Warm sunlight from upper-left, rich realistic textures, readable at gameplay scale. Isometric elevated camera about35degrees. Each row is one heading, bow pointing E(right),SE(bottomright),S(down),SW(bottomleft),W(left),NW(topleft),N(up),NE(topright). Columns: 1 anchored/resting with sail slightly relaxed, 2 sailing with sail full, 3 sailing same boat sail softly billowing other phase, 4 heavily damaged same silhouette with torn sail, cracked rail and broken mast tip but still afloat. No cannon, no muzzleflash, no fire, no water or ground underneath, no baked wake, no shadows outside hull, no labels or gridlines. STRICT frame containment: each boat occupies at most 72% of its cell width/height, with at least14% transparent padding on all sides, fully visible including mast, sail corners, ropes, bowsprit. Same waterline baseline at80%cellheight, same boat size across actions and headings. Preserve empty margins between ALL32 sprites.",
+  "validation": {
+    "directionalFrames": 64,
+    "automatedTestsPassed": 123,
+    "missions": [
+      "in_malacca",
+      "in_calicut",
+      "in_diu"
+    ],
+    "viewport": "1366x768",
+    "hardwareFpsBenchmark": false
+  }
+}

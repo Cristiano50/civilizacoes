@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>Auditoria de batalha</title><style>*{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas></canvas><script>onerror=(m,s,l)=>document.body.append('ERRO '+m+' '+l);onunhandledrejection=e=>document.body.append('ERRO '+e.reason.stack)</script><script type=module>
+import {newGame} from './helpers.js';
+import {Renderer} from '../src/render/renderer.js';
+import {step} from '../src/core/sim.js';
+import {prepareFordBattle} from '../src/core/ford-battle.js';
+import {loadUnitArt} from '../src/render/villager.js';
+import {loadScenery} from '../src/render/scenery.js';
+const params=new URLSearchParams(location.search), density=Number(params.get('d'))||1;
+// Mede o que o jogador vê: as folhas de imagem de art/. Com ?vetor, só o esqueleto 3D.
+if(!params.has('vetor')) await Promise.all([loadUnitArt(),loadScenery()]);
+let g=await newGame();const m=g.s.map, canvas=document.querySelector('canvas');
+const r=new Renderer(canvas,{t:k=>k},{textScale:1,renderScale:'native'});
+canvas.width=1920*density;canvas.height=1080*density;
+r.density=()=>density;r.dpr=r.cam.dpr=density;r.cam.w=1920;r.cam.h=1080;
+const {x,y}=prepareFordBattle(g);
+const view={pid:1,selection:new Set(),prev:new Map(),alpha:1,revealAll:true,running:true,dt:.016};
+r.cam.setZoom(1.25);r.cam.centerOn(x,y);
+
+
+const baseline=structuredClone(g.s), orders=structuredClone(g.pending);
+const passes=[];
+const pct=(arr,p)=>arr.slice().sort((a,b)=>a-b)[Math.floor(arr.length*p)];
+let last=0, start=0,acc=0, times=[], sim=[],draw=[],builds=[],peak=0, forced=0;
+const original=r.sprites.draw.bind(r.sprites);
+r.sprites.draw=(...args)=>{if(r.sprites.maxPerFrame===Infinity)forced++;return original(...args)};
+function frame(now){
+ if(!start){start=last=now;acc=0}
+ const dt=now-last;last=now;const phase=(now-start)/60000;
+ const t0=performance.now();acc+=Math.min(250,dt);while(acc>=100){step(g);acc-=100}
+ const t1=performance.now();
+ const zoom=phase<.67?1.25:1.6;if(r.cam.level!==zoom)r.cam.setZoom(zoom);
+ r.cam.centerOn(x+(phase<.33?0:1.2*Math.sin((now-start)/1100)),y);
+ view.dt=dt/1000;r.draw(g,view);
+ if(dt>0){times.push(dt);sim.push(t1-t0);draw.push(performance.now()-t1);builds.push(r.sprites.frameRenders)}
+ // Quadros longos (mais de 100 ms), com o que foi simulação e desenho neles: window.__long
+ if(dt>100)(window.__long??=[]).push({pass:passes.length+1,t:Math.round(now-start),dt:Math.round(dt),sim:Math.round(t1-t0),draw:Math.round(performance.now()-t1),novas:r.sprites.frameRenders});
+ peak=Math.max(peak,r.sprites.bytes+r.terrain.bytes);
+ if(phase>=1){
+  passes.push({frames:times.length,p50:pct(times,.5),p95:pct(times,.95),p99:pct(times,.99),sim95:pct(sim,.95),draw95:pct(draw,.95),new95:pct(builds,.95),peakMiB:Math.round(peak/1048576),forced});
+  if(passes.length===2){console.log('AUDITDATA'+JSON.stringify(passes)+'ENDDATA');document.title='Concluído';const output=document.createElement('pre');output.style='position:fixed;top:12px;left:12px;color:white;background:#242821;padding:12px';output.textContent=passes.map((p,i)=>'Passagem '+(i+1)+' • P95 '+p.p95.toFixed(1)+' ms • cache '+p.peakMiB+' MiB').join('\n');document.body.append(output);return}
+  start=0;g.s=structuredClone(baseline);g.s.map=m;g.pending=structuredClone(orders);g.events=[];times=[];sim=[];draw=[];builds=[];peak=0;forced=0;
+ }
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script>

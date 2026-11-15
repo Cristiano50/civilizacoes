@@ -1,0 +1,55 @@
+{
+  "tool": "image_gen (built-in)",
+  "date": "2026-11-10",
+  "asset": "art/japan/residence.png",
+  "prompt": "Production transparent atlas for a richly detailed hand-painted isometric historical RTS. ONE original Japanese lord's fortified residence, late Sengoku inspired, a modest TWO-LEVEL wooden/plaster residence on a low battered ishigaki stone plinth, NOT a giant castle/pagoda. Gray charcoal ceramic irimoya tiled roofs with modest upward eaves, warm ivory lime plaster, dark weathered timber framing, shuttered windows, visible wooden entrance on front-left facade with short stone steps. Square footprint, diamond-shaped isometric foundation with 2:1 screen width:height, fixed elevated camera, lighting upper-left, front corner pointing down. Fine tile ridges, irregular stone joints, wooden grain, shaded eaves, strong contact occlusion, restrained earthy palette matching realistic painted RTS character sprites. EXACT THREE columns TWO rows, SIX isolated sprites in identical square cells, same scale and footprint in all states, substantial 12 percent transparent gutters all sides. Row1 col1 foundation: low stone platform, stacked timber and beginnings of posts; col2 timber frame: erected lower and upper wooden beams, incomplete floors, no full roof; col3 late construction: full silhouette, partially tiled roofs, some exposed rafters and incomplete plaster. Row2 col1 COMPLETE intact; col2 moderately DAMAGED: a few missing tiles and chipped plaster, architecture intact; col3 heavily DAMAGED: broken roof portions, exposed rafters, cracked plaster and scattered timber ON the same plinth, clearly recognizable residence, not flattened rubble. Match entrance, dimensions, roof positions and viewpoint exactly across six cells. No flags or poles (engine adds team flags), no workers/people, no smoke/fire effects (engine adds these), no scenery outside footprint, no surrounding ground rectangle, no labels/text/grid. Actual fully transparent alpha background, no haze, no cast shadows outside base. Landscape3:2 atlas, high resolution.",
+  "edits": [
+    "Edit this exact six-sprite game atlas. Preserve the THREE columns TWO rows and all building designs/materials/construction/damage states. Remove ALL brown/gray background, haze and exterior shadows; use actual fully transparent alpha between sprites and around every building. Shrink each building uniformly by 15 percent inside its OWN equal square cell about cell center to create safe transparent gutters on all four sides. Restore any roof tips if needed so no detail touches a cell edge. Keep identical scale and viewpoint across six cells, the same stone base shape, no new details or text. No opaque backdrop, no glow or fog.",
+    "Remove the background from this image. Make a clean cutout of each of the six buildings with a truly transparent background. Remove ALL brown-gray gradient, glow, haze and shadows outside the stone foundations. Keep the six buildings, their pixels, scale, layout and positions exactly unchanged. Output PNG alpha transparency. This is a background removal edit, not a new illustration."
+  ],
+  "layout": {
+    "columns": 3,
+    "rows": 2,
+    "states": [
+      "foundation",
+      "timber frame",
+      "roof construction",
+      "complete",
+      "moderate damage",
+      "severe damage"
+    ]
+  },
+  "integration": {
+    "building": "center",
+    "architecture": "nihon",
+    "footprint": "3×3 unchanged",
+    "constructionThresholds": [
+      0.3,
+      0.7
+    ],
+    "damageThresholds": [
+      0.6,
+      0.3
+    ],
+    "width": 180,
+    "groundBottom": 46,
+    "notes": "Shared scale; transparent bounds determine height for health bar/picking. Painted states replace generic scaffold/cracks only for this asset. Existing simulation, repair, fire and faction flags remain in use. Thumbnail invalidates native cache after image loads."
+  },
+  "validation": {
+    "tests": 84,
+    "suites": {
+      "residence": 6,
+      "teppo": 19,
+      "construction": 8,
+      "repair": 8,
+      "render": 25,
+      "harbor": 8,
+      "gunner": 10
+    },
+    "viewports": [
+      "1366×768",
+      "1920×1080",
+      "3840×2160"
+    ]
+  }
+}

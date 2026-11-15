@@ -1,0 +1,55 @@
+{
+  "about": "Formação em linha e ataques repelidos (2026-11-07, rodada 5). formation.pace: velocidade de marcha de quem está em formação, em tiles por segundo, igual para todos os tipos (as fileiras não se desfazem); hold: raio, em tiles, em que a unidade em formação ataca e persegue a partir do posto; width: soldados por fileira; spacing: tiles entre postos; classes: quem pode formar; shieldWall: armadura extra das classes listadas com `allies` companheiros em formação a até `radius` tiles. raid.radius: raio, em tiles do centro, em que soldados rivais à vista contam como ataque em curso; clearAfter: segundos sem nenhum à vista para dar o ataque por repelido; counterWindow: segundos, depois de repelir, em que um avanço de `counterMin` soldados sobre um centro rival conta como contra-ataque (a mesma regra para os dois lados, a IA inclusive). riposte: quem é atingido enquanto derruba uma construção responde ao agressor (false desliga, para medições). repair (rodada 8): costFrac, fração do preço da obra paga para recuperar a vida inteira; timeMult, multiplicador do tempo de obra; quiet, segundos sem receber golpe para poder consertar. siege (rodada 8): radius, tiles em volta do centro; min, soldados rivais mínimos, que devem superar os defensores ali, por after segundos; clearAfter, segundos sem essa pressão para acabar; foodMult, coleta de alimento sitiada; starveAfter e starveEvery, segundos sitiada e faminta até a primeira morte e entre as seguintes.",
+  "riposte": true,
+  "counters": {
+    "about": "Contra-unidades (rodada 27). Os multiplicadores ficam em data/units.json: bonus vale sempre; bonusLoose só contra quem não está no muro de escudos (formation.shieldWall). groups diz a que grupo cada unidade pertence, para a IA ler o exército rival (ai.js, enemyMix e o bloco reads do nível) e para a interface.",
+    "groups": { "spear": ["spearman"], "mounted": ["wagon", "horseman"], "missile": ["slinger", "archer", "arquebusier", "rifleman"] },
+    "historyRef": "h.counters"
+  },
+  "formation": {
+    "pace": 1.6,
+    "hold": 2.0,
+    "width": 6,
+    "spacing": 1,
+    "classes": ["infantry", "vehicle"],
+    "shieldWall": { "armor": 1, "allies": 2, "radius": 1.5, "classes": ["infantry"] },
+    "historyRef": "h.phalanx"
+  },
+  "raid": {
+    "radius": 14,
+    "clearAfter": 5,
+    "counterWindow": 90,
+    "counterMin": 3,
+    "historyRef": "h.pursuit"
+  },
+  "repair": {
+    "costFrac": 0.5,
+    "timeMult": 2,
+    "quiet": 5,
+    "historyRef": "h.repair"
+  },
+  "siege": {
+    "radius": 12,
+    "min": 4,
+    "after": 15,
+    "clearAfter": 8,
+    "foodMult": 0.5,
+    "starveAfter": 30,
+    "starveEvery": 20,
+    "historyRef": "h.hunger"
+  },
+  "scale": {
+    "classes": ["infantry"],
+    "freeRadius": 10,
+    "historyRef": "h.ladders"
+  },
+  "relief": {
+    "about": "Relevo (rodada 31; core/rules.js, reliefDef, onHill, hillSight, hillRange e hillMult). Vale só nos mapas com colinas (map.hill), hoje o modo livre do capítulo 1 com Relevo no cartão. sight: tiles a mais de visão para a unidade ou a construção na colina; range: tiles a mais de alcance para quem atira da colina (alcance de minRange ou mais) contra quem está embaixo; downhill: multiplicador do dano de quem está na colina contra quem está embaixo; uphill: o de quem está embaixo contra quem está na colina. As cristas de rocha (TERRAIN.ROCK) não se atravessam: o caminho passa pelos passos.",
+    "sight": 2,
+    "range": 1,
+    "minRange": 2,
+    "downhill": 1.25,
+    "uphill": 0.8,
+    "historyRef": "h.highGround"
+  }
+}

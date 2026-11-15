@@ -1,0 +1,52 @@
+{
+  "tool": "image_gen (built-in)",
+  "date": "2026-11-10",
+  "assets": [
+    {
+      "path": "art/japan/arquebusier-idle.png",
+      "layout": "4 columns × 8 rows",
+      "prompt": "Generate a NEW transparent sprite atlas using attached image as exact identity reference. SAME Japanese ashigaru matchlock soldier with dark jingasa, brown lamellar cuirass, indigo clothes, cream gaiters, powder pouches. FOUR columns by EIGHT rows in equal square cells, 1:2 portrait. Row screen directions RIGHT, DOWN-RIGHT, DOWN, DOWN-LEFT, LEFT, UP-LEFT, UP, UP-RIGHT. ALL poses are IDLE STANDING STILL with BOTH FEET FLAT ON GROUND, shoulder-width balanced stance, knees relaxed, no marching, no raised heels or floating feet. Rifle held securely at waist diagonal across torso. Four columns are subtle breath and alertness: neutral, breathe in, breathe out, slight head turn with body direction unchanged. Exact same size as reference, same elevated isometric camera and realistic painted detailed style. ALL figures centered with 12 percent transparent padding from all four cell edges, feet consistent baseline. No text/grid/shadows/background, no extra equipment, actual transparent alpha. Change the walking pose to a stable resting pose, preserve character."
+    },
+    {
+      "path": "art/japan/arquebusier-walk.png",
+      "layout": "4 columns × 8 rows",
+      "prompt": "Use case: historical-scene. Production transparent sprite atlas for a detailed hand-painted isometric RTS. ONE original Japanese ashigaru matchlock arquebusier, 16th century. Dark charcoal jingasa conical helmet, iron-brown lamellar light cuirass, muted indigo kosode sleeves and trousers, cream gaiters, straw sandals, small powder pouches, wooden tanegashima long matchlock always physically held in his hands. No shield, no spear, no European costume. Realistic painted textures, crisp silhouette, lighting upper left, 2:1 isometric overhead camera, same character scale in EVERY cell. EXACT grid FOUR columns by EIGHT rows, 32 individual full-body figures. Equal square cells with ample transparent gutters, character centered on each cell, feet on same baseline, NOTHING crossing cell boundaries. No text, no labels, no grid, no ground, no cast shadow, real alpha transparency. Row directions in SCREEN space: row1 facing RIGHT; row2 DOWN-RIGHT; row3 DOWN toward viewer; row4 DOWN-LEFT; row5 LEFT; row6 UP-LEFT away; row7 UP away from viewer showing back; row8 UP-RIGHT away. In EACH row columns1-4 form a WALK cycle: left foot forward, passing feet, right foot forward, passing feet. Matchlock carried diagonally close to body with both hands, weapon and hands move with shoulders. Keep helmet, face, clothing, weapon and anatomy consistent across all32 sprites. At least 2048px tall atlas, square cells, overall 1:2 aspect."
+    },
+    {
+      "path": "art/japan/arquebusier-attack.png",
+      "layout": "4 columns × 8 rows",
+      "prompt": "Use the supplied image as character identity/style reference, NOT as pose template. Generate a NEW transparent production sprite atlas of the EXACT SAME Japanese ashigaru arquebusier (jingasa, indigo sleeves, brown lamellar cuirass, cream gaiters, powder pouches and tanegashima). FOUR columns by EIGHT rows, equal square cells, 1:2 aspect, high resolution. Each row is one direction in SCREEN space: RIGHT, DOWN-RIGHT, DOWN, DOWN-LEFT, LEFT, UP-LEFT, UP, UP-RIGHT. Exactly32 full body sprites, fixed isometric elevated camera, same scale/feet baseline, generous transparent margins, no cell overlap, no labels/grid/shadows/background. In EACH ROW show four consecutive firing poses: column1 raises matchlock from carry to shoulder with BOTH hands; column2 firmly aims horizontally toward that row's direction, cheek near stock, left hand supporting barrel, knees braced; column3 fires with a very small muzzle flash and recoil, whole shoulders and arms recoiling together, feet planted; column4 lowers weapon after recoil preparing to reload. The rifle MUST aim in row direction (especially DOWN/UP foreshortening), not keep same generic diagonal across rows. Integrate arms/hands anatomically with stock and barrel. Original realistic hand-painted RTS texture fidelity. Preserve outfit and body proportions; no shields or additional weapons. Actual transparent alpha."
+    },
+    {
+      "path": "art/japan/arquebusier-reload.png",
+      "layout": "4 columns × 8 rows",
+      "prompt": "Use the supplied image solely as EXACT character identity and rendering style reference. Create a NEW transparent game sprite atlas of this same Japanese matchlock ashigaru, with brown cuirass, charcoal jingasa, indigo sleeves/trousers, cream gaiters and powder pouches. FOUR columns by EIGHT rows of equal square cells. Row screen facing directions: RIGHT, DOWN-RIGHT, DOWN, DOWN-LEFT, LEFT, UP-LEFT, UP, UP-RIGHT. All32 figures full body, elevated isometric camera, same scale as reference, feet planted on same cell baseline. Each row shows FOUR DIFFERENT RELOAD poses: 1 weapon vertical butt near ground, one hand retrieves powder pouch; 2 pours charge into upward muzzle with right hand while left hand holds barrel; 3 inserts ramrod straight down barrel, raised elbow, torso leaning forward slightly; 4 returns ramrod and primes lock with both hands at chest level, preparing to raise rifle. Anatomical hands actually grip the weapon, no detached floating gun, never pointing at own face. No discharge/muzzleflash. Strong consistency of character, proportions, equipment, facing between columns. Fine painted fabric/metal/wood details, no shield/spear. EXACT grid4x8, no text/grid/labels/ground/shadows. Generous transparent gutters, no clipping. True alpha transparent background, 1:2 portrait aspect."
+    },
+    {
+      "path": "art/japan/arquebusier-melee.png",
+      "layout": "4 columns × 8 rows",
+      "prompt": "Use attached image as exact identity/style reference. Generate NEW transparent sprite atlas of this same Japanese ashigaru matchlock soldier, charcoal jingasa, brown lamellar cuirass, indigo sleeves/trousers, cream gaiters, pouches. FOUR columns by EIGHT rows, 32 fullbody figures in equal square cells, 1:2 portrait. Row screen directions RIGHT, DOWN-RIGHT, DOWN, DOWN-LEFT, LEFT, UP-LEFT, UP, UP-RIGHT. Each row is FOUR successive CLOSE COMBAT poses with UNLOADED matchlock: 1 guard holding rifle cross-body in BOTH hands, 2 windup pulling rifle stock back and twisting torso, 3 short forward shove/butt-strike toward facing direction with both arms and forward step, 4 recovery to guard. No shooting, no muzzleflash, no bayonet, no new weapon, no targets, no shields. Rifle must be firmly gripped and hands/shoulders move as one convincing action. Maintain uniform character scale, overhead isometric camera, upperleft light, detailed realistic painted RTS look. Keep feet on baseline and generous transparent margin around each figure and rifle, no overlap/clipped limbs. True alpha background no ground/shadows/text/labels/grid. Match reference face, clothing, proportions across all directions."
+    },
+    {
+      "path": "art/japan/arquebusier-reaction.png",
+      "layout": "4 columns × 8 rows",
+      "prompt": "Use supplied atlas as character identity/style reference only. Create NEW transparent sprite atlas of same Japanese ashigaru arquebusier: dark jingasa, brown lamellar cuirass, indigo kosode/trousers, cream gaiters, straw sandals, wooden matchlock. EXACT FOUR columns EIGHT rows, each equal SQUARE cell with substantial gutters. Row directions SCREEN facing: RIGHT, DOWN-RIGHT, DOWN, DOWN-LEFT, LEFT, UP-LEFT, UP, UP-RIGHT. EACH ROW has these four reaction poses: col1 standing hit reaction recoiling shoulders, one knee bent, still holds rifle; col2 beginning death collapse dropping to one knee, rifle lowering; col3 falling sideways torso near ground, rifle slipping naturally alongside; col4 fully dead body lying horizontal on ground, NOT kneeling/sitting, rifle on ground beside hands. Non-graphic, no blood, no gore. ALL32 cells same CHARACTER anatomical scale, same armor/clothes, same isometric overhead camera/light upperleft. IMPORTANT do not enlarge lying bodies: keep same anatomical body size as standing, fit horizontally inside own cell, clear gutters; ground contact at cell bottom85% for standing and lower-middle for lying. Keep head/feet/gun fully inside eachcell. No background/shadow/grid/text/labels. True alpha transparency. Distinct correct back views in rows6-8. Hand-painted realistic detailed RTS sprites, 1:2 portrait aspect."
+    }
+  ],
+  "refinements": {
+    "idle": "Edit ONLY background: remove all white/gray background and ambient background haze from this sprite atlas, replace it with actual fully transparent alpha. Keep all 32 characters EXACTLY unchanged, their positions, size, colors, poses, weapon, outfit and sharp details. Preserve four columns and eight rows and canvas dimensions. No shadows behind them, no glow, no added pixels, no white rectangle. Cut out characters cleanly with transparent space between every sprite.",
+    "melee": "Precise production atlas repair. Preserve the same four-column eight-row layout, camera, character, poses, outfit, transparent background and canvas aspect. Reduce EVERY figure uniformly by 15 percent about the center of its OWN cell, keeping it wholly within that cell and leaving generous transparent gutters. Specifically top row column3 has rifle crossing into column4: separate those two sprites fully, reconstruct the complete rifle for column3 inside its own cell and remove any stray fragment from column4. No other pose changes. All 32 figures complete, no clipping/overlap, no extra figures, no text/grid/shadows, preserve TRUE alpha transparency."
+  },
+  "directions": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "integration": "Shared gunState with simulation; gunAttack stores actual attack mode and cooldown for last-charge and save/load correctness. Body, hands and weapon in the same sprites. Alpha retained; runtime atlas scaling and faction dye. Damage and death share reaction atlas. Moving retains walk pose while cooldown continues. Selected own units only receive status badges; HUD explains rain, powder shortage and reload seconds.",
+  "validation": "155 distinct targeted tests passed across gunner (10), teppo (19), core (62), combat (9), seasons (22), render (25), harbor (8). Visual review: 1366×768, 1920×1080, 3840×2160. No FPS guarantee from headless rendering."
+}

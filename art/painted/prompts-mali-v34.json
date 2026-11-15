@@ -1,0 +1,36 @@
+{
+  "tool": "OpenAI image_gen (built-in)",
+  "date": "2026-11-11",
+  "masterAsset": "banco-idle.png",
+  "sheet": {
+    "columns": 4,
+    "rows": 8,
+    "directions": [
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE"
+    ],
+    "transparent": true
+  },
+  "masterPrompt": "Production-ready transparent sprite sheet for an isometric historical RTS. Exactly four columns and eight rows, 32 sprites in equal cells with transparent gutters. Same adult male Mali/Sahel agricultural worker with dark brown skin, short black hair, ivory short-sleeve knee-length cotton tunic, restrained indigo neckline embroidery, blue waist sash for team recoloring, sand cropped trousers and leather sandals. Detailed hand-painted realistic miniature aesthetic, warm upper-left light, orthographic 30-degree downward camera. Rows E, SE, S, SW, W, NW, N, NE. Four subtle idle poses, hands empty. Identical head/body scale and feet baseline. No labels, text, grid, scenery or external cast shadows.",
+  "sharedActionPrompt": "Use this supplied master sheet only as character/costume/lighting/layout reference. Create a NEW transparent production sprite sheet with exactly 4 equal columns and 8 equal rows, 32 full-body sprites. Same dark-skinned Mali worker in ivory knee-length short-sleeved cotton tunic, blue embroidered neckline and waist sash, tan cropped trousers and leather sandals, identical head and body scale. Hand painted detailed orthographic isometric 30 degree downward camera, warm upper-left light, no text, no grid, no scenery, transparent gutters and no cast ground shadows. Preserve directions: rows top to bottom E(right profile), SE(front right), S(front), SW(front left), W(left profile), NW(back left), N(back), NE(back right). Columns are FOUR successive distinct animation keyframes, same cycle in each row; all limbs/tools contained in cell, feet baseline at88% height. Portrait sheet ratio1:2. ACTION: ",
+  "actions": {
+    "walk": "Walking empty handed, columns left foot forward, passing, right foot forward, passing; natural opposite arm swing and tunic movement.",
+    "work-axe": "Chopping wood with a small iron axe on wooden handle: columns lifting axe back, maximum wind-up, forward downward strike at waist height, recovery. No tree or stump.",
+    "work-mallet": "Building/repairing using a wooden mallet: columns ready, raise mallet, downward impact, recovery. No building or other objects.",
+    "work-hoe": "Tilling soil with a long wooden-handled iron hoe: columns extend hoe, lift hoe, pull blade into soil, draw it back. Bend knees and torso naturally, no soil or scenery.",
+    "work-pick": "Extracting clay with a short handled iron pick: columns ready, wind-up, downward strike into ground, pull loose. Clear distinct work poses. No ground or clay pile.",
+    "work-sickle": "Harvesting millet with a small curved iron sickle: columns crouch and reach, gather imaginary stalks with left hand, cut with right hand, bring a small handful of golden stalks to waist. No scenery or ground.",
+    "work-harvest": "Picking fruit by hand: columns reach both hands forward/up, grasp fruit, draw hands to torso, place fruit into a small waist basket. No trees or ground. A small woven basket at belt.",
+    "carry-wood": "Walking carrying a modest bundle of three short firewood logs securely across both forearms. Columns left-foot contact, passing, right-foot contact, passing. Same logs in all frames, arms hold steady, feet and tunic move.",
+    "carry-food": "Walking carrying a woven basket of millet and dates against waist with both hands. Columns left-foot contact, passing, right-foot contact, passing. Same basket each frame.",
+    "carry-clay": "Walking with a shallow woven basket full of reddish clay lumps held against waist. Columns left-foot contact, passing, right-foot contact, passing. Clear heavy load posture.",
+    "attack": "Defending himself with a short wooden club. Columns ready stance with club low, wind-up club overhead, forward strike, recovery. Non-graphic, no enemy, no effects.",
+    "reaction": "Damage and death, non-graphic. Each row exactly these four frames: column1 standing recoil from hit with bent knees; column2 kneeling and losing balance; column3 falling sideways with hand near ground; column4 lying fully on side on the ground. No blood. IMPORTANT maintain consistent human body size: lying body is longer horizontally but NOT smaller overall. Keep the body inside cell, transparent padding. Feet or contact point stays on same baseline across frames."
+  }
+}

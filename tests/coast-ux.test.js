@@ -1,0 +1,23 @@
+import {describe,it,assert} from './harness.js';
+import {newGame,spawn} from './helpers.js';
+import {embark,disembark} from '../src/core/navy.js';
+import {landingPreview} from '../src/render/landing-guide.js';
+import {passengerSlots,paintPassengers} from '../src/render/passengers.js';
+import {passengerGroups} from '../src/ui/passenger-roster.js';
+import {stateHash} from '../src/core/save.js';
+import {loadUnitArt} from '../src/render/villager.js';
+import {shipKey} from '../src/render/coast.js';
+import {Renderer} from '../src/render/renderer.js';
+import {materialFace} from '../src/render/coast-materials.js';
+describe('Costa e transporte: apresentação',()=>{
+ const setup=async()=>{const g=await newGame({scenario:'in_diu'}),ship=[...g.s.entities.values()].find(e=>e.type==='dhow'&&e.owner===1),u=spawn(g,'worker',1,ship.x,ship.y);return {g,ship,u};};
+ it('embarque e desembarque emitem eventos com origem, destino e tipo',async()=>{const {g,ship,u}=await setup();embark(g,u,ship);const a=g.events.find(e=>e.type==='transportVisual');assert.equal(a.unitType,'worker');assert.equal(a.x1,ship.x);assert.equal(a.boarding,true);const out=disembark(g,ship,{x:5,y:6});assert.equal(out.id,u.id);const b=g.events.filter(e=>e.type==='transportVisual')[1];assert.equal(b.x1,5.5);assert.equal(b.y1,6.5);assert.equal(b.boarding,false);});
+ it('composição diferencia tipos sem perder passageiros',async()=>{const {g,ship,u}=await setup();embark(g,u,ship);embark(g,spawn(g,'spearman',1,ship.x,ship.y),ship);embark(g,spawn(g,'worker',1,ship.x,ship.y),ship);assert.deepEqual(passengerGroups(g,ship),[['spearman',1],['worker',2]]);assert.notEqual(shipKey({kind:'dhow',troops:1,passengers:['worker']}),shipKey({kind:'dhow',troops:1,passengers:['spearman']}));});
+ it('destino desconhecido não revela costa nem modifica a simulação',async()=>{const {g,ship,u}=await setup();embark(g,u,ship);g.s.players[1].visible.fill(0);const before=stateHash(g);assert.equal(landingPreview(g,ship.x,ship.y,1,ship).state,'unknown');assert.equal(stateHash(g),before);});
+ it('prévia encontra uma margem acessível e não altera o mapa',async()=>{const {g,ship,u}=await setup();embark(g,u,ship);g.s.players[1].visible.fill(1);const before=stateHash(g),p=landingPreview(g,ship.x,ship.y,1,ship);assert.equal(p.state,'valid');assert.ok(p.shore);assert.ok(p.water);assert.equal(stateHash(g),before);});
+ it('prévia rejeita destino fora do mapa e navio vazio',async()=>{const {g,ship,u}=await setup();assert.equal(landingPreview(g,ship.x,ship.y,1,ship).state,'invalid');embark(g,u,ship);assert.equal(landingPreview(g,-1,10,1,ship).state,'invalid');});
+ it('posição do convés é limitada e ordenada nas oito direções',()=>{for(const kind of ['prau','dhow','nau'])for(let d=0;d<8;d++){const p=passengerSlots(kind,d,8);assert.equal(p.length,4);for(let i=0;i<p.length;i++){assert.ok(Math.abs(p[i].x)<35&&Math.abs(p[i].y)<20);if(i)assert.ok(p[i].y>=p[i-1].y);}}});
+ it('passageiros reutilizam arte sem vazar fora do convés',async()=>{await loadUnitArt();const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.translate(64,64);paintPassengers(x,{kind:'dhow',dir:2,faction:'lagash',passengers:['worker','spearman'],troops:2});const a=x.getImageData(0,0,128,128).data;assert.ok(a.some((v,i)=>i%4===3&&v>0));for(let y=0;y<128;y++)for(let xx=0;xx<128;xx++)if(a[(y*128+xx)*4+3])assert.ok(xx>28&&xx<100&&y>24&&y<90);});
+ it('animação de transporte respeita névoa e termina em 500 ms',async()=>{await loadUnitArt();const {g}=await setup(),r=new Renderer(document.createElement('canvas'),{t:k=>k},{});r.addEffect('transport',10,10,{x1:11,y1:11,owner:1,id:999,unitType:'worker',boarding:true});let n=0;r.ctx.drawImage=()=>n++;g.s.players[1].visible.fill(0);r.drawEffects(g,{pid:1});assert.equal(n,0);r.drawEffects(g,{pid:1,revealAll:true});assert.ok(n>0);r.vt=501;r.drawEffects(g,{pid:1,revealAll:true});assert.equal(r.effects.length,0);});
+ it('textura de construção permanece dentro da face isométrica',()=>{const c=document.createElement('canvas');c.width=c.height=100;const x=c.getContext('2d');materialFace(x,[{x:20,y:50},{x:50,y:70},{x:80,y:50},{x:50,y:30}],'roof');assert.equal(x.getImageData(5,5,1,1).data[3],0);assert.ok(x.getImageData(40,45,10,10).data.some((v,i)=>i%4===3&&v>0));});
+});

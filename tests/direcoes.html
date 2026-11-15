@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Direções de movimento</title>
+<style>body{background:#252c27;color:#eee4cf;font:17px system-ui;margin:30px auto;max-width:1160px}select,button{font:inherit;padding:5px}canvas{width:100%;height:auto;display:block;margin-top:18px}h1{font-family:Georgia}</style>
+<h1>Direções de movimento</h1><label>Facção <select id="faction"><option value="lagash">Lagash</option><option value="umma">Umma</option></select></label> <button id="pause">Pausar</button><canvas id="chart" width="1160" height="655"></canvas>
+<script>
+const roles=[['worker','Aldeão'],['wood','Madeira'],['food','Alimento'],['clay','Argila'],['spearman','Lanceiro'],['wagon','Carro'],['gazelle','Gazela']];
+const ctx=chart.getContext('2d'), images=new Map();let tick=0, paused=false;
+async function load(){await Promise.all(['lagash','umma'].flatMap(f=>roles.map(async ([role])=>{const key=role==='gazelle'?role:f+'-'+role;if(images.has(key))return;const im=new Image();images.set(key,im);await new Promise((ok,fail)=>{im.onload=ok;im.onerror=fail;im.src='../art/direcoes/'+key+'.png'})})));paint();document.body.dataset.loaded='true'}
+function paint(){ctx.fillStyle='#384038';ctx.fillRect(0,0,1160,655);ctx.font='17px system-ui';ctx.fillStyle='#eee4cf';ctx.textAlign='center';['Leste →','Sudeste ↘','Sul ↓','Sudoeste ↙','Oeste ←','Noroeste ↖','Norte ↑','Nordeste ↗'].forEach((s,d)=>ctx.fillText(s,165+130*d,28));roles.forEach(([role,label],i)=>{const y=40+i*87;ctx.fillStyle=i%2?'#40483f':'#465047';ctx.fillRect(0,y,1160,86);ctx.textAlign='left';ctx.fillStyle='#eee4cf';ctx.fillText(label,12,y+48);const im=images.get(role==='gazelle'?role:faction.value+'-'+role);for(let d=0;d<8;d++)ctx.drawImage(im,192*(tick%4),192*d,192,192,124+130*d,y+2,82,82)});ctx.textAlign='center'}
+pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Retomar':'Pausar'};faction.onchange=paint;load().then(()=>setInterval(()=>{if(!paused){tick++;paint()}},170))
+</script></html>

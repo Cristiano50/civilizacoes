@@ -1,0 +1,92 @@
+{
+  "about": "Estações e cheia anual (DESIGN.md §8). O ano do jogo dura yearSeconds segundos e passa por quatro fases em ordem fixa: semeadura (outono), inverno, cheia (primavera, com a colheita) e verão. farmMult multiplica o rendimento dos campos na fase. Na fase de cheia, os vaus fecham e os campos a até flood.riverDist tiles do rio ou dos canais do mapa alagam (rendem floodedMult e perdem flood.leach de sal por segundo), a menos que o jogador tenha a tecnologia protectedBy. Na fase seca (dry), um campo rende cheio se a água estiver a até dry.watered tiles (mais o alcance da irrigação), nearMult até dry.near tiles e farMult além disso; o sal acumula saltMult vezes mais depressa. Ritmos de jogabilidade: um ano cabe várias vezes numa partida de 20 min. O tutorial não usa estações (scenarios.tutorial.seasons = false). noteKey e noteIcon dão o aviso da tela de abertura; cada bloco de capítulo ou de região traz o seu (desde a rodada 23), e o do capítulo 3 traz o calendário do Níger (rodada 24): chuvas, cheia, vazante e estiagem; na cheia o campo alagado rende floodedMult (o arroz cresce na água), e uma fase com recession multiplica o campo que a cheia do ano cobriu.",
+  "yearSeconds": 420,
+  "phases": [
+    { "id": "sowing", "share": 0.20, "nameKey": "season.sowing", "descKey": "season.sowing.desc", "farmMult": 0.85 },
+    { "id": "winter", "share": 0.30, "nameKey": "season.winter", "descKey": "season.winter.desc", "farmMult": 1.0 },
+    { "id": "flood", "share": 0.20, "nameKey": "season.flood", "descKey": "season.flood.desc", "farmMult": 1.3, "flood": true },
+    { "id": "summer", "share": 0.30, "nameKey": "season.summer", "descKey": "season.summer.desc", "farmMult": 1.0, "dry": true }
+  ],
+  "flood": { "riverDist": 1, "floodedMult": 0, "leach": 0.02, "protectedBy": "dikes", "evictFords": true },
+  "dry": { "watered": 1, "near": 3, "nearMult": 0.85, "farMult": 0.7, "saltMult": 1.5 },
+  "historyRef": "h.flood",
+  "noteKey": "menu.seasonsNote", "noteIcon": "🌊",
+  "climate": {
+    "about": "Clima de cada ano (DESIGN.md §8): o primeiro ano é sempre firstYear; os seguintes vêm da lista climate do cenário (por ano) ou, sem ela, de um sorteio determinista pela semente com estas chances. O clima é anunciado no começo da fase announce. Cada tipo pode trocar as frações de fases (shares), a distância do rio que alaga (riverDist; -1 = nada alaga), se a cheia fecha os vaus (closesFords), o multiplicador da colheita na fase da cheia (harvestMult), a lavagem do sal (leach) e os parâmetros da fase seca (dry).",
+    "firstYear": "normal",
+    "odds": { "normal": 0.5, "wet": 0.25, "dry": 0.25 },
+    "announce": "winter",
+    "kinds": {
+      "normal": { "nameKey": "climate.normal", "descKey": "climate.normal.desc" },
+      "wet": { "nameKey": "climate.wet", "descKey": "climate.wet.desc", "shares": { "flood": 0.30, "summer": 0.20 }, "riverDist": 2, "harvestMult": 1.4, "leach": 0.03 },
+      "dry": { "nameKey": "climate.dry", "descKey": "climate.dry.desc", "shares": { "flood": 0.10, "summer": 0.40 }, "riverDist": -1, "closesFords": false, "harvestMult": 1.0, "dry": { "nearMult": 0.7, "farMult": 0.5, "saltMult": 2.0 } }
+    },
+    "drought": {
+      "about": "Secas seguidas (DESIGN.md §8): depois de um ano seco o sorteio usa afterDry (um ano seco puxa outro), até 1 + steps.length anos seguidos. Cada passo vale por cima do ano seco comum, no segundo e no terceiro ano: colheita (harvestMult), verão (dry, com wateredMult para os campos junto à água), ofícios (work), velocidade dos barcos (boat), nenhuma partida de barco (boatsStop) e preço do alimento no Mercado (foodPrice). Os números são de jogo; as evidências estão na ficha.",
+      "afterDry": { "dry": 0.5, "normal": 0.35, "wet": 0.15 },
+      "steps": [
+        { "nameKey": "climate.drought2", "descKey": "climate.drought2.desc", "msgKey": "msg.climate.drought2", "harvestMult": 0.85, "dry": { "wateredMult": 0.9, "nearMult": 0.6, "farMult": 0.4, "saltMult": 2.5 }, "work": 0.9, "boat": 0.7, "foodPrice": 1.25 },
+        { "nameKey": "climate.drought3", "descKey": "climate.drought3.desc", "msgKey": "msg.climate.drought3", "harvestMult": 0.7, "dry": { "wateredMult": 0.75, "nearMult": 0.5, "farMult": 0.3, "saltMult": 3.0 }, "work": 0.8, "boat": 0.5, "boatsStop": true, "foodPrice": 1.5 }
+      ],
+      "historyRef": "h.drought"
+    },
+    "historyRef": "h.climate"
+  },
+  "ch3": {
+    "noteKey": "menu.seasonsNote.ch3", "noteIcon": "🌾",
+    "historyRef": "h.nigerFlood",
+    "phases": [
+      { "id": "niRains", "share": 0.25, "nameKey": "season.niRains", "descKey": "season.niRains.desc", "farmMult": 0.85 },
+      { "id": "niFlood", "share": 0.20, "nameKey": "season.niFlood", "descKey": "season.niFlood.desc", "farmMult": 1.3, "flood": true },
+      { "id": "niFall", "share": 0.25, "nameKey": "season.niFall", "descKey": "season.niFall.desc", "farmMult": 1.0, "recession": 1.15 },
+      { "id": "niDry", "share": 0.30, "nameKey": "season.niDry", "descKey": "season.niDry.desc", "farmMult": 1.0, "dry": true }
+    ],
+    "flood": { "riverDist": 1, "floodedMult": 1, "leach": 0.02, "protectedBy": null, "evictFords": true, "soonKey": "msg.floodSoon.ml" },
+    "climate": {
+      "about": "O Níger (capítulo 3): os mesmos números dos anos do capítulo 1, com as fases do Níger e textos próprios. As chuvas anunciam o ano; sem secas seguidas, porque as missões não têm dois anos secos em sequência.",
+      "announce": "niRains",
+      "firstYear": "normal",
+      "historyRef": "h.nigerFlood",
+      "odds": { "normal": 0.5, "wet": 0.25, "dry": 0.25 },
+      "kinds": {
+        "normal": { "nameKey": "climate.ml.normal", "descKey": "climate.ml.normal.desc", "msgKey": "msg.climate.ml.normal" },
+        "wet": { "nameKey": "climate.ml.wet", "descKey": "climate.ml.wet.desc", "msgKey": "msg.climate.ml.wet", "riverDist": 2, "harvestMult": 1.4, "leach": 0.03, "shares": { "niFlood": 0.3, "niDry": 0.2 } },
+        "dry": { "nameKey": "climate.ml.dry", "descKey": "climate.ml.dry.desc", "msgKey": "msg.climate.ml.dry", "closesFords": false, "riverDist": -1, "harvestMult": 1, "shares": { "niFlood": 0.1, "niDry": 0.4 }, "dry": { "farMult": 0.5, "nearMult": 0.7, "saltMult": 2 } }
+      }
+    }
+  },
+  "ch4": {
+    "climate": null,
+    "phases": [
+      { "id": "ne", "share": 0.40, "nameKey": "season.ne", "descKey": "season.ne.desc", "farmMult": 1.0 },
+      { "id": "pre", "share": 0.12, "nameKey": "season.pre", "descKey": "season.pre.desc", "farmMult": 0.85 },
+      { "id": "sw", "share": 0.33, "nameKey": "season.sw", "descKey": "season.sw.desc", "farmMult": 1.2, "sea": "closed" },
+      { "id": "post", "share": 0.15, "nameKey": "season.post", "descKey": "season.post.desc", "farmMult": 1.1 }
+    ],
+    "historyRef": "h.monsoon",
+    "noteKey": "menu.seasonsNote.ch4", "noteIcon": "🌧️"
+  },
+  "jp": {
+    "climate": null,
+    "phases": [
+      { "id": "haru", "share": 0.22, "nameKey": "season.haru", "descKey": "season.haru.desc", "farmMult": 1.0 },
+      { "id": "tsuyu", "share": 0.17, "nameKey": "season.tsuyu", "descKey": "season.tsuyu.desc", "farmMult": 1.15, "rain": true },
+      { "id": "natsu", "share": 0.23, "nameKey": "season.natsu", "descKey": "season.natsu.desc", "farmMult": 1.2 },
+      { "id": "aki", "share": 0.22, "nameKey": "season.aki", "descKey": "season.aki.desc", "farmMult": 1.1 },
+      { "id": "fuyu", "share": 0.16, "nameKey": "season.fuyu", "descKey": "season.fuyu.desc", "farmMult": 0.75 }
+    ],
+    "historyRef": "h.tsuyu",
+    "noteKey": "menu.seasonsNote.jp", "noteIcon": "☔"
+  },
+  "ch5": {
+    "climate": null,
+    "phases": [
+      { "id": "enSpring", "share": 0.25, "nameKey": "season.en.spring", "descKey": "season.en.spring.desc", "farmMult": 1.0 },
+      { "id": "enSummer", "share": 0.25, "nameKey": "season.en.summer", "descKey": "season.en.summer.desc", "farmMult": 1.2 },
+      { "id": "enAutumn", "share": 0.25, "nameKey": "season.en.autumn", "descKey": "season.en.autumn.desc", "farmMult": 1.05 },
+      { "id": "enWinter", "share": 0.25, "nameKey": "season.en.winter", "descKey": "season.en.winter.desc", "farmMult": 0.75 }
+    ],
+    "historyRef": "h.englishFields",
+    "noteKey": "menu.seasonsNote.ch5", "noteIcon": "🌾"
+  }
+}

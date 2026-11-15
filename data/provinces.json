@@ -1,0 +1,20 @@
+{
+  "about": "Cidades submetidas do capítulo 2 (core/provinces.js). A vida da cidade a zero muda o dono; ela paga tributo, abriga gente e perde lealdade a cada segundo (decay), menos com guarnição (garrisonMin soldados a até radius tiles somam garrisonGain). Sem lealdade, levanta-se. O governador muda o tributo e a perda: o ensi local rende menos e segura mais; o homem do rei rende mais, custa e entra malquisto. Derrubar a muralha reduz a vida e os rebeldes de uma revolta, ao preço de lealdade. Todos os números são de jogo.",
+  "historyRef": "h.subjectCities",
+  "building": "city",
+  "neutralFaction": "cities",
+  "governorCooldown": 90,
+  "capture": { "hpFrac": 0.4, "loyalty": 45 },
+  "loyalty": { "start": 70, "max": 100, "decay": 0.12, "radius": 8, "garrisonMin": 2, "garrisonGain": 0.3, "hungryMult": 1.5, "droughtMult": 1.5, "absentMult": 1.3, "warnAt": 20 },
+  "tribute": { "every": 30, "amount": { "food": 24, "clay": 8 }, "minFrac": 0.5 },
+  "noGovernor": { "tributeMult": 0.5, "decayMult": 1.5 },
+  "governors": {
+    "local": { "nameKey": "gov.local", "descKey": "gov.local.desc", "cost": {}, "tributeMult": 0.7, "decayMult": 0.5, "historyRef": "h.localEnsis" },
+    "royal": { "nameKey": "gov.royal", "descKey": "gov.royal.desc", "cost": { "food": 40, "clay": 40 }, "tributeMult": 1.2, "decayMult": 1.0, "loyalty": -10, "historyRef": "h.citizensAgade" }
+  },
+  "raze": { "cost": { "food": 30 }, "hpMult": 0.5, "loyalty": -15, "rebelsMult": 0.5, "historyRef": "h.siege" },
+  "revolt": { "rebels": 4 },
+  "pact": { "cost": { "food": 120, "gold": 15 }, "growth": 0.4, "loyalty": 65, "quiet": 15, "historyRef": "h.coalition" },
+  "independent": { "regenEvery": 60 },
+  "empire": { "hold": 180, "historyRef": "h.subjectCities" }
+}

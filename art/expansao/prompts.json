@@ -1,0 +1,93 @@
+{
+  "generationTool": "built-in image_gen",
+  "base": "2960aa734e0d87ad437927cc8b0c9aa980dbae36",
+  "notes": "Atlas PNG originals preserved with alpha. Occupation illustrations are interpretive, not documented likenesses.",
+  "prompts": [
+    {
+      "id": "brewery",
+      "prompt": "Game sprite atlas of one ancient Sumerian BREWERY, realistic detailed isometric pre-rendered RTS style. 2 columns by 2 rows: complete top left, under construction top right, damaged bottom left, collapsed rubble bottom right. Same footprint, camera and scale each cell. Low golden adobe rectangular building, rooftop grain drying mats, courtyard with six large ceramic fermentation vats, bundles of barley, oven and timber beams, distinctive brewing business. Orthographic 30 degree elevated isometric 2:1 diamond, light upper left, natural tan clay, brown wood, warm pottery, no people. Every cell has 15 percent empty padding. Transparent alpha background, no text no grid no backdrop. Detailed realistic materials like classic historical strategy game assets."
+    },
+    {
+      "id": "orchard",
+      "prompt": "Functional sprite atlas of one ancient Sumerian DATE PALM ORCHARD for detailed realistic isometric historical RTS. Exactly 2 columns x 2 rows equal cells: established orchard top left, newly planted orchard under construction top right, damaged orchard bottom left, destroyed orchard stumps and fallen fronds bottom right. Same diamond footprint same scale same camera in all four cells. Established orchard has three date palm trees with richly detailed spreading green fronds and golden date clusters, small irrigation furrows and baskets, low adobe perimeter edging. Young state has small saplings and stakes. Damaged state has one broken palm and dry fronds, ruin has no standing tall palms. Orthographic 30 degree elevation 2:1 isometric, upper left lighting, sandy earth muted foliage. Only diamond ground parcel and objects, transparent alpha outside. All subjects entirely in own cells with generous 15 percent padding. No text no labels no grid no people. Matching warm adobe ancient Mesopotamian buildings, crisp realistic pre-rendered art."
+    },
+    {
+      "id": "pasture",
+      "prompt": "Functional sprite atlas of one ancient Sumerian SHEEP PEN for detailed realistic isometric historical RTS. Exactly 2 columns x 2 rows equal cells: completed sheep pen top left, under construction top right, damaged bottom left, ruined bottom right. Same diamond footprint, camera and scale all cells. A low adobe and woven reed enclosure, four small woolly sheep, wooden gate, water trough, small reed-roof shelter at rear, hay bundles. Construction has unfinished fence and shelter frame with NO sheep. Damaged has broken fence and torn roof, fewer sheep. Ruined has fallen fence and roof timber, NO sheep. Orthographic elevated 30 degree 2:1 isometric, light upper left, sandy ground, warm tan adobe, cream fleece, muted realistic materials. Distinguish clearly from a crop field. Transparent alpha around parcel, NO background rectangle, no text labels or grid, no people. All pieces within their own cell, 15 percent transparent padding."
+    },
+    {
+      "id": "fishery",
+      "prompt": "Functional sprite atlas of one ancient Sumerian FISHERY for realistic detailed isometric historical RTS. Exactly 2 columns x 2 rows: complete top left, under construction top right, damaged bottom left, collapsed ruin bottom right. Same footprint camera scale all cells. Small fishing shelter of timber poles and reed thatch on narrow short wooden landing, hanging fishing nets, drying fish rack, wicker fish traps, terracotta storage pots, coiled ropes. No enormous ship or harbor, only intimate fishing workplace. Construction has unfinished poles and timber platform, damage has broken roof and torn nets, ruin has fallen wood and reeds with no standing roof. Elevated orthographic 30 degree 2:1 isometric, sunlight upper left, realistic wood texture and woven reeds, restrained warm earthy palette. Transparent alpha beyond physical objects, no painted rectangular water or background. 15 percent transparent padding each cell, no text grid labels people."
+    },
+    {
+      "id": "shrine",
+      "prompt": "Functional game sprite atlas of ONE small ancient Sumerian SHRINE, realistic detailed pre-rendered isometric historical RTS style. Exactly 2 columns x 2 rows equal cells: complete top left, construction top right, damaged bottom left, collapsed rubble bottom right. Same diamond footprint scale orientation. Modest sacred mudbrick building on a low stepped platform, broad front steps, narrow dark doorway, small altar with offerings, whitewashed adobe with faded lapis blue geometric trim and reddish copper details, reed bundles and incense brazier. Not enormous ziggurat, small neighborhood sanctuary distinct from grand temple. Construction shows partly raised walls and scaffold, damaged shows cracked walls missing roof and rubble, ruin only low broken walls and altar. Orthographic 30 degree elevated 2:1 isometric, upper left lighting, rich adobe detail. Transparent alpha background around each parcel, no labels text grids people. Keep objects entirely within own cell with 15 percent margin."
+    },
+    {
+      "id": "sanga",
+      "prompt": "Square bust portrait for an ancient Sumerian strategy game official role icon: older shaven priest, ivory fringed wool robe, small offering bowl. Realistic richly detailed painted pre-rendered style, warm earthy colors, neutral olive brown backdrop, upper-left golden lighting, face clearly readable at 72 pixels, centered waist-up with head fully inside frame. Historically inspired Mesopotamian appearance, no modern items, no labels or lettering. Interpretive depiction of the occupation, not a documented likeness."
+    },
+    {
+      "id": "steward",
+      "prompt": "Square bust portrait for an ancient Sumerian strategy game official role icon: mature household administrator, wool robe, cylinder seal on necklace, clay accounting token. Realistic richly detailed painted pre-rendered style, warm earthy colors, neutral olive brown backdrop, upper-left golden lighting, face clearly readable at 72 pixels, centered waist-up with head fully inside frame. Historically inspired Mesopotamian appearance, no modern items, no labels or lettering. Interpretive depiction of the occupation, not a documented likeness."
+    },
+    {
+      "id": "merchant",
+      "prompt": "Square bust portrait for an ancient Sumerian strategy game official role icon: bearded merchant, tan wool shawl, leather purse and tiny balance weights. Realistic richly detailed painted pre-rendered style, warm earthy colors, neutral olive brown backdrop, upper-left golden lighting, face clearly readable at 72 pixels, centered waist-up with head fully inside frame. Historically inspired Mesopotamian appearance, no modern items, no labels or lettering. Interpretive depiction of the occupation, not a documented likeness."
+    },
+    {
+      "id": "captain",
+      "prompt": "Square bust portrait for an ancient Sumerian strategy game official role icon: military captain, bronze conical helmet, leather shoulder strap, spear visible at shoulder. Realistic richly detailed painted pre-rendered style, warm earthy colors, neutral olive brown backdrop, upper-left golden lighting, face clearly readable at 72 pixels, centered waist-up with head fully inside frame. Historically inspired Mesopotamian appearance, no modern items, no labels or lettering. Interpretive depiction of the occupation, not a documented likeness."
+    },
+    {
+      "id": "scribe",
+      "prompt": "Square bust portrait for an ancient Sumerian strategy game official role icon: young scribe, cream linen wrap, clay tablet and reed stylus in hands. Realistic richly detailed painted pre-rendered style, warm earthy colors, neutral olive brown backdrop, upper-left golden lighting, face clearly readable at 72 pixels, centered waist-up with head fully inside frame. Historically inspired Mesopotamian appearance, no modern items, no labels or lettering. Interpretive depiction of the occupation, not a documented likeness."
+    },
+    {
+      "id": "headFarmer",
+      "prompt": "Square bust portrait for an ancient Sumerian strategy game official role icon: weathered senior farmer, sun-tanned skin, simple head wrap, barley stalks held at chest. Realistic richly detailed painted pre-rendered style, warm earthy colors, neutral olive brown backdrop, upper-left golden lighting, face clearly readable at 72 pixels, centered waist-up with head fully inside frame. Historically inspired Mesopotamian appearance, no modern items, no labels or lettering. Interpretive depiction of the occupation, not a documented likeness."
+    }
+  ],
+  "productionBriefs": [
+    {
+      "id": "caravan",
+      "brief": "Realistic ancient Sumerian pack donkey and cream-tunic handler, detailed rope panniers and bags; transparent 4-column by 8-row atlas, four walking poses per row; E SE S SW W NW N NE. Isometric light upper left. All feet and equipment contained in cell."
+    },
+    {
+      "id": "wall",
+      "brief": "Warm golden adobe wall with buttresses, timber and battlements. Transparent 4x4 atlas. Columns: SW-NE straight, NW-SE straight, L corner, T junction. Rows: complete, construction scaffold, damaged, collapsed rubble. Matching ancient Sumerian isometric RTS style."
+    },
+    {
+      "id": "gate",
+      "brief": "Ancient Sumerian adobe gate, squared lintel and piers, readable passage with timber gate leaves. Transparent 2x2 atlas: complete, construction, damaged, rubble. Same camera, scale and footprint, upper-left illumination."
+    },
+    {
+      "id": "market",
+      "brief": "Ancient Sumerian open courtyard market, cream cloth awnings, baskets, pottery, scales, timber, loading area. Transparent 2x2 atlas complete/construction/damaged/rubble, consistent isometric camera and footprint. No people or text."
+    },
+    {
+      "id": "workshop",
+      "prompt": "Functional game asset atlas: ancient Sumerian CRAFT WORKSHOP, realistic richly detailed pre-rendered isometric RTS art in golden tan adobe, matching an ancient Mesopotamian granary and temple. EXACT 2 columns x 2 rows, four equal cells, complete building top-left, visibly half-built building top-right, damaged building bottom-left, collapsed rubble bottom-right. Distinctive workshop architecture: a low L-shaped adobe building with flat roof and exposed timber ends, an OPEN working courtyard occupying the front half, large rounded clay pottery kiln with dark opening at left front, wooden workbench with simple hand tools, drying shelves with clay jars and bowls, stacked timber and baskets of raw clay. No awning bazaar or giant generic roof. Orthographic isometric 30 degree elevation, 2:1 diamond ground, upper-left lighting, detailed mud bricks, ceramic and wood grain, coherent realistic scale. Construction state has foundation and partly raised walls with timber scaffolds, damaged state has roof damage and shattered pottery, ruin state has collapsed kiln and walls. Same orientation and footprint across cells, each piece entirely inside own cell with 15 percent transparent margin. No people, no flags, no labels, no grid lines, no background. Genuine transparent alpha PNG."
+    }
+  ],
+  "finalEdits": [
+    {
+      "id": "orchard",
+      "prompt": "Remove ONLY the white rectangular backdrop of this 2x2 orchard atlas. Make all space outside the four diamond parcels and palm silhouettes fully transparent (alpha zero), including gaps between fronds. Preserve exact four cells, plants, colors, scale, materials, positions and canvas size. No white or gray matte, no background shadows, no border or grid. The four orchard states must remain identical to input, isolated on genuine transparent alpha."
+    },
+    {
+      "id": "shrine",
+      "prompt": "Remove ONLY the rectangular white gray backdrop and thin cell divider lines from this shrine sprite atlas. All empty areas outside four buildings and their physical ground platforms must be FULLY transparent alpha zero, no gray matte or background shadows. Preserve exact four states and 2 by 2 layout and camera and image dimensions. Do not redesign shrine. Keep architectural textures and physical rubble. True transparent background isolated sprites."
+    },
+    {
+      "id": "formation",
+      "reference": "art/direcoes/lagash-spearman.png",
+      "prompt": "Edit this exact character sheet for shield-wall formation. Preserve the same man, beard, BRONZE TORSO ARMOR, bronze helmet, BLUE skirt with cream trim, boots, all EIGHT directional rows and FOUR columns, exact camera. Replace round shield with large rectangular leather-covered shield integrated into LEFT hand. New column actions: first braced standing; second left marching step; third right marching step; fourth short spear thrust held around shield edge. Keep row order screen E SE S SW W NW N NE. All32 sprites same costume and scale. Keep entire spear inside every cell and generous margins. Genuine transparent alpha outside each body and gear, no colored matte or backdrop. This is a new formation sheet for the existing unit, maintain identity and armor closely."
+    },
+    {
+      "id": "formation-umma",
+      "reference": "art/direcoes/umma-spearman.png",
+      "prompt": "Edit this exact red-team character sheet for shield-wall formation. Preserve same man, beard, BRONZE TORSO ARMOR, bronze helmet, RED skirt cream trim, boots, exact elevated camera. Replace round shield with large rectangular leather-covered shield integrated into LEFT hand, red painted face and small cream triangle team emblem. Exactly FOUR columns and EIGHT rows, same row order screen E SE S SW W NW N NE. Column1 braced standing, column2 left marching step, column3 right marching step, column4 short spear thrust around shield edge. All32 sprites same costume scale identity, match reference closely. Entire spear and boots within own cell. Genuine transparent alpha outside body and gear, no background matte or grid. Consistent natural lighting upper left."
+    }
+  ]
+}

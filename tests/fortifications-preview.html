@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Muralhas — conexões</title>
+<style>body{margin:20px;background:#25231d;color:#f3e4bf;font:16px system-ui}canvas{background:#929777;max-width:100%;height:auto}select{font:inherit;padding:6px}</style>
+<h1>Muralhas e portões — continuidade</h1><p>Torres nas quatro curvas e junções; portões nos dois eixos. As peças usam a mesma arte do jogo.</p>
+<label>Estado <select id="state"><option value="0">Inteiro</option><option value="1">Em obra</option><option value="2">Danificado</option><option value="3">Ruína</option></select></label>
+<canvas width="1400" height="900"></canvas>
+<script type="module">
+import {loadExpansionArt} from '../src/render/expansion-art.js';
+import {drawFortification,connectionMask} from '../src/render/fortifications.js';
+await loadExpansionArt();const c=document.querySelector('canvas'),ctx=c.getContext('2d'),state=document.querySelector('select');
+function draw(){ctx.clearRect(0,0,c.width,c.height);const n=Number(state.value),o={complete:n!==1,dmg:n===2?2:0,ruin:n===3};
+ for(let mask=0;mask<16;mask++){const x=90+(mask%8)*172,y=140+Math.floor(mask/8)*175;ctx.save();ctx.translate(x,y);ctx.scale(2,2);drawFortification(ctx,'wall',{...o,wallMask:mask});ctx.restore();ctx.fillStyle='#22291d';ctx.textAlign='center';ctx.fillText('Conexão '+mask,x,y+35);}
+ for(let axis=0;axis<2;axis++){ctx.save();ctx.translate(220+axis*330,490);ctx.scale(2.4,2.4);drawFortification(ctx,'gate',{...o,wallMask:axis?10:5});ctx.restore();}
+ const cells=[];for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(x===0||x===6||y===0||y===5)cells.push({x,y,type:(y===5&&x===3)||(x===6&&y===2)?'gate':'wall'});
+ for(const e of cells.sort((a,b)=>a.x+a.y-b.x-b.y)){let mask=0;[[1,0],[0,1],[-1,0],[0,-1]].forEach(([dx,dy],i)=>{if(cells.some(n=>n.x===e.x+dx&&n.y===e.y+dy))mask|=1<<i;});ctx.save();ctx.translate(970+(e.x-e.y)*44,540+(e.x+e.y)*22);ctx.scale(1.375,1.375);drawFortification(ctx,e.type,{...o,wallMask:mask});ctx.restore();}
+ window.previewReady=true;}
+state.onchange=draw;draw();
+</script></html>

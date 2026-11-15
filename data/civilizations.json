@@ -1,0 +1,20 @@
+{
+  "about": "Civilizações da partida livre e do multijogador (rodada 37; Parte 6 de docs/MULTIJOGADOR.md; core/civs.js). Cada civilização junta facções que o jogo já tem, com a ficha, a cor e a arquitetura de cada uma. Quem escolhe uma civilização recebe a primeira facção dela ainda livre na partida; as regras são as mesmas para todas (as unidades, as obras, as técnicas e os custos de cada era), e o que muda é a aparência das obras (architecture da facção), os nomes regionais (block: os blocos ch3, ch4 e jp de data/units.json, buildings.json e techs.json, só nome, descrição e ficha) e a história. eras: as eras do jogo que se sobrepõem à vida do Estado ou do povo, pelas fontes da ficha h.civs, com as eras de data/eras.json (1: c. 3500 a 1200 a.C.; 2: 1200 a.C. a 500 d.C.; 3: 500 a 1450; 4: 1450 a 1600; 5: 1500 a 1750): a Suméria, a Acádia e os gútios no terceiro milênio a.C.; o Mali de c. 1235 a c. 1600; o Sosso de c. 1200 a 1235; os songais em Gao desde os séculos VII a XI, com o império até 1591; os tuaregues no Sahel desde a Antiguidade, com Tin Hinan nos séculos IV e V, pela tradição; Calicute dos samorins, com o período da facção de c. 1400 a 1510; o sultanato de Guzerate de 1394 a 1573; Malaca de c. 1400 a 1511; o Sião de Ayutthaya de 1351 a 1767; o reino de Portugal desde 1139; o Japão desde a realeza de Yamato, c. 250. Fora delas, a partida é história alternativa. A facção retrata um momento mais curto (period em data/factions.json), e o pacote de cada era é o mesmo para todas. at: longitude e latitude do lugar no globo (a capital ou o meio da região, como a facção a descreve), aproximadas; zoom: o raio da região, em graus.",
+  "historyRef": "h.civs",
+  "order": ["sumer", "akkad", "gutium", "mali", "sosso", "songhai", "tuareg", "calicut", "gujarat", "malacca", "siam", "portugal", "japan"],
+  "civs": {
+    "sumer": { "nameKey": "civ.sumer", "factions": ["lagash", "umma", "ur", "urukEd", "kishEd", "adab", "nippur", "shuruppak", "eridu", "zabalam"], "block": null, "eras": [1, 1], "at": [46.1, 31.6], "zoom": 6, "region": "mesopotamia" },
+    "akkad": { "nameKey": "civ.akkad", "factions": ["akkad", "kish"], "block": null, "eras": [1, 1], "at": [44.4, 33.1], "zoom": 7, "region": "mesopotamia" },
+    "gutium": { "nameKey": "civ.gutium", "factions": ["gutium"], "block": null, "eras": [1, 1], "at": [46.6, 34.6], "zoom": 7, "region": "mesopotamia" },
+    "mali": { "nameKey": "civ.mali", "factions": ["mali"], "block": "ch3", "eras": [3, 5], "at": [-8.2, 12.2], "zoom": 10, "region": "sahel" },
+    "sosso": { "nameKey": "civ.sosso", "factions": ["sosso"], "block": "ch3", "eras": [3, 3], "at": [-7.4, 14.6], "zoom": 10, "region": "sahel" },
+    "songhai": { "nameKey": "civ.songhai", "factions": ["gao"], "block": "ch3", "eras": [3, 5], "at": [-0.04, 16.27], "zoom": 10, "region": "sahel" },
+    "tuareg": { "nameKey": "civ.tuareg", "factions": ["tuareg"], "block": "ch3", "eras": [2, 5], "at": [6.0, 17.6], "zoom": 10, "region": "sahel" },
+    "calicut": { "nameKey": "civ.calicut", "factions": ["calicut"], "block": "ch4", "eras": [3, 5], "at": [75.78, 11.25], "zoom": 9, "region": "indianOcean" },
+    "gujarat": { "nameKey": "civ.gujarat", "factions": ["gujarat"], "block": "ch4", "eras": [3, 5], "at": [70.98, 20.71], "zoom": 9, "region": "indianOcean" },
+    "malacca": { "nameKey": "civ.malacca", "factions": ["malacca"], "block": "ch4", "eras": [3, 5], "at": [102.25, 2.19], "zoom": 9, "region": "indianOcean" },
+    "siam": { "nameKey": "civ.siam", "factions": ["siam"], "block": "ch4", "eras": [3, 5], "at": [100.57, 14.35], "zoom": 9, "region": "indianOcean" },
+    "portugal": { "nameKey": "civ.portugal", "factions": ["portugal"], "block": "ch4", "eras": [3, 5], "at": [-9.14, 38.72], "zoom": 8, "region": "iberia" },
+    "japan": { "nameKey": "civ.japan", "factions": ["oda", "tokugawa", "takeda", "tanegashima", "nejime", "miyoshi"], "block": "jp", "eras": [2, 5], "at": [136.85, 35.21], "zoom": 9, "region": "japan" }
+  }
+}

@@ -1,0 +1,20 @@
+import {describe,it,assert} from './harness.js';
+import {newGame,spawn} from './helpers.js';
+import {embark} from '../src/core/navy.js';
+import {applyCommand} from '../src/core/commands.js';
+import {stateHash} from '../src/core/save.js';
+import {landingGroupPreview,landingGroupText} from '../src/render/landing-group.js';
+import {loadDhowArt,dhowMastHeight} from '../src/render/dhow-art.js';
+import {loadQuayArt,quayArtInfo,quayArtColumn,quayArtTop,paintQuayArt} from '../src/render/quay-art.js';
+import {buildingBox} from '../src/render/sprites.js';
+describe('Porto e desembarque em grupo',()=>{
+ const setup=async()=>{const g=await newGame({scenario:'in_diu'});g.s.players[1].visible.fill(1);const ships=[...g.s.entities.values()].filter(e=>e.ship&&e.owner===1);for(const ship of ships)embark(g,spawn(g,'worker',1,ship.x,ship.y),ship);return {g,ships};};
+ it('cada prévia usa o destino atribuído pelo comando real',async()=>{const {g,ships}=await setup(),x=ships[0].x,y=ships[0].y,before=stateHash(g),p=landingGroupPreview(g,x,y,1,ships);assert.equal(p.length,ships.length);assert.equal(stateHash(g),before);applyCommand(g,{type:'land',player:1,unitIds:ships.map(s=>s.id),x,y});for(let i=0;i<ships.length;i++){assert.equal(p[i].water.x,Math.floor(ships[i].order.x));assert.equal(p[i].water.y,Math.floor(ships[i].order.y));}});
+ it('grupo misto diferencia navio acessível e navio em água isolada',async()=>{const {g,ships}=await setup(),m=g.s.map,u=ships[1];u.x=3.5;u.y=3.5;for(let y=1;y<=6;y++)for(let x=1;x<=6;x++){m.terrain[y*m.w+x]=0;m.occ[y*m.w+x]=0;}m.terrain[3*m.w+3]=1;const p=landingGroupPreview(g,ships[0].x,ships[0].y,1,ships);assert.equal(p[0].state,'valid');assert.equal(p[1].state,'invalid');assert.ok(landingGroupText(p).includes('1/2'));});
+ it('destinos desconhecidos não expõem posições por navio',async()=>{const {g,ships}=await setup();g.s.players[1].visible.fill(0);const p=landingGroupPreview(g,ships[0].x,ships[0].y,1,ships);for(const r of p){assert.equal(r.state,'unknown');assert.equal(r.water,undefined);assert.equal(r.shore,undefined);}});
+ it('trocar ordem da seleção mantém associação por identificador',async()=>{const {g,ships}=await setup(),p=landingGroupPreview(g,ships[0].x,ships[0].y,1,[...ships].reverse());assert.equal(p[0].id,ships[1].id);assert.equal(p[1].id,ships[0].id);});
+ it('barra do dhow acompanha os mastros nas oito direções',async()=>{await loadDhowArt();const heights=Array.from({length:8},(_,i)=>dhowMastHeight(i));assert.ok(Math.max(...heights)<76);assert.ok(Math.min(...heights)>25);assert.ok(Math.max(...heights)-Math.min(...heights)>2);assert.equal(dhowMastHeight(1),dhowMastHeight(9));});
+ it('oito imagens do cais possuem margens transparentes',async()=>{assert.ok(await loadQuayArt());const {cells}=quayArtInfo();assert.equal(cells.length,8);for(const c of cells){assert.ok(c.w>30&&c.h>30);assert.ok(c.l>c.sx+2&&c.t>c.sy+2&&c.r<c.sx+c.sw-3&&c.b<c.sy+c.sh-3);}});
+ it('obra e dano escolhem estados próprios sem perder reparo',()=>{assert.equal(quayArtColumn({complete:false,progress:.1}),0);assert.equal(quayArtColumn({complete:false,progress:.5}),1);assert.equal(quayArtColumn({complete:false,progress:.9}),2);assert.equal(quayArtColumn({complete:true,dmg:2}),3);assert.equal(quayArtColumn({complete:true,dmg:0}),2);});
+ it('as duas arquiteturas e todos os estados cabem no cache',async()=>{await loadQuayArt();const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d',{willReadFrequently:true}),box=buildingBox('quay',2);for(const arch of ['coast','feitoria'])for(const o of [{complete:false,progress:.1},{complete:false,progress:.5},{complete:true,dmg:0},{complete:true,dmg:1},{complete:true,dmg:2}]){x.clearRect(0,0,400,400);x.save();x.translate(200,200);assert.ok(paintQuayArt(x,{...o,arch}));x.restore();const d=x.getImageData(0,0,400,400).data;for(let yy=0;yy<400;yy++)for(let xx=0;xx<400;xx++)if(d[(yy*400+xx)*4+3]>40)assert.ok(xx>=200+box.x0&&xx<200+box.x1&&yy>=200+box.y0&&yy<200+box.y1,'arte cortada');assert.ok(quayArtTop({...o,arch})>0);}});
+});

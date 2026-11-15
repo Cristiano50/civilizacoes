@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Multijogador em várias janelas</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8dcc4; font: 14px system-ui, sans-serif; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px; }
+  iframe { width: 100%; height: var(--h); border: 0; background: #000; }
+  #out { white-space: pre-wrap; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<div class="grid" id="grid"></div>
+<div id="out">Preparando…</div>
+<script type="module">
+// Teste do multijogador (rodada 32) com o jogo inteiro: N janelas do jogo nesta página, uma cria a sala, as outras
+// entram e escolhem vagas, o anfitrião começa e um robô em cada janela dá ordens aos próprios trabalhadores pelo
+// caminho da interface (sim.enqueue). Ao fim, o anfitrião pausa, as janelas alcançam o mesmo turno e as impressões do
+// estado são comparadas. Parâmetros: n (2 a 4 janelas), min (minutos de jogo), via (local, lan ou rtc; lan só servido
+// pelo Civilizacoes.exe; rtc, rodada 34, por convite e WebRTC entre as janelas, sem servidor de rota), speed (velocidade
+// do anfitrião). window.__resultado guarda o resultado.
+const q = new URLSearchParams(location.search);
+const N = Math.max(2, Math.min(4, Number(q.get('n')) || 3));
+const MIN = Number(q.get('min')) || 3;
+const VIA = ['lan', 'rtc'].includes(q.get('via')) ? q.get('via') : 'local';
+const SPEED = Number(q.get('speed')) || 3;
+const out = document.getElementById('out');
+const grid = document.getElementById('grid');
+grid.style.setProperty('--cols', String(N > 2 ? 2 : N));
+grid.style.setProperty('--h', N > 2 ? '46vh' : '80vh');
+const say = (s) => { out.textContent = s; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(fn, ms = 20000, what = '') {
+  const t0 = performance.now();
+  for (;;) { const v = fn(); if (v) return v; if (performance.now() - t0 > ms) throw new Error('demorou: ' + what); await wait(100); }
+}
+
+async function main() {
+  const frames = [];
+  for (let i = 0; i < N; i++) {
+    const f = document.createElement('iframe');
+    f.src = '/index.html?janela=' + (i + 1);
+    grid.append(f);
+    frames.push(f);
+  }
+  const apps = [];
+  for (const f of frames) apps.push(await until(() => { const w = f.contentWindow, a = w && w.__app; return a && a.data && a.mp ? a : null; }, 30000, 'jogo carregar'));
+  const mod = (i, path) => frames[i].contentWindow.eval(`import('${path}')`);
+  const T = await Promise.all(apps.map((_, i) => mod(i, '/src/net/transport.js')));
+  const S = await Promise.all(apps.map((_, i) => mod(i, '/src/core/sim.js')));
+  const SV = await Promise.all(apps.map((_, i) => mod(i, '/src/core/save.js')));
+  // As janelas desta página dividem o armazenamento da aba: cada uma recebe o nome direto.
+  apps.forEach((a, i) => { const nm = ['Ana', 'Bia', 'Caio', 'Duda'][i]; a.mp.myName = () => nm; });
+  // A sala: duas cidades para duas janelas; quatro cidades para três ou quatro (a vaga que sobra fica com a IA); com
+  // scn (rodada 33), o cenário dado, como free_6, no tamanho mínimo dele.
+  const scenarioId = q.get('scn') || (N > 2 ? 'free_four' : 'free_procedural'), scnDef = apps[0].data.scenarios[scenarioId];
+  const setup = { scenarioId, level: 'normal', opts: { seed: Number(q.get('seed')) || 20261112, map: 'meanders', size: scnDef.map.ring ? scnDef.map.minSize : N > 2 ? 128 : 96, relief: 'hills', difficulty: 'normal', conduct: 'random', rulers: [], ...(scnDef.players.length > 2 ? { teams: 'ffa' } : {}), ...(Number(q.get('era')) ? { era: Number(q.get('era')), eraMax: Math.max(5, Number(q.get('era'))) } : {}), ...(q.get('dip') ? { diplomacy: q.get('dip') } : {}), ...(q.get('aiCivs') ? { aiCivs: q.get('aiCivs') } : {}) } };   // era (rodada 35): ?era=4 começa a sala na era 4; dip (rodada 36): ?dip=free, a diplomacia livre
+  apps[0].mp.where = VIA === 'rtc' ? 'net' : VIA;
+  if (VIA === 'rtc') apps[0].mp.iceServers = [];
+  await apps[0].mp.openRoom(setup, null);
+  const host = apps[0].mp.session;
+  const code = host.room;
+  for (let i = 1; i < N; i++) {
+    let tr;
+    if (VIA === 'rtc') {
+      // O mesmo caminho da tela: o anfitrião faz um convite, a janela responde, o anfitrião cola a resposta.
+      const R = await mod(i, '/src/net/rtc.js');
+      const inv = await apps[0].mp.rtc.invite();
+      apps[0].mp.invites.push(inv);
+      tr = new R.RtcGuestTransport({ iceServers: [] });
+      const reply = await tr.answer(inv.code);
+      await apps[0].mp.rtc.accept(reply);
+    } else tr = VIA === 'lan' ? new T[i].WsTransport('127.0.0.1:' + apps[0].mp.lan.porta, code) : new T[i].LocalTransport(code);
+    if (tr.ready) await tr.ready;
+    apps[i].mp.join(tr, code);
+  }
+  await until(() => host.peers.size === N - 1, 10000, 'todos entrarem');
+  for (let i = 1; i < N; i++) { apps[i].mp.session.pick(i + 1); }
+  await until(() => host.slots.filter((s) => s.kind === 'human').length === N, 10000, 'vagas escolhidas');
+  host.start();
+  await until(() => apps.every((a) => a.net && a.net.started), 15000, 'começar em todas');
+  apps[0].setSpeed(SPEED);
+  // Robôs: a cada 1,5 s, uma ordem aos trabalhadores próprios, pela interface.
+  let k = 0;
+  const bots = setInterval(() => {
+    k++;
+    apps.forEach((a, i) => {
+      const g = a.g, pid = a.pid;
+      if (!g || g.s.winner) return;
+      const mine = [...g.s.entities.values()].filter((e) => e.owner === pid);
+      const workers = mine.filter((e) => e.kind === 'unit' && e.type === 'worker');
+      if (!workers.length) return;
+      const w = workers[(k * 3 + i) % workers.length];
+      if (k % 3 === 0) {
+        let best = null, bd = Infinity;
+        for (const e of g.s.entities.values()) if (e.kind === 'node') { const dd = Math.hypot(e.x - w.x, e.y - w.y); if (dd < bd) { bd = dd; best = e; } }
+        if (best) S[i].enqueue(g, { type: 'gather', player: pid, unitIds: [w.id], targetId: best.id });
+      } else if (k % 3 === 1) {
+        const tc = mine.find((e) => e.kind === 'building' && e.type === 'center');
+        if (tc) S[i].enqueue(g, { type: 'train', player: pid, buildingId: tc.id, unitType: 'worker' });
+      } else S[i].enqueue(g, { type: 'move', player: pid, unitIds: [w.id], x: w.x + 1.5, y: w.y - 1 });
+    });
+  }, 1500);
+  const t0 = performance.now();
+  const goal = MIN * 600;
+  while (apps[0].g.s.tick < goal && !apps[0].g.s.winner) {
+    say(`via ${VIA} · ${N} janelas · tick ${apps[0].g.s.tick} de ${goal} · turnos ${apps.map((a) => a.net.nextTurn).join(' / ')} · divergências ${host.stats.desyncs}`);
+    await wait(500);
+  }
+  clearInterval(bots);
+  apps[0].action('pause');
+  await until(() => apps.every((a) => a.net.nextTurn === apps[0].net.nextTurn), 20000, 'alcançar o anfitrião');
+  const hashes = apps.map((a, i) => SV[i].stateHash(a.g));
+  const res = {
+    via: VIA, janelas: N, cenario: scenarioId, ticks: apps[0].g.s.tick, turnos: apps[0].net.nextTurn, segundos: Math.round((performance.now() - t0) / 1000),
+    divergencias: host.stats.desyncs, ressincronias: apps.reduce((s, a) => s + a.net.stats.resyncs, 0), iguais: hashes.every((h) => h === hashes[0]), impressoes: hashes,
+    pessoas: host.slots.map((s) => s.kind + ':' + s.name).join(', '), entidades: apps[0].g.s.entities.size, eras: apps[0].g.s.eras ? apps[0].g.s.players.filter(Boolean).map((p) => p.era).join(' ') : null,
+    relacoes: apps[0].g.s.relations ? Object.entries(apps[0].g.s.relations.pairs).map(([k, v]) => k + '=' + v.state).join(' ') : null,
+    faccoes: apps[0].g.s.players.filter(Boolean).map((p) => p.faction).join(' ')
+  };
+  window.__resultado = res;
+  // As janelas viram imagens paradas da tela de cada uma (a captura de uma página que segue desenhando trava).
+  const shots = apps.map((a) => { try { return a.canvas.toDataURL('image/jpeg', 0.8); } catch { return ''; } });
+  grid.replaceChildren(...shots.map((src, i) => { const fig = document.createElement('figure'); fig.style.margin = '0'; const img = document.createElement('img'); img.src = src; img.style.width = '100%'; const cap = document.createElement('figcaption'); cap.textContent = `Janela ${i + 1}: ${['Ana', 'Bia', 'Caio', 'Duda'][i]}, vaga ${apps[i].pid}, impressão ${hashes[i]}`; fig.append(img, cap); return fig; }));
+  for (const a of apps) { try { a.showMenu(); } catch { /* já fechada */ } }
+  say(JSON.stringify(res, null, 1));
+  return res;
+}
+window.__rodar = main().catch((e) => { window.__resultado = { erro: String(e && e.message || e) }; say('ERRO: ' + (e && e.stack || e)); return window.__resultado; });
+</script>
+</body>
+</html>

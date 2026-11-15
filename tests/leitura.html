@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de leitura de unidades</title>
+<style>*{box-sizing:border-box}body{background:#252a25;color:#f2e6cf;font:16px system-ui,sans-serif;margin:24px auto;padding:0 16px;max-width:780px}h1{font:32px Georgia}canvas{width:100%;display:block;background:#8f906b;margin:1em 0}button,select{font:inherit;padding:.45em;margin:.2em}label{display:inline-block}p{line-height:1.5}fieldset{border:1px solid #787b69}output{white-space:pre-wrap}</style>
+<h1>Teste de leitura de unidades</h1>
+<p>O anel branco indica a unidade que você deve observar. A cena aparece por um segundo. Depois, identifique a unidade, a facção e a ação. São 24 cenas, parte delas em escala de cinza.</p>
+<canvas width="720" height="250" aria-label="Cena de reconhecimento"></canvas>
+<button id="start">Mostrar primeira cena</button>
+<form hidden><fieldset><legend>O que você viu?</legend>
+<label>Unidade <select required name="tipo"><option value="">Escolha</option><option>Trabalhador</option><option>Lanceiro</option><option>Carro</option></select></label>
+<label>Facção <select required name="faccao"><option value="">Escolha</option><option>Lagash</option><option>Umma</option></select></label>
+<label>Ação <select required name="acao"><option value="">Escolha</option><option>Parado</option><option>Marchando</option><option>Transportando</option><option>Atacando</option></select></label>
+<button>Registrar</button></fieldset></form><p id="status" aria-live="polite"></p><output></output>
+<script type="module">
+import {paintPerson,paintWagon,drawnDir,FRAMES} from '../src/render/figures.js';
+import {surfacePattern} from '../src/render/materials.js';
+import {loadUnitArt} from '../src/render/villager.js';
+// As mesmas folhas de imagem que o jogo usa; sem elas (ou com ?vetor), as figuras de esqueleto 3D.
+const bitmap=!new URLSearchParams(location.search).has('vetor');
+if(bitmap) await loadUnitArt();
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const form=document.querySelector('form'), start=document.querySelector('#start'), status=document.querySelector('#status');
+const types=['worker','spearman','wagon'], names=['Trabalhador','Lanceiro','Carro'];
+const trials=Array.from({length:24},(_,i)=>({type:i%3,side:Math.floor(i/3)%2,dir:i%8,ground:(i+Math.floor(i/6))%2,gray:(i+Math.floor(i/3))%2,pose:Math.floor(i/6)%4,slot:(i*7)%5}));
+for(let i=trials.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trials[i],trials[j]]=[trials[j],trials[i]]}
+let index=0,shown=0,ready=0;const results=[];
+function action(t){
+ if(t.pose===0)return ['idle','Parado'];
+ if(t.type===0&&t.pose>=2)return ['walk','Transportando'];
+ if(t.type===1&&t.pose>=2)return ['attack','Atacando'];
+ return ['walk','Marchando'];
+}
+function render(trial,age){
+ const w=Math.round(canvas.clientWidth),dpr=window.devicePixelRatio||1;
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(250*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(250*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle=trial.ground?'#a99a76':'#80916b';ctx.fillRect(0,0,w,250);
+ ctx.fillStyle=surfacePattern(ctx,'soil');ctx.fillRect(0,0,w,250);
+ const zoom=Math.min(1.6,w/370);
+ for(let i=0;i<5;i++){
+  const isTarget=i===trial.slot;
+  const t=isTarget?trial:{...trial,type:(trial.type+i+1)%3,pose:i%4,dir:(trial.dir+i+1)%8,side:i%2};
+  const [anim,verb]=action(t),dir=drawnDir(t.dir);
+  const x=w*(i+.5)/5+(anim==='walk'?Math.sin(age/500)*4:0),y=155+(i%2)*16;
+  ctx.save();ctx.translate(x,y);ctx.scale(zoom*dir.face,zoom);
+  if(isTarget){ctx.strokeStyle='white';ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,1,18,7,0,0,Math.PI*2);ctx.stroke()}
+  const opts={faction:bitmap?(t.side?'umma':'lagash'):null,shape:t.side?'triangle':'square',color:t.side?'#c8432b':'#2f6fd6',compact:true,bronze:true,anim,frame:Math.floor(age/(anim==='walk'?76:125))%FRAMES[anim],dir:dir.d,carry:verb==='Transportando'?'wood':null};
+  if(t.type===2)paintWagon(ctx,opts);else paintPerson(ctx,types[t.type],opts);
+  ctx.restore();
+ }
+}
+start.onclick=()=>{
+ start.hidden=true;form.hidden=true;status.textContent='Cena '+(index+1)+' de 24';
+ canvas.style.filter=trials[index].gray?'grayscale(1)':'none';
+ shown=performance.now();
+ function frame(now){
+  if(now-shown<1000){render(trials[index],now-shown);requestAnimationFrame(frame);return}
+  ctx.resetTransform();ctx.fillStyle='#363c33';ctx.fillRect(0,0,canvas.width,canvas.height);
+  form.reset();form.hidden=false;form.elements.tipo.focus();ready=performance.now();
+ }
+ requestAnimationFrame(frame);
+};
+form.onsubmit=e=>{
+ e.preventDefault();const t=trials[index],f=new FormData(form);
+ results.push({tipo:f.get('tipo')===names[t.type],faccao:f.get('faccao')===(t.side?'Umma':'Lagash'),acao:f.get('acao')===action(t)[1],cinza:!!t.gray,ms:Math.round(performance.now()-ready)});
+ form.hidden=true;index++;
+ if(index<24){start.hidden=false;start.textContent='Mostrar próxima cena';start.focus();return}
+ const score=k=>results.filter(r=>r[k]).length;
+ status.textContent='Resultado desta sessão';
+ document.querySelector('output').textContent='Unidade: '+score('tipo')+'/24 • Facção: '+score('faccao')+'/24 • Ação: '+score('acao')+'/24';
+ const button=document.createElement('button');button.textContent='Baixar respostas';
+ button.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({screen:[screen.width,screen.height],dpr:devicePixelRatio,results},null,2)],{type:'application/json'}));a.download='leitura-unidades.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ status.after(button);
+};
+</script></html>
+

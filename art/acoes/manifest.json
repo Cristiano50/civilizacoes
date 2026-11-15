@@ -1,0 +1,104 @@
+{
+  "format": "4 columns x 8 rows, RGBA PNG",
+  "cellSize": 192,
+  "directions": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "mirroredRows": [
+    3,
+    4,
+    5
+  ],
+  "phases": 4,
+  "sourceLayout": "4 columns x 5 views: E, SE, S, N, NE",
+  "generatedWith": "OpenAI image generation",
+  "assets": [
+    {
+      "key": "lagash-worker-axe",
+      "id": "340a65f5-b634-43ee-8f58-1e82b9673703"
+    },
+    {
+      "key": "lagash-worker-mallet",
+      "id": "2ccf58da-fb06-40f3-a82d-8ba04a51445b"
+    },
+    {
+      "key": "lagash-worker-hoe",
+      "id": "4b9c11e6-c310-4b96-a899-e06ab8a53437"
+    },
+    {
+      "key": "lagash-worker-sickle",
+      "id": "6a3b0986-17c2-4f94-8fea-ab3e2659eae5"
+    },
+    {
+      "key": "lagash-worker-pick",
+      "id": "ab64aaf2-ebfa-4551-a511-155910396b03"
+    },
+    {
+      "key": "lagash-worker-attack",
+      "id": "455752f9-417e-4d58-9798-e7bbc4c02aec"
+    },
+    {
+      "key": "lagash-worker-die",
+      "id": "85809d41-7fb5-4104-b831-0c7f68af4555"
+    },
+    {
+      "key": "lagash-spearman-attack",
+      "id": "f699ff84-e815-44e3-a697-1f76f000235e"
+    },
+    {
+      "key": "lagash-spearman-die",
+      "id": "0e23801f-de5e-49c2-965e-520f7e5ca385"
+    },
+    {
+      "key": "lagash-worker-harvest",
+      "id": "bc88eb1a-4ce0-4f21-a9a6-ffaa7d6e4d95"
+    },
+    {
+      "key": "umma-worker-mallet",
+      "id": "1181c248-9e69-43fc-bc31-6f0adb58ce54"
+    },
+    {
+      "key": "umma-worker-pick",
+      "id": "827f85e9-dacc-40a0-8200-ca694e3c6b38"
+    },
+    {
+      "key": "umma-worker-attack",
+      "id": "0265e898-d7ba-48a1-8971-398e4f9dcba9"
+    },
+    {
+      "key": "umma-worker-harvest",
+      "id": "a0d26871-d4ea-4c95-832f-6f295d016cbf"
+    },
+    {
+      "key": "umma-worker-axe",
+      "id": "a84003cf-0a36-4407-a4f4-741e924c77a4"
+    },
+    {
+      "key": "umma-worker-hoe",
+      "id": "d010a127-1745-4145-bd13-b41727971729"
+    },
+    {
+      "key": "umma-worker-sickle",
+      "id": "a685010c-89a0-4d0b-a6c1-15a971392fc9"
+    },
+    {
+      "key": "umma-worker-die",
+      "id": "52184aea-2b57-4a21-8635-b3a15274d1fa"
+    },
+    {
+      "key": "umma-spearman-attack",
+      "id": "6c8113e7-911f-4435-9894-341b3ea1993d"
+    },
+    {
+      "key": "umma-spearman-die",
+      "id": "0eb4cf60-f6bc-4845-8bd0-7601de031764"
+    }
+  ]
+}

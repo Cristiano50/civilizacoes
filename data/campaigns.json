@@ -1,0 +1,721 @@
+{
+  "first_cities": {
+    "titleKey": "camp.fc.title",
+    "chapter": 1,
+    "legacy": {
+      "about": "O que a missão seguinte herda do resultado da anterior, só para o jogador que continua com a mesma cidade (core/progress.js): as técnicas pesquisadas saem com custo −20% e tempo −25%, e cada objetivo opcional cumprido deixa recursos a mais no início. A IA não herda nada; ao mudar de cidade (transição de perspectiva), nada se herda.",
+      "bonuses": {
+        "fed": { "food": 40 },
+        "civilians": { "food": 30 },
+        "decree": { "clay": 30 },
+        "guedena": { "wood": 30 },
+        "oath": { "food": 30 },
+        "copper": { "copper": 20 },
+        "tribute": { "food": 30 }
+      }
+    },
+    "epilogue": { "titleKey": "camp.fc.epilogue.title", "textKey": "camp.fc.epilogue.text", "refs": ["h.lugalzagesi", "h.sargon", "h.dynasty"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "lagash_umma",
+        "titleKey": "camp.fc.m1.title",
+        "objectives": [
+          { "id": "explore", "type": "explore", "region": { "x": 36, "y": 36, "r": 5 }, "textKey": "obj.explore" },
+          { "id": "irrigation", "type": "research", "tech": "irrigation", "textKey": "obj.irrigation" },
+          { "id": "trade", "type": "tradeCount", "count": 3, "textKey": "obj.trade" },
+          { "id": "citystate", "type": "research", "tech": "citystate", "textKey": "obj.citystate" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "fed", "type": "noHunger", "optional": true, "textKey": "obj.fed" },
+          { "id": "civilians", "type": "maxCivilianLosses", "max": 5, "optional": true, "textKey": "obj.civilians" },
+          { "id": "decree", "type": "decreeCount", "count": 1, "optional": true, "textKey": "obj.decree" },
+          { "id": "guedena", "type": "guedenaHold", "seconds": 180, "optional": true, "textKey": "obj.guedena" },
+          { "id": "oath", "type": "treatySworn", "optional": true, "textKey": "obj.oath" },
+          { "id": "copper", "type": "imported", "res": "copper", "amount": 20, "optional": true, "textKey": "obj.copper" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.intro.title", "textKey": "ev.intro.text", "refs": ["h.guedina", "h.chronology"] },
+          { "id": "held", "kind": "simulated", "trigger": { "type": "objective", "id": "guedena" }, "titleKey": "ev.held.title", "textKey": "ev.held.text", "refs": ["h.guedina", "h.salinization"] },
+          { "id": "envoy", "kind": "context", "trigger": { "type": "proposal" }, "titleKey": "ev.envoy.title", "textKey": "ev.envoy.text", "refs": ["h.brotherhood", "h.mesilim"] },
+          { "id": "oath", "kind": "historical", "trigger": { "type": "treaty" }, "titleKey": "ev.oath.title", "textKey": "ev.oath.text", "refs": ["h.oaths", "h.mesilim"] },
+          { "id": "broken", "kind": "context", "trigger": { "type": "broken" }, "titleKey": "ev.broken.title", "textKey": "ev.broken.text", "refs": ["h.oaths"] },
+          { "id": "reforms", "kind": "historical", "trigger": { "type": "decree" }, "titleKey": "ev.reforms.title", "textKey": "ev.reforms.text", "refs": ["h.reforms", "h.templeHousehold"] },
+          { "id": "guedina", "kind": "historical", "trigger": { "type": "objective", "id": "explore" }, "titleKey": "ev.guedina.title", "textKey": "ev.guedina.text", "refs": ["h.guedina", "h.irrigation"] },
+          { "id": "writing", "kind": "historical", "trigger": { "type": "tech", "tech": "writing" }, "titleKey": "ev.writing.title", "textKey": "ev.writing.text", "refs": ["h.cuneiform", "h.rations"] },
+          { "id": "trade", "kind": "context", "trigger": { "type": "objective", "id": "trade" }, "titleKey": "ev.trade.title", "textKey": "ev.trade.text", "refs": ["h.trade", "h.timber", "h.bronze"] },
+          { "id": "dilmun", "kind": "historical", "trigger": { "type": "objective", "id": "copper" }, "titleKey": "ev.dilmun.title", "textKey": "ev.dilmun.text", "refs": ["h.dilmunCopper", "h.baranamtarra"] },
+          { "id": "raid", "kind": "historical", "trigger": { "type": "plundered" }, "titleKey": "ev.raid.title", "textKey": "ev.raid.text", "refs": ["h.elamTrade"] },
+          { "id": "flood", "kind": "historical", "trigger": { "type": "season", "phase": "flood", "year": 1 }, "titleKey": "ev.flood.title", "textKey": "ev.flood.text", "refs": ["h.flood", "h.farmersInstructions"] },
+          { "id": "dryYear", "kind": "historical", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.dryYear.title", "textKey": "ev.dryYear.text", "refs": ["h.climate", "h.flood"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.attacked.title", "textKey": "ev.attacked.text", "refs": ["h.vultures"] },
+          { "id": "rivalCity", "kind": "simulated", "trigger": { "type": "tech", "tech": "citystate", "player": "rival" }, "titleKey": "ev.rivalCity.title", "textKey": "ev.rivalCity.text", "refs": ["h.cityState"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.end.title", "textKey": "ev.end.text", "refs": ["h.guedina", "h.vultures"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "lu_canal",
+        "titleKey": "camp.fc.m2.title",
+        "objectives": [
+          { "id": "irrigation", "type": "research", "tech": "irrigation", "textKey": "obj.irrigation" },
+          { "id": "canals", "type": "research", "tech": "canals", "textKey": "obj.canals" },
+          { "id": "fields", "type": "guedenaHold", "seconds": 180, "textKey": "obj.guedena" },
+          { "id": "amagi", "type": "decreeId", "decree": "amagi", "textKey": "obj.amagi" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "fed", "type": "noHunger", "optional": true, "textKey": "obj.fed" },
+          { "id": "tribute", "type": "tributeReceived", "amount": 120, "optional": true, "textKey": "obj.tribute" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.m2.intro.title", "textKey": "ev.m2.intro.text", "refs": ["h.enmetena", "h.guedina"] },
+          { "id": "prev_conquest", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "conquest", "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m2.prev.conquest", "refs": ["h.dynasty", "h.enmetena"] },
+          { "id": "prev_monument", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "monument", "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m2.prev.monument", "refs": ["h.dynasty", "h.terraceTemple"] },
+          { "id": "prev_treaty", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "treaty", "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m2.prev.treaty", "refs": ["h.dynasty", "h.oaths"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m2.prev.defeat", "refs": ["h.dynasty", "h.enmetena"] },
+          { "id": "prev_switch", "kind": "simulated", "trigger": { "type": "prev", "switched": true, "t": 8 }, "titleKey": "ev.prev.switchTitle", "textKey": "ev.m2.prev.switch", "refs": ["h.enmetena", "h.languages"] },
+          { "id": "brother", "kind": "historical", "trigger": { "type": "truce" }, "titleKey": "ev.m2.brother.title", "textKey": "ev.m2.brother.text", "refs": ["h.brotherhood"] },
+          { "id": "barley", "kind": "historical", "trigger": { "type": "objective", "id": "tribute" }, "titleKey": "ev.m2.barley.title", "textKey": "ev.m2.barley.text", "refs": ["h.barley", "h.enmetena"] },
+          { "id": "copper", "kind": "historical", "trigger": { "type": "trade", "route": "dilmun" }, "titleKey": "ev.m2.copper.title", "textKey": "ev.m2.copper.text", "refs": ["h.dilmunCopper", "h.baranamtarra"] },
+          { "id": "canal", "kind": "historical", "trigger": { "type": "objective", "id": "canals" }, "titleKey": "ev.m2.canal.title", "textKey": "ev.m2.canal.text", "refs": ["h.enmetena", "h.irrigation"] },
+          { "id": "dry", "kind": "context", "trigger": { "type": "season", "phase": "summer", "year": 1 }, "titleKey": "ev.m2.dry.title", "textKey": "ev.m2.dry.text", "refs": ["h.seasons", "h.irrigation"] },
+          { "id": "wetYear", "kind": "historical", "trigger": { "type": "climate", "kind": "wet" }, "titleKey": "ev.wetYear.title", "textKey": "ev.wetYear.text", "refs": ["h.flood", "h.enmetena"] },
+          { "id": "amagi", "kind": "historical", "trigger": { "type": "objective", "id": "amagi" }, "titleKey": "ev.m2.amagi.title", "textKey": "ev.m2.amagi.text", "refs": ["h.reforms", "h.enmetena"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.m2.attacked.title", "textKey": "ev.m2.attacked.text", "refs": ["h.enmetena"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.m2.end.title", "textKey": "ev.m2.end.text", "refs": ["h.enmetena", "h.guedina"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "lu_reforms",
+        "titleKey": "camp.fc.m3.title",
+        "objectives": [
+          { "id": "law", "type": "research", "tech": "law", "textKey": "obj.law" },
+          { "id": "decrees", "type": "decreeCount", "count": 2, "textKey": "obj.decrees2" },
+          { "id": "citystate", "type": "research", "tech": "citystate", "textKey": "obj.citystate" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "civilians", "type": "maxCivilianLosses", "max": 5, "optional": true, "textKey": "obj.civilians" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.m3.intro.title", "textKey": "ev.m3.intro.text", "refs": ["h.reforms", "h.lugalzagesi"] },
+          { "id": "prev_conquest", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "conquest", "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m3.prev.conquest", "refs": ["h.dynasty", "h.lugalzagesi"] },
+          { "id": "prev_monument", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "monument", "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m3.prev.monument", "refs": ["h.dynasty", "h.baranamtarra"] },
+          { "id": "prev_treaty", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "treaty", "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m3.prev.treaty", "refs": ["h.dynasty", "h.oaths"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "switched": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.m3.prev.defeat", "refs": ["h.dynasty", "h.reforms"] },
+          { "id": "prev_switch", "kind": "simulated", "trigger": { "type": "prev", "switched": true, "t": 8 }, "titleKey": "ev.prev.switchTitle", "textKey": "ev.m3.prev.switch", "refs": ["h.lugalzagesi", "h.languages"] },
+          { "id": "demand", "kind": "simulated", "trigger": { "type": "proposal", "kind": "treaty" }, "titleKey": "ev.m3.demand.title", "textKey": "ev.m3.demand.text", "refs": ["h.lugalzagesi", "h.oaths"] },
+          { "id": "elam", "kind": "historical", "trigger": { "type": "trade", "route": "elam" }, "titleKey": "ev.m3.elam.title", "textKey": "ev.m3.elam.text", "refs": ["h.elamTrade", "h.baranamtarra"] },
+          { "id": "law", "kind": "historical", "trigger": { "type": "tech", "tech": "law" }, "titleKey": "ev.m3.law.title", "textKey": "ev.m3.law.text", "refs": ["h.reforms"] },
+          { "id": "newyear", "kind": "historical", "trigger": { "type": "season", "phase": "sowing", "year": 2 }, "titleKey": "ev.m3.newyear.title", "textKey": "ev.m3.newyear.text", "refs": ["h.seasons", "h.reforms"] },
+          { "id": "dryYear", "kind": "historical", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.dryYear.title", "textKey": "ev.dryYear.text", "refs": ["h.climate", "h.lugalzagesi"] },
+          { "id": "drought2", "kind": "historical", "trigger": { "type": "climate", "kind": "dry", "streak": 2 }, "titleKey": "ev.drought2.title", "textKey": "ev.drought2.text", "refs": ["h.drought", "h.climate"] },
+          { "id": "decree", "kind": "historical", "trigger": { "type": "decree" }, "titleKey": "ev.m3.decree.title", "textKey": "ev.m3.decree.text", "refs": ["h.reforms", "h.baranamtarra"] },
+          { "id": "attacked", "kind": "historical", "trigger": { "type": "attacked" }, "titleKey": "ev.m3.attacked.title", "textKey": "ev.m3.attacked.text", "refs": ["h.lugalzagesi"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.m3.end.title", "textKey": "ev.m3.end.text", "refs": ["h.lugalzagesi", "h.reforms"] }
+        ]
+      }
+    ]
+  },
+  "tutorial": {
+    "titleKey": "camp.tut.title",
+    "chapter": 1,
+    "missions": [
+      {
+        "id": "t1",
+        "scenario": "tutorial",
+        "titleKey": "camp.tut.t1.title",
+        "sequential": true,
+        "objectives": [
+          { "id": "gather", "type": "gathering", "res": "wood", "count": 1, "textKey": "tut.gather", "infoKey": "tut.gather.info",
+            "guide": [
+              { "key": "tut.g.selectWorker", "check": "selected:worker", "marker": { "type": "unit", "unit": "worker" } },
+              { "key": "tut.g.rightTree", "marker": { "type": "node", "res": "wood" } }
+            ] },
+          { "id": "house", "type": "buildCount", "building": "house", "count": 1, "textKey": "tut.house", "infoKey": "tut.house.info", "refs": ["h.mudbrick"],
+            "guide": [
+              { "key": "tut.g.selectWorker", "check": "selected:worker", "marker": { "type": "unit", "unit": "worker" } },
+              { "key": "tut.g.openBuild", "check": "menu:build", "focus": ["build"] },
+              { "key": "tut.g.pickHouse", "check": "placing:house", "focus": ["build:house"] },
+              { "key": "tut.g.placeNear", "check": "site:house" },
+              { "key": "tut.g.waitBuild" }
+            ] },
+          { "id": "worker", "type": "unitCount", "unit": "worker", "count": 5, "textKey": "tut.worker", "infoKey": "tut.worker.info", "progressKey": "tut.p.workers", "refs": ["h.rations"],
+            "guide": [
+              { "key": "tut.g.selectCenter", "check": "selected:center", "marker": { "type": "building", "building": "center" } },
+              { "key": "tut.g.trainWorker", "check": "queued:worker", "focus": ["train:worker"] },
+              { "key": "tut.g.waitTrain" }
+            ] },
+          { "id": "farm", "type": "buildCount", "building": "farm", "count": 1, "textKey": "tut.farm", "infoKey": "tut.farm.info", "refs": ["h.irrigation"],
+            "guide": [
+              { "key": "tut.g.selectWorker", "check": "selected:worker", "marker": { "type": "unit", "unit": "worker" } },
+              { "key": "tut.g.openBuild", "check": "menu:build", "focus": ["build"] },
+              { "key": "tut.g.pickFarm", "check": "placing:farm", "focus": ["build:farm"] },
+              { "key": "tut.g.placeWater", "check": "site:farm", "marker": { "type": "water" } },
+              { "key": "tut.g.waitBuild" }
+            ] },
+          { "id": "research", "type": "researchStarted", "tech": "irrigation", "textKey": "tut.research", "infoKey": "tut.research.info", "refs": ["h.irrigation"],
+            "guide": [
+              { "key": "tut.g.selectWorker", "check": "selected:worker", "marker": { "type": "unit", "unit": "worker" } },
+              { "key": "tut.g.buildGranary", "check": "site:granary", "focus": ["build:granary", "build"] },
+              { "key": "tut.g.waitBuild", "check": "built:granary" },
+              { "key": "tut.g.selectGranary", "check": "selected:granary", "marker": { "type": "building", "building": "granary" } },
+              { "key": "tut.g.researchIrrigation", "focus": ["research:irrigation"] }
+            ] },
+          { "id": "barracks", "type": "buildCount", "building": "barracks", "count": 1, "textKey": "tut.barracks", "infoKey": "tut.barracks.info",
+            "guide": [
+              { "key": "tut.g.selectWorker", "check": "selected:worker", "marker": { "type": "unit", "unit": "worker" } },
+              { "key": "tut.g.buildBarracks", "check": "site:barracks", "focus": ["build:barracks", "build"] },
+              { "key": "tut.g.waitBuild" }
+            ] },
+          { "id": "army", "type": "unitCount", "unit": "spearman", "count": 3, "textKey": "tut.army", "infoKey": "tut.army.info", "progressKey": "tut.p.spearmen", "refs": ["h.vultures"],
+            "guide": [
+              { "key": "tut.g.selectBarracks", "check": "selected:barracks", "marker": { "type": "building", "building": "barracks" } },
+              { "key": "tut.g.trainSpearmen", "check": "queued:spearman", "focus": ["train:spearman"] },
+              { "key": "tut.g.waitTrain" }
+            ] },
+          { "id": "defend", "type": "defeatSpawned", "spawn": { "unit": "spearman", "count": 2, "owner": 2, "at": [46, 46] }, "textKey": "tut.defend", "infoKey": "tut.defend.info",
+            "guide": [
+              { "key": "tut.g.selectSpearmen", "check": "selected:spearman" },
+              { "key": "tut.g.attackEnemy", "focus": ["attackMove"], "marker": { "type": "spawned" } }
+            ] }
+        ],
+        "events": [
+          { "id": "done", "kind": "context", "trigger": { "type": "objective", "id": "defend" }, "titleKey": "tut.ev.done.title", "textKey": "tut.ev.done.text", "end": true }
+        ]
+      }
+    ]
+  },
+  "akkad": {
+    "titleKey": "camp.ak.title",
+    "chapter": 2,
+    "chapterFrom": "first_cities",
+    "chapterLegacy": {
+      "about": "O que o capítulo anterior deixa neste, só na primeira missão (core/progress.js): quem conduziu Lagash ou Umma até o fim encontra essa cidade mais armada, um soldado a mais por missão vencida. É simulação; nada de técnicas nem recursos passa de um Estado para outro, porque o Estado é outro.",
+      "cities": { "lagash": "lagash", "umma": "umma" },
+      "garrisonPerWin": 1,
+      "maxGarrison": 3
+    },
+    "transition": {
+      "titleKey": "camp.ak.tr.title",
+      "introKey": "camp.ak.tr.intro",
+      "rows": [
+        { "labelKey": "camp.ak.tr.state", "fromKey": "camp.ak.tr.state.from", "toKey": "camp.ak.tr.state.to" },
+        { "labelKey": "camp.ak.tr.gov", "fromKey": "camp.ak.tr.gov.from", "toKey": "camp.ak.tr.gov.to" },
+        { "labelKey": "camp.ak.tr.army", "fromKey": "camp.ak.tr.army.from", "toKey": "camp.ak.tr.army.to" },
+        { "labelKey": "camp.ak.tr.lang", "fromKey": "camp.ak.tr.lang.from", "toKey": "camp.ak.tr.lang.to" },
+        { "labelKey": "camp.ak.tr.trade", "fromKey": "camp.ak.tr.trade.from", "toKey": "camp.ak.tr.trade.to" }
+      ],
+      "playKey": "camp.ak.tr.play",
+      "refs": ["h.sargon", "h.subjectCities", "h.citizensAgade", "h.agade"]
+    },
+    "legacy": {
+      "about": "O que a missão seguinte herda da anterior, como no capítulo 1: técnicas com desconto e recursos pelos objetivos opcionais.",
+      "bonuses": {
+        "sea": { "copper": 20 },
+        "quay": { "copper": 20 },
+        "army": { "food": 40 },
+        "razed": { "clay": 30 },
+        "nine": { "food": 60 },
+        "gods": { "clay": 40 }
+      }
+    },
+    "epilogue": { "titleKey": "camp.ak.epilogue.title", "textKey": "camp.ak.epilogue.text", "refs": ["h.sharkalisharri", "h.gutians", "h.climate"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "ak_sargon",
+        "titleKey": "camp.ak.m1.title",
+        "objectives": [
+          { "id": "nippur", "type": "cityTaken", "city": "nippur", "textKey": "obj.ak.nippur" },
+          { "id": "gov", "type": "governors", "kind": "royal", "count": 1, "textKey": "obj.ak.gov" },
+          { "id": "four", "type": "cityCount", "count": 4, "textKey": "obj.ak.cities4" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "sea", "type": "unitInRegion", "region": { "x": 76, "y": 76, "r": 5 }, "optional": true, "textKey": "obj.ak.sea" },
+          { "id": "quay", "type": "routes", "routes": ["dilmun", "magan", "meluhha"], "optional": true, "textKey": "obj.ak.quay" },
+          { "id": "army", "type": "armySize", "count": 20, "optional": true, "textKey": "obj.ak.army" },
+          { "id": "razed", "type": "razedCount", "count": 1, "optional": true, "textKey": "obj.ak.razed" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ak1.intro.title", "textKey": "ev.ak1.intro.text", "refs": ["h.sargon", "h.sargonRise"] },
+          { "id": "chapterPrev", "kind": "simulated", "trigger": { "type": "chapterPrev", "t": 10 }, "titleKey": "ev.ak1.chapter.title", "textKey": "ev.ak1.chapter.text", "refs": ["h.sargon", "h.dynasty"] },
+          { "id": "kish", "kind": "historical", "trigger": { "type": "time", "t": 40 }, "titleKey": "ev.ak1.kish.title", "textKey": "ev.ak1.kish.text", "refs": ["h.sargonRise", "h.hegemony"] },
+          { "id": "nippur", "kind": "historical", "trigger": { "type": "objective", "id": "nippur" }, "titleKey": "ev.ak1.nippur.title", "textKey": "ev.ak1.nippur.text", "refs": ["h.sargon"] },
+          { "id": "gov", "kind": "historical", "trigger": { "type": "objective", "id": "gov" }, "titleKey": "ev.ak1.gov.title", "textKey": "ev.ak1.gov.text", "refs": ["h.citizensAgade"] },
+          { "id": "local", "kind": "historical", "trigger": { "type": "city", "action": "gov_local" }, "titleKey": "ev.ak1.local.title", "textKey": "ev.ak1.local.text", "refs": ["h.localEnsis"] },
+          { "id": "razed", "kind": "historical", "trigger": { "type": "city", "action": "razed" }, "titleKey": "ev.ak1.razed.title", "textKey": "ev.ak1.razed.text", "refs": ["h.siege", "h.subjectCities"] },
+          { "id": "ur", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "ur" }, "titleKey": "ev.ak1.ur.title", "textKey": "ev.ak1.ur.text", "refs": ["h.enheduanna"] },
+          { "id": "sea", "kind": "historical", "trigger": { "type": "objective", "id": "sea" }, "titleKey": "ev.ak1.sea.title", "textKey": "ev.ak1.sea.text", "refs": ["h.sargon", "h.siege"] },
+          { "id": "quay", "kind": "historical", "trigger": { "type": "objective", "id": "quay" }, "titleKey": "ev.ak1.quay.title", "textKey": "ev.ak1.quay.text", "refs": ["h.agadeQuay"] },
+          { "id": "army", "kind": "historical", "trigger": { "type": "objective", "id": "army" }, "titleKey": "ev.ak1.army.title", "textKey": "ev.ak1.army.text", "refs": ["h.fiveThousand"] },
+          { "id": "bow", "kind": "context", "trigger": { "type": "tech", "tech": "compositeBow" }, "titleKey": "ev.ak1.bow.title", "textKey": "ev.ak1.bow.text", "refs": ["h.akkadBow"] },
+          { "id": "revolt", "kind": "context", "trigger": { "type": "city", "action": "revolt" }, "titleKey": "ev.ak1.revolt.title", "textKey": "ev.ak1.revolt.text", "refs": ["h.rimush", "h.subjectCities"] },
+          { "id": "dry", "kind": "historical", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.ak1.dry.title", "textKey": "ev.ak1.dry.text", "refs": ["h.climate"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.ak1.attacked.title", "textKey": "ev.ak1.attacked.text", "refs": ["h.lugalzagesi"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.ak1.end.title", "textKey": "ev.ak1.end.text", "refs": ["h.sargon", "h.lugalzagesi"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "ak_revolt",
+        "titleKey": "camp.ak.m2.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "retake", "type": "cityCount", "count": 3, "after": "greatRevolt", "textKey": "obj.ak.retake3" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "gods", "type": "cityCount", "count": 6, "after": "greatRevolt", "optional": true, "textKey": "obj.ak.gods" },
+          { "id": "nine", "type": "battles", "count": 9, "optional": true, "textKey": "obj.ak.nine" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ak2.intro.title", "textKey": "ev.ak2.intro.text", "refs": ["h.greatRevolt", "h.naramSinGod"] },
+          { "id": "prev_conquest", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "conquest", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ak2.prev.conquest", "refs": ["h.sargon", "h.rimush"] },
+          { "id": "prev_empire", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "empire", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ak2.prev.empire", "refs": ["h.sargon", "h.subjectCities"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ak2.prev.defeat", "refs": ["h.sargon", "h.rimush"] },
+          { "id": "revolt", "kind": "historical", "trigger": { "type": "script", "id": "greatRevolt" }, "titleKey": "ev.ak2.revolt.title", "textKey": "ev.ak2.revolt.text", "refs": ["h.greatRevolt"] },
+          { "id": "retake", "kind": "historical", "trigger": { "type": "objective", "id": "retake" }, "titleKey": "ev.ak2.retake.title", "textKey": "ev.ak2.retake.text", "refs": ["h.greatRevolt"] },
+          { "id": "gods", "kind": "historical", "trigger": { "type": "objective", "id": "gods" }, "titleKey": "ev.ak2.gods.title", "textKey": "ev.ak2.gods.text", "refs": ["h.naramSinGod"] },
+          { "id": "nine", "kind": "historical", "trigger": { "type": "objective", "id": "nine" }, "titleKey": "ev.ak2.nine.title", "textKey": "ev.ak2.nine.text", "refs": ["h.greatRevolt"] },
+          { "id": "kin", "kind": "historical", "trigger": { "type": "tech", "tech": "royalKin" }, "titleKey": "ev.ak2.kin.title", "textKey": "ev.ak2.kin.text", "refs": ["h.royalKin"] },
+          { "id": "gur", "kind": "historical", "trigger": { "type": "tech", "tech": "gurAgade" }, "titleKey": "ev.ak2.gur.title", "textKey": "ev.ak2.gur.text", "refs": ["h.gurAgade"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.ak2.attacked.title", "textKey": "ev.ak2.attacked.text", "refs": ["h.greatRevolt"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.ak2.end.title", "textKey": "ev.ak2.end.text", "refs": ["h.greatRevolt", "h.naramSinGod"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "ak_curse",
+        "titleKey": "camp.ak.m3.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "hold", "type": "survive", "textKey": "obj.ak.hold" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "cities", "type": "cityCountEnd", "count": 2, "optional": true, "textKey": "obj.ak.keep2" },
+          { "id": "fed", "type": "noHunger", "optional": true, "textKey": "obj.fed" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ak3.intro.title", "textKey": "ev.ak3.intro.text", "refs": ["h.sharkalisharri", "h.gutians"] },
+          { "id": "prev_conquest", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "conquest", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ak3.prev.conquest", "refs": ["h.greatRevolt", "h.naramSinGod"] },
+          { "id": "prev_empire", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "empire", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ak3.prev.empire", "refs": ["h.greatRevolt", "h.naramSinGod"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ak3.prev.defeat", "refs": ["h.greatRevolt"] },
+          { "id": "dry", "kind": "historical", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.ak3.dry.title", "textKey": "ev.ak3.dry.text", "refs": ["h.climate", "h.gutians"] },
+          { "id": "drought2", "kind": "historical", "trigger": { "type": "climate", "kind": "dry", "streak": 2 }, "titleKey": "ev.ak3.drought2.title", "textKey": "ev.ak3.drought2.text", "refs": ["h.drought", "h.climate"] },
+          { "id": "attacked", "kind": "historical", "trigger": { "type": "attacked" }, "titleKey": "ev.ak3.attacked.title", "textKey": "ev.ak3.attacked.text", "refs": ["h.gutians"] },
+          { "id": "lagash", "kind": "historical", "trigger": { "type": "time", "t": 300 }, "titleKey": "ev.ak3.lagash.title", "textKey": "ev.ak3.lagash.text", "refs": ["h.localEnsis", "h.sharkalisharri"] },
+          { "id": "revolt", "kind": "context", "trigger": { "type": "city", "action": "revolt" }, "titleKey": "ev.ak3.revolt.title", "textKey": "ev.ak3.revolt.text", "refs": ["h.subjectCities"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.ak3.end.title", "textKey": "ev.ak3.end.text", "refs": ["h.sharkalisharri", "h.gutians"] }
+        ]
+      }
+    ]
+  },
+  "mali": {
+    "titleKey": "camp.ml.title",
+    "chapter": 3,
+    "chapterFrom": "akkad",
+    "transition": {
+      "titleKey": "camp.ml.tr.title",
+      "introKey": "camp.ml.tr.intro",
+      "rows": [
+        { "labelKey": "camp.ml.tr.place", "fromKey": "camp.ml.tr.place.from", "toKey": "camp.ml.tr.place.to" },
+        { "labelKey": "camp.ml.tr.land", "fromKey": "camp.ml.tr.land.from", "toKey": "camp.ml.tr.land.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.ml.tr.calendar.from", "toKey": "camp.ml.tr.calendar.to" },
+        { "labelKey": "camp.ml.tr.power", "fromKey": "camp.ml.tr.power.from", "toKey": "camp.ml.tr.power.to" },
+        { "labelKey": "camp.ml.tr.trade", "fromKey": "camp.ml.tr.trade.from", "toKey": "camp.ml.tr.trade.to" },
+        { "labelKey": "camp.ml.tr.sources", "fromKey": "camp.ml.tr.sources.from", "toKey": "camp.ml.tr.sources.to" }
+      ],
+      "playKey": "camp.ml.tr.play",
+      "refs": ["h.maliEmpire", "h.saltGold", "h.sundiata", "h.enslaved"]
+    },
+    "legacy": {
+      "about": "O que a missão seguinte herda da anterior, como nos outros capítulos: técnicas com desconto e recursos pelos objetivos opcionais.",
+      "bonuses": {
+        "horses": { "gold": 20 },
+        "army": { "food": 40 },
+        "hajj": { "gold": 40 },
+        "mosque": { "clay": 40 },
+        "tolls": { "gold": 30 },
+        "takedda": { "copper": 20 }
+      }
+    },
+    "epilogue": { "titleKey": "camp.ml.epilogue.title", "textKey": "camp.ml.epilogue.text", "refs": ["h.tuaregTimbuktu", "h.songhaiRise", "h.catalanAtlas"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "ml_kirina",
+        "titleKey": "camp.ml.m1.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "pacts", "type": "pacts", "count": 2, "textKey": "obj.ml.pacts" },
+          { "id": "bure", "type": "cityTaken", "city": "bure", "textKey": "obj.ml.bure" },
+          { "id": "kirina", "type": "cityTaken", "city": "kirina", "textKey": "obj.ml.kirina" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "horses", "type": "research", "tech": "horses", "optional": true, "textKey": "obj.ml.horses" },
+          { "id": "army", "type": "armySize", "count": 16, "optional": true, "textKey": "obj.ml.army" },
+          { "id": "fed", "type": "noHunger", "optional": true, "textKey": "obj.fed" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ml1.intro.title", "textKey": "ev.ml1.intro.text", "refs": ["h.sundiata", "h.soumaoro"] },
+          { "id": "griot", "kind": "context", "trigger": { "type": "time", "t": 90 }, "titleKey": "ev.ml1.griot.title", "textKey": "ev.ml1.griot.text", "refs": ["h.griots", "h.sundiata"] },
+          { "id": "pact", "kind": "context", "trigger": { "type": "city", "action": "pact" }, "titleKey": "ev.ml1.pact.title", "textKey": "ev.ml1.pact.text", "refs": ["h.coalition", "h.sundiata"] },
+          { "id": "bure", "kind": "historical", "trigger": { "type": "objective", "id": "bure" }, "titleKey": "ev.ml1.bure.title", "textKey": "ev.ml1.bure.text", "refs": ["h.goldFields"] },
+          { "id": "host", "kind": "context", "trigger": { "type": "script", "id": "kirinaHost" }, "titleKey": "ev.ml1.host.title", "textKey": "ev.ml1.host.text", "refs": ["h.kirina", "h.soumaoro"] },
+          { "id": "kirina", "kind": "context", "trigger": { "type": "objective", "id": "kirina" }, "titleKey": "ev.ml1.kirina.title", "textKey": "ev.ml1.kirina.text", "refs": ["h.kirina", "h.sundiata"] },
+          { "id": "horses", "kind": "context", "trigger": { "type": "tech", "tech": "horses" }, "titleKey": "ev.ml1.horses.title", "textKey": "ev.ml1.horses.text", "refs": ["h.maliCavalry"] },
+          { "id": "charter", "kind": "context", "trigger": { "type": "tech", "tech": "law" }, "titleKey": "ev.ml1.charter.title", "textKey": "ev.ml1.charter.text", "refs": ["h.kouroukanFouga", "h.gbara"] },
+          { "id": "dry", "kind": "context", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.ml1.dry.title", "textKey": "ev.ml1.dry.text", "refs": ["h.sahelFood"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.ml1.attacked.title", "textKey": "ev.ml1.attacked.text", "refs": ["h.soumaoro"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.ml1.end.title", "textKey": "ev.ml1.end.text", "refs": ["h.sundiata", "h.maliEmpire"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "ml_gold",
+        "titleKey": "camp.ml.m2.title",
+        "objectives": [
+          { "id": "walata", "type": "cityTaken", "city": "walata", "textKey": "obj.ml.walata" },
+          { "id": "timbuktu", "type": "cityTaken", "city": "timbuktu", "textKey": "obj.ml.timbuktu" },
+          { "id": "chain", "type": "chain", "textKey": "obj.ml.chain" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "hajj", "type": "research", "tech": "hajj", "optional": true, "textKey": "obj.ml.hajj" },
+          { "id": "mosque", "type": "buildCount", "building": "mosque", "count": 1, "optional": true, "textKey": "obj.ml.mosque" },
+          { "id": "tolls", "type": "tolls", "good": "gold", "amount": 120, "optional": true, "textKey": "obj.ml.tolls" },
+          { "id": "takedda", "type": "routes", "routes": ["takedda"], "optional": true, "textKey": "obj.ml.takedda" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ml2.intro.title", "textKey": "ev.ml2.intro.text", "refs": ["h.saltGold", "h.musa"] },
+          { "id": "prev_conquest", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "conquest", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ml2.prev.conquest", "refs": ["h.sundiata"] },
+          { "id": "prev_empire", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "empire", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ml2.prev.empire", "refs": ["h.sundiata", "h.coalition"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ml2.prev.defeat", "refs": ["h.sundiata"] },
+          { "id": "merchants", "kind": "historical", "trigger": { "type": "time", "t": 60 }, "titleKey": "ev.ml2.merchants.title", "textKey": "ev.ml2.merchants.text", "refs": ["h.wangara", "h.sahara"] },
+          { "id": "taghaza", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "taghaza" }, "titleKey": "ev.ml2.taghaza.title", "textKey": "ev.ml2.taghaza.text", "refs": ["h.taghaza", "h.enslaved"] },
+          { "id": "walata", "kind": "historical", "trigger": { "type": "objective", "id": "walata" }, "titleKey": "ev.ml2.walata.title", "textKey": "ev.ml2.walata.text", "refs": ["h.walata"] },
+          { "id": "timbuktu", "kind": "historical", "trigger": { "type": "objective", "id": "timbuktu" }, "titleKey": "ev.ml2.timbuktu.title", "textKey": "ev.ml2.timbuktu.text", "refs": ["h.timbuktu"] },
+          { "id": "gao", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "gao" }, "titleKey": "ev.ml2.gao.title", "textKey": "ev.ml2.gao.text", "refs": ["h.gao"] },
+          { "id": "djenne", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "djenne" }, "titleKey": "ev.ml2.djenne.title", "textKey": "ev.ml2.djenne.text", "refs": ["h.djenne", "h.niger"] },
+          { "id": "chain", "kind": "simulated", "trigger": { "type": "objective", "id": "chain" }, "titleKey": "ev.ml2.chain.title", "textKey": "ev.ml2.chain.text", "refs": ["h.saltGold", "h.maliProvinces"] },
+          { "id": "hajj", "kind": "historical", "trigger": { "type": "trade", "route": "hajj" }, "titleKey": "ev.ml2.hajj.title", "textKey": "ev.ml2.hajj.text", "refs": ["h.musa", "h.catalanAtlas"] },
+          { "id": "mosque", "kind": "historical", "trigger": { "type": "objective", "id": "mosque" }, "titleKey": "ev.ml2.mosque.title", "textKey": "ev.ml2.mosque.text", "refs": ["h.djinguereber", "h.alSahili"] },
+          { "id": "takedda", "kind": "historical", "trigger": { "type": "trade", "route": "takedda" }, "titleKey": "ev.ml2.takedda.title", "textKey": "ev.ml2.takedda.text", "refs": ["h.takedda"] },
+          { "id": "dry", "kind": "context", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.ml2.dry.title", "textKey": "ev.ml2.dry.text", "refs": ["h.niger", "h.sahelFood"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.ml2.attacked.title", "textKey": "ev.ml2.attacked.text", "refs": ["h.gao"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.ml2.end.title", "textKey": "ev.ml2.end.text", "refs": ["h.musa", "h.saltGold"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "ml_gates",
+        "titleKey": "camp.ml.m3.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "hold", "type": "survive", "textKey": "obj.ml.hold" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "timbuktu", "type": "cityHeldEnd", "city": "timbuktu", "optional": true, "textKey": "obj.ml.keepTimbuktu" },
+          { "id": "walata", "type": "cityHeldEnd", "city": "walata", "optional": true, "textKey": "obj.ml.keepWalata" },
+          { "id": "tolls", "type": "tolls", "good": "gold", "amount": 150, "optional": true, "textKey": "obj.ml.tolls" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ml3.intro.title", "textKey": "ev.ml3.intro.text", "refs": ["h.sulayman", "h.walata"] },
+          { "id": "prev_conquest", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "conquest", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ml3.prev.win", "refs": ["h.musa"] },
+          { "id": "prev_chain", "kind": "simulated", "trigger": { "type": "prev", "won": true, "victoryType": "chain", "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ml3.prev.win", "refs": ["h.musa", "h.saltGold"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.ml3.prev.defeat", "refs": ["h.musa"] },
+          { "id": "qasa", "kind": "historical", "trigger": { "type": "time", "t": 200 }, "titleKey": "ev.ml3.qasa.title", "textKey": "ev.ml3.qasa.text", "refs": ["h.sulayman"] },
+          { "id": "gao", "kind": "historical", "trigger": { "type": "script", "id": "gaoFree" }, "titleKey": "ev.ml3.gao.title", "textKey": "ev.ml3.gao.text", "refs": ["h.songhaiRise", "h.gao"] },
+          { "id": "mossi", "kind": "context", "trigger": { "type": "script", "id": "mossi1" }, "titleKey": "ev.ml3.mossi.title", "textKey": "ev.ml3.mossi.text", "refs": ["h.mossi"] },
+          { "id": "timbuktu", "kind": "historical", "trigger": { "type": "city", "action": "lost", "city": "timbuktu" }, "titleKey": "ev.ml3.timbuktu.title", "textKey": "ev.ml3.timbuktu.text", "refs": ["h.tuaregTimbuktu", "h.timbuktu"] },
+          { "id": "walata", "kind": "historical", "trigger": { "type": "city", "action": "lost", "city": "walata" }, "titleKey": "ev.ml3.walata.title", "textKey": "ev.ml3.walata.text", "refs": ["h.walata"] },
+          { "id": "dry", "kind": "context", "trigger": { "type": "climate", "kind": "dry" }, "titleKey": "ev.ml3.dry.title", "textKey": "ev.ml3.dry.text", "refs": ["h.sahelFood"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.ml3.attacked.title", "textKey": "ev.ml3.attacked.text", "refs": ["h.tuaregTimbuktu"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.ml3.end.title", "textKey": "ev.ml3.end.text", "refs": ["h.tuaregTimbuktu", "h.songhaiRise"] }
+        ]
+      }
+    ]
+  },
+  "indico": {
+    "titleKey": "camp.in.title",
+    "chapter": 4,
+    "chapterFrom": "mali",
+    "transition": {
+      "titleKey": "camp.in.tr.title",
+      "introKey": "camp.in.tr.intro",
+      "rows": [
+        { "labelKey": "camp.in.tr.place", "fromKey": "camp.in.tr.place.from", "toKey": "camp.in.tr.place.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.in.tr.calendar.from", "toKey": "camp.in.tr.calendar.to" },
+        { "labelKey": "camp.in.tr.power", "fromKey": "camp.in.tr.power.from", "toKey": "camp.in.tr.power.to" },
+        { "labelKey": "camp.in.tr.trade", "fromKey": "camp.in.tr.trade.from", "toKey": "camp.in.tr.trade.to" },
+        { "labelKey": "camp.in.tr.sources", "fromKey": "camp.in.tr.sources.from", "toKey": "camp.in.tr.sources.to" }
+      ],
+      "playKey": "camp.in.tr.play",
+      "refs": ["h.monsoon", "h.calicutPort", "h.zhengHe", "h.gama1498"]
+    },
+    "legacy": {
+      "acrossFactions": true,
+      "about": "O que a missão seguinte herda da anterior: técnicas com desconto e recursos pelos objetivos. Cada missão é de outro porto, e a herança segue o lado (acrossFactions, desde a rodada 22): Malaca, Calicute e Guzerate de um lado, Portugal do outro; trocar de lado corta a herança.",
+      "noteKey": "camp.in.legacy.note", "historyRef": "h.diu1509",
+      "bonuses": { "tolls": { "gold": 30 }, "palembang": { "gold": 30 }, "bombards": { "copper": 20 }, "fleet": { "wood": 60 }, "landing": { "food": 60 } }
+    },
+    "epilogue": { "titleKey": "camp.in.epilogue.title", "textKey": "camp.in.epilogue.text", "refs": ["h.cartaz", "h.albuquerque", "h.pepper", "h.kunjali"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "in_malacca",
+        "titleKey": "camp.in.m1.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "ships", "type": "unitCount", "unit": "dhow", "count": 4, "textKey": "obj.in.ships" },
+          { "id": "pacts", "type": "pacts", "count": 1, "textKey": "obj.in.pact" },
+          { "id": "ports", "type": "cityCount", "count": 3, "textKey": "obj.in.ports3" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "palembang", "type": "cityTaken", "city": "palembang", "optional": true, "textKey": "obj.in.palembang" },
+          { "id": "landing", "type": "landings", "count": 1, "optional": true, "textKey": "obj.in.landing" },
+          { "id": "tolls", "type": "tolls", "good": "gold", "amount": 60, "optional": true, "textKey": "obj.ml.tolls" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.in1.intro.title", "textKey": "ev.in1.intro.text", "refs": ["h.parameswara", "h.malaccaPort"] },
+          { "id": "monsoon", "kind": "context", "trigger": { "type": "season", "phase": "sw", "year": 1 }, "titleKey": "ev.in1.monsoon.title", "textKey": "ev.in1.monsoon.text", "refs": ["h.monsoon"] },
+          { "id": "pact", "kind": "context", "trigger": { "type": "city", "action": "pact" }, "titleKey": "ev.in1.pact.title", "textKey": "ev.in1.pact.text", "refs": ["h.malaccaPort"] },
+          { "id": "zheng", "kind": "historical", "trigger": { "type": "script", "id": "zhengHe" }, "titleKey": "ev.in1.zheng.title", "textKey": "ev.in1.zheng.text", "refs": ["h.zhengHe", "h.maHuan"] },
+          { "id": "landing", "kind": "historical", "trigger": { "type": "objective", "id": "landing" }, "titleKey": "ev.in1.landing.title", "textKey": "ev.in1.landing.text", "refs": ["h.landings"] },
+          { "id": "palembang", "kind": "historical", "trigger": { "type": "objective", "id": "palembang" }, "titleKey": "ev.in1.palembang.title", "textKey": "ev.in1.palembang.text", "refs": ["h.chenZuyi"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.in1.attacked.title", "textKey": "ev.in1.attacked.text", "refs": ["h.siamMalacca"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.in1.end.title", "textKey": "ev.in1.end.text", "refs": ["h.malaccaPort", "h.zhengHe"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "in_calicut",
+        "titleKey": "camp.in.m2.title",
+        "objectives": [
+          { "id": "fleet", "type": "armySize", "count": 8, "textKey": "obj.in.army" },
+          { "id": "ports", "type": "cityCount", "count": 3, "textKey": "obj.in.ports3" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "bombards", "type": "research", "tech": "bombards", "optional": true, "textKey": "obj.in.bombards" },
+          { "id": "tolls", "type": "tolls", "good": "gold", "amount": 80, "optional": true, "textKey": "obj.ml.tolls" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.in2.intro.title", "textKey": "ev.in2.intro.text", "refs": ["h.gama1498", "h.zamorin"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.in2.prev.win", "refs": ["h.malaccaPort"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.in2.prev.defeat", "refs": ["h.malaccaPort"] },
+          { "id": "islands", "kind": "context", "trigger": { "type": "time", "t": 60 }, "titleKey": "ev.in2.islands.title", "textKey": "ev.in2.islands.text", "refs": ["h.islands", "h.cochin1504"] },
+          { "id": "cabral", "kind": "historical", "trigger": { "type": "time", "t": 150 }, "titleKey": "ev.in2.cabral.title", "textKey": "ev.in2.cabral.text", "refs": ["h.cabral1500"] },
+          { "id": "armada", "kind": "historical", "trigger": { "type": "script", "id": "armada1" }, "titleKey": "ev.in2.armada.title", "textKey": "ev.in2.armada.text", "refs": ["h.armadas", "h.miri"] },
+          { "id": "paraus", "kind": "historical", "trigger": { "type": "script", "id": "paraus" }, "titleKey": "ev.in2.paraus.title", "textKey": "ev.in2.paraus.text", "refs": ["h.cochin1504", "h.kunjali"] },
+          { "id": "monsoon", "kind": "context", "trigger": { "type": "season", "phase": "sw", "year": 1 }, "titleKey": "ev.in2.monsoon.title", "textKey": "ev.in2.monsoon.text", "refs": ["h.monsoon", "h.cochin1504"] },
+          { "id": "cochin", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "cochin" }, "titleKey": "ev.in2.cochin.title", "textKey": "ev.in2.cochin.text", "refs": ["h.cochin1504"] },
+          { "id": "bombards", "kind": "historical", "trigger": { "type": "objective", "id": "bombards" }, "titleKey": "ev.in2.bombards.title", "textKey": "ev.in2.bombards.text", "refs": ["h.cochin1504", "h.carrack"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.in2.attacked.title", "textKey": "ev.in2.attacked.text", "refs": ["h.nairs"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.in2.end.title", "textKey": "ev.in2.end.text", "refs": ["h.zamorin", "h.gama1498"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "in_diu",
+        "titleKey": "camp.in.m3.title",
+        "objectives": [
+          { "id": "ports", "type": "cityCount", "count": 3, "textKey": "obj.in.ports3" },
+          { "id": "chain", "type": "chain", "textKey": "obj.in.chain" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "tolls", "type": "tolls", "good": "gold", "amount": 100, "optional": true, "textKey": "obj.ml.tolls" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.in3.intro.title", "textKey": "ev.in3.intro.text", "refs": ["h.malikAyyaz", "h.diu1509"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.in3.prev.win", "refs": ["h.cochin1504"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.in3.prev.defeat", "refs": ["h.cochin1504"] },
+          { "id": "islands", "kind": "context", "trigger": { "type": "time", "t": 60 }, "titleKey": "ev.in3.islands.title", "textKey": "ev.in3.islands.text", "refs": ["h.islands", "h.landings"] },
+          { "id": "mamluks", "kind": "historical", "trigger": { "type": "script", "id": "mamluks" }, "titleKey": "ev.in3.mamluks.title", "textKey": "ev.in3.mamluks.text", "refs": ["h.diu1509"] },
+          { "id": "almeida", "kind": "historical", "trigger": { "type": "script", "id": "almeida" }, "titleKey": "ev.in3.almeida.title", "textKey": "ev.in3.almeida.text", "refs": ["h.almeida", "h.diu1509"] },
+          { "id": "cartaz", "kind": "historical", "trigger": { "type": "tech", "tech": "cartaz", "player": "rival" }, "titleKey": "ev.in3.cartaz.title", "textKey": "ev.in3.cartaz.text", "refs": ["h.cartaz"] },
+          { "id": "goa", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "goa" }, "titleKey": "ev.in3.goa.title", "textKey": "ev.in3.goa.text", "refs": ["h.albuquerque"] },
+          { "id": "monsoon", "kind": "context", "trigger": { "type": "season", "phase": "sw", "year": 1 }, "titleKey": "ev.in3.monsoon.title", "textKey": "ev.in3.monsoon.text", "refs": ["h.monsoon"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.in3.attacked.title", "textKey": "ev.in3.attacked.text", "refs": ["h.diu1509"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.in3.end.title", "textKey": "ev.in3.end.text", "refs": ["h.diu1509", "h.albuquerque"] }
+        ]
+      }
+    ]
+  },
+  "teppo": {
+    "titleKey": "camp.jp.title",
+    "chapter": 4,
+    "textKey": "menu.jpText",
+    "progressKey": "camp.progressNoteJp",
+    "transition": {
+      "titleKey": "camp.jp.tr.title",
+      "introKey": "camp.jp.tr.intro",
+      "rows": [
+        { "labelKey": "camp.in.tr.place", "fromKey": "camp.jp.tr.place.from", "toKey": "camp.jp.tr.place.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.jp.tr.calendar.from", "toKey": "camp.jp.tr.calendar.to" },
+        { "labelKey": "camp.in.tr.power", "fromKey": "camp.jp.tr.power.from", "toKey": "camp.jp.tr.power.to" },
+        { "labelKey": "camp.in.tr.trade", "fromKey": "camp.jp.tr.trade.from", "toKey": "camp.jp.tr.trade.to" },
+        { "labelKey": "camp.in.tr.sources", "fromKey": "camp.jp.tr.sources.from", "toKey": "camp.jp.tr.sources.to" }
+      ],
+      "playKey": "camp.jp.tr.play",
+      "refs": ["h.tanegashima1543", "h.nanbanTrade", "h.matchlock", "h.tsuyu"]
+    },
+    "legacy": {
+      "acrossFactions": true,
+      "about": "O que a missão seguinte herda da anterior: técnicas com desconto e recursos pelos objetivos opcionais. Cada missão é de outro clã, e a herança segue o lado (acrossFactions, desde a rodada 22): Tanegashima, Oda e Tokugawa de um lado, Nejime, Miyoshi e Takeda do outro; trocar de lado corta a herança.",
+      "noteKey": "camp.jp.legacy.note", "historyRef": "h.teppoSpread",
+      "bonuses": { "screw": { "silver": 30 }, "gunners": { "food": 60 }, "landing": { "food": 60 }, "saltpeter": { "saltpeter": 60 }, "pacts": { "silver": 30 } }
+    },
+    "epilogue": { "titleKey": "camp.jp.epilogue.title", "textKey": "camp.jp.epilogue.text", "refs": ["h.teppoSpread", "h.nagashino", "h.silver", "h.nanbanTrade"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "jp_tanegashima",
+        "titleKey": "camp.jp.m1.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "buy", "type": "research", "tech": "gunPurchase", "textKey": "obj.jp.buy" },
+          { "id": "copy", "type": "research", "tech": "gunCopy", "textKey": "obj.jp.copy" },
+          { "id": "yakushima", "type": "cityTaken", "city": "yakushima", "textKey": "obj.jp.yakushima" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "screw", "type": "research", "tech": "breechScrew", "optional": true, "textKey": "obj.jp.screw" },
+          { "id": "gunners", "type": "unitCount", "unit": "arquebusier", "count": 8, "optional": true, "textKey": "obj.jp.gunners8" },
+          { "id": "landing", "type": "landings", "count": 1, "optional": true, "textKey": "obj.in.landing" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.jp1.intro.title", "textKey": "ev.jp1.intro.text", "refs": ["h.yakushima", "h.tanegashima1543"] },
+          { "id": "junk", "kind": "historical", "trigger": { "type": "script", "id": "junk1" }, "titleKey": "ev.jp1.junk.title", "textKey": "ev.jp1.junk.text", "refs": ["h.tanegashima1543", "h.nanbanTrade"] },
+          { "id": "buy", "kind": "historical", "trigger": { "type": "objective", "id": "buy" }, "titleKey": "ev.jp1.buy.title", "textKey": "ev.jp1.buy.text", "refs": ["h.tanegashima1543", "h.saltpeter"] },
+          { "id": "copy", "kind": "historical", "trigger": { "type": "objective", "id": "copy" }, "titleKey": "ev.jp1.copy.title", "textKey": "ev.jp1.copy.text", "refs": ["h.kinbei"] },
+          { "id": "junk2", "kind": "historical", "trigger": { "type": "script", "id": "junk2" }, "titleKey": "ev.jp1.junk2.title", "textKey": "ev.jp1.junk2.text", "refs": ["h.kinbei"] },
+          { "id": "rain", "kind": "context", "trigger": { "type": "season", "phase": "tsuyu", "year": 1 }, "titleKey": "ev.jp1.rain.title", "textKey": "ev.jp1.rain.text", "refs": ["h.tsuyu", "h.matchlock"] },
+          { "id": "yakushima", "kind": "historical", "trigger": { "type": "objective", "id": "yakushima" }, "titleKey": "ev.jp1.yakushima.title", "textKey": "ev.jp1.yakushima.text", "refs": ["h.yakushima"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.jp1.attacked.title", "textKey": "ev.jp1.attacked.text", "refs": ["h.yakushima"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.jp1.end.title", "textKey": "ev.jp1.end.text", "refs": ["h.teppoSpread", "h.kinbei"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "jp_sakai",
+        "titleKey": "camp.jp.m2.title",
+        "objectives": [
+          { "id": "kyoto", "type": "cityHeldEnd", "city": "kyoto", "textKey": "obj.jp.kyoto" },
+          { "id": "sakai", "type": "cityHeldEnd", "city": "sakai", "textKey": "obj.jp.sakai" },
+          { "id": "gunners10", "type": "unitCount", "unit": "arquebusier", "count": 10, "textKey": "obj.jp.gunners10" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "saltpeter", "type": "imported", "res": "saltpeter", "amount": 150, "optional": true, "textKey": "obj.jp.saltpeter" },
+          { "id": "pacts", "type": "pacts", "count": 1, "optional": true, "textKey": "obj.in.pact" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.jp2.intro.title", "textKey": "ev.jp2.intro.text", "refs": ["h.sakai", "h.teppoSpread"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.jp2.prev.win", "refs": ["h.kinbei"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.jp2.prev.defeat", "refs": ["h.kinbei"] },
+          { "id": "honkokuji", "kind": "historical", "trigger": { "type": "script", "id": "honkokuji" }, "titleKey": "ev.jp2.honkokuji.title", "textKey": "ev.jp2.honkokuji.text", "refs": ["h.honkokuji"] },
+          { "id": "yasen", "kind": "historical", "trigger": { "type": "script", "id": "yasen" }, "titleKey": "ev.jp2.yasen.title", "textKey": "ev.jp2.yasen.text", "refs": ["h.sakai"] },
+          { "id": "rain", "kind": "context", "trigger": { "type": "season", "phase": "tsuyu", "year": 1 }, "titleKey": "ev.jp2.rain.title", "textKey": "ev.jp2.rain.text", "refs": ["h.tsuyu", "h.matchlock"] },
+          { "id": "pact", "kind": "context", "trigger": { "type": "city", "action": "pact" }, "titleKey": "ev.jp2.pact.title", "textKey": "ev.jp2.pact.text", "refs": ["h.sakai"] },
+          { "id": "sakai", "kind": "historical", "trigger": { "type": "city", "action": "taken", "city": "sakai" }, "titleKey": "ev.jp2.sakai.title", "textKey": "ev.jp2.sakai.text", "refs": ["h.sakai", "h.lead"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.jp2.attacked.title", "textKey": "ev.jp2.attacked.text", "refs": ["h.honkokuji"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.jp2.end.title", "textKey": "ev.jp2.end.text", "refs": ["h.sakai", "h.silver"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "jp_nagashino",
+        "titleKey": "camp.jp.m3.title",
+        "objectives": [
+          { "id": "castle", "type": "cityHeldEnd", "city": "nagashino", "textKey": "obj.jp.castle" },
+          { "id": "fences", "type": "buildCount", "building": "wall", "count": 20, "textKey": "obj.jp.fences" },
+          { "id": "win", "type": "victory", "textKey": "obj.win" },
+          { "id": "tobigasu", "type": "cityTaken", "city": "tobigasu", "optional": true, "textKey": "obj.jp.tobigasu" },
+          { "id": "lacquer", "type": "research", "tech": "lacquerBox", "optional": true, "textKey": "obj.jp.lacquer" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.jp3.intro.title", "textKey": "ev.jp3.intro.text", "refs": ["h.nagashinoSiege", "h.nagashino"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.jp3.prev.win", "refs": ["h.sakai"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 8 }, "titleKey": "ev.prev.title", "textKey": "ev.jp3.prev.defeat", "refs": ["h.sakai"] },
+          { "id": "torii", "kind": "historical", "trigger": { "type": "script", "id": "torii" }, "titleKey": "ev.jp3.torii.title", "textKey": "ev.jp3.torii.text", "refs": ["h.nagashinoSiege"] },
+          { "id": "rain", "kind": "context", "trigger": { "type": "season", "phase": "tsuyu", "year": 1 }, "titleKey": "ev.jp3.rain.title", "textKey": "ev.jp3.rain.text", "refs": ["h.tsuyu", "h.matchlock"] },
+          { "id": "oda", "kind": "historical", "trigger": { "type": "script", "id": "oda" }, "titleKey": "ev.jp3.oda.title", "textKey": "ev.jp3.oda.text", "refs": ["h.nagashino", "h.lead"] },
+          { "id": "tobigasu", "kind": "historical", "trigger": { "type": "objective", "id": "tobigasu" }, "titleKey": "ev.jp3.tobigasu.title", "textKey": "ev.jp3.tobigasu.text", "refs": ["h.nagashino"] },
+          { "id": "attacked", "kind": "context", "trigger": { "type": "attacked" }, "titleKey": "ev.jp3.attacked.title", "textKey": "ev.jp3.attacked.text", "refs": ["h.takedaArmy"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.jp3.end.title", "textKey": "ev.jp3.end.text", "refs": ["h.nagashino", "h.takedaArmy"] }
+        ]
+      }
+    ]
+  },
+  "vapor": {
+    "titleKey": "camp.en.title",
+    "chapter": 5,
+    "textKey": "menu.enText",
+    "progressKey": "camp.progressNoteEn",
+    "transition": {
+      "titleKey": "camp.en.tr.title",
+      "introKey": "camp.en.tr.intro",
+      "rows": [
+        { "labelKey": "camp.in.tr.place", "fromKey": "camp.en.tr.place.from", "toKey": "camp.en.tr.place.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.en.tr.calendar.from", "toKey": "camp.en.tr.calendar.to" },
+        { "labelKey": "camp.in.tr.power", "fromKey": "camp.en.tr.power.from", "toKey": "camp.en.tr.power.to" },
+        { "labelKey": "camp.in.tr.trade", "fromKey": "camp.en.tr.trade.from", "toKey": "camp.en.tr.trade.to" },
+        { "labelKey": "camp.in.tr.sources", "fromKey": "camp.en.tr.sources.from", "toKey": "camp.en.tr.sources.to" }
+      ],
+      "playKey": "camp.en.tr.play",
+      "refs": ["h.sdr", "h.coalPrices", "h.rainhill", "h.factoryAct"]
+    },
+    "legacy": {
+      "acrossFactions": true,
+      "about": "O que a missão seguinte herda da anterior, mesmo trocando de companhia (acrossFactions): técnicas com desconto e libras e ferro pelos objetivos opcionais. As três missões são do mesmo lado.",
+      "noteKey": "camp.en.legacy.note", "historyRef": "h.rainhill",
+      "bonuses": { "contracts": { "pounds": 60 }, "staiths": { "iron": 40 }, "stations": { "pounds": 60 }, "cotton300": { "iron": 40 } }
+    },
+    "epilogue": { "titleKey": "camp.en.epilogue.title", "textKey": "camp.en.epilogue.text", "refs": ["h.lmr", "h.telegraph", "h.factoryAct", "h.smoke"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "en_stockton",
+        "titleKey": "camp.en.m1.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "rails", "type": "rails", "count": 30, "textKey": "obj.en.rails" },
+          { "id": "locomotion", "type": "research", "tech": "locomotion", "textKey": "obj.en.locomotion" },
+          { "id": "win", "type": "victory", "textKey": "obj.en.win1" },
+          { "id": "contracts", "type": "pacts", "count": 2, "optional": true, "textKey": "obj.en.contracts" },
+          { "id": "staiths", "type": "research", "tech": "staiths", "optional": true, "textKey": "obj.en.staiths" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.en1.intro.title", "textKey": "ev.en1.intro.text", "refs": ["h.sdr", "h.locomotion"] },
+          { "id": "rails", "kind": "context", "trigger": { "type": "objective", "id": "rails" }, "titleKey": "ev.en1.rails.title", "textKey": "ev.en1.rails.text", "refs": ["h.wroughtRails"] },
+          { "id": "contract", "kind": "historical", "trigger": { "type": "city", "action": "pact" }, "titleKey": "ev.en1.contract.title", "textKey": "ev.en1.contract.text", "refs": ["h.collieries", "h.simpasture"] },
+          { "id": "price", "kind": "historical", "trigger": { "type": "script", "id": "price" }, "titleKey": "ev.en1.price.title", "textKey": "ev.en1.price.text", "refs": ["h.coalPrices"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.en1.end.title", "textKey": "ev.en1.end.text", "refs": ["h.clarence", "h.staiths"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "en_rainhill",
+        "titleKey": "camp.en.m2.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "moss", "type": "research", "tech": "floatingRails", "textKey": "obj.en.moss" },
+          { "id": "rocket", "type": "research", "tech": "multitube", "textKey": "obj.en.rocket" },
+          { "id": "win", "type": "victory", "textKey": "obj.en.win2" },
+          { "id": "stations", "type": "buildCount", "building": "station", "count": 3, "optional": true, "textKey": "obj.en.stations" },
+          { "id": "cotton300", "type": "imported", "res": "cotton", "amount": 300, "optional": true, "textKey": "obj.en.cotton300" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.en2.intro.title", "textKey": "ev.en2.intro.text", "refs": ["h.lmr", "h.bridgewater"] },
+          { "id": "moss", "kind": "historical", "trigger": { "type": "objective", "id": "moss" }, "titleKey": "ev.en2.moss.title", "textKey": "ev.en2.moss.text", "refs": ["h.chatMoss"] },
+          { "id": "rainhill", "kind": "historical", "trigger": { "type": "script", "id": "rainhill" }, "titleKey": "ev.en2.rainhill.title", "textKey": "ev.en2.rainhill.text", "refs": ["h.rainhill", "h.rocket"] },
+          { "id": "huskisson", "kind": "historical", "trigger": { "type": "script", "id": "huskisson" }, "titleKey": "ev.en2.huskisson.title", "textKey": "ev.en2.huskisson.text", "refs": ["h.huskisson"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.en2.end.title", "textKey": "ev.en2.end.text", "refs": ["h.bridgewater", "h.lmr"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "en_ancoats",
+        "titleKey": "camp.en.m3.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "mills", "type": "buildCount", "building": "mill", "count": 3, "textKey": "obj.en.mills" },
+          { "id": "housing", "type": "population", "count": 40, "textKey": "obj.en.housing" },
+          { "id": "win", "type": "victory", "textKey": "obj.en.win3" },
+          { "id": "mule", "type": "research", "tech": "selfActingMule", "optional": true, "textKey": "obj.en.mule" },
+          { "id": "yarn", "type": "produced", "res": "yarn", "amount": 400, "optional": true, "textKey": "obj.en.yarn" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.en3.intro.title", "textKey": "ev.en3.intro.text", "refs": ["h.mcconnel", "h.murraysMills", "h.ancoats"] },
+          { "id": "act", "kind": "historical", "trigger": { "type": "script", "id": "act" }, "titleKey": "ev.en3.act.title", "textKey": "ev.en3.act.text", "refs": ["h.factoryAct", "h.childLabour"] },
+          { "id": "smoke", "kind": "context", "trigger": { "type": "objective", "id": "mills" }, "titleKey": "ev.en3.smoke.title", "textKey": "ev.en3.smoke.text", "refs": ["h.smoke"] },
+          { "id": "inspectors", "kind": "historical", "trigger": { "type": "script", "id": "inspectors" }, "titleKey": "ev.en3.inspectors.title", "textKey": "ev.en3.inspectors.text", "refs": ["h.factoryAct"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.en3.end.title", "textKey": "ev.en3.end.text", "refs": ["h.factoryAct", "h.telegraph"] }
+        ]
+      }
+    ]
+  }
+}

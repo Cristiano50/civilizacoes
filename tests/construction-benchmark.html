@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>240 unidades — medição local</title><style>body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import {newGame,place,spawn} from './helpers.js';
+import {Renderer} from '../src/render/renderer.js';
+import {loadScenery} from '../src/render/scenery.js';
+import {loadUnitArt} from '../src/render/villager.js';
+import {addEntity} from '../src/core/state.js';
+import {step} from '../src/core/sim.js';
+await Promise.all([loadScenery(),loadUnitArt()]);
+const results=[];
+for(const [width,height,balanced] of [[1920,1080,false],[3840,2160,false],[3840,2160,true]]){
+ const g=await newGame();g.s.entities.clear();g.s.map.occ.fill(0);g.s.map.terrain.fill(0);
+ g.s.players[1].visible.fill(1);g.s.players[1].explored.fill(1);
+ place(g,'center',2,g.s.map.w-8,g.s.map.h-8);spawn(g,'worker',2,g.s.map.w-9,g.s.map.h-9);
+ place(g,'center',1,15,20);place(g,'granary',1,36,24); for(const [i,type] of ['market','workshop','brewery','pasture','orchard','shrine'].entries())place(g,type,1,20+i*3,20);
+ for(let i=0;i<40;i++)place(g,'wall',1,10+i,35);
+ const troops=[];
+ for(let k=0;k<60;k++){
+   const x=23+(k%10)*4,y=37+Math.floor(k/10)*4;
+   const site=place(g,'workshop',1,x,y,false);
+   for(let j=0;j<4;j++){const u=spawn(g,'worker',1,x-.5,y+.3+j*.5);u.order={type:'build',target:site.id};troops.push(u);}
+ }
+ for(let i=0;i<20;i++){step(g);g.events=[];}
+ const r=new Renderer(c,{t:k=>k},{textScale:1,renderScale:'native'});const density=balanced?Math.min(1,Math.sqrt(3686400/(width*height))):1;r.density=()=>density;c.width=Math.round(width*density);c.height=Math.round(height*density);r.dpr=density;r.cam.dpr=density;r.cam.w=width;r.cam.h=height;r.cam.setZoom(width===1920?1:2);r.cam.centerOn(42,46);
+ const view={pid:1,selection:new Set(troops.slice(0,8).map(u=>u.id)),placement:null,drag:null,prev:new Map(),alpha:0,revealAll:true,marker:null,running:true,dt:1/60};
+ const render=[],sim=[];let cold;const stages=new Set();
+ for(let i=0;i<180;i++){
+   if(i%6===0){const t=performance.now();step(g);if(i>=120)sim.push(performance.now()-t);}
+   const t=performance.now();r.draw(g,view);r.workSounds=[];const dt=performance.now()-t;if(i===0)cold=dt;if(i>=120)render.push(dt);
+   if(i%15===0)await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ const stats=a=>{a.sort((x,y)=>x-y);return {medianMs:a[Math.floor(a.length*.5)],p95Ms:a[Math.floor(a.length*.95)]}};
+ if(g.s.winner||g.s.tick<30)throw Error('Cenário de medição terminou prematuramente');
+ results.push({width,height,balanced,internalWidth:c.width,internalHeight:c.height,units:240,working:troops.filter(u=>g.s.tick-u.workT<3).length,tick:g.s.tick,winner:g.s.winner||null,render:stats(render),sim:stats(sim),coldMs:cold,spriteCacheMiB:r.sprites.bytes/1048576,trailRoutes:r.trails.routes});
+}
+window.benchmark={results,note:'Chrome headless; mede tempo de execução de CPU, não FPS apresentado nem desempenho de GPU.'};window.ready=true;
+</script>
+
+

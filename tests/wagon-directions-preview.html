@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><title>Conferência dos carros — oito direções</title>
+<style>body{background:#24241e;color:#eee5cf;font:16px system-ui;margin:24px}canvas{max-width:100%;height:auto;background:#929875}button,select{font:inherit;padding:8px;margin:8px}p{max-width:900px}</style>
+<h1>Carros de guerra — oito direções</h1>
+<p>Imagem e marcador usados pelo jogo. Compare a cabeça do condutor, as rodas, a transparência e a continuidade da marcha. Abaixo: as quatro fases da marcha; última linha: destroços.</p>
+<label>Cidade <select id="faction"><option value="umma">Umma</option><option value="lagash">Lagash</option></select></label>
+<canvas id="sheet" width="1280" height="780"></canvas>
+<script type="module">
+import {loadUnitArt} from '../src/render/villager.js';
+import {paintWagon} from '../src/render/figures.js';
+import {paintWagonWreck} from '../src/render/wagon-cycle.js';
+await loadUnitArt();
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),select=document.querySelector('select');
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);const faction=select.value;
+for(let dir=0;dir<8;dir++){
+ ctx.fillStyle='#1d261b';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText(['L','SE','S','SO','O','NO','N','NE'][dir],80+dir*160,24);
+ for(let row=0;row<5;row++){
+  ctx.save();ctx.translate(80+dir*160,139+row*150);ctx.scale(1.7,1.7);
+  const o={faction,dir,anim:'walk',frame:row*3,color:faction==='umma'?'#c8432b':'#3272bd',shape:faction==='umma'?'triangle':'square'};
+  if(row===4)paintWagonWreck(ctx,o);else paintWagon(ctx,o);ctx.restore();
+ }
+}}
+select.addEventListener('change',draw);draw();
+</script></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<title>Testes — Civilizações: Legado dos Séculos</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #f6f3ec; color: #222; }
+  .ok { color: #1b6e2a; } .fail { color: #b3261e; font-weight: 600; }
+  pre { white-space: pre-wrap; background: #fff; padding: 8px; border: 1px solid #ddd; }
+  #summary { font-size: 18px; margin: 8px 0 16px; }
+  label { margin-right: 12px; }
+</style>
+</head>
+<body>
+<h1>Testes automatizados</h1>
+<p>
+  <label><input type="checkbox" id="withMatch" checked> incluir partidas completas IA × IA e balanceamento (mais lento)</label>
+  <button id="run">Executar</button>
+</p>
+<div id="summary">Clique em Executar (ou abra com <code>?auto</code>).</div>
+<div id="out"></div>
+<h2>Relatório das partidas completas</h2>
+<pre id="match">—</pre>
+<script type="module">
+  import { runAll } from './harness.js';
+  const out = document.getElementById('out');
+  const summary = document.getElementById('summary');
+  async function go() {
+    out.innerHTML = '';
+    summary.textContent = 'Executando…';
+    // ?only=render (ou core, seasons, expansion, phases, people, market, combat, siege, content, tutorial, audio) roda só aquele arquivo
+    const only = new URLSearchParams(location.search).get('only');
+    for (const name of ['regional-units', 'core', 'multiplayer', 'ring', 'eras', 'era6', 'relations', 'civs', 'seasons', 'expansion', 'phases', 'people', 'market', 'combat', 'siege', 'akkad', 'archer', 'fortifications', 'folhas', 'slinger', 'mali', 'mali-visual', 'indico', 'teppo', 'gunner', 'residence', 'vapor', 'train-curves', 'visual-quality', 'painted-art', 'painted-special', 'nature-art', 'dhow', 'fleet', 'coast-ux', 'harbor', 'content', 'tutorial', 'audio', 'render', 'expansion-art', 'settlement', 'woodcutting', 'construction', 'food', 'clay', 'repair', 'worker-combat', 'spearman-combat', 'wagon-combat']) if (!only || only === name) await import(`./${name}.test.js`);
+    let match = null;
+    if (document.getElementById('withMatch').checked && !only) {
+      match = await import('./match.test.js');
+      await import('./balance.test.js');
+    }
+    const results = await runAll((r) => {
+      const div = document.createElement('div');
+      div.className = r.ok ? 'ok' : 'fail';
+      div.textContent = `${r.ok ? '✔' : '✘'} [${r.suite}] ${r.name} (${r.ms} ms)`;
+      out.appendChild(div);
+      if (!r.ok) { const pre = document.createElement('pre'); pre.textContent = r.error; out.appendChild(pre); }
+    });
+    const failed = results.filter((r) => !r.ok).length;
+    summary.innerHTML = `<b class="${failed ? 'fail' : 'ok'}">${results.length - failed} de ${results.length} testes passaram</b> — ${new Date().toLocaleString('pt-BR')} — ${navigator.userAgent}`;
+    if (match) document.getElementById('match').textContent = JSON.stringify(match.reports, null, 2);
+    window.__results = { results, match: match ? match.reports : null, ua: navigator.userAgent, cores: navigator.hardwareConcurrency };
+  }
+  document.getElementById('run').onclick = () => go();
+  if (location.search.includes('auto')) go();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

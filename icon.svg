@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Templo em terraço estilizado; mesma geometria de tools/build-exe.ps1 (ícone do .exe). -->
+  <rect width="64" height="64" rx="12" fill="#1d1812"/>
+  <circle cx="47" cy="17" r="7" fill="#e2b45a"/>
+  <rect x="6" y="46" width="52" height="10" fill="#8a5a33"/>
+  <rect x="13" y="36" width="38" height="10" fill="#a86d3c"/>
+  <rect x="20" y="27" width="24" height="9" fill="#c9894b"/>
+  <rect x="26" y="19" width="12" height="8" fill="#e2b45a"/>
+  <rect x="29" y="36" width="6" height="20" fill="#5b3b22"/>
+</svg>

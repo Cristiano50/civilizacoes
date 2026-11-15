@@ -1,0 +1,1148 @@
+{
+  "lagash_umma": {
+    "mode": "historical",
+    "titleKey": "scn.lu.title",
+    "introKey": "scn.lu.intro",
+    "factKey": "scn.lu.fact",
+    "simKey": "scn.lu.sim",
+    "outcomeKey": "scn.lu.outcome",
+    "campaign": ["first_cities", "m1"],
+    "chapter": 1,
+    "seed": 2450,
+    "climate": ["normal", "dry", "normal", "wet"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.schematic",
+      "size": 72,
+      "river": { "amp": 5, "freq": 0.11, "halfWidth": 1.3, "fords": [0.22, 0.5, 0.78] },
+      "canals": true,
+      "marsh": 2,
+      "guedena": { "x": 36, "y": 36, "r": 7 },
+      "starts": [ [56, 56], [15, 15] ],
+      "labels": [
+        { "key": "map.guedina", "x": 36, "y": 36, "kind": "region" },
+        { "key": "map.canal", "x": 33, "y": 8, "kind": "water" },
+        { "key": "map.marsh", "x": 64, "y": 66, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "lagash", "controller": "human", "ruler": "eannatum" },
+      { "faction": "umma", "controller": "ai", "ruler": "enakale" }
+    ],
+    "start": { "resources": { "food": 200, "wood": 150, "clay": 100 }, "workers": 4 },
+    "victory": ["conquest", "monument", "treaty"]
+  },
+  "lu_canal": {
+    "mode": "historical",
+    "titleKey": "scn.lc.title",
+    "introKey": "scn.lc.intro",
+    "factKey": "scn.lc.fact",
+    "simKey": "scn.lc.sim",
+    "outcomeKey": "scn.lc.outcome",
+    "campaign": ["first_cities", "m2"],
+    "chapter": 1,
+    "seed": 2400,
+    "climate": ["normal", "wet", "dry", "normal"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.schematic",
+      "size": 72,
+      "river": { "amp": 2.5, "freq": 0.09, "halfWidth": 1.3, "fords": [0.3, 0.7] },
+      "canals": true,
+      "marsh": 1,
+      "guedena": { "x": 36, "y": 36, "r": 7 },
+      "starts": [ [56, 56], [15, 15] ],
+      "labels": [
+        { "key": "map.guedina", "x": 36, "y": 36, "kind": "region" },
+        { "key": "map.levee", "x": 36, "y": 24, "kind": "water" },
+        { "key": "map.canal", "x": 33, "y": 8, "kind": "water" }
+      ]
+    },
+    "players": [
+      { "faction": "lagash", "controller": "human", "ruler": "enmetena" },
+      { "faction": "umma", "controller": "ai", "ruler": "il" }
+    ],
+    "start": { "resources": { "food": 200, "wood": 150, "clay": 100 }, "workers": 4 },
+    "victory": ["conquest", "monument", "treaty"]
+  },
+  "lu_reforms": {
+    "mode": "historical",
+    "titleKey": "scn.lr.title",
+    "introKey": "scn.lr.intro",
+    "factKey": "scn.lr.fact",
+    "simKey": "scn.lr.sim",
+    "outcomeKey": "scn.lr.outcome",
+    "campaign": ["first_cities", "m3"],
+    "chapter": 1,
+    "seed": 2350,
+    "climate": ["normal", "dry", "dry", "wet"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.schematic",
+      "size": 72,
+      "river": { "amp": 7, "freq": 0.13, "halfWidth": 1.3, "fords": [0.22, 0.5, 0.78] },
+      "canals": true,
+      "marsh": 3,
+      "guedena": { "x": 36, "y": 36, "r": 7 },
+      "starts": [ [56, 56], [15, 15] ],
+      "labels": [
+        { "key": "map.guedina", "x": 36, "y": 36, "kind": "region" },
+        { "key": "map.marsh", "x": 64, "y": 66, "kind": "region" },
+        { "key": "map.marsh", "x": 7, "y": 5, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "lagash", "controller": "human", "ruler": "urukagina" },
+      { "faction": "umma", "controller": "ai", "ruler": "lugalzagesi" }
+    ],
+    "start": { "resources": { "food": 200, "wood": 150, "clay": 100 }, "workers": 4 },
+    "victory": ["conquest", "monument", "treaty"]
+  },
+  "free_procedural": {
+    "mode": "alternative", "menuKey": "menu.free.ch1",
+    "titleKey": "scn.free.title",
+    "introKey": "scn.free.intro",
+    "factKey": "scn.free.fact",
+    "simKey": "scn.free.sim",
+    "outcomeKey": "scn.free.outcome",
+    "chapter": 1,
+    "seed": null,
+    "map": {
+      "kind": "procedural",
+      "noticeKey": "map.notice.procedural",
+      "size": 72,
+      "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] },
+      "canals": true,
+      "marsh": 3,
+      "guedena": { "x": 36, "y": 36, "r": 7 },
+      "starts": [ [56, 56], [15, 15] ],
+      "labels": [ { "key": "map.plain", "x": 36, "y": 36, "kind": "region" } ],
+      "relief": { "ridgeAt": 0.55, "pass": 3, "passHill": 2.4, "tells": 2, "center": true }
+    },
+    "mapVariants": {
+      "meanders": { "nameKey": "map.variant.meanders" },
+      "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 },
+      "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 },
+      "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 },
+      "twoRivers": { "nameKey": "map.variant.twoRivers", "type": "twoRivers", "river": { "amp": 4, "freq": 0.12, "halfWidth": 1.2, "fords": [0.3, 0.5, 0.7] }, "marsh": 2 },
+      "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 },
+      "lakes": { "nameKey": "map.variant.lakes", "type": "lakes", "river": { "amp": 3, "freq": 0.12, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 2 }
+    },
+    "players": [
+      { "faction": "lagash", "controller": "human" },
+      { "faction": "umma", "controller": "ai" }
+    ],
+    "start": { "resources": { "food": 200, "wood": 150, "clay": 100 }, "workers": 4 },
+    "victory": ["conquest", "monument", "treaty"]
+  },
+  "free_ak": { "extends": "ak_sargon", "menuKey": "menu.free.ak", "titleKey": "scn.freeAk.title", "introKey": "scn.freeAk.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_mlk": { "extends": "ml_kirina", "menuKey": "menu.free.mlk", "titleKey": "scn.freeMlk.title", "introKey": "scn.freeMlk.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_mlg": { "extends": "ml_gold", "menuKey": "menu.free.mlg", "titleKey": "scn.freeMlg.title", "introKey": "scn.freeMlg.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_in": { "extends": "in_malacca", "menuKey": "menu.free.in", "titleKey": "scn.freeIn.title", "introKey": "scn.freeIn.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_jp": { "extends": "jp_sakai", "menuKey": "menu.free.jp", "titleKey": "scn.freeJp.title", "introKey": "scn.freeJp.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_en": { "extends": "en_stockton", "menuKey": "menu.free.en", "titleKey": "scn.freeEn.title", "introKey": "scn.freeEn.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_four": { "extends": "free_procedural", "menuKey": "menu.free.four", "titleKey": "scn.four.title", "introKey": "scn.four.intro", "factKey": "scn.four.fact", "simKey": "scn.four.sim",
+    "map": { "kind": "procedural", "players": 4, "minSize": 128, "noticeKey": "map.notice.procedural4", "size": 72, "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "starts": [[56, 56], [15, 56], [15, 15], [56, 15]], "labels": [{ "key": "map.island4", "x": 36, "y": 36, "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_3": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 3, "minSize": 128, "size": 128, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_5": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 5, "minSize": 160, "size": 160, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }, { "faction": "kishEd", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_6": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 6, "minSize": 160, "size": 192, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }, { "faction": "kishEd", "controller": "ai" }, { "faction": "adab", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_7": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 7, "minSize": 192, "size": 192, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }, { "faction": "kishEd", "controller": "ai" }, { "faction": "adab", "controller": "ai" }, { "faction": "nippur", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_8": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 8, "minSize": 192, "size": 224, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }, { "faction": "kishEd", "controller": "ai" }, { "faction": "adab", "controller": "ai" }, { "faction": "nippur", "controller": "ai" }, { "faction": "shuruppak", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_9": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 9, "minSize": 224, "size": 224, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }, { "faction": "kishEd", "controller": "ai" }, { "faction": "adab", "controller": "ai" }, { "faction": "nippur", "controller": "ai" }, { "faction": "shuruppak", "controller": "ai" }, { "faction": "eridu", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "free_10": { "extends": "free_procedural", "menuKey": "menu.free.ring", "titleKey": "scn.ring.title", "introKey": "scn.ring.intro", "factKey": "scn.ring.fact", "simKey": "scn.ring.sim",
+    "map": { "kind": "procedural", "ring": true, "players": 10, "minSize": 224, "size": 256, "noticeKey": "map.notice.ring", "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "startAt": 0.64, "labels": [{ "key": "map.islandRing", "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
+    "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
+    "players": [{ "faction": "lagash", "controller": "human" }, { "faction": "urukEd", "controller": "ai" }, { "faction": "umma", "controller": "ai" }, { "faction": "ur", "controller": "ai" }, { "faction": "kishEd", "controller": "ai" }, { "faction": "adab", "controller": "ai" }, { "faction": "nippur", "controller": "ai" }, { "faction": "shuruppak", "controller": "ai" }, { "faction": "eridu", "controller": "ai" }, { "faction": "zabalam", "controller": "ai" }],
+    "victory": ["conquest", "monument"], "victoryKeys": { "conquest": "vic.conquest4" } },
+  "tutorial": {
+    "mode": "tutorial",
+    "titleKey": "scn.tut.title",
+    "outcomeKey": "scn.tut.outcome",
+    "campaign": ["tutorial", "t1"],
+    "chapter": 1,
+    "seasons": false,
+    "seed": 2450,
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.schematic",
+      "size": 72,
+      "river": { "amp": 5, "freq": 0.11, "halfWidth": 1.3, "fords": [0.22, 0.5, 0.78] },
+      "canals": true,
+      "marsh": 2,
+      "guedena": { "x": 36, "y": 36, "r": 7 },
+      "starts": [ [56, 56], [15, 15] ],
+      "labels": [
+        { "key": "map.guedina", "x": 36, "y": 36, "kind": "region" },
+        { "key": "map.canal", "x": 33, "y": 8, "kind": "water" },
+        { "key": "map.marsh", "x": 64, "y": 66, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "lagash", "controller": "human" },
+      { "faction": "umma", "controller": "none" }
+    ],
+    "start": { "resources": { "food": 400, "wood": 450, "clay": 200 }, "workers": 4 },
+    "victory": ["conquest", "monument"]
+  },
+  "ak_sargon": {
+    "mode": "historical",
+    "titleKey": "scn.as.title",
+    "introKey": "scn.as.intro",
+    "factKey": "scn.as.fact",
+    "simKey": "scn.as.sim",
+    "outcomeKey": "scn.as.outcome",
+    "campaign": ["akkad", "m1"],
+    "chapter": 2,
+    "seed": 2300,
+    "climate": ["normal", "normal", "dry", "normal"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.region",
+      "size": 88,
+      "rivers": [
+        { "id": "euphrates", "halfWidth": 1.4, "jitter": 1.5, "points": [[14, -2], [20, 12], [30, 24], [36, 40], [48, 52], [54, 68], [62, 80], [70, 92]], "fords": [0.22, 0.38, 0.54, 0.7, 0.83] },
+        { "id": "tigris", "halfWidth": 1.6, "jitter": 1.5, "points": [[62, -2], [64, 14], [70, 30], [76, 46], [82, 62], [88, 82]], "fords": [0.38, 0.72] }
+      ],
+      "sea": { "depth": 18, "wobble": 2 },
+      "marsh": [ { "x": 62, "y": 86, "steps": 40 }, { "x": 78, "y": 74, "steps": 30 } ],
+      "steppeAt": 13,
+      "woods": 14,
+      "starts": [ [33, 20], [42, 62] ],
+      "cities": [
+        { "id": "kish", "x": 28, "y": 38, "owner": 1, "gov": "local", "loyalty": 65, "garrison": 2 },
+        { "id": "sippar", "x": 19, "y": 22, "garrison": 3 },
+        { "id": "nippur", "x": 44, "y": 38, "garrison": 3 },
+        { "id": "adab", "x": 54, "y": 47, "garrison": 3 },
+        { "id": "umma", "x": 60, "y": 58, "owner": 2, "gov": "local", "loyalty": 65, "garrison": 2 },
+        { "id": "ur", "x": 52, "y": 76, "garrison": 3 },
+        { "id": "lagash", "x": 72, "y": 66, "garrison": 4 }
+      ],
+      "labels": [
+        { "key": "map.euphrates", "x": 37, "y": 45, "kind": "water" },
+        { "key": "map.tigris", "x": 72, "y": 35, "kind": "water" },
+        { "key": "map.sea", "x": 81, "y": 80, "kind": "water" },
+        { "key": "map.marshSouth", "x": 64, "y": 84, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "akkad", "controller": "human", "ruler": "sargon" },
+      { "faction": "uruk", "controller": "ai", "ruler": "lugalzagesiUruk" }
+    ],
+    "start": {
+      "resources": { "food": 400, "wood": 300, "clay": 250, "copper": 20 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6 }
+    },
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 5 }
+  },
+  "ak_revolt": {
+    "mode": "historical",
+    "titleKey": "scn.ar.title",
+    "introKey": "scn.ar.intro",
+    "factKey": "scn.ar.fact",
+    "simKey": "scn.ar.sim",
+    "outcomeKey": "scn.ar.outcome",
+    "campaign": ["akkad", "m2"],
+    "chapter": 2,
+    "seed": 2240,
+    "climate": ["normal", "wet", "normal", "dry"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.region",
+      "size": 88,
+      "rivers": [
+        { "id": "euphrates", "halfWidth": 1.4, "jitter": 1.5, "points": [[14, -2], [20, 12], [30, 24], [36, 40], [48, 52], [54, 68], [62, 80], [70, 92]], "fords": [0.22, 0.38, 0.54, 0.7, 0.83] },
+        { "id": "tigris", "halfWidth": 1.6, "jitter": 1.5, "points": [[62, -2], [64, 14], [70, 30], [76, 46], [82, 62], [88, 82]], "fords": [0.38, 0.72] }
+      ],
+      "sea": { "depth": 18, "wobble": 2 },
+      "marsh": [ { "x": 62, "y": 86, "steps": 40 }, { "x": 78, "y": 74, "steps": 30 } ],
+      "steppeAt": 13,
+      "woods": 14,
+      "starts": [ [33, 20], [30, 42] ],
+      "cities": [
+        { "id": "sippar", "x": 19, "y": 22, "owner": 1, "gov": "royal", "loyalty": 55 },
+        { "id": "kazallu", "x": 16, "y": 48, "owner": 1, "gov": "royal", "loyalty": 55 },
+        { "id": "nippur", "x": 46, "y": 38, "owner": 1, "gov": "royal", "loyalty": 55 },
+        { "id": "adab", "x": 54, "y": 47, "owner": 1, "gov": "local", "loyalty": 55 },
+        { "id": "umma", "x": 60, "y": 58, "owner": 1, "gov": "local", "loyalty": 55 },
+        { "id": "uruk", "x": 42, "y": 62, "owner": 1, "gov": "royal", "loyalty": 55 },
+        { "id": "ur", "x": 52, "y": 76, "owner": 1, "gov": "royal", "loyalty": 55 },
+        { "id": "lagash", "x": 72, "y": 66, "owner": 1, "gov": "local", "loyalty": 55 }
+      ],
+      "labels": [
+        { "key": "map.euphrates", "x": 37, "y": 45, "kind": "water" },
+        { "key": "map.tigris", "x": 72, "y": 35, "kind": "water" },
+        { "key": "map.sea", "x": 81, "y": 80, "kind": "water" },
+        { "key": "map.marshSouth", "x": 64, "y": 84, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "akkad", "controller": "human", "ruler": "naramsin" },
+      { "faction": "kish", "controller": "ai", "ruler": "iphurkish" }
+    ],
+    "start": {
+      "resources": { "food": 500, "wood": 400, "clay": 300, "copper": 40 },
+      "workers": 12,
+      "techs": ["writing", "irrigation", "citystate", "bronze", "compositeBow"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "house", "house", "house", "house", "farm", "farm", "farm"],
+      "units": { "spearman": 10, "archer": 4 }
+    },
+    "script": [
+      { "id": "greatRevolt", "at": 240, "from": 1, "to": 2, "cities": ["sippar", "kazallu"], "rebels": 4, "notifyKey": "msg.greatRevolt" },
+      { "id": "greatRevoltSouth", "at": 240, "from": 1, "to": "neutral", "cities": ["nippur", "adab", "umma", "uruk", "ur", "lagash"], "rebels": 4 }
+    ],
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 6, "after": "greatRevolt" }
+  },
+  "ak_curse": {
+    "mode": "historical",
+    "titleKey": "scn.ac.title",
+    "introKey": "scn.ac.intro",
+    "factKey": "scn.ac.fact",
+    "simKey": "scn.ac.sim",
+    "outcomeKey": "scn.ac.outcome",
+    "campaign": ["akkad", "m3"],
+    "chapter": 2,
+    "seed": 2200,
+    "climate": ["normal", "dry", "dry", "dry"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.region",
+      "size": 88,
+      "rivers": [
+        { "id": "euphrates", "halfWidth": 1.4, "jitter": 1.5, "points": [[14, -2], [20, 12], [30, 24], [36, 40], [48, 52], [54, 68], [62, 80], [70, 92]], "fords": [0.22, 0.38, 0.54, 0.7, 0.83] },
+        { "id": "tigris", "halfWidth": 1.6, "jitter": 1.5, "points": [[62, -2], [64, 14], [70, 30], [76, 46], [82, 62], [88, 82]], "fords": [0.38, 0.72] }
+      ],
+      "sea": { "depth": 18, "wobble": 2 },
+      "marsh": [ { "x": 62, "y": 86, "steps": 40 }, { "x": 78, "y": 74, "steps": 30 } ],
+      "steppeAt": 13,
+      "woods": 14,
+      "starts": [ [33, 20], [78, 10] ],
+      "cities": [
+        { "id": "sippar", "x": 19, "y": 22, "owner": 1, "gov": "royal", "loyalty": 50 },
+        { "id": "kish", "x": 28, "y": 38, "owner": 1, "gov": "royal", "loyalty": 50 },
+        { "id": "nippur", "x": 46, "y": 38, "owner": 1, "gov": "royal", "loyalty": 50 },
+        { "id": "adab", "x": 54, "y": 47, "owner": 2, "garrison": 3 },
+        { "id": "umma", "x": 60, "y": 58, "owner": 2, "garrison": 3 },
+        { "id": "uruk", "x": 42, "y": 62, "garrison": 3 },
+        { "id": "lagash", "x": 72, "y": 66, "garrison": 3 }
+      ],
+      "labels": [
+        { "key": "map.euphrates", "x": 37, "y": 45, "kind": "water" },
+        { "key": "map.tigris", "x": 72, "y": 35, "kind": "water" },
+        { "key": "map.sea", "x": 81, "y": 80, "kind": "water" },
+        { "key": "map.gubin", "x": 80, "y": 4, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "akkad", "controller": "human", "ruler": "sharkalisharri" },
+      { "faction": "gutium", "controller": "ai", "ruler": "sharlag" }
+    ],
+    "start": {
+      "resources": { "food": 400, "wood": 300, "clay": 300, "copper": 30 },
+      "workers": 12,
+      "techs": ["writing", "irrigation", "citystate", "bronze", "compositeBow"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "house", "house", "house", "house", "farm", "farm", "farm"],
+      "units": { "spearman": 8, "archer": 4 }
+    },
+    "victory": ["conquest", "survive"],
+    "survive": { "player": 1, "years": 3 }
+  },
+  "ml_kirina": {
+    "mode": "historical",
+    "titleKey": "scn.mk.title",
+    "introKey": "scn.mk.intro",
+    "factKey": "scn.mk.fact",
+    "simKey": "scn.mk.sim",
+    "outcomeKey": "scn.mk.outcome",
+    "campaign": ["mali", "m1"],
+    "chapter": 3,
+    "seed": 1235,
+    "climate": ["normal", "normal", "dry", "normal"],
+    "pacts": true,
+    "extraResources": ["gold"],
+    "neutralFaction": "towns",
+    "skin": 0.5,
+    "architecture": "banco",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.mali",
+      "size": 88,
+      "rivers": [
+        { "id": "niger", "halfWidth": 1.5, "jitter": 1.2, "points": [[2, 92], [12, 80], [20, 70], [26, 60], [32, 50], [40, 42], [52, 36], [66, 30], [80, 22], [92, 14]], "fords": [0.13, 0.3, 0.46, 0.66, 0.82] },
+        { "id": "bani", "halfWidth": 1.0, "jitter": 1.0, "points": [[58, 92], [54, 80], [48, 70], [42, 62], [36, 54], [32, 50]], "fords": [0.34, 0.6] }
+      ],
+      "desert": { "margin": 15, "wobble": 3 },
+      "trees": ["acacia", "acacia", "baobab"],
+      "marsh": [ { "x": 37, "y": 51, "steps": 34 } ],
+      "steppeAt": 11,
+      "woods": 18,
+      "starts": [ [30, 76], [22, 34] ],
+      "cities": [
+        { "id": "kangaba", "x": 40, "y": 82, "owner": 1, "gov": "local", "loyalty": 70, "garrison": 2, "tribute": { "food": 20, "clay": 8 } },
+        { "id": "bure", "x": 20, "y": 84, "garrison": 2, "tribute": { "gold": 8, "food": 8 } },
+        { "id": "sibi", "x": 46, "y": 72, "garrison": 2, "tribute": { "food": 22, "clay": 6 } },
+        { "id": "tabon", "x": 8, "y": 66, "garrison": 2, "tribute": { "food": 18, "clay": 8 } },
+        { "id": "kirina", "x": 36, "y": 62, "garrison": 3, "tribute": { "food": 24, "gold": 2 } },
+        { "id": "mema", "x": 50, "y": 50, "garrison": 3, "tribute": { "food": 22, "gold": 2 } },
+        { "id": "wagadou", "x": 10, "y": 46, "garrison": 3, "tribute": { "food": 16, "gold": 2 } },
+        { "id": "sosso", "x": 32, "y": 30, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 3, "tribute": { "food": 20, "clay": 8 } }
+      ],
+      "labels": [
+        { "key": "map.niger", "x": 28, "y": 57, "kind": "water" },
+        { "key": "map.bani", "x": 50, "y": 75, "kind": "water" },
+        { "key": "map.sahara", "x": 26, "y": 18, "kind": "region" },
+        { "key": "map.sahel", "x": 58, "y": 24, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "mali", "controller": "human", "ruler": "sundiata" },
+      { "faction": "sosso", "controller": "ai", "ruler": "soumaoro" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 300, "clay": 220, "gold": 30 },
+      "workers": 10,
+      "techs": ["irrigation"],
+      "buildings": ["granary", "storehouse", "barracks", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6 }
+    },
+    "script": [
+      { "id": "kirinaHost", "at": 420, "from": "neutral", "to": 2, "cities": ["kirina"], "rebels": 4, "notifyKey": "msg.kirinaHost" }
+    ],
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 6 }
+  },
+  "ml_gold": {
+    "mode": "historical",
+    "titleKey": "scn.mg.title",
+    "introKey": "scn.mg.intro",
+    "factKey": "scn.mg.fact",
+    "simKey": "scn.mg.sim",
+    "outcomeKey": "scn.mg.outcome",
+    "campaign": ["mali", "m2"],
+    "chapter": 3,
+    "seed": 1324,
+    "climate": ["normal", "wet", "normal", "dry"],
+    "pacts": true,
+    "extraResources": ["salt", "gold"],
+    "neutralFaction": "towns",
+    "skin": 0.5,
+    "architecture": "banco",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.mali",
+      "size": 88,
+      "rivers": [
+        { "id": "niger", "halfWidth": 1.5, "jitter": 1.2, "points": [[2, 92], [12, 80], [20, 70], [26, 60], [32, 50], [40, 42], [52, 36], [66, 30], [80, 22], [92, 14]], "fords": [0.13, 0.3, 0.46, 0.66, 0.82] },
+        { "id": "bani", "halfWidth": 1.0, "jitter": 1.0, "points": [[58, 92], [54, 80], [48, 70], [42, 62], [36, 54], [32, 50]], "fords": [0.34, 0.6] }
+      ],
+      "desert": { "margin": 15, "wobble": 3 },
+      "trees": ["acacia", "acacia", "baobab"],
+      "marsh": [ { "x": 37, "y": 51, "steps": 34 } ],
+      "steppeAt": 11,
+      "woods": 18,
+      "starts": [ [30, 74], [72, 40] ],
+      "cities": [
+        { "id": "taghaza", "x": 14, "y": 10, "garrison": 3, "tribute": { "salt": 12 } },
+        { "id": "walata", "x": 14, "y": 42, "garrison": 3, "tribute": { "food": 10, "salt": 4 } },
+        { "id": "timbuktu", "x": 38, "y": 34, "garrison": 3, "tribute": { "food": 14, "gold": 3 } },
+        { "id": "gao", "x": 70, "y": 22, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 2, "tribute": { "food": 20, "gold": 3 } },
+        { "id": "takedda", "x": 76, "y": 6, "garrison": 3, "tribute": { "copper": 6, "food": 4 } },
+        { "id": "djenne", "x": 50, "y": 60, "garrison": 5, "tribute": { "food": 30, "clay": 8 } },
+        { "id": "bure", "x": 20, "y": 84, "owner": 1, "gov": "local", "loyalty": 70, "garrison": 2, "tribute": { "gold": 8, "food": 8 } },
+        { "id": "bambuk", "x": 6, "y": 72, "garrison": 3, "tribute": { "gold": 6, "food": 8 } }
+      ],
+      "labels": [
+        { "key": "map.niger", "x": 28, "y": 57, "kind": "water" },
+        { "key": "map.bani", "x": 50, "y": 75, "kind": "water" },
+        { "key": "map.sahara", "x": 26, "y": 18, "kind": "region" },
+        { "key": "map.sahel", "x": 58, "y": 24, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "mali", "controller": "human", "ruler": "musa" },
+      { "faction": "gao", "controller": "ai", "ruler": "aliKulun" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 320, "clay": 260, "copper": 10, "salt": 40, "gold": 40 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate", "compositeBow"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "market", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "archer": 2 }
+    },
+    "network": {
+      "links": [ ["taghaza", "walata", "desert"], ["walata", "timbuktu", "land"], ["timbuktu", "gao", "river"], ["gao", "takedda", "desert"], ["timbuktu", "djenne", "river"], ["djenne", "bure", "land"], ["bure", "bambuk", "land"] ],
+      "flows": [
+        { "from": "taghaza", "to": "bure", "go": "salt", "back": "gold", "every": 26, "offset": 4 },
+        { "from": "takedda", "to": "djenne", "go": "copper", "back": "gold", "every": 46, "offset": 12 },
+        { "from": "bambuk", "to": "walata", "go": "gold", "back": "salt", "every": 40, "offset": 20 }
+      ],
+      "ends": ["taghaza", "bure"],
+      "chainFrom": 600
+    },
+    "victory": ["conquest", "chain"]
+  },
+  "ml_gates": {
+    "mode": "historical",
+    "titleKey": "scn.mp.title",
+    "introKey": "scn.mp.intro",
+    "factKey": "scn.mp.fact",
+    "simKey": "scn.mp.sim",
+    "outcomeKey": "scn.mp.outcome",
+    "campaign": ["mali", "m3"],
+    "chapter": 3,
+    "seed": 1352,
+    "climate": ["normal", "dry", "normal", "dry"],
+    "pacts": true,
+    "extraResources": ["salt", "gold"],
+    "neutralFaction": "towns",
+    "skin": 0.5,
+    "architecture": "banco",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.mali",
+      "size": 88,
+      "rivers": [
+        { "id": "niger", "halfWidth": 1.5, "jitter": 1.2, "points": [[2, 92], [12, 80], [20, 70], [26, 60], [32, 50], [40, 42], [52, 36], [66, 30], [80, 22], [92, 14]], "fords": [0.13, 0.3, 0.46, 0.66, 0.82] },
+        { "id": "bani", "halfWidth": 1.0, "jitter": 1.0, "points": [[58, 92], [54, 80], [48, 70], [42, 62], [36, 54], [32, 50]], "fords": [0.34, 0.6] }
+      ],
+      "desert": { "margin": 15, "wobble": 3 },
+      "trees": ["acacia", "acacia", "baobab"],
+      "marsh": [ { "x": 37, "y": 51, "steps": 34 } ],
+      "steppeAt": 11,
+      "woods": 18,
+      "starts": [ [30, 74], [62, 12] ],
+      "cities": [
+        { "id": "taghaza", "x": 14, "y": 10, "garrison": 3, "tribute": { "salt": 12 } },
+        { "id": "walata", "x": 14, "y": 42, "owner": 1, "gov": "royal", "loyalty": 60, "garrison": 2, "tribute": { "food": 10, "salt": 4 } },
+        { "id": "timbuktu", "x": 38, "y": 34, "owner": 1, "gov": "royal", "loyalty": 60, "garrison": 2, "tribute": { "food": 14, "gold": 3 } },
+        { "id": "gao", "x": 70, "y": 22, "owner": 1, "gov": "royal", "loyalty": 55, "garrison": 2, "tribute": { "food": 20, "gold": 3 } },
+        { "id": "takedda", "x": 76, "y": 6, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 3, "tribute": { "copper": 6, "food": 4 } },
+        { "id": "djenne", "x": 50, "y": 60, "garrison": 5, "tribute": { "food": 30, "clay": 8 } },
+        { "id": "bure", "x": 20, "y": 84, "owner": 1, "gov": "local", "loyalty": 70, "garrison": 1, "tribute": { "gold": 8, "food": 8 } },
+        { "id": "bambuk", "x": 6, "y": 72, "owner": 1, "gov": "local", "loyalty": 60, "garrison": 1, "tribute": { "gold": 6, "food": 8 } }
+      ],
+      "labels": [
+        { "key": "map.niger", "x": 28, "y": 57, "kind": "water" },
+        { "key": "map.bani", "x": 50, "y": 75, "kind": "water" },
+        { "key": "map.sahara", "x": 26, "y": 18, "kind": "region" },
+        { "key": "map.sahel", "x": 58, "y": 24, "kind": "region" }
+      ]
+    },
+    "players": [
+      { "faction": "mali", "controller": "human", "ruler": "sulayman" },
+      { "faction": "tuareg", "controller": "ai", "ruler": "akil" }
+    ],
+    "start": {
+      "resources": { "food": 500, "wood": 350, "clay": 280, "copper": 20, "salt": 80, "gold": 80 },
+      "workers": 12,
+      "techs": ["writing", "irrigation", "citystate", "compositeBow", "horses"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "market", "house", "house", "house", "house", "farm", "farm", "farm"],
+      "units": { "spearman": 8, "archer": 4, "horseman": 2 }
+    },
+    "network": {
+      "links": [ ["taghaza", "walata", "desert"], ["taghaza", "timbuktu", "desert"], ["walata", "timbuktu", "land"], ["timbuktu", "gao", "river"], ["gao", "takedda", "desert"], ["timbuktu", "djenne", "river"], ["djenne", "bure", "land"], ["bure", "bambuk", "land"] ],
+      "flows": [
+        { "from": "taghaza", "to": "bure", "go": "salt", "back": "gold", "every": 26, "offset": 4 },
+        { "from": "takedda", "to": "djenne", "go": "copper", "back": "gold", "every": 46, "offset": 12 },
+        { "from": "bambuk", "to": "walata", "go": "gold", "back": "salt", "every": 40, "offset": 20 }
+      ]
+    },
+    "script": [
+      { "id": "gaoFree", "at": 360, "from": 1, "to": "neutral", "cities": ["gao"], "rebels": 6, "notifyKey": "msg.gaoFree" },
+      { "id": "mossi1", "at": 480, "raid": { "unit": "horseman", "count": 5, "at": [72, 72], "target": "djenne" }, "notifyKey": "msg.mossiRaid" },
+      { "id": "mossi2", "at": 960, "raid": { "unit": "horseman", "count": 7, "at": [66, 76], "target": "bure" }, "notifyKey": "msg.mossiRaid" }
+    ],
+    "victory": ["conquest", "survive"],
+    "survive": { "years": 3, "player": 1 }
+  },
+  "in_malacca": {
+    "mode": "historical",
+    "titleKey": "scn.im.title",
+    "introKey": "scn.im.intro",
+    "factKey": "scn.im.fact",
+    "simKey": "scn.im.sim",
+    "outcomeKey": "scn.im.outcome",
+    "campaign": ["indico", "m1"],
+    "chapter": 4,
+    "seed": 1405,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "pacts": true,
+    "navy": true,
+    "extraResources": ["pepper", "gold"],
+    "neutralFaction": "ports",
+    "skin": 0.74,
+    "architecture": "faction",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.indic",
+      "size": 88,
+      "rivers": [ { "id": "strait", "halfWidth": 8, "jitter": 1.2, "points": [[-6, 94], [20, 68], [44, 46], [66, 24], [94, -6]], "fords": [] } ],
+      "steppeAt": 40,
+      "woods": 18,
+      "islands": [ { "city": "temasek", "r": 4.8, "channel": 2.4 } ],
+      "starts": [ [50, 14], [10, 46] ],
+      "cities": [
+        { "id": "malaccaPort", "x": 50, "y": 25, "owner": 1, "gov": "local", "loyalty": 75, "garrison": 2, "tribute": { "food": 16, "gold": 3 } },
+        { "id": "kedah", "x": 14, "y": 60, "garrison": 3, "tribute": { "food": 20, "pepper": 4 } },
+        { "id": "pahang", "x": 63, "y": 10, "garrison": 3, "tribute": { "food": 18, "gold": 3 } },
+        { "id": "temasek", "x": 75, "y": 2, "garrison": 2, "tribute": { "food": 12, "gold": 2 } },
+        { "id": "pasai", "x": 22, "y": 84, "garrison": 3, "tribute": { "pepper": 8, "food": 8 } },
+        { "id": "aru", "x": 32, "y": 74, "garrison": 2, "tribute": { "food": 16, "pepper": 3 } },
+        { "id": "jambi", "x": 56, "y": 50, "garrison": 2, "tribute": { "food": 14, "gold": 2 } },
+        { "id": "palembang", "x": 74, "y": 32, "garrison": 5, "noPact": true, "tribute": { "food": 16, "gold": 4 } }
+      ],
+      "labels": [ { "key": "map.strait", "x": 44, "y": 44, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "malacca", "controller": "human", "ruler": "parameswara" },
+      { "faction": "siam", "controller": "ai", "ruler": "nakhonIn" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 380, "clay": 240, "copper": 20, "gold": 40, "pepper": 20 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "quay", "market", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "dhow": 2 }
+    },
+    "network": {
+      "links": [ ["pasai", "aru", "sea"], ["aru", "kedah", "sea"], ["aru", "malaccaPort", "sea"], ["malaccaPort", "jambi", "sea"], ["jambi", "palembang", "sea"], ["palembang", "temasek", "sea"], ["malaccaPort", "pahang", "land"] ],
+      "flows": [
+        { "from": "pasai", "to": "temasek", "go": "pepper", "back": "gold", "every": 24, "offset": 4 },
+        { "from": "kedah", "to": "palembang", "go": "gold", "back": "pepper", "every": 42, "offset": 14 }
+      ]
+    },
+    "script": [
+      { "id": "zhengHe", "at": 300, "fleet": { "unit": "junk", "count": 3, "at": [86, 2], "owner": 1, "stay": 200, "goTo": [64, 26] }, "notifyKey": "msg.zhengHe" }
+    ],
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 6, "after": 840, "key": "vic.empire.in" }
+  },
+  "in_calicut": {
+    "mode": "historical",
+    "titleKey": "scn.ic.title",
+    "introKey": "scn.ic.intro",
+    "factKey": "scn.ic.fact",
+    "simKey": "scn.ic.sim",
+    "outcomeKey": "scn.ic.outcome",
+    "campaign": ["indico", "m2"],
+    "chapter": 4,
+    "seed": 1498,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "pacts": true,
+    "navy": true,
+    "extraResources": ["pepper", "gold"],
+    "neutralFaction": "ports",
+    "skin": 0.74,
+    "architecture": "faction",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.indic",
+      "size": 88,
+      "rivers": [
+        { "id": "periyarN", "halfWidth": 1, "jitter": 1, "points": [[10, 42], [18, 52], [26, 60], [34, 62]], "fords": [0.4] },
+        { "id": "periyarS", "halfWidth": 1, "jitter": 1, "points": [[52, 6], [58, 16], [66, 24], [72, 24]], "fords": [0.4] }
+      ],
+      "sea": { "depth": 84, "wobble": 2 },
+      "steppeAt": 40,
+      "woods": 16,
+      "islands": [ { "city": "hormuz", "r": 5.2, "channel": 2.6 }, { "city": "cochin", "r": 5.2, "channel": 2.6, "fords": [205, 245] } ],
+      "starts": [ [22, 56], [58, 18] ],
+      "cities": [
+        { "id": "hormuz", "x": 4, "y": 80, "garrison": 3, "tribute": { "food": 10, "gold": 4 } },
+        { "id": "cannanore", "x": 14, "y": 70, "garrison": 2, "tribute": { "food": 14, "pepper": 5 } },
+        { "id": "ponnani", "x": 34, "y": 50, "owner": 1, "gov": "local", "loyalty": 70, "garrison": 2, "tribute": { "food": 16, "pepper": 5 } },
+        { "id": "cranganore", "x": 44, "y": 40, "garrison": 2, "tribute": { "food": 14, "pepper": 5 } },
+        { "id": "cochin", "x": 54, "y": 30, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 2, "tribute": { "food": 16, "pepper": 6 } },
+        { "id": "quilon", "x": 70, "y": 14, "garrison": 2, "tribute": { "food": 14, "pepper": 6 } },
+        { "id": "malacca", "x": 80, "y": 4, "garrison": 3, "tribute": { "food": 10, "gold": 4 } }
+      ],
+      "labels": [ { "key": "map.arabian", "x": 62, "y": 62, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "calicut", "controller": "human", "ruler": "manavikrama" },
+      { "faction": "portugal", "controller": "ai", "ruler": "gama" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 380, "clay": 240, "copper": 20, "gold": 40, "pepper": 20 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "quay", "market", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "dhow": 2 }
+    },
+    "network": {
+      "links": [ ["hormuz", "cannanore", "sea"], ["cannanore", "ponnani", "sea"], ["ponnani", "cranganore", "sea"], ["cranganore", "cochin", "sea"], ["cochin", "quilon", "sea"], ["quilon", "malacca", "sea"] ],
+      "flows": [
+        { "from": "hormuz", "to": "malacca", "go": "gold", "back": "pepper", "every": 22, "offset": 4 },
+        { "from": "cannanore", "to": "quilon", "go": "pepper", "back": "gold", "every": 40, "offset": 16 }
+      ]
+    },
+    "script": [
+      { "id": "armada1", "at": 480, "fleet": { "unit": "nau", "count": 1, "at": [84, 70], "owner": 2, "goTo": [66, 34] }, "notifyKey": "msg.armada" },
+      { "id": "paraus", "at": 420, "fleet": { "unit": "prau", "count": 4, "at": [10, 86], "owner": 1, "goTo": [32, 62] }, "notifyKey": "msg.paraus" },
+      { "id": "armada2", "at": 1020, "fleet": { "unit": "nau", "count": 1, "at": [84, 70], "owner": 2, "goTo": [66, 34] }, "notifyKey": "msg.armada" },
+      { "id": "paraus2", "at": 900, "fleet": { "unit": "dhow", "count": 3, "at": [10, 86], "owner": 1, "goTo": [32, 62] }, "notifyKey": "msg.paraus" }
+    ],
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 5, "after": 840, "key": "vic.empire.in" }
+  },
+  "in_diu": {
+    "mode": "historical",
+    "titleKey": "scn.id.title",
+    "introKey": "scn.id.intro",
+    "factKey": "scn.id.fact",
+    "simKey": "scn.id.sim",
+    "outcomeKey": "scn.id.outcome",
+    "campaign": ["indico", "m3"],
+    "chapter": 4,
+    "seed": 1509,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "pacts": true,
+    "navy": true,
+    "extraResources": ["pepper", "gold"],
+    "neutralFaction": "ports",
+    "skin": 0.74,
+    "architecture": "faction",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.indic",
+      "size": 88,
+      "rivers": [
+        { "id": "tapti", "halfWidth": 1, "jitter": 1, "points": [[6, 38], [12, 46], [18, 50], [22, 54]], "fords": [0.4] },
+        { "id": "periyar", "halfWidth": 1, "jitter": 1, "points": [[58, 2], [62, 12], [68, 22], [74, 24]], "fords": [0.4] }
+      ],
+      "sea": { "depth": 84, "wobble": 2 },
+      "steppeAt": 40,
+      "woods": 16,
+      "islands": [ { "city": "hormuz", "r": 5.2, "channel": 2.6 }, { "city": "diu", "r": 5.2, "channel": 2.6 }, { "city": "goa", "r": 5.2, "channel": 2.6, "fords": [205, 245] }, { "city": "cochin", "r": 5.2, "channel": 2.6, "fords": [205, 245] } ],
+      "starts": [ [9, 58], [58, 7] ],
+      "cities": [
+        { "id": "hormuz", "x": 4, "y": 80, "garrison": 3, "tribute": { "food": 10, "gold": 4 } },
+        { "id": "diu", "x": 22, "y": 62, "owner": 1, "gov": "royal", "loyalty": 70, "garrison": 2, "tribute": { "food": 16, "gold": 3 } },
+        { "id": "chaul", "x": 34, "y": 50, "garrison": 2, "tribute": { "food": 14, "pepper": 3 } },
+        { "id": "goa", "x": 46, "y": 38, "garrison": 3, "tribute": { "food": 16, "gold": 3 } },
+        { "id": "calicut", "x": 58, "y": 26, "garrison": 3, "tribute": { "food": 14, "pepper": 7 } },
+        { "id": "cochin", "x": 70, "y": 14, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 2, "tribute": { "food": 14, "pepper": 7 } }
+      ],
+      "labels": [ { "key": "map.arabian", "x": 62, "y": 62, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "gujarat", "controller": "human", "ruler": "malikAyyaz" },
+      { "faction": "portugal", "controller": "ai", "ruler": "almeida" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 380, "clay": 240, "copper": 20, "gold": 40, "pepper": 20 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "quay", "market", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "dhow": 2 }
+    },
+    "network": {
+      "links": [ ["hormuz", "diu", "sea"], ["diu", "chaul", "sea"], ["chaul", "goa", "sea"], ["goa", "calicut", "sea"], ["calicut", "cochin", "sea"] ],
+      "flows": [
+        { "from": "hormuz", "to": "cochin", "go": "gold", "back": "pepper", "every": 22, "offset": 4 },
+        { "from": "diu", "to": "calicut", "go": "copper", "back": "pepper", "every": 42, "offset": 14 }
+      ],
+      "ends": ["hormuz", "calicut"],
+      "chainKey": "vic.chain.in",
+      "chainFrom": 600
+    },
+    "script": [
+      { "id": "mamluks", "at": 300, "fleet": { "unit": "dhow", "count": 5, "at": [8, 86], "owner": 1, "goTo": [30, 64] }, "notifyKey": "msg.mamluks" },
+      { "id": "almeida", "at": 480, "fleet": { "unit": "nau", "count": 2, "at": [84, 70], "owner": 2, "goTo": [66, 36] }, "notifyKey": "msg.armada" }
+    ],
+    "victory": ["conquest", "chain", "empire"],
+    "empire": { "need": 4, "after": 1320, "key": "vic.empire.in3" }
+  },
+  "jp_tanegashima": {
+    "mode": "historical",
+    "titleKey": "scn.jp1.title",
+    "introKey": "scn.jp1.intro",
+    "factKey": "scn.jp1.fact",
+    "simKey": "scn.jp1.sim",
+    "outcomeKey": "scn.jp1.outcome",
+    "campaign": ["teppo", "m1"],
+    "chapter": 4,
+    "region": "jp",
+    "seed": 1543,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "pacts": true,
+    "pactCost": { "food": 100, "silver": 12 },
+    "navy": true,
+    "extraResources": ["silver", "saltpeter"],
+    "neutralFaction": "jpTowns",
+    "architecture": "faction",
+    "techsOff": ["atakebune", "hayago", "lacquerBox"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.jp",
+      "size": 88,
+      "rivers": [
+        { "id": "kimotsuki", "halfWidth": 1.6, "jitter": 1.0, "points": [[8, 4], [18, 16], [27, 28], [34, 38]], "fords": [0.4] },
+        { "id": "tanegashima", "halfWidth": 1.1, "jitter": 0.6, "points": [[72, 24], [75, 36], [84, 44]], "fords": [0.5] }
+      ],
+      "sea": { "depth": 108, "wobble": 3 },
+      "steppeAt": 40,
+      "woods": 16,
+      "islands": [
+        { "x": 66, "y": 36, "r": 13, "channel": 0, "keepRivers": true },
+        { "x": 76, "y": 50, "r": 9, "channel": 0, "keepRivers": true },
+        { "city": "yakushima", "r": 7, "channel": 0 },
+        { "city": "kuchinoerabu", "r": 5, "channel": 0 }
+      ],
+      "starts": [ [66, 36], [16, 28] ],
+      "cities": [
+        { "id": "nishinoomote", "x": 60, "y": 26, "owner": 1, "gov": "local", "loyalty": 75, "garrison": 2, "tribute": { "food": 16, "silver": 2 } },
+        { "id": "kadokura", "x": 80, "y": 54, "garrison": 2, "tribute": { "food": 12, "silver": 3 } },
+        { "id": "yakushima", "x": 50, "y": 64, "owner": 2, "gov": "local", "loyalty": 60, "garrison": 2, "tribute": { "food": 10, "silver": 2 } },
+        { "id": "kuchinoerabu", "x": 34, "y": 72, "garrison": 2, "tribute": { "food": 8, "silver": 2 } },
+        { "id": "nejime", "x": 28, "y": 16, "owner": 2, "gov": "local", "loyalty": 75, "garrison": 2, "tribute": { "food": 16, "silver": 2 } },
+        { "id": "kagoshima", "x": 6, "y": 50, "garrison": 6, "noPact": true, "tribute": { "food": 18, "silver": 4 } }
+      ],
+      "labels": [ { "key": "map.osumiStrait", "x": 50, "y": 30, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "tanegashima", "controller": "human", "ruler": "tokitaka" },
+      { "faction": "nejime", "controller": "ai", "ruler": "shigetake" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 380, "clay": 240, "silver": 80, "saltpeter": 0 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "quay", "market", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "archer": 2, "prau": 2 }
+    },
+    "script": [
+      { "id": "junk1", "at": 40, "visit": { "unit": "tradeJunk", "at": [84, 60], "stay": 360, "city": "kadokura" }, "notifyKey": "ev.jp1.junk.notify" },
+      { "id": "junk2", "at": 600, "visit": { "unit": "tradeJunk", "at": [84, 60], "stay": 300, "city": "kadokura" }, "notifyKey": "ev.jp1.junk2.notify" }
+    ],
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 4, "after": 900, "key": "vic.empire.jp1" }
+  },
+  "jp_sakai": {
+    "mode": "historical",
+    "titleKey": "scn.jp2.title",
+    "introKey": "scn.jp2.intro",
+    "factKey": "scn.jp2.fact",
+    "simKey": "scn.jp2.sim",
+    "outcomeKey": "scn.jp2.outcome",
+    "campaign": ["teppo", "m2"],
+    "chapter": 4,
+    "region": "jp",
+    "seed": 1569,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "pacts": true,
+    "pactCost": { "food": 120, "silver": 20 },
+    "navy": true,
+    "extraResources": ["silver", "saltpeter"],
+    "neutralFaction": "jpTowns",
+    "architecture": "faction",
+    "techsOff": ["gunPurchase", "atakebune"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.jp",
+      "size": 88,
+      "rivers": [
+        { "id": "yodo", "halfWidth": 2.2, "jitter": 1.5, "points": [[6, -8], [18, 12], [30, 30], [43, 47], [60, 66]], "fords": [0.35, 0.68] },
+        { "id": "kizu", "halfWidth": 1.4, "jitter": 1.0, "points": [[90, 34], [78, 30], [66, 30], [50, 26], [27, 22]], "fords": [0.3, 0.7] },
+        { "id": "muko", "halfWidth": 1.3, "jitter": 1.0, "points": [[-2, 58], [6, 68], [12, 80], [24, 104]], "fords": [0.4] }
+      ],
+      "sea": { "depth": 52, "wobble": 4 },
+      "steppeAt": 40,
+      "woods": 18,
+      "islands": [ { "city": "awa", "r": 7, "channel": 0 } ],
+      "starts": [ [70, 20], [18, 68] ],
+      "cities": [
+        { "id": "kyoto", "x": 44, "y": 12, "owner": 1, "gov": "local", "loyalty": 70, "garrison": 5, "tribute": { "food": 14, "silver": 4 } },
+        { "id": "sakai", "x": 60, "y": 54, "garrison": 6, "tribute": { "food": 10, "silver": 6, "saltpeter": 8 } },
+        { "id": "hirano", "x": 72, "y": 42, "garrison": 3, "tribute": { "food": 14, "silver": 3 } },
+        { "id": "ishiyama", "x": 38, "y": 58, "garrison": 5, "tribute": { "food": 16, "silver": 3 } },
+        { "id": "awa", "x": 52, "y": 86, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 3, "tribute": { "food": 14, "silver": 3 } }
+      ],
+      "labels": [ { "key": "map.osakaBay", "x": 70, "y": 70, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "oda", "controller": "human", "ruler": "nobunaga", "resources": { "silver": 160 } },
+      { "faction": "miyoshi", "controller": "ai", "ruler": "nagayasu" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 380, "clay": 240, "silver": 120, "saltpeter": 120 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate", "gunPurchase", "gunCopy", "breechScrew"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "quay", "market", "workshop", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "arquebusier": 4, "prau": 2 }
+    },
+    "script": [
+      { "id": "honkokuji", "at": 90, "raid": { "unit": "spearman", "count": 3, "at": [30, 6], "target": "kyoto", "owner": 2 }, "notifyKey": "ev.jp2.honkokuji.notify" },
+      { "id": "yasen", "at": 240, "notifyKey": "ev.jp2.yasen.notify" }
+    ],
+    "victory": ["conquest", "empire"],
+    "empire": { "need": 4, "after": 840, "key": "vic.empire.jp2" }
+  },
+  "jp_nagashino": {
+    "mode": "historical",
+    "titleKey": "scn.jp3.title",
+    "introKey": "scn.jp3.intro",
+    "factKey": "scn.jp3.fact",
+    "simKey": "scn.jp3.sim",
+    "outcomeKey": "scn.jp3.outcome",
+    "campaign": ["teppo", "m3"],
+    "chapter": 4,
+    "region": "jp",
+    "seed": 1575,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "seasonOffset": 60,
+    "pacts": true,
+    "pactCost": { "food": 120, "silver": 20 },
+    "extraResources": ["silver", "saltpeter"],
+    "neutralFaction": "jpTowns",
+    "architecture": "faction",
+    "techsOff": ["gunPurchase", "atakebune"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.jp",
+      "size": 80,
+      "rivers": [
+        { "id": "kansa", "halfWidth": 1.8, "jitter": 1.0, "points": [[86, 2], [70, 8], [64, 18], [62, 30], [60, 36]], "fords": [0.55] },
+        { "id": "ure", "halfWidth": 1.5, "jitter": 1.0, "points": [[40, -4], [46, 12], [52, 26], [58, 38]], "fords": [0.45] },
+        { "id": "toyokawa", "halfWidth": 2.0, "jitter": 1.2, "points": [[60, 36], [52, 50], [40, 62], [26, 74], [12, 84]], "fords": [0.3, 0.75] },
+        { "id": "rengo", "halfWidth": 1.2, "jitter": 1.0, "points": [[24, -4], [28, 14], [32, 32], [36, 50], [40, 62]], "fords": [0.3, 0.55, 0.8] },
+        { "id": "stream", "halfWidth": 1.0, "jitter": 0.8, "points": [[4, 26], [14, 34], [20, 48], [24, 60], [28, 72]], "fords": [0.25, 0.6] }
+      ],
+      "steppeAt": 40,
+      "woods": 20,
+      "starts": [ [24, 38], [70, 22] ],
+      "cities": [
+        { "id": "nagashino", "x": 56, "y": 22, "owner": 1, "gov": "local", "loyalty": 85, "garrison": 8, "tribute": { "food": 12, "silver": 2 } },
+        { "id": "okazaki", "x": 6, "y": 60, "owner": 1, "gov": "local", "loyalty": 80, "garrison": 3, "tribute": { "food": 16, "silver": 3 } },
+        { "id": "tobigasu", "x": 66, "y": 34, "owner": 2, "gov": "local", "loyalty": 70, "garrison": 3, "tribute": { "food": 10, "silver": 2 } },
+        { "id": "noda", "x": 44, "y": 70, "garrison": 3, "tribute": { "food": 14, "silver": 3 } }
+      ],
+      "labels": [ { "key": "map.shitaragahara", "x": 28, "y": 26, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "tokugawa", "controller": "human", "ruler": "ieyasu", "resources": { "saltpeter": 200 } },
+      { "faction": "takeda", "controller": "ai", "ruler": "katsuyori", "techs": ["horses"], "resources": { "saltpeter": 90 }, "units": { "horseman": 4, "spearman": 4, "arquebusier": 3 } }
+    ],
+    "start": {
+      "resources": { "food": 480, "wood": 420, "clay": 200, "silver": 60, "saltpeter": 120 },
+      "workers": 10,
+      "techs": ["writing", "irrigation", "citystate", "gunPurchase", "gunCopy", "breechScrew"],
+      "buildings": ["granary", "storehouse", "tablethouse", "barracks", "market", "workshop", "house", "house", "house", "farm", "farm"],
+      "units": { "spearman": 6, "arquebusier": 4 }
+    },
+    "script": [
+      { "id": "torii", "at": 45, "notifyKey": "ev.jp3.torii.notify" },
+      { "id": "oda", "at": 150, "army": { "owner": 1, "units": { "arquebusier": 10, "spearman": 4 }, "at": [12, 22] }, "notifyKey": "ev.jp3.oda.notify" }
+    ],
+    "victory": ["conquest", "empire", "survive"],
+    "empire": { "need": 3, "after": 900, "key": "vic.empire.jp3" },
+    "survive": { "player": 1, "years": 3 }
+  },
+  "en_stockton": {
+    "mode": "historical",
+    "titleKey": "scn.en1.title",
+    "introKey": "scn.en1.intro",
+    "factKey": "scn.en1.fact",
+    "simKey": "scn.en1.sim",
+    "outcomeKey": "scn.en1.outcome",
+    "campaign": ["vapor", "m1"],
+    "seed": 1825,
+    "chapter": 5,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["coal", "iron", "cotton", "yarn", "pounds"],
+    "hideResources": ["copper"],
+    "neutralFaction": "enTowns",
+    "architecture": "faction",
+    "pacts": true,
+    "pactCost": { "pounds": 120 },
+    "techsOff": ["multitube", "telegraph", "floatingRails"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.en",
+      "size": 72,
+      "noStartCanal": true,
+      "rivers": [
+        { "id": "tees", "halfWidth": 1.6, "jitter": 0.8, "points": [[16, 76], [30, 67], [44, 62], [58, 60], [76, 58]], "fords": [0.2] },
+        { "id": "skerne", "halfWidth": 0.9, "jitter": 0.6, "points": [[30, 16], [32, 32], [36, 46], [42, 62]], "fords": [0.3, 0.65] }
+      ],
+      "steppeAt": 30,
+      "woods": 8,
+      "starts": [ [12, 40], [46, 12] ],
+      "cities": [
+        { "id": "stockton", "kind": "port", "x": 52, "y": 53, "noPact": true },
+        { "id": "portClarence", "kind": "port", "x": 66, "y": 49, "noPact": true },
+        { "id": "witton", "kind": "colliery", "x": 6, "y": 22, "tribute": { "coal": 25 } },
+        { "id": "brusselton", "kind": "colliery", "x": 22, "y": 28, "tribute": { "coal": 25 } },
+        { "id": "chilton", "kind": "colliery", "x": 40, "y": 30, "tribute": { "coal": 25 } },
+        { "id": "coxhoe", "kind": "colliery", "x": 62, "y": 16, "tribute": { "coal": 25 } }
+      ],
+      "deposits": [
+        { "type": "coalSeam", "x": 10, "y": 31, "count": 6 }, { "type": "coalSeam", "x": 17, "y": 47, "count": 5 },
+        { "type": "coalSeam", "x": 52, "y": 8, "count": 5 }, { "type": "coalSeam", "x": 40, "y": 19, "count": 5 },
+        { "type": "coalSeam", "x": 28, "y": 40, "count": 4 }
+      ],
+      "labels": [ { "key": "map.darlington", "x": 38, "y": 44, "kind": "land" }, { "key": "map.tees", "x": 46, "y": 66, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "sdr", "controller": "human", "ruler": "pease" },
+      { "faction": "clarence", "controller": "ai", "ruler": "tennant" }
+    ],
+    "start": {
+      "resources": { "food": 400, "wood": 320, "clay": 200, "iron": 150, "pounds": 300 },
+      "workers": 10,
+      "techs": [],
+      "buildings": ["storehouse", "tablethouse", "workshop", "market", "house", "house", "farm", "farm"]
+    },
+    "script": [
+      { "id": "opening", "at": 6, "notifyKey": "ev.en1.opening.notify" },
+      { "id": "price", "at": 600, "notifyKey": "ev.en1.price.notify" }
+    ],
+    "victory": ["cargo"],
+    "cargo": { "res": "coal", "amount": 3500, "kind": "export", "limit": 1500, "key": "vic.cargo.en1" }
+  },
+  "en_rainhill": {
+    "mode": "historical",
+    "titleKey": "scn.en2.title",
+    "introKey": "scn.en2.intro",
+    "factKey": "scn.en2.fact",
+    "simKey": "scn.en2.sim",
+    "outcomeKey": "scn.en2.outcome",
+    "campaign": ["vapor", "m2"],
+    "seed": 1829,
+    "chapter": 5,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["coal", "iron", "cotton", "yarn", "pounds"],
+    "hideResources": ["copper"],
+    "neutralFaction": "enTowns",
+    "architecture": "faction",
+    "pacts": false,
+    "techsOff": ["telegraph", "staiths"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.en",
+      "size": 72,
+      "noStartCanal": true,
+      "rivers": [
+        { "id": "bridgewater", "halfWidth": 0.7, "jitter": 0, "points": [[64, 45], [52, 53], [38, 59], [22, 63], [8, 65], [-2, 66]], "fords": [] },
+        { "id": "sankey", "halfWidth": 0.9, "jitter": 0.5, "points": [[20, -2], [22, 14], [20, 30], [18, 46], [16, 58]], "fords": [0.3, 0.55] }
+      ],
+      "marsh": [ { "x": 38, "y": 30, "steps": 90 }, { "x": 32, "y": 35, "steps": 90 }, { "x": 44, "y": 27, "steps": 70 }, { "x": 37, "y": 38, "steps": 60 } ],
+      "steppeAt": 30,
+      "woods": 8,
+      "starts": [ [62, 21], [62, 50] ],
+      "cities": [
+        { "id": "liverpool", "kind": "port", "x": 7, "y": 34, "noPact": true }
+      ],
+      "labels": [ { "key": "map.chatMoss", "x": 38, "y": 32, "kind": "land" }, { "key": "map.rainhill", "x": 13, "y": 24, "kind": "land" }, { "key": "map.manchester", "x": 66, "y": 34, "kind": "land" } ]
+    },
+    "players": [
+      { "faction": "lmr", "controller": "human", "ruler": "booth", "techs": ["locomotion"] },
+      { "faction": "bridgewater", "controller": "ai", "ruler": "bradshaw", "buildings": ["quay", "quay"] }
+    ],
+    "start": {
+      "resources": { "food": 400, "wood": 320, "clay": 220, "iron": 200, "pounds": 320 },
+      "workers": 10,
+      "techs": ["wroughtRails"],
+      "buildings": ["storehouse", "tablethouse", "workshop", "market", "house", "house", "farm", "farm"]
+    },
+    "script": [
+      { "id": "opening", "at": 6, "notifyKey": "ev.en2.opening.notify" },
+      { "id": "rainhill", "at": 300, "notifyKey": "ev.en2.rainhill.notify" },
+      { "id": "huskisson", "at": 960, "notifyKey": "ev.en2.huskisson.notify" }
+    ],
+    "victory": ["cargo"],
+    "cargo": { "res": "cotton", "amount": 2200, "kind": "import", "limit": 1500, "key": "vic.cargo.en2" }
+  },
+  "en_ancoats": {
+    "mode": "historical",
+    "titleKey": "scn.en3.title",
+    "introKey": "scn.en3.intro",
+    "factKey": "scn.en3.fact",
+    "simKey": "scn.en3.sim",
+    "outcomeKey": "scn.en3.outcome",
+    "campaign": ["vapor", "m3"],
+    "seed": 1833,
+    "chapter": 5,
+    "climate": ["normal", "normal", "normal", "normal"],
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["coal", "iron", "cotton", "yarn", "pounds"],
+    "hideResources": ["copper"],
+    "neutralFaction": "enTowns",
+    "architecture": "faction",
+    "pacts": true,
+    "pactCost": { "pounds": 120 },
+    "techsOff": ["floatingRails", "staiths"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.en",
+      "size": 64,
+      "noStartCanal": true,
+      "rivers": [
+        { "id": "rochdale", "halfWidth": 0.7, "jitter": 0, "points": [[66, 17], [52, 25], [40, 29], [26, 31], [12, 35], [-2, 39]], "fords": [0.2, 0.5, 0.8] }
+      ],
+      "steppeAt": 30,
+      "woods": 6,
+      "starts": [ [22, 17], [42, 17] ],
+      "cities": [
+        { "id": "liverpoolRoad", "kind": "port", "x": 32, "y": 55, "noPact": true },
+        { "id": "bradford", "kind": "colliery", "x": 54, "y": 45, "tribute": { "coal": 30 } },
+        { "id": "pendleton", "kind": "colliery", "x": 6, "y": 9, "tribute": { "coal": 30 } }
+      ],
+      "deposits": [ { "type": "coalSeam", "x": 30, "y": 9, "count": 4 }, { "type": "coalSeam", "x": 52, "y": 8, "count": 4 }, { "type": "coalSeam", "x": 32, "y": 22, "count": 3 } ],
+      "labels": [ { "key": "map.ancoats", "x": 32, "y": 12, "kind": "land" }, { "key": "map.rochdaleCanal", "x": 46, "y": 29, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "mcconnel", "controller": "human", "ruler": "hmcconnel" },
+      { "faction": "murray", "controller": "ai", "ruler": "gmurray" }
+    ],
+    "start": {
+      "resources": { "food": 450, "wood": 320, "clay": 260, "iron": 160, "cotton": 120, "coal": 60, "pounds": 360 },
+      "workers": 10,
+      "techs": ["locomotion", "wroughtRails", "blastpipe", "multitube"],
+      "buildings": ["mill", "storehouse", "tablethouse", "workshop", "market", "quay", "house", "house", "house", "farm", "farm"]
+    },
+    "script": [
+      { "id": "opening", "at": 6, "notifyKey": "ev.en3.opening.notify" },
+      { "id": "act", "at": 300, "grantTech": "factoryAct", "notifyKey": "ev.en3.act.notify" },
+      { "id": "inspectors", "at": 660, "notifyKey": "ev.en3.inspectors.notify" }
+    ],
+    "victory": ["cargo"],
+    "cargo": { "res": "yarn", "amount": 2400, "kind": "export", "limit": 1500, "key": "vic.cargo.en3" }
+  }
+}
