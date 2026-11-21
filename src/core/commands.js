@@ -155,11 +155,12 @@ const handlers = {
   board(g, cmd) {
     const ship = g.s.entities.get(cmd.shipId);
     if (!ship || ship.kind !== 'unit' || !isTransport(g, ship) || ship.owner !== cmd.player) return fail('noShip');
-    const units = ownUnits(g, cmd).filter((u) => isBoardable(g, u));
+    const units = ownUnits(g, cmd).filter((u) => isBoardable(g, u, ship));
     if (!units.length) return fail('noBoardable');
     if (seatsFree(g, ship) <= 0) return fail('shipFull');
     for (const u of units) setOrder(u, { type: 'board', target: ship.id });
-    if (!ship.order || ship.order.type === 'move' || ship.order.type === 'attackMove') {
+    // Era 9 (rodada 43): ao porta-aviões, os aviões vão voando; o navio não sai do lugar.
+    if (!g.data.units[ship.type].carries && (!ship.order || ship.order.type === 'move' || ship.order.type === 'attackMove')) {
       const cx = units.reduce((a, u) => a + u.x, 0) / units.length, cy = units.reduce((a, u) => a + u.y, 0) / units.length;
       const t = nearestFreeTile(g.s.map, Math.floor(cx), Math.floor(cy), 26, cmd.player, ship.ship ? 'naval' : undefined);
       if (t) setOrder(ship, { type: 'move', x: t.x + 0.5, y: t.y + 0.5 });
@@ -172,8 +173,10 @@ const handlers = {
   land(g, cmd) {
     const carriers = ownUnits(g, cmd).filter((u) => isTransport(g, u) && u.cargo && u.cargo.length);
     if (!carriers.length) return fail('noCargo');
+    // Era 9 (rodada 43): o porta-aviões lança os aviões de onde está, e eles voam até o ponto.
+    for (const u of carriers.filter((c) => (g.data.units[c.type].carries || []).includes('air'))) setOrder(u, { type: 'land', x: u.x, y: u.y, launch: true, unloading: true, nextAt: g.s.tick, gx: cmd.gx ?? cmd.x, gy: cmd.gy ?? cmd.y });
     for (const naval of [true, false]) {
-      const group = carriers.filter((u) => !!u.ship === naval);
+      const group = carriers.filter((u) => !!u.ship === naval && !(g.data.units[u.type].carries || []).includes('air'));
       if (!group.length) continue;
       const mode = naval ? 'naval' : undefined;
       const near = nearestFreeTile(g.s.map, Math.floor(cmd.x), Math.floor(cmd.y), 26, cmd.player, mode);
@@ -275,7 +278,9 @@ const handlers = {
     const all = ownUnits(g, cmd).filter((u) => !isEngine(g, u));   // engenhos não atacam
     const units = all.filter((u) => canTarget(g, u, t));   // era 8 (rodada 41): do chão, só o fuzil e a metralhadora alcançam quem voa
     for (const u of units) setOrder(u, { type: 'attack', target: t.id });
-    return units.length ? ok() : fail(all.length && isAir(g, t) ? 'cantReachAir' : 'noUnits');
+    const groundless = all.length && !isAir(g, t) && all.every((u) => g.data.units[u.type].hitsGround === false);   // era 9 (rodada 43): o canhão antiaéreo
+    const shipless = all.length && !(t.kind === 'unit' && t.ship) && all.every((u) => g.data.units[u.type].onlyShips);   // era 10 (rodada 44): o submarino
+    return units.length ? ok() : fail(shipless ? 'onlyShips' : all.length && isAir(g, t) ? 'cantReachAir' : groundless ? 'cantReachGround' : 'noUnits');
   },
 
   // Escada e torre (data/units.json, bloco scale): cada engenho vai ao tramo clicado ou, se ele já

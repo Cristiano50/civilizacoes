@@ -1,0 +1,186 @@
+{
+  "version": 50,
+  "sources": [
+    {
+      "id": "kenney",
+      "creator": "Kenney",
+      "url": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "notice": "LICENSE-Kenney.txt",
+      "changes": "Selected takes. Mono conversion, tail trim, DC removal, fades and normalization during decoding."
+    },
+    {
+      "id": "gunshots",
+      "creator": "Vincent Sevedge (2009), distributed by Tabasco",
+      "url": "https://opengameart.org/content/gunshot-sounds",
+      "license": "CC-BY-3.0",
+      "notice": "LICENSE-Gunshots.txt",
+      "changes": "Mosin and SKS excerpts. Mono 24 kHz PCM, fades, gain normalization and burst layering.",
+      "licenseNote": "Page lists CC0; archive specifies CC BY 3.0. Attribution retained under archive terms."
+    }
+  ],
+  "files": [
+    {
+      "name": "burst-0.wav",
+      "source": "gunshots",
+      "bytes": 19244,
+      "sha256": "893e7910a7b7020abb13f996b0c27b1d8c094d3733a7c29b86b8c6065e7602f5"
+    },
+    {
+      "name": "burst-1.wav",
+      "source": "gunshots",
+      "bytes": 19244,
+      "sha256": "2d0c52d7251416648963b7c34c25d7004b23e5f55eb3d9e005f4262dda5098ec"
+    },
+    {
+      "name": "burst-2.wav",
+      "source": "gunshots",
+      "bytes": 19244,
+      "sha256": "1e06b936ed6f7b440ed863629bc202b25d2e15c375981bc63973d7796cf7d01d"
+    },
+    {
+      "name": "earth-0.ogg",
+      "source": "kenney",
+      "bytes": 5351,
+      "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+    },
+    {
+      "name": "earth-1.ogg",
+      "source": "kenney",
+      "bytes": 5506,
+      "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+      "name": "earth-2.ogg",
+      "source": "kenney",
+      "bytes": 5358,
+      "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+      "name": "metal-0.ogg",
+      "source": "kenney",
+      "bytes": 7651,
+      "sha256": "33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d"
+    },
+    {
+      "name": "metal-1.ogg",
+      "source": "kenney",
+      "bytes": 6967,
+      "sha256": "fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08"
+    },
+    {
+      "name": "metal-2.ogg",
+      "source": "kenney",
+      "bytes": 6804,
+      "sha256": "25a96f90a9a1f88a531e824e126f0519504625e5635e65a72e4f31611428db29"
+    },
+    {
+      "name": "rifle-0.wav",
+      "source": "gunshots",
+      "bytes": 37484,
+      "sha256": "89562d5040f29120fef3c2b0cd97d32c705245e34a921de6f3b42ef26bcff839"
+    },
+    {
+      "name": "rifle-1.wav",
+      "source": "gunshots",
+      "bytes": 37484,
+      "sha256": "97997ef04003faae6cc8b280f7a8bea6f8b9830c7101b988d46014ad9a34c746"
+    },
+    {
+      "name": "rifle-2.wav",
+      "source": "gunshots",
+      "bytes": 37484,
+      "sha256": "bf7bf12332a3d9ce7469e87573a0382de3433bdf1d6a8c8dfc68d73463396e4f"
+    },
+    {
+      "name": "step-earth-0.ogg",
+      "source": "kenney",
+      "bytes": 8290,
+      "sha256": "9d49497777405d78d7cf7f2888e28277f3a23192300cfd1d79d54876b20f479f"
+    },
+    {
+      "name": "step-earth-1.ogg",
+      "source": "kenney",
+      "bytes": 8313,
+      "sha256": "fb28781bd22b2eefdc14077f1adf5c94d7fe9c3a130194633b55f3e0d39d9f04"
+    },
+    {
+      "name": "step-earth-2.ogg",
+      "source": "kenney",
+      "bytes": 8278,
+      "sha256": "73a520139f5be716a403bfe9c80e0e94d1e61d8e9de04a354b336392164b53dc"
+    },
+    {
+      "name": "step-stone-0.ogg",
+      "source": "kenney",
+      "bytes": 5808,
+      "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe"
+    },
+    {
+      "name": "step-stone-1.ogg",
+      "source": "kenney",
+      "bytes": 6308,
+      "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d"
+    },
+    {
+      "name": "step-stone-2.ogg",
+      "source": "kenney",
+      "bytes": 6255,
+      "sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13"
+    },
+    {
+      "name": "step-wood-0.ogg",
+      "source": "kenney",
+      "bytes": 5949,
+      "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e"
+    },
+    {
+      "name": "step-wood-1.ogg",
+      "source": "kenney",
+      "bytes": 5929,
+      "sha256": "e4f68e1c9fd55b4dc8ca89ed2bbab6f200171bc54bdc18aa96b80d8e7336f462"
+    },
+    {
+      "name": "step-wood-2.ogg",
+      "source": "kenney",
+      "bytes": 5895,
+      "sha256": "9ff095b05cee5eec40b081defe3f0eef7232bb16d4865ce03b9f6dbab875cfdd"
+    },
+    {
+      "name": "stone-0.ogg",
+      "source": "kenney",
+      "bytes": 12035,
+      "sha256": "36b4ea107222d073c67ca64dde26944975609202d5090b2f2021213c1a7e35cd"
+    },
+    {
+      "name": "stone-1.ogg",
+      "source": "kenney",
+      "bytes": 11481,
+      "sha256": "61235a18de3f3d92118235398222dbf51d448f1be70b1c8bc962b10b86f2d9c6"
+    },
+    {
+      "name": "stone-2.ogg",
+      "source": "kenney",
+      "bytes": 11235,
+      "sha256": "059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c"
+    },
+    {
+      "name": "wood-0.ogg",
+      "source": "kenney",
+      "bytes": 6575,
+      "sha256": "1723a9fd25103ed41af06054814e84e65f4a772bac86ab2dc927da93d9592ff5"
+    },
+    {
+      "name": "wood-1.ogg",
+      "source": "kenney",
+      "bytes": 6555,
+      "sha256": "15271dbe8e2872dbb0ff1aeb7b12b2d2b92b7c1951c88532b9ab9158c36dfc73"
+    },
+    {
+      "name": "wood-2.ogg",
+      "source": "kenney",
+      "bytes": 6607,
+      "sha256": "3f3f1917428b828f733a963167833c707bf88296ff158e1559c57c5cb813d799"
+    }
+  ]
+}

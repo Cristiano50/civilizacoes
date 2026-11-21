@@ -9,6 +9,15 @@ import { floodSoon } from '../core/seasons.js';
 
 import { TERRAIN } from '../core/constants.js';
 import { entitySize } from '../core/state.js';
+import { isVisibleTo } from '../core/systems.js';
+
+// Era 10 (rodada 44): a unidade de outro dono no tile que se vê; o submarino inimigo (stealth em data/units.json) só quando
+// detectado (core/systems.js, isVisibleTo). Só leitura.
+function unitSeen(g, pid, e) {
+  const m = g.s.map;
+  if (g.s.players[pid].visible[Math.floor(e.y) * m.w + Math.floor(e.x)] !== 1) return false;
+  return !g.data.units[e.type]?.stealth || isVisibleTo(g, pid, e);
+}
 
 const RAIL_RGB = [72, 68, 62];   // capítulo 5: trilho no minimapa
 const RGB = {
@@ -136,10 +145,10 @@ export class Minimap {
       let col;
       if (e.kind === 'node') {
         if (!me.explored[e.y * m.w + e.x] && !revealAll) continue;
-        col = e.type === 'tree' || e.type === 'acacia' || e.type === 'baobab' ? [40, 80, 30] : e.type === 'palm' ? [200, 150, 50] : [150, 90, 60];
+        col = e.type === 'tree' || e.type === 'acacia' || e.type === 'baobab' ? [40, 80, 30] : e.type === 'palm' ? [200, 150, 50] : e.type === 'uraniumMine' ? [196, 196, 64] : [150, 90, 60];   // era 10: a mina de urânio, amarela
       } else {
         if (e.abroad) continue;   // barco fora do mapa
-        const visible = e.owner === pid || revealAll || (e.kind === 'unit' ? me.visible[Math.floor(e.y) * m.w + Math.floor(e.x)] : me.seen.has(e.id));
+        const visible = e.owner === pid || revealAll || (e.kind === 'unit' ? unitSeen(g, pid, e) : me.seen.has(e.id));
         if (!visible) continue;
         col = hexRGB(g.data.factions[g.s.players[e.owner].faction].color);   // terceiro dono: cidades independentes
       }
@@ -202,7 +211,7 @@ export class Minimap {
     const bins=new Set(),relations=new Map();
     for(const e of g.s.entities.values()){
       if(e.kind!=='unit'||e.abroad)continue;
-      if(e.owner!==pid&&!revealAll&&!g.s.players[pid].visible[Math.floor(e.y)*m.w+Math.floor(e.x)])continue;
+      if(e.owner!==pid&&!revealAll&&!unitSeen(g,pid,e))continue;   // era 10: o submarino inimigo só detectado
       if(!relations.has(e.owner))relations.set(e.owner,e.owner===pid?'own':allied(g,pid,e.owner)?'ally':hostile(g,pid,e.owner)?'enemy':'neutral');
       const rel=relations.get(e.owner),p=this.toMini(e.x,e.y),key=rel+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);if(bins.has(key))continue;bins.add(key);
       ctx.fillStyle=rel==='own'?'#8bcaff':rel==='ally'?'#9fdfa9':rel==='enemy'?'#ff8d77':'#e6ca7c';ctx.strokeStyle='#17201c';ctx.lineWidth=.8;ctx.beginPath();

@@ -4,7 +4,7 @@
 import { describe, it, assert } from './harness.js';
 import { data, place, spawn, exploreAll } from './helpers.js';
 import { createGame, removeEntity } from '../src/core/state.js';
-import { runTicks, enqueue } from '../src/core/sim.js';
+import { runTicks, enqueue, step } from '../src/core/sim.js';
 import { unitStatus, techStatus, buildingStatus, popUsed, moveSpeed, canTarget } from '../src/core/rules.js';
 import { applyCommand } from '../src/core/commands.js';
 import { isPassable } from '../src/core/pathfinding.js';
@@ -16,11 +16,17 @@ import { MemoryHub } from '../src/net/transport.js';
 import '../src/ai/ai.js';
 
 const OPTS = { seed: 7, size: 96, difficulty: 'normal' };
-const warGame = (d, more = {}) => createGame(d, more.scn || 'free_procedural', { ...OPTS, era: 8, ...more });
+// Até a era 8, como na rodada 41 (eraMax: 8): desde a rodada 43 a última era, sem eraMax, é a 9.
+const warGame = (d, more = {}) => createGame(d, more.scn || 'free_procedural', { ...OPTS, era: 8, eraMax: 8, ...more });
 const status = (st) => (st.hidden ? 'oculto' : st.ok ? 'ok' : st.reasons.map((r) => r.key).join('+'));
 const mine = (g, pid, kind, type) => [...g.s.entities.values()].filter((e) => e.kind === kind && e.owner === pid && (!type || e.type === type));
 const nodesOf = (g, type) => [...g.s.entities.values()].filter((e) => e.kind === 'node' && e.type === type);
 const quiet = (g) => { for (const p of g.s.players) if (p) p.controller = 'none'; return g; };
+// A cidade de 25 min já escolheu os ramos e pesquisou as técnicas da era (rodada 42): sem isso, a IA dos testes de
+// decisão pesquisava o bronze e a máscara antes de tudo, com outra reserva.
+const grown = (p) => Object.assign(p.techs, { accounting: true, canals: true, bronze: true, wagons: true, tanks: true, aviation: true, bombers: true, airships: true, gasWarfare: true, gasMask: true });
+// Os dados sem um ajuste da IA da rodada 42 (data/eras.json, bloco ai): a IA da rodada 41 naquele ponto.
+const without = (d, key) => ({ ...d, eras: { ...d.eras, ai: { ...d.eras.ai, [key]: undefined } } });
 // Um trecho de chão livre perto do centro, para as peças do teste: de x0 - 1 a x0 + n + 4 e de y0 - 3 a y0 + 1, todo
 // passável e sem nada em cima (a trincheira, o arame e os atiradores do teste cabem nele).
 function openRow(g, pid, n, r0 = 6) {
@@ -45,7 +51,7 @@ describe('Era 8: a Grande Guerra (rodada 41)', () => {
       assert.equal(errs.length, 0, lang + ': ' + errs.join('; '));
       for (const k of ['era.8', 'tech.era8', 'unit.tank', 'unit.gasMortar', 'unit.fighter', 'unit.airship', 'unit.bomber', 'bld.airfield', 'bld.trench', 'bld.wire', 'tech.gasMask', 'msg.gasAttack', 'why.cantReachAir']) assert.ok(loc[k], lang + ' ' + k);
     }
-    assert.equal(d.eras.max, 8);
+    assert.ok(d.eras.max >= 8);   // a 9, da aviação, desde a rodada 43
     assert.deepEqual(d.eras.items.techs.era8, [7, 7]);
     for (const h of ['h.era8', 'h.tank', 'h.gas', 'h.geneva', 'h.gasMask', 'h.fighter', 'h.zeppelin', 'h.gotha', 'h.airWar', 'h.trenches', 'h.barbedWire']) assert.ok(d.history.entries[h] && d.history.entries[h].sources.length >= 1, h);
     assert.equal(d.techs.gasWarfare.historyRef, 'h.geneva', 'a pesquisa do gás mostra o Protocolo de Genebra');
@@ -89,7 +95,7 @@ describe('Era 8: a Grande Guerra (rodada 41)', () => {
 
   it('da era 7 à 8: a pesquisa pede o Motor a combustão, uma Oficina e 50 de população', async () => {
     const d = await data();
-    const g = quiet(createGame(d, 'free_procedural', { ...OPTS, era: 7 }));
+    const g = quiet(createGame(d, 'free_procedural', { ...OPTS, era: 7, eraMax: 8 }));
     const p = g.s.players[1], c = mine(g, 1, 'building', 'center')[0];
     assert.equal(nextEraTech(g, 1), 'era8');
     const why = techStatus(g, 1, 'era8').reasons.map((r) => r.key);
@@ -243,6 +249,101 @@ describe('Era 8: a Grande Guerra (rodada 41)', () => {
     assert.ok(tankFirst, 'o tanque sai na Oficina');
     assert.ok(raid && raid.owner === 2 && ['center', 'monument'].includes(raid.type), 'os dois aviões de bomba vão ao centro ou ao templo rival: ' + (raid && raid.type));
     assert.ok(g.s.ai[1].war && g.s.ai[1].war.plan && g.s.ai[1].war.plan.length > 0, 'a linha de trincheira e de arame planejada');
+  });
+
+  it('a IA da era 8 com fome segura a Oficina e o Campo, como o quartel; saciada, o tanque e o avião saem (rodada 42)', async () => {
+    const d = await data();
+    assert.equal(d.eras.ai.hungerHoldFrom, 8, 'só da era 8 em diante');
+    const MACHINES = ['tank', 'gasMortar', 'cannon', 'armoredCar', 'truck', 'fighter', 'bomber', 'airship'];
+    const setup = (D, hungry) => {
+      const g = quiet(warGame(D));
+      const p = g.s.players[1];
+      p.controller = 'ai';
+      for (const u of mine(g, 2, 'unit').filter((u) => u.type !== 'worker')) removeEntity(g, u);
+      Object.assign(p.techs, { tanks: true, aviation: true, bombers: true });
+      Object.assign(p.resources, { food: 0, wood: 3000, clay: 2000, copper: 400, coal: 300, oil: 600 });
+      const at = openRow(g, 1, 0);
+      place(g, 'airfield', 1, at.x, at.y - 2);
+      p.hungry = hungry;
+      p.upkeepTimer = 0;   // a ração seguinte só daqui a 30 s: a fome não muda durante o teste
+      return g;
+    };
+    const queued = (g) => mine(g, 1, 'building').flatMap((b) => b.queue.filter((q) => q.kind === 'unit' && MACHINES.includes(q.type)).map((q) => q.type));
+    const g = setup(d, true);
+    runTicks(g, 200);
+    assert.equal(queued(g).join(','), '', 'com fome, a Oficina e o Campo esperam');
+    const g2 = setup(d, false);
+    runTicks(g2, 200);
+    assert.ok(queued(g2).includes('tank') && queued(g2).some((t) => ['fighter', 'bomber', 'airship'].includes(t)), 'saciada, o tanque e o avião saem: ' + queued(g2).join(','));
+    const g3 = setup(without(d, 'hungerHoldFrom'), true);
+    runTicks(g3, 200);
+    assert.ok(queued(g3).length > 0, 'sem a trava nos dados, como na rodada 41, a cidade com fome segue: ' + queued(g3).join(','));
+  });
+
+  it('na era 8, o teto de trabalhadores da IA sobe 6, para o petróleo e o carvão não tirarem gente da lavoura (rodada 42)', async () => {
+    const d = await data();
+    assert.equal(d.eras.ai.workersFrom, 8, 'só da era 8 em diante');
+    assert.equal(d.eras.ai.workersAdd, 6);
+    const setup = (D) => {
+      const g = quiet(warGame(D));
+      const p = g.s.players[1];
+      p.controller = 'ai';
+      for (const u of mine(g, 2, 'unit').filter((u) => u.type !== 'worker')) removeEntity(g, u);
+      g.s.tick = 6000;   // 10 min: a meta de trabalhadores já está no teto
+      Object.assign(p.resources, { food: 3000, wood: 2000, clay: 2000, copper: 200 });
+      for (let k = 0; k < 3; k++) { const at = openRow(g, 1, 0); place(g, 'house', 1, at.x, at.y - 2); }   // população de sobra
+      const home = mine(g, 1, 'building', 'center')[0];
+      while (mine(g, 1, 'unit', 'worker').length < 22) spawn(g, 'worker', 1, home.x - 1, home.y + 4);   // o teto do normal (ai.js, maxWorkers)
+      return g;
+    };
+    const queued = (g) => mine(g, 1, 'building', 'center')[0].queue.filter((q) => q.type === 'worker').length;
+    const g = setup(d);
+    runTicks(g, 50);
+    assert.ok(queued(g) > 0, 'com 22, o centro treina mais um');
+    const g2 = setup(without(d, 'workersFrom'));
+    runTicks(g2, 50);
+    assert.equal(queued(g2), 0, 'sem a regra nos dados, como na rodada 41, para nos 22');
+  });
+
+  it('a IA da era 8 volta à obra largada: o trabalhador mais perto retoma a construção que ficou sem construtor (rodada 42)', async () => {
+    const d = await data();
+    assert.equal(d.eras.ai.orphansFrom, 8, 'só da era 8 em diante');
+    const setup = (D) => {
+      const g = quiet(warGame(D));
+      g.s.players[1].controller = 'ai';
+      for (const u of mine(g, 2, 'unit').filter((u) => u.type !== 'worker')) removeEntity(g, u);
+      const at = openRow(g, 1, 0);
+      return { g, site: place(g, 'house', 1, at.x, at.y - 2, false) };   // o alicerce, sem ninguém nele
+    };
+    const building = (g, site) => mine(g, 1, 'unit', 'worker').some((w) => w.order && w.order.type === 'build' && w.order.target === site.id);
+    const { g, site } = setup(d);
+    for (let i = 0; i < 30 && !building(g, site); i++) runTicks(g, 10);
+    assert.ok(building(g, site), 'um trabalhador voltou à obra');
+    const { g: g2, site: site2 } = setup(without(d, 'orphansFrom'));
+    runTicks(g2, 300);
+    assert.ok(!building(g2, site2), 'sem a regra nos dados, como na rodada 41, a obra fica largada');
+  });
+
+  it('a IA da era 8 troca no Mercado a madeira que sobra pelo barro do templo devido (rodada 42)', async () => {
+    const d = await data();
+    assert.equal(d.eras.ai.templeTradeFrom, 8, 'só da era 8 em diante');
+    const setup = (D) => {
+      const g = quiet(warGame(D));
+      const p = g.s.players[1];
+      p.controller = 'ai';
+      for (const u of mine(g, 2, 'unit').filter((u) => u.type !== 'worker')) removeEntity(g, u);
+      g.s.tick = 15000;   // 25 min: o templo já é devido, e a IA decide neste tique
+      grown(p);
+      Object.assign(p.resources, { food: 1500, wood: 2000, clay: 300, copper: 200 });   // barro abaixo do custo do templo (450 com as técnicas desta cidade) e acima dos 60 da troca comum
+      return g;
+    };
+    const trade = (g) => (g.pending || []).filter((c) => c.type === 'exchange' && c.player === 1).map((c) => c.give + '>' + c.get).join(',');
+    const g = setup(d);
+    step(g);
+    assert.equal(trade(g), 'wood>clay', 'a madeira que sobra paga o barro do templo');
+    const g2 = setup(without(d, 'templeTradeFrom'));
+    step(g2);
+    assert.equal(trade(g2), '', 'sem a regra nos dados, como na rodada 41, com 300 de barro o Mercado não troca');
   });
 
   it('IA × IA desde a era 8: tanques, gás, caças, bombardeiros, trincheira, arame e as técnicas da era', async () => {

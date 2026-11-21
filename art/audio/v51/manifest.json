@@ -1,0 +1,15 @@
+{
+  "assets": [
+    {
+      "file": "heavy-engine.ogg",
+      "bytes": 68615,
+      "sha256": "9a84cc646a16c27aa46c355db060f34e41cc3b54bbe24d1b85e135f400e20e4d"
+    },
+    {
+      "file": "cannon.ogg",
+      "bytes": 179939,
+      "sha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d"
+    }
+  ],
+  "credits": "CREDITS.txt"
+}

@@ -619,5 +619,183 @@
     "requires": { "techs": ["aviation"] },
     "effects": [ { "type": "unlockUnit", "unit": "bomber" } ],
     "historyRef": "h.gotha"
+  },
+  "era9": {
+    "off": true,
+    "nameKey": "tech.era9", "descKey": "tech.era9.desc",
+    "advancement": true,
+    "cost": { "food": 700, "wood": 700, "clay": 750, "copper": 60, "oil": 260 }, "time": 120,
+    "requires": { "techs": ["era8", "aviation"], "population": 55, "buildings": ["airfield"] },
+    "effects": [ { "type": "era", "value": 9 } ],
+    "historyRef": "h.era9"
+  },
+  "monoplanes": {
+    "off": true,
+    "nameKey": "tech.monoplanes", "descKey": "tech.monoplanes.desc",
+    "cost": { "wood": 140, "copper": 20, "oil": 90 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "monoplane" } ],
+    "historyRef": "h.monoplane"
+  },
+  "heavyBombers": {
+    "off": true,
+    "nameKey": "tech.heavyBombers", "descKey": "tech.heavyBombers.desc",
+    "cost": { "wood": 160, "copper": 20, "oil": 110 }, "time": 60,
+    "requires": { "techs": ["monoplanes"] },
+    "effects": [ { "type": "unlockUnit", "unit": "heavyBomber" } ],
+    "historyRef": "h.heavyBomber"
+  },
+  "airlift": {
+    "off": true,
+    "nameKey": "tech.airlift", "descKey": "tech.airlift.desc",
+    "cost": { "wood": 120, "copper": 10, "oil": 80 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "transportPlane" } ],
+    "historyRef": "h.airlift"
+  },
+  "carriers": {
+    "off": true,
+    "nameKey": "tech.carriers", "descKey": "tech.carriers.desc",
+    "cost": { "wood": 250, "copper": 40, "oil": 100 }, "time": 70,
+    "requires": { "techs": ["monoplanes"] },
+    "effects": [ { "type": "unlockUnit", "unit": "carrier" } ],
+    "historyRef": "h.carrier"
+  },
+  "radar": {
+    "off": true,
+    "nameKey": "tech.radar", "descKey": "tech.radar.desc",
+    "cost": { "wood": 100, "copper": 40, "oil": 20 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.radar"
+  },
+  "mediumTanks": {
+    "off": true,
+    "nameKey": "tech.mediumTanks", "descKey": "tech.mediumTanks.desc",
+    "cost": { "wood": 160, "copper": 20, "oil": 110 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "mediumTank" } ],
+    "historyRef": "h.mediumTank"
+  },
+  "bazookas": {
+    "off": true,
+    "nameKey": "tech.bazookas", "descKey": "tech.bazookas.desc",
+    "cost": { "food": 100, "wood": 60, "copper": 30 }, "time": 45,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "bazooka" } ],
+    "historyRef": "h.bazooka"
+  },
+  "antiAircraft": {
+    "off": true,
+    "nameKey": "tech.antiAircraft", "descKey": "tech.antiAircraft.desc",
+    "cost": { "wood": 100, "copper": 30, "coal": 40 }, "time": 45,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "aaGun" } ],
+    "historyRef": "h.flak"
+  },
+  "rocketArtillery": {
+    "off": true,
+    "nameKey": "tech.rocketArtillery", "descKey": "tech.rocketArtillery.desc",
+    "cost": { "wood": 120, "copper": 30, "coal": 60 }, "time": 55,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "rocketLauncher" } ],
+    "historyRef": "h.katyusha"
+  },
+  "era10": {
+    "off": true,
+    "nameKey": "tech.era10", "descKey": "tech.era10.desc",
+    "advancement": true,
+    "cost": { "food": 800, "wood": 800, "clay": 850, "copper": 80, "oil": 300 }, "time": 130,
+    "requires": { "techs": ["era9", "radar"], "population": 60, "buildings": ["airfield"] },
+    "effects": [ { "type": "era", "value": 10 } ],
+    "historyRef": "h.era10"
+  },
+  "jets": {
+    "off": true,
+    "nameKey": "tech.jets", "descKey": "tech.jets.desc",
+    "cost": { "wood": 160, "copper": 20, "oil": 110 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "jetFighter" } ],
+    "historyRef": "h.jet"
+  },
+  "helicopters": {
+    "off": true,
+    "nameKey": "tech.helicopters", "descKey": "tech.helicopters.desc",
+    "cost": { "wood": 150, "copper": 20, "oil": 90 }, "time": 55,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "attackHelicopter" } ],
+    "historyRef": "h.attackHelicopter"
+  },
+  "airmobile": {
+    "off": true,
+    "nameKey": "tech.airmobile", "descKey": "tech.airmobile.desc",
+    "cost": { "wood": 120, "copper": 10, "oil": 70 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "transportHelicopter" } ],
+    "historyRef": "h.airmobile"
+  },
+  "battleTanks": {
+    "off": true,
+    "nameKey": "tech.battleTanks", "descKey": "tech.battleTanks.desc",
+    "cost": { "wood": 180, "copper": 20, "oil": 130 }, "time": 65,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "battleTank" } ],
+    "historyRef": "h.battleTank"
+  },
+  "guidedMissiles": {
+    "off": true,
+    "nameKey": "tech.guidedMissiles", "descKey": "tech.guidedMissiles.desc",
+    "cost": { "food": 100, "wood": 80, "copper": 30 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "atgm" } ],
+    "historyRef": "h.atgm"
+  },
+  "samMissiles": {
+    "off": true,
+    "nameKey": "tech.samMissiles", "descKey": "tech.samMissiles.desc",
+    "cost": { "wood": 120, "copper": 30, "oil": 60 }, "time": 50,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "samBattery" } ],
+    "historyRef": "h.sam"
+  },
+  "tacticalMissiles": {
+    "off": true,
+    "nameKey": "tech.tacticalMissiles", "descKey": "tech.tacticalMissiles.desc",
+    "cost": { "wood": 160, "copper": 30, "oil": 100 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "missileLauncher" } ],
+    "historyRef": "h.nuclearRace"
+  },
+  "frigates": {
+    "off": true,
+    "nameKey": "tech.frigates", "descKey": "tech.frigates.desc",
+    "cost": { "wood": 220, "copper": 30, "oil": 80 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "unlockUnit", "unit": "frigate" } ],
+    "historyRef": "h.frigate"
+  },
+  "nuclearPower": {
+    "off": true,
+    "nameKey": "tech.nuclearPower", "descKey": "tech.nuclearPower.desc",
+    "cost": { "wood": 200, "clay": 150, "copper": 30 }, "time": 70,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.nuclearPower"
+  },
+  "nuclearSubs": {
+    "off": true,
+    "nameKey": "tech.nuclearSubs", "descKey": "tech.nuclearSubs.desc",
+    "cost": { "wood": 200, "copper": 30, "oil": 60 }, "time": 70,
+    "requires": { "techs": ["nuclearPower"] },
+    "effects": [ { "type": "unlockUnit", "unit": "submarine" } ],
+    "historyRef": "h.nuclearSub"
+  },
+  "spaceflight": {
+    "off": true,
+    "nameKey": "tech.spaceflight", "descKey": "tech.spaceflight.desc",
+    "cost": { "wood": 240, "clay": 200, "copper": 40 }, "time": 75,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.satellite"
   }
 }

@@ -9,6 +9,8 @@ import { nearestFreeTile } from '../core/pathfinding.js';
 import { hasChainVictory } from '../core/network.js';
 import { cityEntities, provincesDef } from '../core/provinces.js';
 import { hostile } from '../core/teams.js';
+import { isVisibleTo } from '../core/systems.js';
+import { eraOf } from '../core/eras.js';
 import { navyDef, seaClosed, nearOwnPort, sameLand, seatsOf, seatsFree, isBoardable } from '../core/navy.js';
 import { chainTowns } from './chain.js';
 import { isJapan } from './powder.js';
@@ -170,12 +172,20 @@ export function navyPolicy(g, pid, M, d, snap, home, t, season, spare) {
   const queued = (type) => quays.reduce((a, q) => a + q.queue.filter((x) => x.kind === 'unit' && (!type || x.type === type)).length, 0);
   const fleet = snap.ships.length + queued();
   const want = Math.min(N.max, N.base + Math.floor(Math.max(0, t - N.from) * N.perMin / 60));
+  const modern = !!s.eras && eraOf(g, pid) >= ((g.data.eras && g.data.eras.ai && g.data.eras.ai.modernFleetFrom) || Infinity);
   for (const q of quays) {
     if (q.queue.length >= 2 || fleet >= want || p.hungry || (techDue && fleet >= N.base)) continue;
     const naus = snap.ships.filter((u) => u.type === 'nau').length + queued('nau');
     const nauTurn = !!p.techs.bombards && naus * N.nauEvery <= fleet;
-    if (nauTurn && !unitStatus(g, pid, 'nau').ok && fleet >= N.base && t >= N.from + 120) continue;   // a vez da nau: junta madeira e ouro para ela
-    const type = nauTurn && unitStatus(g, pid, 'nau').ok ? 'nau' : unitStatus(g, pid, 'dhow').ok ? 'dhow' : 'prau';
+    // Era 10 (rodada 44): a fragata no lugar da nau e do dhow, e um submarino a cada três navios, com a técnica dele.
+    const frigate = unitStatus(g, pid, 'frigate').ok, subs = snap.ships.filter((u) => u.type === 'submarine').length + queued('submarine');
+    const subTurn = !!p.techs.nuclearSubs && subs * 3 < fleet;
+    // Era 10 (rodada 46; data/eras.json, ai.modernFleetFrom): só a fragata e o submarino; sem eles à mão, a frota espera.
+    // Sem isso, sem a técnica da fragata ou sem os 40 de cobre dela na hora, saíam naus e dhows da era 4: de 120 a 230 de
+    // cobre por cidade numa partida, num cobre que chega a uns 45 por minuto (medido).
+    if (modern && !frigate && !(subTurn && unitStatus(g, pid, 'submarine').ok)) continue;
+    if (!frigate && nauTurn && !unitStatus(g, pid, 'nau').ok && fleet >= N.base && t >= N.from + 120) continue;   // a vez da nau: junta madeira e ouro para ela
+    const type = subTurn && unitStatus(g, pid, 'submarine').ok ? 'submarine' : frigate ? 'frigate' : nauTurn && unitStatus(g, pid, 'nau').ok ? 'nau' : unitStatus(g, pid, 'dhow').ok ? 'dhow' : 'prau';
     if (unitStatus(g, pid, type).ok && (type === 'nau' || spare('unit', type))) enqueue(g, { type: 'train', player: pid, buildingId: q.id, unitType: type });
   }
   if (t < (M.navyAt || 0)) return;
@@ -199,7 +209,7 @@ export function navyPolicy(g, pid, M, d, snap, home, t, season, spare) {
   const vis = p.visible, ports = ownPorts(g, pid);
   let foe = null, foeD = Infinity;
   for (const e of s.entities.values()) {
-    if (e.kind !== 'unit' || !e.ship || e.owner === pid || !vis[Math.floor(e.y) * s.map.w + Math.floor(e.x)]) continue;
+    if (e.kind !== 'unit' || !e.ship || e.owner === pid || !vis[Math.floor(e.y) * s.map.w + Math.floor(e.x)] || (g.data.units[e.type].stealth && !isVisibleTo(g, pid, e))) continue;   // era 10 (rodada 44): o submarino escondido não conta
     const dd = Math.min(...ports.map((c) => Math.hypot(c.x - e.x, c.y - e.y)));
     if (dd <= N.guard && dd < foeD) { foe = e; foeD = dd; }
   }

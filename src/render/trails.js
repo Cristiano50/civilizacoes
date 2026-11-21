@@ -36,6 +36,14 @@ function closest(origin, targets) {
 }
 
 export class SettlementTrails {
+  surfaceAt(map,x,y){
+    const ix=Math.floor(x),iy=Math.floor(y),i=iy*map.w+ix,t=map.terrain[i];
+    if(map.rail?.[i]&&[TERRAIN.WATER,TERRAIN.FORD].includes(t))return 'wood';
+    if(![TERRAIN.PLAIN,TERRAIN.STEPPE,TERRAIN.DESERT].includes(t))return null;
+    if(!['industrial','nihon'].includes(this.theme))return null;
+    if(this.yards?.some(b=>!b.farm&&x>=b.x-.6&&x<=b.x+b.size+.6&&y>=b.y-.6&&y<=b.y+b.size+.6))return 'stone';
+    return this.pavers?.some(p=>Math.abs(p.x-x)<.3&&Math.abs(p.y-y)<.3)?'stone':null;
+  }
   rebuild(g, pid, reveal) {
     this.layerKey=null;this.yards=[];this.pavers=[];
     const map=g.s.map, sites=[], fords=[];

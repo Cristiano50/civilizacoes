@@ -1,0 +1,7 @@
+Áudio v53
+
+Dez falas contextuais sintetizadas localmente com Kokoro-82M v1.0, exportação ONNX e kokoro-onnx 0.6.1. Mesmos modelo, presets e licenças da v52: consulte ../v52/CREDITS.txt e ../v52/LICENSE-Kokoro.txt. Textos próprios; presets pm_alex (aldeão, velocidade 1.0) e pm_santa (militar, 1.03), pt-br. OGG Vorbis mono 24 kHz, corte de silêncio, normalização e fades. voices.json registra textos e hashes. Não são performances de atores; naturalidade ainda não aprovada por escuta humana.
+
+Texturas ambientais, mecânicas e de recarga: síntese original do projeto em src/audio/textures.js e synth.js, sem amostras externas novas. São efeitos estilizados, não reconstruções históricas.
+
+Motores continuam usando as fontes e licenças v51/v52. Novas adaptações em reprodução: sobreposição de emenda, camada adicional sob carga, filtros e transições. Adaptações dos motores V8 permanecem CC BY-SA 4.0.

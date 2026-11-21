@@ -533,8 +533,8 @@ export function shipThumbnail(kind, color) {
   const key = kind + ':' + (color || '-');
   if (thumbs.has(key)) return thumbs.get(key);
   const c = document.createElement('canvas');
-  c.width = c.height = 96;
-  const x = c.getContext('2d'), k = kind === 'junk' || kind === 'nau' ? 0.92 : 1.2;
+  c.width=c.height=288;
+  const x = c.getContext('2d'), k = kind === 'junk' || kind === 'nau' ? 0.92 : 1.2;x.scale(3,3);
   x.translate(48, 78); x.scale(k, k);
   paintShip(x, { kind, dir: 1, color, cross: false, cargo: null, held: false, wake: false });
   const url = c.toDataURL();

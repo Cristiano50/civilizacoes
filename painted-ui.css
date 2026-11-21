@@ -25,3 +25,14 @@
 @media(max-width:720px){.free-setup .setup-actions{width:calc(100vw - 48px)}.campaign-hero h1,.briefing-hero h1{max-width:55%;padding:18px 12px;font-size:23px}.free-setup .setup-actions>.small{display:none}}
 
 #bottom>#miniwrap.expanded{display:block;width:min(530px,80vw);max-height:58vh;background:#20251dfc;padding-bottom:32px}.expanded .mini-legend{line-height:1.5;padding:4px 8px;white-space:normal}#bottom>#miniwrap.expanded #minimap{width:100%}
+/* Era 10: compact status and a legible advanced setup, without enlarging the HUD. */
+.coldwar-status{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 6px}
+.coldwar-chip{display:grid;grid-template-columns:auto 1fr;gap:2px 5px;padding:4px 7px;border:1px solid #687264;border-radius:5px;background:#23332d;color:#eee3c7;font-size:11px;line-height:1.3}
+.coldwar-chip.warning{border-color:#d0a15a;background:#493b28}
+.coldwar-chip progress{grid-column:1/-1;width:100%;height:4px;accent-color:#b6c59a}
+.setup-advanced{padding:10px;border:1px solid #776c50;border-radius:6px;grid-column:1/-1}
+.setup-advanced summary{cursor:pointer;color:#e8ce91;margin-bottom:5px}
+.setup-advanced label{display:block;margin:10px 0}
+.era-preview{display:flex;gap:12px;align-items:center;padding:8px;border-top:1px solid #776c50;color:#e8d5aa}
+.era-preview[hidden]{display:none}.era-preview img{object-fit:contain;flex-shrink:0}
+.free-fields select{max-width:100%;min-width:0}.free-fields label{min-width:0}

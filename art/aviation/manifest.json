@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "producer": "Built-in image_gen",
+  "columns": 8,
+  "directions": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "sheets": {
+    "mediumTank": {
+      "rows": 6,
+      "file": "mediumTank.png"
+    },
+    "aaGun": {
+      "rows": 6,
+      "file": "aaGun.png"
+    },
+    "rocketLauncher": {
+      "rows": 6,
+      "file": "rocketLauncher.png"
+    },
+    "bazooka": {
+      "rows": 8,
+      "file": "bazooka.png"
+    },
+    "monoplane": {
+      "rows": 6,
+      "file": "monoplane.png"
+    },
+    "heavyBomber": {
+      "rows": 6,
+      "file": "heavyBomber.png"
+    },
+    "transportPlane": {
+      "rows": 6,
+      "file": "transportPlane.png"
+    },
+    "carrier": {
+      "rows": 6,
+      "file": "carrier.png"
+    },
+    "radar": {
+      "rows": 6,
+      "file": "radar.png"
+    },
+    "rocketLauncher-damage": {
+      "rows": 2,
+      "file": "rocketLauncher-damage.png"
+    },
+    "bazooka-cycle": {
+      "rows": 6,
+      "file": "bazooka-cycle.png"
+    },
+    "mediumTank-parts": {
+      "rows": 4,
+      "file": "mediumTank-parts.png"
+    }
+  },
+  "totalFrames": 544,
+  "states": {
+    "standard": [
+      "idle",
+      "moveA",
+      "moveB",
+      "action",
+      "damaged",
+      "destroyed"
+    ],
+    "rocketLauncher": [
+      "idle",
+      "moveA",
+      "moveB",
+      "fire",
+      "reload",
+      "destroyed"
+    ],
+    "rocketLauncher-damage": [
+      "damagedLoaded",
+      "damagedReload"
+    ],
+    "bazooka": [
+      "idle",
+      "walkA",
+      "walkB",
+      "aim",
+      "fire",
+      "reload",
+      "hurt",
+      "dead"
+    ],
+    "aircraft": [
+      "flightA",
+      "flightB",
+      "bank",
+      "action",
+      "damaged",
+      "wreck"
+    ],
+    "carrier": [
+      "empty",
+      "moving",
+      "threePlanes",
+      "lightDamage",
+      "heavyDamage",
+      "wreck"
+    ],
+    "radar": [
+      "constructionEarly",
+      "constructionLate",
+      "complete",
+      "lightDamage",
+      "heavyDamage",
+      "ruin"
+    ],
+    "bazooka-cycle": [
+      "reloadOpen",
+      "reloadInsert",
+      "reloadClose",
+      "reloadReady",
+      "deathFall",
+      "deathGround"
+    ],
+    "mediumTank-parts": [
+      "hull",
+      "damagedHull",
+      "turret",
+      "damagedTurret"
+    ]
+  }
+}

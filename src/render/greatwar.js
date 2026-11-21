@@ -346,8 +346,8 @@ const thumbs = new Map();
 export function warThumbnail(type, color, shape) {
   const key = warRevision()+':'+type + ':' + (color || '') + ':' + (shape || '');
   if (thumbs.has(key)) return thumbs.get(key);
-  const c = document.createElement('canvas'); c.width = c.height = 96;
-  const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width=c.height=288;
+  const x = c.getContext('2d');x.scale(3,3);
   const o = { dir: 1, frame: 0, color: color || '#406e91', shape: shape || 'square', complete: true, progress: 1, hideMarker: true,noMarker:true, wallMask: 5 };
   if(type==='gasMortar'&&warReady(type)){x.translate(48,80);x.scale(1.5,1.5);paintWarUnit(x,type,{...o,noMarker:true});}
   else if (type === 'tank') { x.translate(48, 60); x.scale(.83, .83); paintTank(x, o); }

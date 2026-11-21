@@ -160,10 +160,10 @@ export function unitThumbnail(type, faction, dye) {
   const key = type + name + ':' + (dye ? dye.h : '-');
   if (!thumbnails.has(key)) {
     const w = image.width / 4, h = image.height / 8, c = document.createElement('canvas');
-    c.width = c.height = 96;
-    drawDyed(c.getContext('2d'), image, w, h, w, h, 0, 0, 96, 96, dye, dyeBase(faction, type));
+    c.width = c.height = 288;
+    drawDyed(c.getContext('2d'), image, w, h, w, h, 0, 0, 288, 288, dye, dyeBase(faction, type));
     const gear = slinger && sheets['gear-' + faction + '-slinger'];
-    if (gear) c.getContext('2d').drawImage(gear, gear.width / 4, gear.height / 8, gear.width / 4, gear.height / 8, 0, 0, 96, 96);
+    if (gear) c.getContext('2d').drawImage(gear, gear.width / 4, gear.height / 8, gear.width / 4, gear.height / 8, 0, 0, 288, 288);
     thumbnails.set(key, c.toDataURL());
   }
   return thumbnails.get(key);

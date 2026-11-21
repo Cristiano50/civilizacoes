@@ -12,7 +12,7 @@
 //
 // Nada aqui usa texto: as chaves ficam em data/locales.
 
-import { addEntity, makeBuilding, makeUnit } from './state.js';
+import { addEntity, makeBuilding, makeUnit, emit } from './state.js';
 import { TERRAIN_BUILDABLE } from './constants.js';   // também os veios de carvão da era 6 (coalSeams)
 
 const TABLES = ['units', 'buildings', 'techs'];
@@ -213,6 +213,25 @@ export function coalSeams(map, data, C = (data.eras && data.eras.coal) || {}, pr
     for (const k of ks || []) take(f, k);
   }
   return out;
+}
+
+// Era 10 (rodada 44; data/eras.json, uranium): as minas de urânio. A partida que começa na era 10 as tem desde o
+// começo (createGame). Na que só pode chegar a ela, entram quando a primeira cidade chega (core/systems.js, na
+// pesquisa da era), pela mesma conta dos veios, fora dos tiles ocupados naquela hora: construções, recursos, campos,
+// trilhos, trincheiras, arame e unidades. Até lá, o mapa e a partida são os da partida que para na era 9: as minas
+// postas desde o começo ocupavam tiles e mudavam a ordem das entidades, e as partidas das eras 7 a 9 entre IAs, que
+// não sobem à 10, iam por outro caminho (medido: uma de quatro cidades da era 9 de 28,2 a 40 min).
+export function placeUranium(g) {
+  const s = g.s, C = g.data.eras && g.data.eras.uranium;
+  if (!s.eras || s.eras.uranium || !C || s.eras.max < C.era) return [];
+  s.eras.uranium = true;
+  const m = s.map, prior = [];
+  for (let i = 0; i < m.w * m.h; i++) if (m.occ[i] || m.walk[i] || (m.rail && m.rail[i]) || (m.cover && m.cover[i])) prior.push({ x: i % m.w, y: Math.floor(i / m.w) });
+  for (const e of s.entities.values()) if (e.kind === 'unit' && !e.aboard) prior.push({ x: Math.floor(e.x), y: Math.floor(e.y) });
+  const map = { w: m.w, h: m.h, terrain: m.terrain, starts: m.starts, passes: m.passes, rim: m.rim, nodes: [] };
+  const mines = coalSeams(map, g.data, C, prior).map((nd) => addEntity(g, { kind: 'node', type: nd.type, owner: 0, x: nd.x, y: nd.y, amount: g.data.nodes[nd.type].amount }));
+  if (mines.length) emit(g, { type: 'notify', player: 0, key: 'msg.uraniumFound', level: 'info', forAll: true });
+  return mines;
 }
 
 // Pontos em volta da cidade até o raio r: anéis a cada meio tile, cada um com pontos a cerca de 1 tile um do outro,

@@ -18,6 +18,7 @@ import { updateProvinces, captureCity, hasEmpireVictory, provincesDef } from './
 import { hostile, allied, teamOf, teamsOn, allAllied } from './teams.js';
 import { updateRelations, relation } from './relations.js';
 import { updateIndustry } from './mills.js';
+import { placeUranium } from './eras.js';
 
 const REACH = 0.95;
 
@@ -150,9 +151,26 @@ function faceTo(u, t) {
 export function isVisibleTo(g, pid, e) {
   const p = g.s.players[pid];
   const m = g.s.map;
-  if (e.kind === 'unit') return p.visible[Math.floor(e.y) * m.w + Math.floor(e.x)] === 1;
+  if (e.kind === 'unit') {
+    if (p.visible[Math.floor(e.y) * m.w + Math.floor(e.x)] !== 1) return false;
+    const st = g.data.units[e.type].stealth;
+    return !st || !hostile(g, pid, e.owner) || detects(g, pid, e, st);
+  }
   const sz = entitySize(e);
   for (let y = e.y; y < e.y + sz; y++) for (let x = e.x; x < e.x + sz; x++) if (p.visible[y * m.w + x]) return true;
+  return false;
+}
+
+// Era 10 (rodada 44; ficha "O submarino nuclear"): a unidade com `stealth` (data/units.json) só aparece ao inimigo com
+// uma unidade dele, ou de um aliado dele, a até `stealth` tiles, com uma que tenha `sonar` a até esse alcance, ou por
+// 3 s depois de cada disparo. Sem estado: conta-se na hora, e só para quem tem `stealth`, que é pouca gente.
+export function detects(g, pid, e, radius) {
+  if (e.atkT != null && g.s.tick - e.atkT < 30) return true;
+  for (const o of g.s.entities.values()) {
+    if (o.kind !== 'unit' || o.aboard || o.abroad || !g.s.players[o.owner] || g.s.players[o.owner].neutral || hostile(g, pid, o.owner)) continue;
+    const d = Math.hypot(o.x - e.x, o.y - e.y), sonar = g.data.units[o.type].sonar || 0;
+    if (d <= radius || d <= sonar) return true;
+  }
   return false;
 }
 
@@ -222,7 +240,7 @@ function dressRanks(g, u) {
 }
 
 // Reage e procura inimigo por conta própria: só soldados. Trabalhadores lutam por ordem; engenhos não lutam.
-function fights(def) { return def.class !== 'civilian' && def.class !== 'siege'; }
+function fights(def) { return def.class !== 'civilian' && def.class !== 'siege' && !def.unarmed; }   // era 9 (rodada 43): o avião de transporte e o porta-aviões (`unarmed`) não procuram briga
 
 // Era 8 (rodada 41; ficha "A guerra de trincheiras"): a infantaria dentro de uma trincheira pronta do próprio lado (ou de
 // um aliado) ganha a armadura dela contra todo golpe. Só nas partidas que podem chegar à era 8 (map.cover).
@@ -539,7 +557,9 @@ function updateLand(g, u, o) {
     o.unloading = true; o.nextAt = g.s.tick; u.path = null; u.stuck = 0;
   }
   if (g.s.tick < o.nextAt) return;
-  const t = nearestFreeTile(g.s.map, Math.floor(u.x), Math.floor(u.y), D.landRadius, u.owner);
+  // Era 9 (rodada 43): do porta-aviões, o avião decola do tile do navio, sobre a água.
+  // Era 10 (rodada 44): o helicóptero de carga (`landRadius` em data/units.json) põe os soldados bem perto dele.
+  const t = o.launch ? { x: Math.floor(u.x), y: Math.floor(u.y) } : nearestFreeTile(g.s.map, Math.floor(u.x), Math.floor(u.y), g.data.units[u.type].landRadius || D.landRadius, u.owner);
   if (!t) {
     u.order = null;
     emit(g, { type: 'notify', player: u.owner, key: 'msg.noLanding', level: 'warn', quiet: true, x: u.x, y: u.y });
@@ -871,10 +891,16 @@ function updateBuilding(g, b) {
   }
   if (b.queue.length) {
     const q = b.queue[0];
-    q.remaining -= DT * (p.hungry ? HUNGER_PENALTY : 1);
+    q.remaining -= DT * (p.hungry ? HUNGER_PENALTY : 1) * (q.kind === 'unit' ? reactorMult(g, b, p) : 1);
     if (q.remaining <= 0) {
       b.queue.shift();
-      if (q.kind === 'unit') {
+      const orbit = q.kind === 'unit' && g.data.units[q.type].orbit;
+      if (orbit) {   // era 10 (rodada 44; ficha "O satélite"): o satélite não entra no mapa; dá ao dono a visão do mapa inteiro
+        p.satUntil = Math.max(p.satUntil || 0, g.s.tick) + Math.round(orbit * 10);
+        p.stats.trained++;
+        emit(g, { type: 'notify', player: b.owner, key: 'msg.satellite', params: { s: orbit }, level: 'good' });
+        emit(g, { type: 'launch', player: b.owner, x: b.x + entitySize(b) / 2, y: b.y + entitySize(b) / 2, id: b.id });   // para o desenho: o foguete sobe da base
+      } else if (q.kind === 'unit') {
         spawnUnit(g, b, q.type);
         emit(g, { type: 'notify', player: b.owner, key: 'msg.unitReady', params: { unit: g.data.units[q.type].nameKey }, level: 'info', quiet: true });
       } else {
@@ -882,6 +908,7 @@ function updateBuilding(g, b) {
         for (const ef of g.data.techs[q.type].effects || []) if (ef.type === 'stage') p.stage = ef.value;
         for (const ef of g.data.techs[q.type].effects || []) if (ef.type === 'era' && ef.value > (p.era || 1)) {   // partida com eras (rodada 35, core/eras.js): a cidade entra na era seguinte
           p.era = ef.value;
+          if (g.data.eras && g.data.eras.uranium && ef.value >= g.data.eras.uranium.era) placeUranium(g);   // era 10 (rodada 44): as minas entram com a primeira cidade que chega
           emit(g, { type: 'era', player: b.owner, era: ef.value });
           for (const o of g.s.players) if (o && !o.neutral) emit(g, { type: 'notify', player: o.id, key: o.id === b.owner ? 'msg.eraUp' : 'msg.eraRival', params: { n: ef.value, era: 'era.' + ef.value, f: 'fac.' + p.faction }, level: o.id === b.owner ? 'good' : 'info' });
         }
@@ -896,6 +923,35 @@ function updateBuilding(g, b) {
   if (g.data.buildings[b.type].trade) updateQuay(g, b);   // rotas e barco (core/trade.js)
   if (g.data.buildings[b.type].beer) updateBrewery(g, b, g.data.buildings[b.type].beer, p);
   if (g.data.buildings[b.type].market) updateMarketPrices(g, b, p);   // preços do mercado voltam ao normal
+  if (g.data.buildings[b.type].reactor) updateReactor(g, b, g.data.buildings[b.type].reactor, p);
+}
+
+// Era 10 (rodada 44; ficha "A energia nuclear"): a Usina nuclear pronta queima `uranium` a cada `every` s; enquanto tem
+// urânio, `p.reactorUntil` fica à frente do relógio, e as construções de `buildings` treinam `trainMult` vezes mais
+// depressa (reactorMult, no começo da fila). Sem urânio, para, com o aviso, e volta sozinha quando ele chega.
+function updateReactor(g, b, R, p) {
+  b.reactorTick = (b.reactorTick || 0) + 1;
+  if (b.reactorTick < R.every * 10) return;
+  b.reactorTick = 0;
+  const was = (p.reactorUntil || 0) > g.s.tick;
+  if ((p.resources.uranium || 0) < R.uranium) {
+    if (b.reactorOn) { b.reactorOn = false; emit(g, { type: 'notify', player: b.owner, key: 'msg.reactorStop', level: 'warn' }); }
+    return;
+  }
+  p.resources.uranium -= R.uranium;
+  p.reactorUntil = g.s.tick + R.every * 10 + 1;
+  if (!was || !b.reactorOn) { b.reactorOn = true; emit(g, { type: 'notify', player: b.owner, key: 'msg.reactorOn', level: 'good', quiet: true }); }
+}
+
+// O passo da fila de unidades: com a usina ligada, as construções dela treinam mais depressa.
+export function reactorMult(g, b, p) {
+  if (!p || (p.reactorUntil || 0) <= g.s.tick) return 1;
+  const R = reactorDef(g);
+  return R && R.buildings.includes(b.type) ? R.trainMult : 1;
+}
+function reactorDef(g) {
+  if (g._reactorDef === undefined) g._reactorDef = (Object.values(g.data.buildings).find((d) => d.reactor) || {}).reactor || null;
+  return g._reactorDef;
 }
 
 // Cervejaria: a cada `every` s, com `minFood` ou mais em estoque, consome `food` de alimento e
@@ -1189,6 +1245,27 @@ export function updateFog(g) {
       }
     }
   }
+  // Era 10 (rodada 44; ficha "O satélite"): com o satélite em órbita (`satUntil`, do treino na Base de lançamento), o
+  // dono vê o mapa inteiro; o submarino segue escondido (isVisibleTo).
+  if (s.eras && s.eras.max >= 10) {
+    for (let pid = 1; pid < s.players.length; pid++) {
+      const p = s.players[pid];
+      if (p && (p.satUntil || 0) > s.tick) { p.visible.fill(1); p.explored.fill(1); }
+    }
+  }
+  // Era 9 (rodada 43; ficha "O radar"): a Estação de radar pronta revela o tile de cada avião de outro dono a até
+  // `airSight` tiles dela, mesmo sob a névoa; o chão em volta continua escuro.
+  if (s.eras && s.eras.max >= 9) {
+    for (const r of s.entities.values()) {
+      if (r.kind !== 'building' || !r.complete || !r.owner || !g.data.buildings[r.type].airSight) continue;
+      const p = s.players[r.owner], c = center(r), R = g.data.buildings[r.type].airSight;
+      for (const e of s.entities.values()) {
+        if (e.kind !== 'unit' || e.abroad || e.owner === r.owner || !g.data.units[e.type].air || Math.hypot(e.x - c.x, e.y - c.y) > R) continue;
+        const i = Math.floor(e.y) * w + Math.floor(e.x);
+        p.visible[i] = 1; p.explored[i] = 1;
+      }
+    }
+  }
   // Diplomacia entre várias cidades (rodada 36, core/relations.js): pela embaixada, o hóspede vê o que o anfitrião vê,
   // enquanto são aliados; de um lado só (cada um precisa da sua embaixada na cidade do outro). Copia-se a visão própria do
   // anfitrião, de antes das cópias, para a ordem das embaixadas não mudar nada.
@@ -1357,14 +1434,96 @@ export function updateProjectiles(g) {
       if(!attacker || attacker.order?.type!=='attack' || attacker.order.target!==p.target)return false;
       if(g.s.tick<p.release)return true;
       p.launched=true;
-      const c=center(target);emit(g,{type:'arrowReleased',sourceType:attacker.type,duration:(p.impact-p.release)*100,shotId:p.attacker.id+':'+p.release,x:attacker.x,y:attacker.y,x1:c.x,y1:c.y,target:p.target,effect:p.effect});
+      const c=center(target);emit(g,{type:'arrowReleased',sourceId:attacker.id,sourceType:attacker.type,duration:(p.impact-p.release)*100,shotId:p.attacker.id+':'+p.release,x:attacker.x,y:attacker.y,x1:c.x,y1:c.y,target:p.target,effect:p.effect});
     }
     if(g.s.tick<p.impact)return true;
+    const hit=center(target);
+    emit(g,{type:'projectileImpact',targetOwner:target.owner,targetType:target.type,targetKind:target.kind,sourceType:p.attacker.type,effect:p.effect,x:hit.x,y:hit.y,targetClass:target.kind==='unit'?g.data.units[target.type]?.class:'building'});
     dealDamage(g,p.attacker,target,p.damage);
     const gas=g.data.units[p.attacker.type]?.gas;   // era 8 (rodada 41): a granada de gás deixa a nuvem onde caiu
     if(gas)(g.s.gas||=[]).push({x:p.x1,y:p.y1,r:gas.radius,dps:gas.dps,until:g.s.tick+gas.seconds*10,owner:p.attacker.owner,src:p.attacker.id,type:p.attacker.type});
+    const splash=g.data.units[p.attacker.type]?.splash;   // era 9 (rodada 43): a salva do lança-foguetes fere em volta do impacto
+    if(splash)splashDamage(g,p.attacker,target,hit,splash);
     return false;
   });
+}
+
+// Era 9 (rodada 43; ficha "O lança-foguetes"): quem está no chão, do lado inimigo, a até `radius` tiles do impacto leva
+// `factor` do golpe que levaria; o alvo já levou o golpe inteiro. Os aviões, as construções e quem está a bordo não.
+function splashDamage(g, a, target, at, sp) {
+  for (const e of [...g.s.entities.values()]) {
+    if (e === target || e.kind !== 'unit' || e.aboard || !g.s.entities.has(e.id) || g.data.units[e.type].air) continue;
+    if (!hostile(g, a.owner, e.owner) || Math.hypot(e.x - at.x, e.y - at.y) > sp.radius) continue;
+    dealDamage(g, a, e, Math.max(1, Math.round(attackDamage(g, a, e) * sp.factor * 10) / 10));
+  }
+}
+
+// Era 9 (rodada 43; fichas "O alcance dos aviões" e "O porta-aviões"): o avião com `fuel` (data/units.json, segundos de
+// voo) gasta um tique de combustível a cada tique no ar. Perto de uma base do dono, a até FUEL.reach tiles do centro do
+// Campo de aviação pronto (`airBase`), ou a bordo do porta-aviões, enche o tanque em FUEL.refuel segundos. Quando o que
+// resta só dá para voltar à base mais perto, com FUEL.margin segundos de folga, volta sozinho; sem combustível, cai. Sem
+// base, segue até cair. Os aviões sem `fuel`, os da era 8, não mudam; nas partidas que não chegam à era 9, nada roda.
+export const FUEL = { refuel: 8, margin: 6, reach: 3 };
+// Read-only UI status, using exactly the same base eligibility as updateFuel.
+export function fuelRefueling(g,u) {
+  const def=g.data.units[u.type];
+  if(!def?.fuel||(u.fuel??def.fuel*10)>=def.fuel*10)return false;
+  if(u.aboard){const ship=g.s.entities.get(u.aboard);return !!ship&&!!g.data.units[ship.type]?.airBase;}
+  let near=null,nd=Infinity;
+  for(const b of airBases(g).get(u.owner)||[]){
+    if(!b.field&&def.transport)continue;
+    const d=Math.hypot(b.x-u.x,b.y-u.y);if(d<nd){near=b;nd=d;}
+  }
+  return !!near?.field&&nd<=FUEL.reach;
+}
+function updateFuel(g) {
+  const s = g.s;
+  if (!s.eras || s.eras.max < 9) return;
+  let bases = null;
+  for (const u of [...s.entities.values()]) {
+    if (u.kind !== 'unit') continue;
+    const def = g.data.units[u.type];
+    if (!def.fuel) continue;
+    const full = def.fuel * 10, fill = full / (FUEL.refuel * 10);
+    if (u.fuel === undefined) u.fuel = full;
+    if (u.aboard) {
+      const ship = s.entities.get(u.aboard);
+      if (ship && g.data.units[ship.type].airBase) u.fuel = Math.min(full, u.fuel + fill);
+      continue;
+    }
+    bases ||= airBases(g);
+    let near = null, nd = Infinity;
+    for (const b of bases.get(u.owner) || []) {
+      if (!b.field && def.transport) continue;   // o avião de transporte não pousa no porta-aviões
+      const d = Math.hypot(b.x - u.x, b.y - u.y); if (d < nd) { nd = d; near = b; }
+    }
+    if (near && near.field && nd <= FUEL.reach) {
+      u.fuel = Math.min(full, u.fuel + fill);
+      if (u.order && u.order.refuel && u.fuel >= full) { u.order = null; u.path = null; }
+      continue;
+    }
+    u.fuel -= 1;
+    if (u.fuel <= 0) {
+      emit(g, { type: 'notify', player: u.owner, key: 'msg.outOfFuel', level: 'warn', x: u.x, y: u.y });
+      kill(g, u, null);
+      continue;
+    }
+    if (!near || (u.order && u.order.refuel)) continue;
+    const perTick = unitStat(g, u.owner, u.type, 'speed') / 10;
+    if (u.fuel > nd / perTick + FUEL.margin * 10) continue;
+    u.order = near.field ? { type: 'move', x: near.x, y: near.y, refuel: true } : { type: 'board', target: near.id, refuel: true };
+    u.path = null; u.pathKey = null;
+  }
+}
+
+// As bases de cada dono: o centro de cada Campo de aviação pronto e cada porta-aviões com vaga.
+function airBases(g) {
+  const out = new Map(), add = (pid, b) => { if (!out.has(pid)) out.set(pid, []); out.get(pid).push(b); };
+  for (const e of g.s.entities.values()) {
+    if (e.kind === 'building' && e.complete && g.data.buildings[e.type].airBase) { const c = center(e); add(e.owner, { x: c.x, y: c.y, id: e.id, field: true }); }
+    else if (e.kind === 'unit' && !e.aboard && g.data.units[e.type].airBase && seatsFree(g, e) > 0) add(e.owner, { x: e.x, y: e.y, id: e.id, field: false });
+  }
+  return out;
 }
 
 // Era 8 (rodada 41; fichas "O gás na Grande Guerra" e "A máscara de gás"): uma vez por segundo, cada nuvem fere quem
@@ -1409,6 +1568,7 @@ export function runSystems(g) {
   span(g, 'buildings', () => { for (const b of buildings) if (!b.dead) updateBuilding(g, b); });
   span(g, 'projectiles', () => updateProjectiles(g));
   if (s.gas) updateGas(g);   // era 8 (rodada 41): as nuvens de gás
+  updateFuel(g);   // era 9 (rodada 43): o combustível dos aviões
   span(g, 'units', () => { for (const u of units) if (!u.dead) updateUnit(g, u); });
   span(g, 'separate', () => separate(g, units.filter((u) => !u.dead && !u.lean && !isCarrierClass(g.data.units[u.type].class) && !g.data.units[u.type].air)));   // barcos ficam na água; caravanas seguem o seu caminho; quem voa (era 8, rodada 41) não empurra nem é empurrado
   span(g, 'fog', () => { if (s.tick % 5 === 0) updateFog(g); });

@@ -1,3 +1,6 @@
+import {UnitResponses} from './audio/responses.js';
+import {musicTheme} from './audio/music.js';
+import {shotCue, impactCue, wreckCue, impactMaterial, CombatAudio, repairCue} from './audio/combat.js';
 import {loadTrainMaterials} from './render/train-model.js';
 import {SettlementAmbience} from './audio/ambience.js';
 import { setArtStyle } from './ui/visual.js';
@@ -37,7 +40,7 @@ const TENSION_MS = 30000;      // música tensa por 30 s depois de um combate
 
 // Avisos que também soam (o aviso escrito continua sendo a informação principal).
 const NOTIFY_CUES = {
-  'msg.underAttack': 'alert', 'msg.buildComplete': 'complete', 'msg.unitReady': 'ready',
+  'msg.gasAttack': 'gasAlert', 'msg.underAttack': 'alert', 'msg.buildComplete': 'complete', 'msg.unitReady': 'ready',
   'msg.researchDone': 'research', 'msg.tradeDone': 'trade', 'msg.trainDone': 'trade', 'msg.caravanDone': 'trade', 'msg.tradeBlocked': 'warn',
   'msg.boatHeld': 'warn', 'msg.cargoSeized': 'warn', 'msg.cargoRaided': 'warn', 'msg.cargoTaken': 'trade', 'msg.noSeaRoute': 'warn',
   'msg.needDropoff': 'warn', 'msg.needFood': 'hunger', 'msg.fed': 'good', 'msg.monumentStarted': 'monument',
@@ -61,10 +64,11 @@ class App {
     this.glossary = new Glossary();
     this.i18n.onTerm = (k) => this.glossary.record(k);
     this.keybinds = new Keybinds();
-    this.speech = new Speech();
-    this.sound = new Sound(this.settings);
-    this.ambience = new SettlementAmbience();
-    this.speech.onSpeaking = (on) => this.sound.duck(on);
+    this.speech = new Speech(this.settings);
+    this.sound = new Sound(this.settings);this.responses=new UnitResponses(this.settings,this.sound,()=>this.i18n.primary||'pt-BR');
+    this.ambience = new SettlementAmbience();this.combatAudio=new CombatAudio();
+    this.speech.onBeforeSpeaking = () => this.responses.stop();
+    this.speech.onSpeaking = (on) => this.sound.duck(on,'education');
     this.pid = 1;
     this.selection = new Set();
     this.groups = {};
@@ -120,6 +124,7 @@ class App {
     this.renderer.settings = s;
     if (this.minimap) this.minimap.mode = s.miniSignals || 'all';
     this.sound.apply();
+    this.speech.apply();this.responses.apply();
     if (this.hud) this.hud.refreshCommands();
     if (this.hud && this.hud.objectives) this.hud.objectives.dataset.sig = '';
   }
@@ -337,6 +342,8 @@ class App {
     this.lastDt = dt;
     const g = this.g;
     this.running = false;
+    if(this.paused||this.panelPause||this.menu.isOpen())this.responses.stop();
+    if(!g)this.ambience.stop();
     if (g && this.net) {
       // Multijogador: a sessão move a partida pelos turnos; painel aberto, menu e foco não param nada, porque a
       // partida é de todos. Pausa e velocidade são as do anfitrião.
@@ -447,10 +454,16 @@ class App {
         if(['wood','food','clay'].includes(ev.res)&&ev.owner===this.pid&&this.selection.has(ev.id)&&this.seen(ev.x,ev.y))
           this.renderer.addEffect('delivery',ev.x,ev.y,{amount:ev.amount,res:ev.res});
       } else if(ev.type==='arrowReleased'){
-        if(this.seen(ev.x,ev.y)){this.renderer.addEffect(ev.effect||'arrow',ev.x,ev.y,{sourceType:ev.sourceType,duration:ev.duration,x1:ev.x1,y1:ev.y1,target:ev.target,shotId:ev.shotId});if(ev.effect==='cannon'){this.renderer.addEffect('dust',ev.x,ev.y,{});if(this.running)this.sound.play('hit',spatial(cam,ev.x,ev.y));}if(ev.effect==='bomb'&&this.running)this.sound.play('collapse',spatial(cam,ev.x1??ev.x,ev.y1??ev.y));}   // era 8: a bomba
+        if(this.seen(ev.x,ev.y)){
+          this.renderer.addEffect(ev.effect||'arrow',ev.x,ev.y,{sourceType:ev.sourceType,duration:ev.duration,x1:ev.x1,y1:ev.y1,target:ev.target,shotId:ev.shotId});
+          if(ev.effect==='cannon')this.renderer.addEffect('dust',ev.x,ev.y,{});
+          if(this.running){this.sound.play(shotCue(ev.sourceType,ev.effect),spatial(cam,ev.x,ev.y));this.combatAudio.release(g,ev);}
+        }
+      } else if(ev.type==='projectileImpact'){
+        if(this.running&&this.seen(ev.x,ev.y))this.sound.play(impactCue(ev.sourceType,ev.effect,ev.targetClass,impactMaterial(g,ev.targetType,ev.targetKind,ev.targetOwner)),spatial(cam,ev.x,ev.y));
       } else if(ev.type==='meleeCombatHit'){
         if(!this.seen(ev.x,ev.y))continue;
-        if(['worker','spearman','wagon','archer','slinger','horseman'].includes(ev.attackerType)){this.renderer.addEffect('hit',ev.x,ev.y,{unit:ev.targetKind==='unit'});if(this.running)this.sound.play('hit',spatial(cam,ev.x,ev.y));}
+        if(['worker','spearman','wagon','archer','slinger','horseman'].includes(ev.attackerType)){this.renderer.addEffect('hit',ev.x,ev.y,{unit:ev.targetKind==='unit'});if(this.running&&!g.data.units[ev.attackerType]?.shot)this.sound.play(ev.attackerType==='spearman'?'bladeImpact':'hit',spatial(cam,ev.x,ev.y));}
         if(['worker','spearman','wagon','archer','slinger','horseman'].includes(ev.targetType)){const a=this.renderer.anim.get(ev.target);if(a){a.damageStart=this.renderer.vt;const dx=ev.x-ev.fromX,dy=ev.y-ev.fromY;const sx=dx-dy,sy=(dx+dy)*.5,n=Math.hypot(sx,sy)||1;a.damageX=sx/n;a.damageY=sy/n;}}
       } else if (ev.type === 'death') {
         // Nuvem e som só onde o jogador enxerga (antes, a nuvem aparecia até sob a névoa).
@@ -466,7 +479,7 @@ class App {
         if (engine) this.renderer.addEffect('chips', ev.x, ev.y, { ox: 0, oy: -12 });   // engenho desfeito: lascas, sem corpo
         else if (ev.kind === 'unit') this.renderer.addEffect('corpse', ev.x, ev.y, { unitType: ev.entityType, owner: ev.owner, face: ev.face || 1, id: ev.id });
         else if (ev.kind === 'building') this.renderer.addEffect('ruin', ev.x, ev.y, { building: ev.entityType, owner: ev.owner, id:ev.id });
-        this.sound.play(ev.kind === 'building' || engine || ev.entityType==='wagon' || (ev.kind === 'unit' && ['vehicle', 'air'].includes(g.data.units[ev.entityType].class)) ? 'collapse' : 'death', spatial(cam, ev.x, ev.y));   // veículos e aviões (rodada 41): destroço, não grito
+        this.sound.play(wreckCue(ev.entityType,ev.kind,g.data.units[ev.entityType]?.class,impactMaterial(g,ev.entityType,ev.kind,ev.owner)),spatial(cam,ev.x,ev.y));
       } else if (ev.type === 'notify' && (ev.player === this.pid || (ev.forAll && !(ev.except && ev.except.includes(this.pid))))) {   // except (rodada 36): o aviso do par vai às duas à parte
         this.hud.notify(ev);
         if (ev.key === 'msg.underAttack') this.lastThreat = performance.now();
@@ -510,21 +523,23 @@ class App {
   listen() {
     const g = this.g, s = g.s, from = this.heardTick;
     this.heardTick = s.tick;
-    this.ambience.update(g,this.renderer.cam,this.pid,this.sound,this.running,!!this.revealAll);
+    this.combatAudio.update(g,this.sound,this.renderer.cam,(x,y)=>this.seen(x,y),this.running);
+    this.ambience.update(g,this.renderer.cam,this.pid,this.sound,this.running,!!this.revealAll,performance.now(),this.renderer.trails);
     const impacts=this.renderer.workSounds||[];this.renderer.workSounds=[];
     if(this.running)for(const hit of impacts){
       if(this.renderer.vt-hit.t>180||!this.seen(hit.x,hit.y))continue;
       const pos=spatial(this.renderer.cam,hit.x,hit.y);
-      if(pos.gain>=.7)this.sound.play('craftWork',{...pos,gain:pos.gain*.42});
+      if(pos.gain>=.7)this.sound.play(hit.cue==='repairWork'?repairCue(hit.material):hit.cue||'craftWork',{...pos,gain:pos.gain*.65});
     }
     let workingCount=0;
     for (const e of s.entities.values()) {
       if(e.owner===this.pid && e.workT!=null && s.tick-e.workT>=0 && s.tick-e.workT<3)workingCount++;
       if (e.kind !== 'unit' || e.atkT === undefined || e.atkT < from || e.atkT >= s.tick) continue;
       if (e.owner === this.pid) this.lastThreat = performance.now();
-      if (!['worker','spearman','wagon','archer','slinger','horseman'].includes(e.type)&&this.seen(e.x, e.y)) this.sound.play('hit', { ...spatial(this.renderer.cam, e.x, e.y), variant: (e.id % 7) / 7 });
+      if ((!g.data.units[e.type]?.shot||e.gunAttack?.mode==='melee')&&!['worker','spearman','wagon','archer','slinger','horseman'].includes(e.type)&&this.seen(e.x, e.y)) this.sound.play('hit', { ...spatial(this.renderer.cam, e.x, e.y), variant: (e.id % 7) / 7 });
     }
     if(workingCount>=3)this.lastIndustry=performance.now();
+    this.sound.setTheme(musicTheme(g,this.pid));
     this.sound.setMood(s.winner ? 'off' : performance.now() - this.lastThreat < TENSION_MS ? 'tension' : performance.now()-(this.lastIndustry||-1e9)<4000?'development':'calm');
   }
 

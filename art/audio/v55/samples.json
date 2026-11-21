@@ -1,0 +1,62 @@
+[
+  {
+    "file": "heli.ogg",
+    "source": "heli.mp3",
+    "sourceSha256": "10bd9186a19182a4fd3db0235f571b3dc80fd59f7d29a6cc8948adba293887d6",
+    "sourceSeconds": 20.0,
+    "startSeconds": 2.0,
+    "seconds": 10.0,
+    "loop": true,
+    "sha256": "95ef4f7dffd4c82ca45c59326f7cf153527351e08bf8ad6454a3c787ecbc358b"
+  },
+  {
+    "file": "jet.ogg",
+    "source": "jet.mp3",
+    "sourceSha256": "b728e5aece21844e3177f12cbb29b1bb461dd818cdba9852a7bc891faa31b935",
+    "sourceSeconds": 200.07755102040815,
+    "startSeconds": 187.0,
+    "seconds": 10.0,
+    "loop": true,
+    "sha256": "2c3d9e3bf3811470217851f7ae037d8fee063af5e7c9bbdd7a229f0d058f5f63"
+  },
+  {
+    "file": "missile.ogg",
+    "source": "missile.mp3",
+    "sourceSha256": "de58fec61f13c7f9453484f76dc28a7387c3cf4e7b9ca4e5fa680b812ea99e8d",
+    "sourceSeconds": 4.376575963718821,
+    "startSeconds": 0.010748299319727891,
+    "seconds": 1.35,
+    "loop": false,
+    "sha256": "83a486511e63d87d5c90191aeb4f1bc686281d18ead04b60216b1ccc230e4ed5"
+  },
+  {
+    "file": "rocket.ogg",
+    "source": "rocket.mp3",
+    "sourceSha256": "9102077f888f2934e8cef88eb9e8d475e745d710ed790594a52ea570aa3ea423",
+    "sourceSeconds": 2.1685714285714286,
+    "startSeconds": 0.10916099773242631,
+    "seconds": 1.35,
+    "loop": false,
+    "sha256": "fe722f46212b653f2d8c46a73b210bca8a9ecdec59c7049cc4139163d64c4da6"
+  },
+  {
+    "file": "blast.ogg",
+    "source": "blast.mp3",
+    "sourceSha256": "f9d97254e0d3e6ea60e587a8db128850c0e216c266246880ff40ac7bb5b52ffd",
+    "sourceSeconds": 2.0,
+    "startSeconds": 0.0037414965986394557,
+    "seconds": 1.75,
+    "loop": false,
+    "sha256": "61205aa7e47e61031884b1ec860b90fb080764ddf2f9873a8c3fac48666a2e13"
+  },
+  {
+    "file": "grenade.ogg",
+    "source": "grenade.mp3",
+    "sourceSha256": "681148a14a95bae94971e151d482a162c4ea30140173a1b8522302f38591a3d3",
+    "sourceSeconds": 2.4999319727891156,
+    "startSeconds": 0.019160997732426303,
+    "seconds": 1.75,
+    "loop": false,
+    "sha256": "50c5bb99d3248ab6e33034fb1e6a2ef1e24e87c694e31d3bbe20ed22a8556f8d"
+  }
+]

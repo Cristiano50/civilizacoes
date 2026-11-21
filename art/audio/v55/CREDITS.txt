@@ -1,0 +1,30 @@
+Audio v55 — sources, licenses and transformations
+
+Helicopter Hovering — Mike Koenig, CC BY 3.0.
+https://soundbible.com/1894-Helicopter-Hovering.html
+heli.ogg: 10-second mono 24 kHz excerpt, gain/DC adjustment, Vorbis encoding.
+
+startupjetengine.wav — vumseplutten1709, CC BY 3.0.
+https://freesound.org/people/vumseplutten1709/sounds/219435/
+jet.ogg: 10-second excerpt from the publicly provided HQ MP3 preview, mono 24 kHz, gain/DC adjustment, Vorbis encoding. Small jet engine, not a recording of the exact aircraft depicted.
+
+Missle Launch — Kibblesbob, Public Domain as stated by the source.
+https://soundbible.com/1794-Missle-Launch.html
+missile.ogg: trimmed launch effect, mono 24 kHz, fades and normalization.
+
+Bottle Rocket — Mike Koenig, CC BY 3.0.
+https://soundbible.com/709-Bottle-Rocket.html
+rocket.ogg: trimmed pyrotechnic recording used as a stylized launch layer, mono 24 kHz, fades and normalization. Not an authentic military missile recording.
+
+Blast — Mike Koenig, CC BY 3.0.
+https://soundbible.com/538-Blast.html
+blast.ogg: trimmed explosion effect, mono 24 kHz, fades and normalization.
+
+Grenade Explosion — Mike Koenig, CC BY 3.0.
+https://soundbible.com/1467-Grenade-Explosion.html
+grenade.ogg: trimmed explosion effect, mono 24 kHz, fades and normalization.
+
+CC BY 3.0 license: https://creativecommons.org/licenses/by/3.0/
+The above sound adaptations retain their source licenses. No endorsement by their authors is implied. Existing procedural synthesis remains available when a sample cannot load. Runtime further applies loop crossfades, filters, gain and pitch variation. samples.json records source hashes and excerpt boundaries.
+
+Pilot acknowledgements: original Portuguese text, synthesized locally with the existing Kokoro-82M v1.0 ONNX setup and pm_santa preset. Model license Apache-2.0; see ../v52/LICENSE-Kokoro.txt and ../v52/CREDITS.txt. No real person's voice cloned. Three 24 kHz mono OGG clips, trimmed, DC-corrected, normalized and faded. Text, preset and hashes in voices.json. These are synthetic performances, not recordings of actors.

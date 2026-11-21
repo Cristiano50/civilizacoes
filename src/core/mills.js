@@ -8,6 +8,18 @@ import { center, emit } from './state.js';
 // fio (`out`), se o dono tiver casas para os braços de todas as fábricas (rules.popUsed conta `hands` por
 // fábrica pronta; a Lei das Fábricas de 1833 pede mais braços por fábrica). Parada, espera sem acumular atraso.
 // A fumaça (`smoke`) tira rendimento das fazendas de qualquer dono num raio (rules.farmYield lê b.smoke).
+// Shared read-only production check used by simulation and sound.
+export function industryInputs(g,b){
+ const cv=g.data.buildings[b.type]?.converts,need={};if(!cv)return need;
+ for(const [r,v]of Object.entries(cv.in))need[r]=Math.ceil(v*(r==='coal'?millMult(g,b.owner,'coal'):1));
+ return need;
+}
+export function industryStatus(g,b,staffed){
+ if(!b.complete||b.dead||!g.data.buildings[b.type]?.converts)return 'inactive';
+ const p=g.s.players[b.owner];if(!p)return 'inactive';
+ const hands=staffed??(popUsed(g,b.owner)<=popCap(g,b.owner));
+ return !hands?'hands':!canAfford(p,industryInputs(g,b))?'input':null;
+}
 export function updateIndustry(g) {
   const s = g.s, staffed = new Map(), mills = [];
   for (const e of s.entities.values()) if (e.kind === 'building' && e.complete && g.data.buildings[e.type].converts) mills.push(e);
@@ -17,9 +29,8 @@ export function updateIndustry(g) {
     if (!staffed.has(b.owner)) staffed.set(b.owner, popUsed(g, b.owner) <= popCap(g, b.owner));
     b.millT = (b.millT || 0) + 1;
     if (b.millT < cv.every) continue;
-    const need = {};
-    for (const [r, v] of Object.entries(cv.in)) need[r] = Math.ceil(v * (r === 'coal' ? millMult(g, b.owner, 'coal') : 1));
-    const why = !staffed.get(b.owner) ? 'hands' : !canAfford(p, need) ? 'input' : null;
+    const need = industryInputs(g,b);
+    const why = industryStatus(g,b,staffed.get(b.owner));
     if (why !== (b.idle || null)) {
       b.idle = why;
       const c = center(b);

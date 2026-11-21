@@ -1,0 +1,40 @@
+{
+  "model": "hexgrad/Kokoro-82M v1.0 (ONNX export)",
+  "license": "Apache-2.0 model; project-authored text; synthetic preset voices",
+  "language": "pt-BR",
+  "files": [
+    {
+      "file": "voice-pt-military-fly-0.ogg",
+      "text": "Rota confirmada. Iniciando deslocamento.",
+      "group": "military",
+      "action": "fly",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 3.021166666666667,
+      "bytes": 22533,
+      "sha256": "4fd971c2cd274e12d8f49d12f230293ce45df81a2f4f1cb6e0ffcb907a65ea13"
+    },
+    {
+      "file": "voice-pt-military-fly-1.ogg",
+      "text": "Tripulação pronta. Seguindo para a posição.",
+      "group": "military",
+      "action": "fly",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 2.560625,
+      "bytes": 20230,
+      "sha256": "dfde38dea6a5e86acc99d36fb63796ce830935ddbbd45f0d3215decb81e008ca"
+    },
+    {
+      "file": "voice-pt-military-fly-2.ogg",
+      "text": "Piloto a postos. Vamos para o destino.",
+      "group": "military",
+      "action": "fly",
+      "index": 2,
+      "voice": "pm_santa",
+      "seconds": 2.3566666666666665,
+      "bytes": 19088,
+      "sha256": "21b95d0378a903329aab7a4be8dcf14a20b8be2fca16516c04a224d67009f875"
+    }
+  ]
+}

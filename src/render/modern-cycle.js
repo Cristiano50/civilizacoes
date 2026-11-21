@@ -1,10 +1,5 @@
 // Apresentação somente: os ticks, dano, munição e cadência permanecem na simulação.
-export function modernCombatPose(age,release,cooldown){
- if(!Number.isFinite(age)||age<0||age>=cooldown)return null;
- if(age<release)return {anim:'attack',frame:Math.min(1,Math.floor(age/Math.max(.01,release)*2))};
- if(age<release+2)return {anim:'attack',frame:2+Math.min(1,Math.floor(age-release))};
- return {anim:'reload',frame:Math.min(3,Math.floor((age-release-2)/Math.max(.01,cooldown-release-2)*4))};
-}
+export {modernCombatPose} from '../core/weapon-pose.js';
 
 // Localiza as oito faixas reais: algumas folhas têm margem externa maior que as internas.
 export function atlasRows(data,width,height,expected){

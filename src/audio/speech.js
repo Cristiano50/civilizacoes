@@ -3,7 +3,8 @@
 // Se não houver voz em inglês, o botão não aparece.
 
 export class Speech {
-  constructor() {
+  constructor(settings = {}) {
+    this.settings=settings;
     this.voice = null;
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     if (this.synth) {
@@ -21,15 +22,19 @@ export class Speech {
   }
 
   // onSpeaking(true/false): avisa quando a voz começa e termina (a música abaixa enquanto fala).
+  apply(){if(this.settings.muted||this.settings.voiceVolume===0&&this.current){this.current=null;this.synth?.cancel();this.onSpeaking?.(false);}}
   say(text) {
-    if (!this.available()) return;
+    if (!this.available()||this.settings.muted||this.settings.voiceVolume===0) return;
+    this.onBeforeSpeaking?.();
     this.synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.voice = this.voice;
     u.lang = this.voice.lang;
     u.rate = 0.9;
-    u.onstart = () => this.onSpeaking && this.onSpeaking(true);
-    u.onend = u.onerror = () => this.onSpeaking && this.onSpeaking(false);
+    u.volume = Math.max(0,Math.min(1,this.settings.voiceVolume??.85));
+    this.current=u;this.onSpeaking?.(true);
+    u.onstart = () => {if(this.current===u)this.onSpeaking?.(true);};
+    u.onend = u.onerror = () => {if(this.current===u){this.current=null;this.onSpeaking?.(false);}};
     this.synth.speak(u);
   }
 }

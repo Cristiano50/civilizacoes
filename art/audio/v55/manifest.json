@@ -1,0 +1,16 @@
+{
+  "version": 55,
+  "base": "4a1c5e064bf53a998e0f5a36f26bd3695093a7cd",
+  "changes": [
+    "Water wakes use water accents; submarines do not produce surface wakes",
+    "Combat effects limited per left/center/right sector, shared voice cap retained",
+    "Silent ambience sources retire after 1.2 seconds and a short fade",
+    "Six attributed/public-domain source excerpts with synthetic fallback",
+    "Three bundled Portuguese pilot acknowledgements; no system voice required",
+    "Theme arrangements switch at the next two-bar phrase with crossfade"
+  ],
+  "credits": "CREDITS.txt",
+  "samples": "samples.json",
+  "voices": "voices.json",
+  "review": "Automated audio rendering and lifecycle checks; generated previews are diagnostic scenes, not live match recordings"
+}

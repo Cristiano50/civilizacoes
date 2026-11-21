@@ -44,7 +44,12 @@ export function createGame(baseData, scenarioId, opts = {}) {
   const oilBy = (data.eras && data.eras.oil && data.eras.oil.amountByMax) || {};
   const oilAmount = eras ? Object.keys(oilBy).map(Number).filter((k) => k <= eras.max).sort((a, b) => b - a).map((k) => oilBy[k])[0] : undefined;
   if (oilAmount) for (const nd of oil) nd.amount = oilAmount;
-  const nodes = steam ? [...map.nodes, ...coal, ...oil] : map.nodes;
+  // Era 10 (rodada 44): as minas de urânio, postas depois dos veios e dos poços e fora deles, na partida que começa nela;
+  // na que só pode chegar a ela, quando a primeira cidade chega (core/eras.js, placeUranium).
+  const atomStart = !!eras && !!data.eras.uranium && eras.start >= data.eras.uranium.era;
+  const uranium = atomStart ? coalSeams(map, data, data.eras.uranium, [...coal, ...oil]) : [];
+  if (atomStart) eras.uranium = true;   // as minas já estão: placeUranium não as põe de novo
+  const nodes = steam ? [...map.nodes, ...coal, ...oil, ...uranium] : map.nodes;
   const s = {
     version: SAVE_VERSION,
     scenarioId,
@@ -171,7 +176,7 @@ function createPlayer(g, id, p, scn, opts = {}) {
     upkeepTimer: 0,
     monumentHold: 0,
     stats: {
-      gathered: { ...Object.fromEntries(GATHERED.map((r) => [r, 0])), ...(g.s.map.rail && g.s.eras ? { coal: 0 } : {}), ...(g.s.eras && g.s.eras.max >= 7 ? { oil: 0 } : {}) }, imported: { wood: 0, copper: 0 }, exported: {},   // era 6 (rodada 38): o carvão dos veios também conta; era 7 (rodada 40), o petróleo dos poços
+      gathered: { ...Object.fromEntries(GATHERED.map((r) => [r, 0])), ...(g.s.map.rail && g.s.eras ? { coal: 0 } : {}), ...(g.s.eras && g.s.eras.max >= 7 ? { oil: 0 } : {}), ...(g.s.eras && g.s.eras.max >= 10 ? { uranium: 0 } : {}) }, imported: { wood: 0, copper: 0 }, exported: {},   // era 6 (rodada 38): o carvão dos veios também conta; era 7 (rodada 40), o petróleo dos poços
       trained: 0, lost: 0, killed: 0, traded: 0, seized: 0, plundered: 0, tributePaid: 0, tributeReceived: 0, oathsBroken: 0, repelled: 0, counterAttacks: 0, breaches: 0,
     },
   };

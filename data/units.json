@@ -1,5 +1,6 @@
 {
   "worker": {
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "unit.worker.en", "descKey": "unit.worker.en.desc", "historyRef": "h.collieries", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "iron": 0.4, "farm": 0.6 } },
     "jp": { "nameKey": "unit.worker.jp", "descKey": "unit.worker.jp.desc", "historyRef": "h.ashigaru" },
     "ch4": { "historyRef": "h.calicutPort" },
@@ -17,6 +18,7 @@
     "historyRef": "h.rations"
   },
   "spearman": {
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "jp": { "nameKey": "unit.spearman.jp", "descKey": "unit.spearman.jp.desc", "historyRef": "h.ashigaru" },
     "ch4": { "nameKey": "unit.spearman.in", "descKey": "unit.spearman.in.desc", "historyRef": "h.nairs" },
@@ -31,6 +33,7 @@
     "historyRef": "h.vultures"
   },
   "wagon": {
+    "audioMaterial": "wood",
     "nameKey": "unit.wagon",
     "descKey": "unit.wagon.desc",
     "class": "vehicle",
@@ -43,6 +46,7 @@
     "historyRef": "h.standardUr"
   },
   "ladder": {
+    "audioMaterial": "wood",
     "ch5": { "off": true },
     "nameKey": "unit.ladder",
     "descKey": "unit.ladder.desc",
@@ -55,6 +59,7 @@
     "historyRef": "h.ladders"
   },
   "siegeTower": {
+    "audioMaterial": "wood",
     "chapter": [1, 2],
     "nameKey": "unit.siegeTower",
     "descKey": "unit.siegeTower.desc",
@@ -67,6 +72,7 @@
     "historyRef": "h.towers"
   },
   "boat": {
+    "audioMaterial": "wood",
     "ch5": { "nameKey": "unit.boat.en", "descKey": "unit.boat.en.desc", "art": "barge", "carrierSpeedMult": 0.45, "historyRef": "h.bridgewater" },
     "jp": { "nameKey": "unit.boat.jp", "descKey": "unit.boat.jp.desc", "art": "prau", "historyRef": "h.nanbanTrade" },
     "ch4": { "nameKey": "unit.boat.in", "descKey": "unit.boat.in.desc", "art": "dhow", "historyRef": "h.dhow" },
@@ -80,6 +86,7 @@
     "historyRef": "h.trade"
   },
   "caravan": {
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "unit.caravan.en", "descKey": "unit.caravan.en.desc", "art": "cart", "carrierSpeedMult": 0.8, "historyRef": "h.coalPrices" },
     "ch3": { "nameKey": "unit.caravan.ml", "descKey": "unit.caravan.ml.desc", "art": "camel", "historyRef": "h.sahara" },
     "nameKey": "unit.caravan",
@@ -91,6 +98,7 @@
     "historyRef": "h.caravans"
   },
   "archer": {
+    "audioMaterial": "earth",
     "jp": { "nameKey": "unit.archer.jp", "descKey": "unit.archer.jp.desc", "historyRef": "h.ashigaru", "trainTime": 24 },
     "ch4": { "descKey": "unit.archer.in.desc", "historyRef": "h.nairs" },
     "ch3": { "nameKey": "unit.archer.ml", "descKey": "unit.archer.ml.desc", "historyRef": "h.maliArmy" },
@@ -107,6 +115,7 @@
     "historyRef": "h.akkadBow"
   },
   "slinger": {
+    "audioMaterial": "earth",
     "nameKey": "unit.slinger",
     "descKey": "unit.slinger.desc",
     "class": "infantry",
@@ -120,6 +129,7 @@
     "historyRef": "h.slingers"
   },
   "horseman": {
+    "audioMaterial": "earth",
     "nameKey": "unit.horseman", "descKey": "unit.horseman.desc", "class": "vehicle", "chapter": [3, 4],
     "ch4": { "off": true },
     "jp": { "nameKey": "unit.horseman.jp", "descKey": "unit.horseman.jp.desc", "cost": { "food": 70, "silver": 14 }, "historyRef": "h.takedaArmy" },
@@ -128,17 +138,20 @@
     "bonus": { "archer": 1.5, "slinger": 1.5, "arquebusier": 1.5, "cannon": 2.0 }, "historyRef": "h.maliCavalry"
   },
   "merchant": {
+    "audioMaterial": "earth",
     "nameKey": "unit.merchant", "descKey": "unit.merchant.desc", "class": "caravan", "chapter": 3, "art": "camel",
     "hp": 50, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 1.8, "sight": 4,
     "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.wangara"
   },
   "pirogue": {
+    "audioMaterial": "wood",
     "nameKey": "unit.pirogue", "descKey": "unit.pirogue.desc", "class": "boat", "chapter": 3, "art": "pirogue",
     "hp": 50, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 2.6, "sight": 4,
     "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.niger"
   }
 ,
   "prau": {
+    "audioMaterial": "wood",
     "jp": { "nameKey": "unit.prau.jp", "descKey": "unit.prau.jp.desc", "historyRef": "h.atakebune" },
     "nameKey": "unit.prau", "descKey": "unit.prau.desc", "class": "ship", "chapter": 4, "art": "prau", "seats": 2,
     "hp": 70, "armor": 0, "attack": 4, "range": 3, "cooldown": 1.6, "speed": 4.0, "sight": 7,
@@ -146,6 +159,7 @@
     "shot": { "release": 2, "impact": 5, "effect": "arrow" }, "historyRef": "h.kunjali"
   },
   "dhow": {
+    "audioMaterial": "wood",
     "jp": { "nameKey": "unit.dhow.jp", "descKey": "unit.dhow.jp.desc", "cost": { "wood": 90, "food": 20 }, "historyRef": "h.atakebune" },
     "nameKey": "unit.dhow", "descKey": "unit.dhow.desc", "class": "ship", "chapter": 4, "art": "dhow", "seats": 4,
     "hp": 140, "armor": 1, "attack": 7, "range": 4.5, "cooldown": 2.0, "speed": 3.2, "sight": 8,
@@ -153,6 +167,7 @@
     "shot": { "release": 3, "impact": 6, "effect": "arrow" }, "historyRef": "h.dhow"
   },
   "nau": {
+    "audioMaterial": "wood",
     "jp": { "nameKey": "unit.nau.jp", "descKey": "unit.nau.jp.desc", "cost": { "wood": 180, "silver": 30 }, "requires": ["atakebune"], "historyRef": "h.atakebune" },
     "nameKey": "unit.nau", "descKey": "unit.nau.desc", "class": "ship", "chapter": 4, "art": "nau", "seats": 8,
     "hp": 320, "armor": 3, "attack": 18, "range": 6, "cooldown": 3.6, "speed": 2.3, "sight": 9,
@@ -160,6 +175,7 @@
     "shot": { "release": 3, "impact": 8, "effect": "cannon" }, "historyRef": "h.carrack"
   },
   "junk": {
+    "audioMaterial": "wood",
     "jp": { "off": true },
     "nameKey": "unit.junk", "descKey": "unit.junk.desc", "class": "ship", "chapter": 4, "art": "junk",
     "hp": 500, "armor": 3, "attack": 14, "range": 5, "cooldown": 3.0, "speed": 2.4, "sight": 10,
@@ -167,12 +183,14 @@
     "shot": { "release": 3, "impact": 7, "effect": "stone" }, "historyRef": "h.zhengHe"
   },
   "seaMerchant": {
+    "audioMaterial": "wood",
     "jp": { "off": true },
     "nameKey": "unit.seaMerchant", "descKey": "unit.seaMerchant.desc", "class": "boat", "chapter": 4, "art": "dhow",
     "hp": 60, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 3.2, "sight": 4,
     "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.calicutPort"
   },
   "arquebusier": {
+    "audioMaterial": "earth",
     "nameKey": "unit.arquebusier", "descKey": "unit.arquebusier.desc", "class": "infantry", "chapter": 4, "off": true,
     "jp": { "off": false },
     "hp": 50, "armor": 0, "attack": 16, "range": 6, "cooldown": 6.0,
@@ -186,12 +204,14 @@
     "historyRef": "h.matchlock"
   },
   "tradeJunk": {
+    "audioMaterial": "wood",
     "nameKey": "unit.tradeJunk", "descKey": "unit.tradeJunk.desc", "class": "ship", "chapter": 4, "off": true, "art": "junk",
     "jp": { "off": false },
     "hp": 400, "armor": 2, "attack": 0, "range": 0, "cooldown": 1, "speed": 2.2, "sight": 6,
     "pop": 0, "upkeep": 0, "cost": {}, "trainTime": 0, "historyRef": "h.tanegashima1543"
   },
   "locomotive": {
+    "audioMaterial": "metal",
     "chapter": 5,
     "nameKey": "unit.locomotive", "descKey": "unit.locomotive.desc",
     "class": "train", "art": "locomotive",
@@ -201,6 +221,7 @@
     "historyRef": "h.locomotion"
   },
   "rifleman": {
+    "audioMaterial": "earth",
     "nameKey": "unit.rifleman", "descKey": "unit.rifleman.desc", "class": "infantry", "off": true,
     "hp": 60, "armor": 0, "attack": 15, "range": 7, "cooldown": 3.0,
     "speed": 2.0, "sight": 8, "pop": 1, "upkeep": 2,
@@ -211,6 +232,7 @@
     "historyRef": "h.minie"
   },
   "cannon": {
+    "audioMaterial": "metal",
     "nameKey": "unit.cannon", "descKey": "unit.cannon.desc", "class": "vehicle", "off": true, "art": "cannon",
     "hp": 110, "armor": 1, "attack": 24, "range": 9, "cooldown": 6.0,
     "speed": 1.3, "sight": 9, "pop": 2, "upkeep": 3,
@@ -221,6 +243,7 @@
     "historyRef": "h.armstrong"
   },
   "machineGun": {
+    "audioMaterial": "metal",
     "nameKey": "unit.machineGun", "descKey": "unit.machineGun.desc", "class": "infantry", "off": true,
     "hp": 70, "armor": 0, "attack": 5, "range": 6, "cooldown": 0.6,
     "speed": 1.5, "sight": 8, "pop": 2, "upkeep": 3,
@@ -231,6 +254,7 @@
     "historyRef": "h.maxim"
   },
   "armoredCar": {
+    "audioMaterial": "metal",
     "nameKey": "unit.armoredCar", "descKey": "unit.armoredCar.desc", "class": "vehicle", "off": true, "art": "armoredCar",
     "hp": 180, "armor": 4, "attack": 7, "range": 5, "cooldown": 0.8,
     "speed": 3.0, "sight": 8, "pop": 2, "upkeep": 2,
@@ -241,6 +265,7 @@
     "historyRef": "h.armoredCar"
   },
   "truck": {
+    "audioMaterial": "metal",
     "nameKey": "unit.truck", "descKey": "unit.truck.desc", "class": "transport", "off": true, "art": "truck", "seats": 6, "transport": true,
     "hp": 90, "armor": 1, "attack": 0, "range": 0, "cooldown": 1,
     "speed": 3.4, "sight": 6, "pop": 1, "upkeep": 1,
@@ -249,6 +274,7 @@
     "historyRef": "h.marneTaxis"
   },
   "tank": {
+    "audioMaterial": "metal",
     "nameKey": "unit.tank", "descKey": "unit.tank.desc", "class": "vehicle", "off": true, "art": "tank",
     "hp": 320, "armor": 6, "attack": 14, "range": 5, "cooldown": 1.6,
     "speed": 1.1, "sight": 7, "pop": 3, "upkeep": 3,
@@ -260,6 +286,7 @@
     "historyRef": "h.tank"
   },
   "gasMortar": {
+    "audioMaterial": "metal",
     "nameKey": "unit.gasMortar", "descKey": "unit.gasMortar.desc", "class": "infantry", "off": true,
     "hp": 60, "armor": 0, "attack": 6, "range": 8, "cooldown": 7,
     "speed": 1.4, "sight": 8, "pop": 2, "upkeep": 2,
@@ -270,6 +297,7 @@
     "historyRef": "h.gas"
   },
   "fighter": {
+    "audioMaterial": "earth",
     "nameKey": "unit.fighter", "descKey": "unit.fighter.desc", "class": "air", "off": true, "art": "fighter", "air": true, "hitsAir": true,
     "hp": 90, "armor": 0, "attack": 8, "range": 3, "cooldown": 0.9,
     "speed": 4.6, "sight": 9, "pop": 2, "upkeep": 2,
@@ -280,6 +308,7 @@
     "historyRef": "h.fighter"
   },
   "airship": {
+    "audioMaterial": "earth",
     "nameKey": "unit.airship", "descKey": "unit.airship.desc", "class": "air", "off": true, "art": "airship", "air": true,
     "hp": 260, "armor": 1, "attack": 26, "range": 1.5, "cooldown": 8,
     "speed": 1.3, "sight": 13, "pop": 3, "upkeep": 3,
@@ -290,6 +319,7 @@
     "historyRef": "h.zeppelin"
   },
   "bomber": {
+    "audioMaterial": "earth",
     "nameKey": "unit.bomber", "descKey": "unit.bomber.desc", "class": "air", "off": true, "art": "bomber", "air": true,
     "hp": 150, "armor": 1, "attack": 34, "range": 1.5, "cooldown": 9,
     "speed": 2.6, "sight": 9, "pop": 3, "upkeep": 3,
@@ -298,5 +328,198 @@
     "vsBuildings": 3,
     "shot": { "release": 2, "impact": 6, "effect": "bomb" },
     "historyRef": "h.gotha"
+  },
+  "monoplane": {
+    "audioMaterial": "earth",
+    "nameKey": "unit.monoplane", "descKey": "unit.monoplane.desc", "class": "air", "off": true, "art": "monoplane", "air": true, "hitsAir": true,
+    "hp": 120, "armor": 1, "attack": 11, "range": 3.5, "cooldown": 0.8,
+    "speed": 6.0, "sight": 10, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 70, "oil": 70 }, "trainTime": 30,
+    "requires": ["monoplanes"],
+    "fuel": 45,
+    "bonus": { "transportPlane": 2.0, "heavyBomber": 1.6, "bomber": 1.6, "airship": 2.5, "fighter": 1.4 },
+    "shot": { "release": 1, "impact": 1, "effect": "gunshot" },
+    "historyRef": "h.monoplane"
+  },
+  "heavyBomber": {
+    "audioMaterial": "earth",
+    "nameKey": "unit.heavyBomber", "descKey": "unit.heavyBomber.desc", "class": "air", "off": true, "art": "heavyBomber", "air": true,
+    "hp": 240, "armor": 2, "attack": 44, "range": 1.5, "cooldown": 8,
+    "speed": 3.4, "sight": 9, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 110, "oil": 120 }, "trainTime": 40,
+    "requires": ["heavyBombers"],
+    "fuel": 70,
+    "vsBuildings": 3,
+    "shot": { "release": 2, "impact": 6, "effect": "bomb" },
+    "historyRef": "h.heavyBomber"
+  },
+  "transportPlane": {
+    "audioMaterial": "earth",
+    "nameKey": "unit.transportPlane", "descKey": "unit.transportPlane.desc", "class": "air", "off": true, "art": "transportPlane", "air": true, "seats": 6, "transport": true, "unarmed": true,
+    "hp": 160, "armor": 1, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 4.4, "sight": 8, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 90, "oil": 60 }, "trainTime": 30,
+    "requires": ["airlift"],
+    "fuel": 60,
+    "historyRef": "h.airlift"
+  },
+  "carrier": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.carrier", "descKey": "unit.carrier.desc", "class": "ship", "off": true, "art": "carrier", "seats": 6, "carries": ["air"], "airBase": true, "unarmed": true,
+    "hp": 900, "armor": 5, "attack": 0, "range": 0, "cooldown": 1, "speed": 1.8, "sight": 11,
+    "pop": 4, "upkeep": 4, "cost": { "wood": 400, "copper": 60, "oil": 120 }, "trainTime": 70,
+    "requires": ["carriers"],
+    "historyRef": "h.carrier"
+  },
+  "mediumTank": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.mediumTank", "descKey": "unit.mediumTank.desc", "class": "vehicle", "off": true, "art": "mediumTank",
+    "hp": 420, "armor": 8, "attack": 20, "range": 6, "cooldown": 1.8,
+    "speed": 1.8, "sight": 8, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 120, "oil": 120 }, "trainTime": 40,
+    "requires": ["mediumTanks"],
+    "vsBuildings": 1.5, "crushesWire": true, "gasProof": true,
+    "bonus": { "machineGun": 1.5, "rifleman": 1.2, "aaGun": 1.5, "tank": 1.3 },
+    "shot": { "release": 1, "impact": 3, "effect": "gunshot" },
+    "historyRef": "h.mediumTank"
+  },
+  "bazooka": {
+    "audioMaterial": "earth",
+    "nameKey": "unit.bazooka", "descKey": "unit.bazooka.desc", "class": "infantry", "off": true,
+    "hp": 60, "armor": 0, "attack": 14, "range": 5, "cooldown": 4,
+    "speed": 2.0, "sight": 8, "pop": 1, "upkeep": 2,
+    "cost": { "food": 50, "wood": 30, "copper": 20 }, "trainTime": 20,
+    "requires": ["bazookas"],
+    "bonus": { "tank": 3.0, "mediumTank": 3.0, "armoredCar": 2.5, "truck": 2.0, "aaGun": 2.0, "rocketLauncher": 2.0, "cannon": 2.0 },
+    "shot": { "release": 2, "impact": 4, "effect": "rocket" },
+    "historyRef": "h.bazooka"
+  },
+  "aaGun": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.aaGun", "descKey": "unit.aaGun.desc", "class": "vehicle", "off": true, "art": "aaGun", "hitsAir": true, "hitsGround": false,
+    "hp": 120, "armor": 2, "attack": 12, "range": 8, "cooldown": 1.2,
+    "speed": 1.3, "sight": 9, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 80, "copper": 30, "coal": 30 }, "trainTime": 28,
+    "requires": ["antiAircraft"],
+    "bonus": { "heavyBomber": 2.0, "transportPlane": 2.0, "bomber": 2.0, "airship": 2.0, "monoplane": 1.3, "fighter": 1.3 },
+    "shot": { "release": 1, "impact": 3, "effect": "flak" },
+    "historyRef": "h.flak"
+  },
+  "rocketLauncher": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.rocketLauncher", "descKey": "unit.rocketLauncher.desc", "class": "vehicle", "off": true, "art": "rocketLauncher",
+    "hp": 140, "armor": 1, "attack": 22, "range": 11, "cooldown": 10,
+    "speed": 2.4, "sight": 9, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 90, "copper": 30, "coal": 40 }, "trainTime": 34,
+    "requires": ["rocketArtillery"],
+    "vsBuildings": 1.5, "splash": { "radius": 2, "factor": 0.6 },
+    "shot": { "release": 2, "impact": 10, "effect": "rocket" },
+    "historyRef": "h.katyusha"
+  },
+  "jetFighter": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.jetFighter", "descKey": "unit.jetFighter.desc", "class": "air", "off": true, "art": "jetFighter", "air": true, "hitsAir": true,
+    "hp": 150, "armor": 1, "attack": 14, "range": 4, "cooldown": 0.7,
+    "speed": 8.0, "sight": 11, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 80, "oil": 90 }, "trainTime": 32,
+    "requires": ["jets"],
+    "fuel": 35,
+    "bonus": { "attackHelicopter": 2.0, "transportHelicopter": 2.0, "transportPlane": 2.0, "heavyBomber": 1.6, "monoplane": 1.4 },
+    "shot": { "release": 1, "impact": 1, "effect": "gunshot" },
+    "historyRef": "h.jet"
+  },
+  "attackHelicopter": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.attackHelicopter", "descKey": "unit.attackHelicopter.desc", "class": "air", "off": true, "art": "attackHelicopter", "air": true,
+    "hp": 170, "armor": 2, "attack": 16, "range": 5, "cooldown": 1.5,
+    "speed": 3.6, "sight": 9, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 80, "oil": 90 }, "trainTime": 30,
+    "requires": ["helicopters"],
+    "fuel": 40,
+    "bonus": { "battleTank": 2.0, "mediumTank": 2.0, "tank": 2.0, "armoredCar": 2.0, "missileLauncher": 1.5, "samBattery": 1.5 },
+    "shot": { "release": 2, "impact": 5, "effect": "rocket" },
+    "historyRef": "h.attackHelicopter"
+  },
+  "transportHelicopter": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.transportHelicopter", "descKey": "unit.transportHelicopter.desc", "class": "air", "off": true, "art": "transportHelicopter", "air": true, "seats": 6, "transport": true, "unarmed": true, "landRadius": 2,
+    "hp": 140, "armor": 1, "attack": 0, "range": 0, "cooldown": 1,
+    "speed": 3.4, "sight": 8, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 80, "oil": 50 }, "trainTime": 26,
+    "requires": ["airmobile"],
+    "fuel": 45,
+    "historyRef": "h.airmobile"
+  },
+  "battleTank": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.battleTank", "descKey": "unit.battleTank.desc", "class": "vehicle", "off": true, "art": "battleTank",
+    "hp": 560, "armor": 10, "attack": 28, "range": 7, "cooldown": 2.0,
+    "speed": 2.4, "sight": 9, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 140, "oil": 150 }, "trainTime": 44,
+    "requires": ["battleTanks"],
+    "vsBuildings": 1.5, "crushesWire": true, "gasProof": true,
+    "bonus": { "machineGun": 1.5, "rifleman": 1.2, "atgm": 1.3, "samBattery": 1.5, "missileLauncher": 1.5, "mediumTank": 1.3 },
+    "shot": { "release": 1, "impact": 3, "effect": "gunshot" },
+    "historyRef": "h.battleTank"
+  },
+  "atgm": {
+    "audioMaterial": "earth",
+    "nameKey": "unit.atgm", "descKey": "unit.atgm.desc", "class": "infantry", "off": true,
+    "hp": 60, "armor": 0, "attack": 24, "range": 8, "cooldown": 6,
+    "speed": 1.8, "sight": 9, "pop": 1, "upkeep": 2,
+    "cost": { "food": 50, "wood": 30, "copper": 20 }, "trainTime": 22,
+    "requires": ["guidedMissiles"],
+    "bonus": { "battleTank": 3.0, "mediumTank": 3.0, "tank": 3.0, "armoredCar": 2.5, "truck": 2.0, "samBattery": 2.0, "missileLauncher": 2.0, "aaGun": 2.0, "rocketLauncher": 2.0 },
+    "shot": { "release": 2, "impact": 8, "effect": "atgm" },
+    "historyRef": "h.atgm"
+  },
+  "samBattery": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.samBattery", "descKey": "unit.samBattery.desc", "class": "vehicle", "off": true, "art": "samBattery", "hitsAir": true, "hitsGround": false,
+    "hp": 160, "armor": 2, "attack": 20, "range": 12, "cooldown": 2.5,
+    "speed": 1.8, "sight": 10, "pop": 2, "upkeep": 2,
+    "cost": { "wood": 100, "oil": 50 }, "trainTime": 32,
+    "requires": ["samMissiles"],
+    "bonus": { "heavyBomber": 2.0, "transportPlane": 2.0, "transportHelicopter": 2.0, "attackHelicopter": 1.8, "jetFighter": 1.5, "monoplane": 1.5 },
+    "shot": { "release": 1, "impact": 6, "effect": "sam" },
+    "historyRef": "h.sam"
+  },
+  "missileLauncher": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.missileLauncher", "descKey": "unit.missileLauncher.desc", "class": "vehicle", "off": true, "art": "missileLauncher",
+    "hp": 150, "armor": 1, "attack": 40, "range": 16, "cooldown": 18,
+    "speed": 2.0, "sight": 9, "pop": 3, "upkeep": 3,
+    "cost": { "wood": 120, "copper": 20, "oil": 80 }, "trainTime": 40,
+    "requires": ["tacticalMissiles"],
+    "vsBuildings": 2, "splash": { "radius": 2.5, "factor": 0.6 },
+    "shot": { "release": 3, "impact": 14, "effect": "missile" },
+    "historyRef": "h.tacticalMissile"
+  },
+  "frigate": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.frigate", "descKey": "unit.frigate.desc", "class": "ship", "off": true, "art": "frigate", "hitsAir": true, "sonar": 8,
+    "hp": 500, "armor": 4, "attack": 16, "range": 8, "cooldown": 1.6, "speed": 2.6, "sight": 11,
+    "pop": 3, "upkeep": 3, "cost": { "wood": 240, "copper": 40, "oil": 80 }, "trainTime": 50,
+    "requires": ["frigates"],
+    "bonus": { "submarine": 2.5, "attackHelicopter": 1.5, "transportHelicopter": 1.5, "jetFighter": 1.3 },
+    "shot": { "release": 1, "impact": 5, "effect": "sam" },
+    "historyRef": "h.frigate"
+  },
+  "submarine": {
+    "audioMaterial": "metal",
+    "nameKey": "unit.submarine", "descKey": "unit.submarine.desc", "class": "ship", "off": true, "art": "submarine", "stealth": 2, "onlyShips": true,
+    "hp": 420, "armor": 3, "attack": 34, "range": 5, "cooldown": 4, "speed": 2.4, "sight": 9,
+    "pop": 3, "upkeep": 3, "cost": { "wood": 260, "copper": 40, "uranium": 30 }, "trainTime": 55,
+    "requires": ["nuclearSubs"],
+    "bonus": { "carrier": 1.5, "frigate": 1.3 },
+    "shot": { "release": 2, "impact": 8, "effect": "torpedo" },
+    "historyRef": "h.nuclearSub"
+  },
+  "satellite": {
+    "nameKey": "unit.satellite", "descKey": "unit.satellite.desc", "class": "orbit", "off": true, "art": "satellite", "orbit": 45,
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "wood": 200, "clay": 150, "copper": 30 }, "trainTime": 50,
+    "requires": ["spaceflight"],
+    "historyRef": "h.satellite"
   }
 }

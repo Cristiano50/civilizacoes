@@ -1,3 +1,6 @@
+import {paintColdwarSprite,coldwarArtRevision} from './coldwar-art.js';
+import {paintAviationSprite,aviationRevision} from './aviation-art.js';
+import {paintedPlate} from './aviation-finish.js';
 import {paintWarUnit,warRevision} from './greatwar-art.js';
 import {paintModern,modernRevision} from './modern-art.js';
 import {paintPaintedUnit,paintedUnitReady} from './painted-art.js';
@@ -125,13 +128,14 @@ function along(p, a, L) { return [p[0] + Math.cos(a) * L, p[1], p[2] - Math.sin(
 
 export const PERSON_BOX = { x0: -24, y0: -56, x1: 32, y1: 12 };          // x1 cobre a lança na investida
 export const PERSON_BOX_DIE = { x0: -42, y0: -56, x1: 42, y1: 24 };   // deitada: ocupa a largura e, de costas para a câmera, cai abaixo dos pés
-export function personBox(anim, type) { return type === 'spearman' || type === 'archer' ? {x0:-42,y0:-60,x1:42,y1:24} : type === 'arquebusier' || type === 'rifleman' || type === 'machineGun' || type === 'gasMortar' ? GUNNER_BOX : type === 'horseman' ? HORSEMAN_BOX : anim === 'die' ? PERSON_BOX_DIE : PERSON_BOX; }
+const BAZOOKA_DIE_BOX = { x0: -46, y0: -58, x1: 46, y1: 28 };   // era 9: deitado, com o tubo no chão ao lado; era 10, o míssil anticarro também
+export function personBox(anim, type) { return type === 'spearman' || type === 'archer' ? {x0:-42,y0:-60,x1:42,y1:24} : (type === 'bazooka' || type === 'atgm') && anim === 'die' ? BAZOOKA_DIE_BOX : type === 'arquebusier' || type === 'rifleman' || type === 'machineGun' || type === 'gasMortar' || type === 'bazooka' || type === 'atgm' ? GUNNER_BOX : type === 'horseman' ? HORSEMAN_BOX : anim === 'die' ? PERSON_BOX_DIE : PERSON_BOX; }
 
-const ANIM_CODE = { idle: 'i', look: 'l', walk: 'm', work: 'k', attack: 'a', die: 'd', reload:'r', melee:'c', hurt:'h', deploy:'p', ready:'q' };
+const ANIM_CODE = { idle: 'i', look: 'l', walk: 'm', work: 'k', attack: 'a', die: 'd', reload:'r', melee:'c', hurt:'h', deploy:'p', rise:'s', ready:'q' };
 
 // o: { color, shape, bronze, dir (0–7, desenhadas 0,1,2,6,7), anim, frame, carry, tool }
 export function personKey(type, o) {
-  return `u:${warRevision()}:${modernRevision()}:${regionalRevision()}:${paintedUnitReady(type,o)?1:0}:${o.hurt?1:0}:${o.arch||""}:${o.faction || ""}:${type}:${o.compact ? 1 : 0}${o.line ? "L" : ""}:${o.color}:${o.shape}:${o.bronze ? 1 : 0}:${o.dir | 0}:${ANIM_CODE[o.anim] || "i"}${o.frame | 0}:${o.carry || ""}:${o.tool || ""}`;
+  return `u:${coldwarArtRevision()}:${aviationRevision()}:${warRevision()}:${modernRevision()}:${regionalRevision()}:${paintedUnitReady(type,o)?1:0}:${o.hurt?1:0}:${o.arch||""}:${o.faction || ""}:${type}:${o.compact ? 1 : 0}${o.line ? "L" : ""}:${o.color}:${o.shape}:${o.bronze ? 1 : 0}:${o.dir | 0}:${ANIM_CODE[o.anim] || "i"}${o.frame | 0}:${o.carry || ""}:${o.tool || ""}`;
 }
 
 // Investida da lança: avanço (dx), inclinação do tronco e passo à frente.
@@ -165,8 +169,17 @@ const VICTORIAN = { skin: '#dcaa88', skinD: '#b98262', hair: '#5a3d26', shirt: '
 // Fuzileiro da era 6 (rodada 38): o mesmo corpo, de farda escura (casaco e mangas azul-ferrete, calça cinza, quepe), o
 // lenço do pescoço na cor do dono, e o fuzil desenhado como a arma do arcabuzeiro. Sem folha de imagem própria.
 const UNIFORM = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#2f3b58', vest: '#27314a', trousers: '#5e646e', boots: '#1d1915', hat: '#222a3c' };
+// Bazuqueiro da era 9 (rodada 43): o mesmo corpo, de farda de campanha verde-oliva e capacete de aço; o lenço do pescoço
+// continua na cor do dono. Farda genérica da época, sem insígnia de país algum.
+const FIELD = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#626b48', vest: '#525b3c', trousers: '#5c6047', boots: '#2c241b', hat: '#4c5638' };
+// Atirador do míssil anticarro da era 10 (rodada 44): a farda de campanha mais clara, com as manchas de camuflagem
+// (verde-escuro, marrom e preto) e o capacete com a capa; o lenço do pescoço na cor do dono. Genérica, sem insígnia.
+const CAMO = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#6f734f', vest: '#687050', trousers: '#646a4a', boots: '#2a241c', hat: '#5d6444' };
+const CAMO_SPOTS = ['#3d4732', '#5e4a33', '#2a2a24', '#3d4732'];
 
 export function paintPerson(ctx, type, o) {
+  if(type==='atgm'&&paintColdwarSprite(ctx,type,o))return;
+  if(type==='bazooka'&&paintAviationSprite(ctx,type,o))return;
   if(paintWarUnit(ctx,type,o))return;
   if(paintModern(ctx,type,o))return;
   const anim = o.anim || 'idle', fr = o.frame | 0, dir = o.dir | 0;
@@ -221,10 +234,11 @@ export function paintPerson(ctx, type, o) {
     }
   }
   const spear = type === 'spearman';
-  const mg = type === 'machineGun', gasm = type === 'gasMortar', rifle = type === 'rifleman' || mg || gasm, gunner = rifle || type === 'arquebusier';   // era 7 (rodada 40): a metralhadora, de farda; era 8 (rodada 41): o morteiro de gás
+  const mg = type === 'machineGun', gasm = type === 'gasMortar', bz = type === 'bazooka', atg = type === 'atgm', rifle = type === 'rifleman' || mg || gasm || bz || atg, gunner = rifle || type === 'arquebusier';   // era 7 (rodada 40): a metralhadora, de farda; era 8 (rodada 41): o morteiro de gás; era 9 (rodada 43): a bazuca; era 10 (rodada 44): o míssil anticarro
   const jp=!rifle&&(o.arch==='nihon'||o.faction==='nihon');
   const vic = rifle||o.faction === 'victorian'||jp;
-  const VIC=rifle?UNIFORM:jp?{...VICTORIAN,shirt:'#b8b3a1',vest:'#485964',trousers:'#454f57',boots:'#695a42',hat:'#a48c56',hair:'#28251f'}:VICTORIAN;   // capítulo 5: roupa de 1830 no corpo desenhado por código
+  const VIC=atg?CAMO:bz?FIELD:rifle?UNIFORM:jp?{...VICTORIAN,shirt:'#b8b3a1',vest:'#485964',trousers:'#454f57',boots:'#695a42',hat:'#a48c56',hair:'#28251f'}:VICTORIAN;   // capítulo 5: roupa de 1830 no corpo desenhado por código
+  const kneel = atg && (anim === 'attack' || anim === 'reload');   // era 10: ajoelhado atrás do lançador no tripé
   const carry = !spear && o.carry ? o.carry : null;
   // O desenho de reserva conserva os nomes antigos: pick era o gesto de colher frutos.
   const fallbackTool = o.tool === 'harvest' ? 'pick' : o.tool === 'pick' ? 'hoe' : o.tool;
@@ -258,8 +272,9 @@ export function paintPerson(ctx, type, o) {
     const d = DIE[fr % 6]; fall = d.fall; drop = d.drop; armsUp = d.arms;
     legL = { sw: d.knee, lift: 0 }; legR = { sw: d.knee * 0.7, lift: 0 };
   }
+  if (kneel) lean = -0.25;   // debruçado sobre a mira
   const P = projector(theta, fall);
-  const H = 14 + rise - drop;                          // altura do quadril
+  const H = kneel ? 8.4 : 14 + rise - drop;            // altura do quadril (ajoelhado, bem mais baixa)
   // tronco e tudo acima inclinam em torno do quadril
   const PB = (f, r, u) => { const [f1, u1] = tilt(f, u, lean, H); const twist = anim === 'walk' ? s * (carry ? .035 : .10) : 0;
     return P(f1 - r * twist, r + f1 * twist, u1); };
@@ -277,15 +292,17 @@ export function paintPerson(ctx, type, o) {
   const legs = [];
   for (const [side, lg] of [[-1, legL], [1, legR]]) {
     const hip = P(0, side * 2.6, H);
-    const knee = P(lg.sw * 2.5 + lg.lift * .48 + drop * 0.6, side * 2.6, H - 6.5 + lg.lift * 1.2 - drop * 0.4);
-    const foot = P(lg.sw * 4.1 + drop * 0.3, side * 2.8, 1 + lg.lift);
-    const toe = P(lg.sw * 4.1 + drop * 0.3 + 2.4, side * 2.8, 0.6 + lg.lift);
+    // ajoelhado (era 10): o joelho esquerdo no chão com a canela deitada para trás; o pé direito plantado à frente
+    const knee = kneel ? (side < 0 ? P(1.4, side * 2.7, 1.0) : P(5.6, side * 2.8, 6.6)) : P(lg.sw * 2.5 + lg.lift * .48 + drop * 0.6, side * 2.6, H - 6.5 + lg.lift * 1.2 - drop * 0.4);
+    const foot = kneel ? (side < 0 ? P(-4.8, side * 2.8, 0.8) : P(5.0, side * 2.9, 1.0)) : P(lg.sw * 4.1 + drop * 0.3, side * 2.8, 1 + lg.lift);
+    const toe = kneel ? (side < 0 ? P(-6.6, side * 2.8, 0.5) : P(7.4, side * 2.9, 0.6)) : P(lg.sw * 4.1 + drop * 0.3 + 2.4, side * 2.8, 0.6 + lg.lift);
     legs.push({ d: knee.d, fn: () => {
       if (vic) {   // calça comprida e botina de couro
         const cloth = knee.d > 0 ? VIC.trousers : shade(VIC.trousers, .8);
         limb(ctx,hip,knee,2.45,1.9,cloth);limb(ctx,knee,foot,1.95,1.4,cloth);
         seg(ctx,hip,knee,.48,shade(cloth,1.3));seg(ctx,knee,foot,.42,shade(cloth,.65));
         const crease={x:knee.x+1,y:knee.y+1};seg(ctx,knee,crease,.6,shade(cloth,1.35));
+        if (atg) { const at = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); dot(ctx, at(hip, knee, 0.42), 1.05, 0.7, CAMO_SPOTS[side > 0 ? 1 : 0]); dot(ctx, at(knee, foot, 0.5), 0.9, 0.6, CAMO_SPOTS[side > 0 ? 2 : 3]); }   // as manchas da camuflagem
         seg(ctx,foot,toe,2.6,VIC.boots);seg(ctx,{x:foot.x,y:foot.y-1},{x:toe.x,y:toe.y-1},.45,shade(VIC.boots,1.7));dot(ctx,foot,1.3,.8,VIC.boots);
         return;
       }
@@ -337,6 +354,7 @@ export function paintPerson(ctx, type, o) {
       const pts=[[3.8,-4.5,24],[4.8,-2.2,24.8],[3.9,3.8,16.2],[3.0,2.8,15]];
       ctx.fillStyle=sash;poly(ctx,pts.map(([f,r,u])=>PB(facing*f,r,uu(u))));ctx.fill();
     }
+    if(bz){for(const face of [-1,1]){const mid=PB(face*4.8,0,uu(20));if(mid.d>tC.d){const panel=[PB(face*4.8,-3.2,uu(16)),PB(face*4.8,3.2,uu(16)),PB(face*4.8,3.2,uu(24)),PB(face*4.8,-3.2,uu(24))];paintedPlate(ctx,panel,'cloth');for(const side of [-1,1]){seg(ctx,PB(face*4.9,side*2.7,uu(24)),PB(face*5,side*1.7,uu(16)),.95,'#9c8e65');const p=PB(face*5.05,side*2.4,uu(17));ctx.fillStyle='#827652';ctx.fillRect(p.x-1.3,p.y-1.4,2.6,3);seg(ctx,{x:p.x-1.3,y:p.y-.7},{x:p.x+1.3,y:p.y-.7},.4,'#c1ad7d');}}}}
     if(vic){
       const front=PB(4.8,0,uu(20));
       if(front.d>tC.d){
@@ -356,6 +374,10 @@ export function paintPerson(ctx, type, o) {
       }
       const neck = PB(0, 0, uu(25.2));
       chain(ctx, ring(PB, 0, 0, uu(25.2), 2.9, 2.6, 12).filter((p) => p.d >= neck.d - 0.3), 1.5, o.color);
+    }
+    if (atg) {   // era 10: as manchas da camuflagem no tronco, só as do lado que se vê
+      const spots = [[4.2, -2.2, 21.6, 1.3, 0.8], [4.0, 1.9, 17.2, 1.1, 0.7], [1.2, 4.8, 19.4, 1.2, 0.8], [1.6, -4.8, 22.0, 1.0, 0.7], [-2.6, 4.2, 22.6, 1.2, 0.8], [-3.0, -4.0, 17.8, 1.1, 0.8], [-4.4, 0.8, 20.4, 1.3, 0.8], [-1.0, -4.9, 16.6, 0.9, 0.6]];
+      spots.forEach(([f, r, u, rx, ry], i) => { const p = PB(f, r, uu(u)); if (p.d > tC.d + 0.3) dot(ctx, p, rx, ry, CAMO_SPOTS[i % 4]); });
     }
     if (spear) {
       const mantle = jp?'#333e46':o.bronze ? '#846038' : '#79503a';
@@ -403,7 +425,17 @@ export function paintPerson(ctx, type, o) {
       for(let i=0;i<rim.length;i++){ctx.fillStyle=i%2?'#9b875f':'#b29c6e';poly(ctx,[rim[i],rim[(i+1)%rim.length],tip]);ctx.fill();}
       ctx.strokeStyle='#64563c';ctx.lineWidth=.55;poly(ctx,hull(rim));ctx.stroke();
     }
-    if (vic&&!jp) {   // chapéu de feltro de copa baixa, com a aba e a fita
+    if (bz || atg) {   // era 9: o capacete de aço, uma cúpula baixa com a aba curta em volta; era 10, com a capa e a faixa
+      solid(ctx, [...ring(PH, 0.2, 0, uu(32.7), 5.5, 5.7, 16), ...ring(PH, 0.1, 0, uu(35.6), 4.6, 4.8, 14), ...ring(PH, 0, 0, uu(37.3), 2.4, 2.6, 10)], VIC.hat, OUT, 0.6, 1.32, 0.7);
+      const rim = PH(0, 0, uu(32.8));
+      chain(ctx, ring(PH, 0.2, 0, uu(32.8), 5.6, 5.8, 16).filter((p) => p.d >= rim.d - 0.2), 0.8, shade(VIC.hat, 0.62));
+      if (atg) {
+        const band = PH(0, 0, uu(34.4));
+        chain(ctx, ring(PH, 0.15, 0, uu(34.4), 5.0, 5.2, 16).filter((p) => p.d >= band.d - 0.2), 0.75, '#3a3a2c');
+        for (const [f, r, u, i] of [[1.6, -2.4, 35.8, 0], [-1.8, 2.6, 35.4, 1], [2.8, 2.0, 34.0, 2]]) { const p = PH(f, r, uu(u)); if (p.d > hC.d - 0.5) dot(ctx, p, 0.9, 0.5, CAMO_SPOTS[i]); }
+      }
+      dot(ctx, PH(0.4, 1.2, uu(36.4)), 1.1, 0.6, 'rgba(255,255,230,0.18)');
+    } else if (vic&&!jp) {   // chapéu de feltro de copa baixa, com a aba e a fita
       ctx.fillStyle = VIC.hat; poly(ctx, hull(ring(PH, 0.3, 0, uu(34), 6, 6.2, 16))); ctx.fill();
       ctx.strokeStyle = 'rgba(10,8,6,0.5)'; ctx.lineWidth = 0.5; ctx.stroke();
       solid(ctx, [...ring(PH, 0.1, 0, uu(34), 3.9, 4.1, 12), ...ring(PH, 0, 0, uu(38), 3.5, 3.7, 12)], VIC.hat, OUT, 0.6, 1.3, 0.75);
@@ -497,6 +529,34 @@ export function paintPerson(ctx, type, o) {
       seg(ctx,corners[1],corners[3],.55,'#b29263');
       dot(ctx, scen, 1.6, 1.4, o.bronze ? '#e0b060' : '#6b5a46');
     });
+  } else if (atg && anim !== 'die') {
+    // Míssil anticarro (era 10, rodada 44; ficha "O míssil anticarro"): parado ou andando, o tubo do lançador ao ombro, como
+    // a bazuca; no ataque e na recarga, ajoelhado atrás do lançador no tripé, com o olho na mira e as duas mãos nas
+    // manoplas; no tiro (quadro 2), o sopro de trás e o clarão na boca; na recarga (quadros 1 e 2), o tubo novo nas mãos.
+    // O tripé e o lançador ficam no chão (projector sem inclinação). Forma genérica: nenhuma peça real é copiada.
+    if (kneel) {
+      const P0 = projector(theta), loading = anim === 'reload' && (fr === 1 || fr === 2);
+      const L = { head: P0(10.4, 0.4, 17.4), feet: [P0(14.6, 0.4, 0), P0(7.6, 3.4, 0), P0(7.6, -2.6, 0)], rear: P0(5.0, 0.4, 19.0), front: P0(19.0, 0.4, 19.4), sight: [P0(6.2, -1.0, 19.4), P0(9.2, -1.0, 19.6)], eye: P0(5.4, -1.0, 21.2), tube: !loading, blast: anim === 'attack' && fr === 2 ? 2 : anim === 'attack' && fr === 3 ? 1 : 0 };
+      const handR = loading ? P0(3.2, 3.0, 16.4) : P0(8.0, 1.7, 17.8), handL = loading ? P0(7.4, 2.2, 18.0) : P0(8.6, -1.7, 18.8);
+      arm(1, handR); arm(-1, handL);
+      if (loading) L.carry = [P0(0.6, 3.4, 15.6), P0(9.4, 2.0, 18.6)];
+      add(Math.max(L.front.d, L.rear.d, L.head.d, handR.d) + 0.3, () => paintAtgmLauncher(ctx, L));
+    } else {
+      const tp = tubePose('idle', 0), at = (q) => PB(q[0], q[1], uu(q[2]));
+      const rear = at(tp.rear), front = at(tp.front), handR = at(tp.grip);
+      arm(1, handR); arm(-1, PB(0.5 - swing, -7.5, uu(14)));
+      add(Math.max(handR.d, rear.d, front.d) + 0.3, () => paintAtgmTube(ctx, rear, front));
+    }
+  } else if (bz && anim !== 'die') {
+    // Bazuca (era 9, rodada 43; ficha "A bazuca"): o tubo no ombro direito. Apontando, as duas mãos nele e, no disparo, o
+    // sopro de trás e o clarão da boca; na recarga, o tubo de boca para cima e o foguete entrando por trás; parado ou
+    // andando, levado no ombro, de boca para baixo. Forma genérica: nenhuma peça real é copiada.
+    const tp = tubePose(anim, fr), at = (q) => PB(q[0], q[1], uu(q[2]));
+    const rear = at(tp.rear), front = at(tp.front), handR = at(tp.grip);
+    arm(1, handR);
+    if (tp.left) arm(-1, at(tp.left)); else arm(-1, PB(0.5 - swing, -7.5, uu(14)));
+    const rocket = tp.rocket > 0 ? [at([tp.left[0] - 2.4, tp.left[1], tp.left[2] - 0.5]), at([tp.left[0] + 0.9, tp.left[1] + 0.3, tp.left[2] + 0.3])] : null;
+    add(Math.max(handR.d, rear.d, front.d) + 0.3, () => paintBazookaTube(ctx, rear, front, tp, rocket));
   } else if (gunner && anim !== 'die') {
     // arcabuz no desenho de reserva: as duas mãos na arma ao apontar e na recarga; ao ombro, uma
     const gp = gunPose(anim, fr), B = gp.butt, M = gp.muzzle;
@@ -543,7 +603,7 @@ export function paintPerson(ctx, type, o) {
     // outra carga (carvão, minério de ferro, algodão): o saco às costas, seguro pela boca sobre o ombro
     arm(1, PB(0.6, 4.2, uu(29.5))); arm(-1, PB(0.6, -4.2, uu(29.5)));
     const sc = PB(-3.4, 0, uu(27));
-    add(sc.d, () => solid(ctx, [...ring(PB, -3.6, 0, uu(21.5), 3.3, 4), ...ring(PB, -2.6, 0, uu(33), 2.6, 4.6)], carry === 'coal' ? '#343133' : carry === 'iron' ? '#7c4a33' : '#b09a70', OUT, 0.7));
+    add(sc.d, () => solid(ctx, [...ring(PB, -3.6, 0, uu(21.5), 3.3, 4), ...ring(PB, -2.6, 0, uu(33), 2.6, 4.6)], carry === 'coal' ? '#343133' : carry === 'iron' ? '#7c4a33' : carry === 'uranium' ? '#b5ae46' : '#b09a70', OUT, 0.7));   // era 10: o saco do minério de urânio, amarelo
   } else if (tool && tool !== 'pick' && tool !== 'sickle') {
     // ferramenta de cabo: trabalhando segue o quadro; parada ou andando vai ao ombro
     const L = TOOL_LEN[tool];
@@ -594,6 +654,14 @@ export function paintPerson(ctx, type, o) {
   } else if (anim === 'die') {
     arm(1, PB(2 + armsUp * 4, 8 + armsUp * 3, uu(19 + armsUp * 10)));
     arm(-1, PB(1 + armsUp * 3, -8 - armsUp * 3, uu(18 + armsUp * 9)));
+    if (bz && fr >= 2) {   // a bazuca vai ao chão ao lado do corpo
+      const P0 = projector(theta), b = P0(-3, 9.5, 1.2), m = P0(13, 10.5, 1.2);
+      add(Math.min(b.d, m.d) - 0.2, () => paintBazookaTube(ctx, b, m, {}, null));
+    }
+    if (atg && fr >= 2) {   // o tubo do míssil vai ao chão ao lado do corpo
+      const P0 = projector(theta), b = P0(-3, 9.5, 1.4), m = P0(12, 10.5, 1.4);
+      add(Math.min(b.d, m.d) - 0.2, () => paintAtgmTube(ctx, b, m));
+    }
   } else {
     arm(1, PB(0.5 + swing, 7.5, uu(14))); arm(-1, PB(0.5 - swing, -7.5, uu(14)));
   }
@@ -601,7 +669,7 @@ export function paintPerson(ctx, type, o) {
   parts.sort((a, b) => a.d - b.d);
   for (const p of parts) p.fn();
   if (type === 'archer' && anim !== 'die') paintBow(ctx, theta, anim === 'attack' ? fr : -1);
-  if (anim !== 'die') marker(ctx, 0, (o.compact ? -41 : -48) - (vic ? 3 : 0), o.shape, o.color, o.compact ? 2.2 : 3.2);   // o chapéu ergue o marcador
+  if (anim !== 'die'&&!o.noMarker) marker(ctx, 0, (o.compact ? -41 : -48) - (vic ? 3 : 0) + (kneel ? 6 : 0), o.shape, o.color, bz?2.1:o.compact ? 2.2 : 3.2);   // o chapéu ergue o marcador; ajoelhado, ele desce
 }
 
 
@@ -641,6 +709,79 @@ function paintGasTube(ctx, b, m, planted) {
   seg(ctx, b, m, 2.7, '#454a40');
   seg(ctx, b, m, 0.8, '#7f866f');
   dot(ctx, m, 1.35, 1.0, '#1b1c18');
+}
+
+// A pose da bazuca (era 9, rodada 43): a traseira e a boca do tubo, a mão do gatilho e a da frente, em (f, r, u) com as
+// alturas nominais. No ataque, quadros 0 a 3 apontando (o tiro sai no 2, data/units.json shot.release), o 3 com o coice;
+// 4 e 5, e a recarga, com o tubo de boca para cima e o foguete na mão esquerda (rocket: o quanto falta entrar).
+function tubePose(anim, fr) {
+  if (anim === 'attack') {
+    const k = fr % 6, kick = k === 3 ? 1.3 : 0;
+    if (k <= 3) return { rear: [-7.6 - kick, 4.4, 25.4], front: [10.6 - kick, 4.4, 26.4], grip: [2.4 - kick, 4.1, 22.8], left: [6.2 - kick, 2.6, 24.0], blast: k === 2 ? 2 : k === 3 ? 1 : 0 };
+    return tubeReload(k - 4);
+  }
+  if (anim === 'reload') return tubeReload(fr);
+  return { rear: [-6.4, 5.0, 29.8], front: [8.6, 5.0, 22.8], grip: [1.6, 5.2, 24.2], left: null };
+}
+function tubeReload(k) {
+  const t = Math.min(1, Math.max(0, k) / 2.5);
+  return { rear: [-6.2, 4.6, 22.6], front: [9.4, 4.6, 29.4], grip: [1.8, 4.4, 22.4], left: [-9.2 + 2.6 * t, 3.8, 21.0 + 1.0 * t], rocket: 1 - t };
+}
+
+// O tubo da bazuca: o cano verde-oliva grosso com o brilho de cima, a boca e a traseira abertas, o punho e a alça de
+// mira; no disparo, o sopro cinza atrás e o clarão na boca; na recarga, o foguete na mão. b: a traseira; m: a boca.
+function paintBazookaTube(ctx, b, m, tp, rocket) {
+  const at = (t) => ({ x: b.x + (m.x - b.x) * t, y: b.y + (m.y - b.y) * t });
+  const L = Math.hypot(m.x - b.x, m.y - b.y) || 1, ux = (m.x - b.x) / L, uy = (m.y - b.y) / L;
+  if (tp.blast) {   // o sopro de trás
+    for (let i = 0; i < 3; i++) { const d = 2.5 + i * 2.6 * tp.blast, r = 1.6 + i * 1.1 * tp.blast; ctx.fillStyle = `rgba(214,210,198,${(0.55 - i * 0.14).toFixed(2)})`; ctx.beginPath(); ctx.arc(b.x - ux * d, b.y - uy * d - i * 0.8, r, 0, Math.PI * 2); ctx.fill(); }
+  }
+  seg(ctx, b, m, 3.0, '#4b5539');
+  seg(ctx, at(0.04), at(0.96), 0.9, '#7b8761');
+  dot(ctx, b, 1.75, 1.5, '#2a2c24');
+  dot(ctx, b, 0.9, 0.75, '#121310');
+  dot(ctx, m, 1.5, 1.3, '#2b2e24');
+  dot(ctx, m, 0.8, 0.7, '#0f100d');
+  const g = at(0.55); seg(ctx, g, { x: g.x - uy * 2.2 + 0.2, y: g.y + Math.abs(ux) * 2.2 }, 0.9, '#34352c');   // o punho
+  const s = at(0.64); seg(ctx, s, { x: s.x, y: s.y - 1.7 }, 0.55, '#2c2d27');   // a alça de mira
+  seg(ctx, at(0.3), at(0.36), 3.3, '#3a4130');   // a braçadeira do ombro
+  if (rocket) { seg(ctx, rocket[0], rocket[1], 1.9, '#5d6150'); dot(ctx, rocket[1], 0.95, 0.85, '#8a6a3a'); seg(ctx, { x: rocket[0].x - 0.6, y: rocket[0].y - 1 }, { x: rocket[0].x + 0.6, y: rocket[0].y + 1 }, 0.5, '#2a2b24'); }
+  if (tp.blast === 2) {   // o clarão da boca
+    const f = { x: m.x + ux * 2.2, y: m.y + uy * 2.2 }, gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 3.6);
+    gr.addColorStop(0, 'rgba(255,248,214,0.95)'); gr.addColorStop(0.5, 'rgba(255,180,70,0.8)'); gr.addColorStop(1, 'rgba(255,130,40,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(f.x, f.y, 3.6, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// O tubo do míssil anticarro (era 10): mais grosso que o da bazuca, verde-oliva, com as tampas escuras nas pontas e a
+// caixa da mira do lado. b: a traseira; m: a boca.
+function paintAtgmTube(ctx, b, m) {
+  const at = (t) => ({ x: b.x + (m.x - b.x) * t, y: b.y + (m.y - b.y) * t });
+  seg(ctx, b, m, 3.6, '#4d5639');
+  seg(ctx, at(0.04), at(0.96), 1.0, '#7e8a62');
+  seg(ctx, b, at(0.06), 3.9, '#2c3024');
+  seg(ctx, at(0.94), m, 3.9, '#2c3024');
+  seg(ctx, at(0.3), at(0.5), 2.4, '#3a3f30');   // a caixa da mira, presa ao lado
+  dot(ctx, at(0.3), 0.9, 0.8, '#1d201a');
+}
+// O lançador no tripé (era 10): as três pernas, o tubo com as tampas, a caixa da mira com a ocular junto ao rosto de quem
+// mira; no tiro, o sopro de trás e o clarão; na recarga, o tripé sem o tubo e o tubo novo nas mãos (L.carry).
+function paintAtgmLauncher(ctx, L) {
+  for (const f of L.feet) seg(ctx, L.head, f, 0.85, '#2f3129');
+  dot(ctx, L.head, 1.1, 0.8, '#3a3d33');
+  seg(ctx, L.sight[0], L.sight[1], 2.6, '#3a3f30');
+  seg(ctx, L.eye, L.sight[0], 1.1, '#24271f');
+  if (L.tube) {
+    const ux = L.front.x - L.rear.x, uy = L.front.y - L.rear.y, n = Math.hypot(ux, uy) || 1;
+    if (L.blast) for (let i = 0; i < 3; i++) { const d = 2.5 + i * 2.6 * L.blast, r = 1.6 + i * 1.2 * L.blast; ctx.fillStyle = `rgba(214,210,198,${(0.55 - i * 0.14).toFixed(2)})`; ctx.beginPath(); ctx.arc(L.rear.x - ux / n * d, L.rear.y - uy / n * d - i * 0.8, r, 0, Math.PI * 2); ctx.fill(); }
+    paintAtgmTube(ctx, L.rear, L.front);
+    if (L.blast === 2) {
+      const f = { x: L.front.x + ux / n * 2.2, y: L.front.y + uy / n * 2.2 }, gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 3.6);
+      gr.addColorStop(0, 'rgba(255,248,214,0.95)'); gr.addColorStop(0.5, 'rgba(255,180,70,0.8)'); gr.addColorStop(1, 'rgba(255,130,40,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(f.x, f.y, 3.6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (L.carry) paintAtgmTube(ctx, L.carry[0], L.carry[1]);
 }
 
 // Coronha de madeira, cano de ferro e a mecha acesa junto ao fecho; na recarga, a vareta.

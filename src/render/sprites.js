@@ -1,3 +1,5 @@
+import {coldwarArtRevision,paintSettlement} from './coldwar-art.js';
+import {aviationRevision} from './aviation-art.js';
 import {paintWarStructure,warRevision,warReady} from './greatwar-art.js';
 import {paintFoundation} from './foundation.js';
 import {paintModern,modernRevision,modernReady} from './modern-art.js';
@@ -15,6 +17,8 @@ import { paintNihon } from './nihon.js';
 import { paintIndustrial, paintIndustrialNode, INDUSTRIAL_NODE_BOX } from './industrial.js';
 import { paintMotorNode, MOTOR_NODE_BOX } from './motor.js';   // era 7 (rodada 40): o poço de petróleo
 import { paintWarBuilding } from './greatwar.js';   // era 8 (rodada 41): o Campo de aviação, a trincheira e o arame
+import { paintAviationBuilding, paintAviationRubble, RADAR_BOX, RADAR_FIRE } from './aviation.js';   // era 9 (rodada 43): a Estação de radar
+import { paintColdWarBuilding, paintColdWarRubble, paintColdWarNode, LAUNCH_BOX, PLANT_BOX, LAUNCH_FIRE, PLANT_FIRE, COLDWAR_NODE_BOX } from './coldwar.js';   // era 10 (rodada 44): a Base de lançamento, a Usina nuclear e a mina de urânio
 import {drawExpansion,expansionFrame,hasExpansion} from './expansion-art.js';
 import {drawBearer,drawTowerSheet} from './villager.js';
 // Arte procedural do protótipo (sem arquivos de imagem; ver docs/RECURSOS.md).
@@ -293,6 +297,9 @@ const PLOTS = new Set(['farm', 'orchard', 'pasture']);
 // Caixa da construção (px de sprite): pátio batido, terreno, paredes, estandarte e sombra.
 export function buildingBox(type, s) {
   if(type==='airfield')return {x0:-118,y0:-140,x1:118,y1:65};
+  if(type==='radar')return {...RADAR_BOX};   // era 9: o mastro alto com a antena
+  if(type==='launchSite')return {...LAUNCH_BOX};   // era 10: a torre de serviço e o foguete de pé
+  if(type==='nuclearPlant')return {...PLANT_BOX};   // era 10: a torre de arrefecimento
   const h = (type==='embassy'?38:(WALL_H[type] || 16)) * (type === 'monument' ? 3 : type === 'center' || type === 'city' ? 2 : 1) + 42;
   return { x0: -s * TW / 2 - 22, y0: -s * TH / 2 - h, x1: s * TW / 2 + 22 + s * 5, y1: s * TH / 2 + 12 + s * 2.5 };
 }
@@ -330,6 +337,9 @@ export function buildingAnchors(type, s) {
     case 'workshop': { const [, , , l] = corners(s, 0.1); return { ...base, smoke: { x: l.x + 12, y: l.y - 2 } }; }
     case 'shrine': { const cs = corners(s, 0.1 + s * 0.22); return { ...base, flag: { x: cs[1].x - 1, y: cs[1].y - H - 14, h: 12 } }; }
     case 'embassy': return { ...base, flag: { x: 2, y: -H + 1, h: 15 } };   // rodada 36: a bandeira do dono no telhado da casa dos emissários
+    case 'radar': return { fire: RADAR_FIRE.map((p) => ({ ...p })) };   // era 9: o fogo no teto da casa de operação e no pé do mastro
+    case 'launchSite': return { fire: LAUNCH_FIRE.map((p) => ({ ...p })) };   // era 10: no abrigo, na mesa e junto aos tanques
+    case 'nuclearPlant': return { fire: PLANT_FIRE.map((p) => ({ ...p })) };   // era 10: no pavilhão, no pé do reator e no da torre
     case 'city': {   // no alto da muralha, nas quinas da esquerda, da direita e da frente
       const [, r, bb, l] = corners(s, 0.5);
       return { fire: [{ x: l.x + 8, y: l.y - 18 }, { x: r.x - 8, y: r.y - 18 }, { x: bb.x, y: bb.y - 17 }] };
@@ -343,7 +353,7 @@ export function buildingAnchors(type, s) {
 export function buildingKey(b, o) {
   const painted=paintedBuildingReady(b.type,o.arch,{...o,cityKind:b.city?.kind});
   const pb = o.complete ? 'c' : b.type === 'canal' ? canalStage(o.progress) : Math.min(9, Math.floor(o.progress * 10));
-  return `b:${warRevision()}:${modernRevision()}:${o.ruin?1:0}:${painted?1:0}:${b.type}:${o.arch || ''}:${b.size}:${o.stage >= 2 ? 2 : 1}:${pb}:${o.color}:${o.shape}:${o.irrigated ? 1 : 0}:${o.tradeBlocked ? 1 : 0}:${o.dmg | 0}:${o.salt || 0}:${o.young ? 1 : 0}:${o.wallVariant||0}:${o.wallMask??-1}:${o.hideMarker?1:0}${o.razed?':r':''}:${o.cityVariant||0}`;
+  return `b:${o.modernSettlement?1:0}:${coldwarArtRevision()}:${aviationRevision()}:${o.radarFrame||0}:${warRevision()}:${modernRevision()}:${o.ruin?1:0}:${painted?1:0}:${b.type}:${o.arch || ''}:${b.size}:${o.stage >= 2 ? 2 : 1}:${pb}:${o.color}:${o.shape}:${o.irrigated ? 1 : 0}:${o.tradeBlocked ? 1 : 0}:${o.dmg | 0}:${o.salt || 0}:${o.young ? 1 : 0}:${o.wallVariant||0}:${o.wallMask??-1}:${o.hideMarker?1:0}${o.razed?':r':''}:${o.cityVariant||0}${o.headless?':h':''}${o.noRocket?':nr':''}`;   // headless (era 9): o radar sem a antena, que gira à parte; noRocket (era 10): a base sem o foguete, que sobe
 }
 
 // Palmeiral: lote de terra regada com quatro tamareiras (as imagens das tamareiras do mapa,
@@ -514,6 +524,7 @@ function drawSaltFarm(ctx,salt,width,height,foot) {
 
 // o: { color, shape, stage, complete, progress, irrigated, tradeBlocked, dmg, salt }
 export function paintBuilding(ctx, b, o) {
+  if(paintSettlement(ctx,b,o))return;
   if(b.type==='embassy'&&modernReady('embassy-'+o.arch)&&paintModern(ctx,'embassy',o)){if(!o.hideMarker&&!o.ruin)marker(ctx,0,27,o.shape,o.color,3.2);return;}
   if(b.type==='embassy'&&paintedBuildingReady('tablethouse',o.arch)){
     paintPaintedBuilding(ctx,{...b,type:'tablethouse'},{...o,dmg:o.ruin?2:o.dmg});
@@ -537,6 +548,10 @@ export function paintBuilding(ctx, b, o) {
   if (b.type === 'canal') { paintCanal(ctx, prog); return; }
   // Era 8 do mapa livre (rodada 41; render/greatwar.js): o Campo de aviação, a trincheira e o arame, os mesmos em toda arquitetura.
   if (paintWarBuilding(ctx, b, o, prog)) { if (b.type === 'airfield' && o.complete && o.dmg&&!warReady('airfield')) damage(ctx, b, o); return; }
+  // Era 9 (rodada 43; render/aviation.js): a Estação de radar, a mesma em toda arquitetura, com a obra e o dano próprios.
+  if (paintAviationBuilding(ctx, b, o, prog)) return;
+  // Era 10 (rodada 44; render/coldwar.js): a Base de lançamento e a Usina nuclear, as mesmas em toda arquitetura.
+  if (paintColdWarBuilding(ctx, b, o, prog)) return;
   // Capítulo 3: construções de banco (render/sahel.js).
   // Capítulo 5: tijolo e ardósia da Inglaterra de 1825 a 1850 (render/industrial.js). O campo e o trilho
   // em obra dispensam o andaime; o trilho pronto é camada do mapa e não tem marcador.
@@ -719,12 +734,15 @@ function paintGate(ctx, b, o, col, prog) {
 // ------------------------------------------------------------- ruínas e barco
 
 export const RUBBLE_MS = 40000;          // a ruína fica 40 s e esmaece nos últimos 6 s
-export function rubbleKey(type, s, o) { return `r:${type}:${s}:${warRevision()}:${o.stage >= 2 ? 2 : 1}:${o.wallMask??-1}`; }
+export function rubbleKey(type, s, o) { return `r:${type}:${s}:${o.modernSettlement?1:0}:${o.arch||''}:${o.color||''}:${coldwarArtRevision()}:${warRevision()}:${aviationRevision()}:${o.stage >= 2 ? 2 : 1}:${o.wallMask??-1}`; }
 
 // Ruína de uma construção destruída: chão escurecido, tocos de parede irregulares,
 // tijolos espalhados e vigas caídas, dentro da mesma caixa da construção.
 export function paintRubble(ctx, type, s, o) {
+  if(paintSettlement(ctx,{type,size:s},{...o,ruin:true}))return;
   if(paintWarStructure(ctx,{type,size:s},{...o,ruin:true,hideMarker:true}))return;
+  if(paintAviationRubble(ctx,type,s,o))return;   // era 9: o mastro do radar caído
+  if(paintColdWarRubble(ctx,type,s,o))return;   // era 10: a torre de serviço caída; a torre de arrefecimento partida
   if(type==='embassy'){
     if(modernReady('embassy-'+o.arch)&&paintModern(ctx,'embassy',{...o,ruin:true,noMarker:true}))return;
     if(paintedBuildingReady('tablethouse',o.arch)){paintPaintedBuilding(ctx,{type:'tablethouse',size:s},{...o,complete:true,dmg:2});return;}
@@ -1161,10 +1179,10 @@ function scaffold(ctx, s, prog) {
 
 // ------------------------------------------------------------- recursos naturais
 
-export const NODE_BOX = { tree: { x0: -29, y0: -74, x1: 29, y1: 8 }, fruit: { x0: -29, y0: -74, x1: 29, y1: 8 }, palm: { x0: -30, y0: -69, x1: 30, y1: 8 }, clay: { x0: -25, y0: -20, x1: 25, y1: 11 }, ...SAHEL_NODE_BOX, ...INDUSTRIAL_NODE_BOX, ...MOTOR_NODE_BOX };
+export const NODE_BOX = { tree: { x0: -29, y0: -74, x1: 29, y1: 8 }, fruit: { x0: -29, y0: -74, x1: 29, y1: 8 }, palm: { x0: -30, y0: -69, x1: 30, y1: 8 }, clay: { x0: -25, y0: -20, x1: 25, y1: 11 }, ...SAHEL_NODE_BOX, ...INDUSTRIAL_NODE_BOX, ...MOTOR_NODE_BOX, ...COLDWAR_NODE_BOX };
 
 export function nodeKey(n, o) {
-  return `n:${modernRevision()}:${natureRevision()}:${n.type}:${o.theme||''}:${Math.min(3, Math.max(0, Math.floor((1-o.frac) * 4)))}:${o.variant | 0}`;
+  return `n:${coldwarArtRevision()}:${modernRevision()}:${natureRevision()}:${n.type}:${o.theme||''}:${Math.min(3, Math.max(0, Math.floor((1-o.frac) * 4)))}:${o.variant | 0}`;
 }
 
 // o: { frac (quanto resta), variant (0–2: formas diferentes) }
@@ -1182,6 +1200,7 @@ export function paintNode(ctx, type, o) {
   if (paintSahelNode(ctx, type, o)) return;
   if (paintIndustrialNode(ctx, type, o)) return;   // capítulo 5: carvão e minério de ferro (render/industrial.js)
   if (paintMotorNode(ctx, type, o)) return;   // era 7 (rodada 40): o poço de petróleo (render/motor.js)
+  if (paintColdWarNode(ctx, type, o)) return;   // era 10 (rodada 44): a mina de urânio (render/coldwar.js)
   const f = 0.6 + 0.4 * Math.min(1, o.frac);
   const v = (o.variant | 0) % 3;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -1484,5 +1503,6 @@ export function paintTower(ctx, o) {
   if (o.up) ladderRails(ctx, 0, -H + 2, o.dx * 0.85, o.dy * 0.85 - 16, 5, 7);
   marker(ctx, 0, -H - 14, o.shape, o.color, 4);
 }
+
 
 

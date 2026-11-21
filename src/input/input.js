@@ -24,6 +24,7 @@ export class Intents {
     const variant = e.owner !== a.pid ? 'other' : e.kind === 'building' ? 'building'
       : e.kind === 'unit' && !['civilian', 'boat', 'caravan', 'siege'].includes(a.g.data.units[e.type].class) ? 'military' : 'civil';
     a.sound.play('select', { variant });
+    if(e.owner===a.pid)a.responses?.say('select',e);
   }
 
   select(sx, sy, additive) {
@@ -123,24 +124,25 @@ export class Intents {
         if (fighters.length) enqueue(g, { type: 'attack', player: pid, unitIds: ids(fighters), targetId: target.id });
         if (engines.length && wall) a.eduAction('cmd.scale');
         a.ping(w, '#ff8a7a');
-        a.sound.play('attack');
+        a.sound.play('attack');a.responses?.say('attack',fighters[0]||engines[0]);
       } else if (target && workers.length && target.kind === 'building' && target.owner === pid && needsRepair(g, target) && !g.data.buildings[target.type].farm) {
         enqueue(g, { type: 'repair', player: pid, unitIds: ids(workers), targetId: target.id });
         if (others.length) enqueue(g, { type: 'move', player: pid, unitIds: ids(others), x: w.x, y: w.y });
         a.ping(w, '#a8f0b0');
         a.sound.play('order');
-        a.eduAction('cmd.repair');
+        a.eduAction('cmd.repair');a.responses?.say('repair',workers[0]);
       } else if (target && workers.length && (target.kind === 'node' || (target.kind === 'building' && target.owner === pid && (!target.complete || g.data.buildings[target.type].farm || g.data.buildings[target.type].dropoff)))) {
         enqueue(g, { type: 'gather', player: pid, unitIds: ids(workers), targetId: target.id });
         if (others.length) enqueue(g, { type: 'move', player: pid, unitIds: ids(others), x: w.x, y: w.y });
         a.ping(w, '#a8f0b0');
         a.sound.play('order');
+        a.responses?.say(target.kind==='building'&&!target.complete?'build':'gather',workers[0]);
         a.eduAction(target.kind === 'building' && !target.complete ? 'cmd.build' : 'cmd.gather');
       } else {
         const type = a.mode === 'attackMove' ? 'attackMove' : 'move';
         enqueue(g, { type, player: pid, unitIds: ids(units), x: w.x, y: w.y });
         a.ping(w);
-        a.sound.play(type === 'move' ? 'order' : 'attack');
+        a.sound.play(type === 'move' ? 'order' : 'attack');a.responses?.say(type==='move'?'move':'attack',units[0]);
         a.eduAction(type === 'move' ? 'cmd.move' : 'cmd.attackMove');
       }
       a.mode = null;
@@ -183,6 +185,7 @@ export class Intents {
     const workers = this.ownSelectedUnits().filter((u) => a.g.data.units[u.type].buildRate);
     enqueue(a.g, { type: 'build', player: a.pid, unitIds: workers.map((u) => u.id), buildingType: pl.type, x: pl.x, y: pl.y });
     a.sound.play('place');
+    a.responses?.say('build',workers[0]);
     a.eduAction('cmd.build');
     if (!keep) a.placement = null;
   }
@@ -225,6 +228,7 @@ export class Intents {
     workers.forEach((w, k) => { const i = Math.floor(k * sites.length / workers.length); if (!assign.has(i)) assign.set(i, []); assign.get(i).push(w.id); });
     sites.forEach((t, i) => enqueue(g, { type: 'build', player: a.pid, unitIds: assign.get(i) || [], buildingType: pl.type, x: t.x, y: t.y }));
     a.sound.play('place');
+    a.responses?.say('build',workers[0]);
     a.eduAction('cmd.build');
     if (!keep) a.placement = null;
   }

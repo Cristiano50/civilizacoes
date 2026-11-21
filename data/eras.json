@@ -1,9 +1,11 @@
 {
-  "about": "Eras da partida livre e do multijogador (rodada 35; Parte 4 de docs/MULTIJOGADOR.md). Cada jogador está numa era, de 1 a 6, e avança pesquisando a próxima no centro da cidade. items: de que era a que era cada coisa existe, [primeira, última]; antes da primeira, a coisa aparece travada só na era anterior a ela, e depois da última some (a unidade velha não se treina mais, mas a que já existe continua). Fora das listas, a coisa não existe nas partidas com eras. overlay: o que muda numa coisa nas partidas com eras (nome, descrição, ficha, custo, requisitos), porque o texto e o custo de origem são de uma região (o ouro do Mali, a prata do Japão). start: o que cada cidade tem ao começar numa era depois da 1: trabalhadores, recursos, obras e soldados, além de todas as técnicas das eras anteriores, menos as dos ramos que se excluem, que ficam para escolher. A região de todas as eras é a Mesopotâmia, a das cidades do jogo, e as unidades vêm dos capítulos que já existem: a era 2 do capítulo 2, a 3 do 3, a 4 do Índico, a 5 do Japão e a 6, a do vapor (rodada 38), da Inglaterra do capítulo 5, com o fuzileiro e o canhão raiado novos (fichas h.era1 a h.era6). Nas partidas que chegam à era 6, o mapa ganha veios de carvão em volta de cada cidade (core/eras.js, coalSeams) e a grade dos trilhos. A era 7, da combustão (rodada 40), traz a metralhadora, o carro blindado e o caminhão que leva soldados, todos novos, e o petróleo de poços em volta de cada cidade, nas partidas que chegam a ela (bloco oil, a mesma conta dos veios; fichas h.era7, h.maxim, h.armoredCar, h.marneTaxis, h.lebel, h.french75 e h.oilPersia). A era 8, da Grande Guerra (rodada 41), traz a camada do ar, com o dirigível, o caça e o bombardeiro, o tanque, o morteiro de gás e a máscara, a trincheira e o arame farpado (fichas h.era8, h.tank, h.zeppelin, h.fighter, h.gotha, h.airWar, h.gas, h.gasMask, h.geneva, h.trenches e h.barbedWire).",
+  "about": "Eras da partida livre e do multijogador (rodada 35; Parte 4 de docs/MULTIJOGADOR.md). Cada jogador está numa era, de 1 a 6, e avança pesquisando a próxima no centro da cidade. items: de que era a que era cada coisa existe, [primeira, última]; antes da primeira, a coisa aparece travada só na era anterior a ela, e depois da última some (a unidade velha não se treina mais, mas a que já existe continua). Fora das listas, a coisa não existe nas partidas com eras. overlay: o que muda numa coisa nas partidas com eras (nome, descrição, ficha, custo, requisitos), porque o texto e o custo de origem são de uma região (o ouro do Mali, a prata do Japão). start: o que cada cidade tem ao começar numa era depois da 1: trabalhadores, recursos, obras e soldados, além de todas as técnicas das eras anteriores, menos as dos ramos que se excluem, que ficam para escolher. A região de todas as eras é a Mesopotâmia, a das cidades do jogo, e as unidades vêm dos capítulos que já existem: a era 2 do capítulo 2, a 3 do 3, a 4 do Índico, a 5 do Japão e a 6, a do vapor (rodada 38), da Inglaterra do capítulo 5, com o fuzileiro e o canhão raiado novos (fichas h.era1 a h.era6). Nas partidas que chegam à era 6, o mapa ganha veios de carvão em volta de cada cidade (core/eras.js, coalSeams) e a grade dos trilhos. A era 7, da combustão (rodada 40), traz a metralhadora, o carro blindado e o caminhão que leva soldados, todos novos, e o petróleo de poços em volta de cada cidade, nas partidas que chegam a ela (bloco oil, a mesma conta dos veios; fichas h.era7, h.maxim, h.armoredCar, h.marneTaxis, h.lebel, h.french75 e h.oilPersia). A era 8, da Grande Guerra (rodada 41), traz a camada do ar, com o dirigível, o caça e o bombardeiro, o tanque, o morteiro de gás e a máscara, a trincheira e o arame farpado (fichas h.era8, h.tank, h.zeppelin, h.fighter, h.gotha, h.airWar, h.gas, h.gasMask, h.geneva, h.trenches e h.barbedWire). O bloco ai (rodada 42) guarda os ajustes da IA que valem só de uma era em diante.",
   "historyRef": "h.eras",
-  "max": 8,
+  "max": 10,
   "coal": { "node": "coalSeam", "count": 5, "from": 9, "to": 13, "spread": 2.2, "about": "Veios de carvão da era 6 (core/eras.js, coalSeams): count veios por cidade, o primeiro a from até to tiles do início e os outros a até spread tiles dele; 400 de carvão em cada (data/nodes.json). Números de jogo." },
   "oil": { "node": "oilWell", "count": 3, "from": 12, "to": 16, "spread": 2.2, "era": 7, "amountByMax": { "8": 500 }, "about": "Poços de petróleo da era 7 (rodada 40; core/eras.js, coalSeams com este bloco): count poços por cidade, de from a to tiles do início, postos depois dos veios de carvão e fora deles; 300 de petróleo em cada (data/nodes.json). amountByMax (rodada 41): na partida que pode chegar à era 8, cada poço tem 500, porque o tanque e os aviões queimam petróleo; os poços ficam nos mesmos lugares. Números de jogo." },
+  "uranium": { "node": "uraniumMine", "count": 2, "from": 15, "to": 19, "spread": 2.2, "era": 10, "about": "Minas de urânio da era 10 (rodada 44; core/eras.js, coalSeams com este bloco): count minas por cidade, de from a to tiles do início, postas depois dos veios e dos poços e fora deles; 200 de urânio em cada (data/nodes.json). A partida que começa na era 10 as tem desde o começo; na que só pode chegar a ela, entram quando a primeira cidade chega (placeUranium), fora dos tiles ocupados, e até lá o mapa é o da partida que para na era 9. Os poços de petróleo são os da partida que chega à era 8, 500 em cada, e a cidade que começa na era 10 tem 600 de petróleo, porque as máquinas e as técnicas da era 10 pedem mais petróleo. Números de jogo." },
+  "ai": { "workersFrom": 8, "workersAdd": 6, "hungerHoldFrom": 8, "templeTradeFrom": 8, "orphansFrom": 8, "stayFrom": 8, "templeGuardFrom": 10, "hungerFoodFrom": 10, "secondQuayFrom": 10, "modernFleetFrom": 10, "quayRationFrom": 10, "quayRations": 3, "rationReserveFrom": 10, "rationReserve": 1, "foodFirstFrom": 10, "about":"Ajustes da IA por era (rodada 42; ai/ai.js, fromEra, e ai/era.js): cada chave terminada em From vale para a cidade que está na era dada ou depois, e sem a chave a IA é a de antes. Vieram das partidas de quatro cidades da era 8, que passavam dos 30 min. workersFrom e workersAdd: o teto de trabalhadores sobe workersAdd, porque o petróleo e o carvão levam 8 deles e a lavoura ficava com 4 a 10. hungerHoldFrom: com a cidade com fome, a Oficina e o Campo de aviação esperam, como o quartel, porque o tanque e o avião não custam alimento mas comem ração. templeTradeFrom: com o templo em terraço devido e ainda não começado, o Mercado troca a madeira que sobra, além da do templo, pelo barro ou pelo alimento que mais faltam a ele, porque os barreiros perto de casa acabam e a troca comum só vem com o barro abaixo de 60. orphansFrom: a obra largada sem construtor recebe de volta o trabalhador mais perto, porque duas obras abertas travavam todas as outras, o templo também. stayFrom (rodada 43): a cidade que está na era dada ou depois não persegue a era seguinte, que só o jogador pesquisa, porque na era 8 com a 9 aberta a IA adiantava as técnicas que a 9 pede, puxava cobre para ela e poupava, quase nunca a alcançava, e as partidas de quatro cidades iam aos 35,8 e 40 min. templeGuardFrom (rodada 45): com o próprio templo pronto e à frente na posse de todos os templos rivais, o exército fica com ele, ataca o inimigo a até 14 tiles dele e não vai ao templo rival nem às ondas; empatada ou atrás, ataca o templo rival mais perto de vencer. Na era 10, cada cidade com templo mandava o exército ao templo da outra, os templos caíam sem guarda em um minuto e as partidas de quatro cidades passavam dos 30 min; guardando também empatadas, duas cidades guardaram templos completados juntos, que não dão vitória a ninguém, até os 40 min. hungerFoodFrom (rodada 45): com a cidade com fome, mais 15% dos trabalhadores na comida, porque numa partida de quatro cidades as duas que restaram passaram com fome a maior parte dos 21 aos 30 min, sem templo nem conquista até os 40. secondQuayFrom (rodada 46): com um Cais pronto, a cidade ergue um segundo, e o barco dele também vai a Magan quando falta cobre, porque um barco traz uns 45 de cobre por minuto, menos do que a era 10 gasta: na rodada 45, aos 12 min a cidade tinha em média 7 de cobre, e a IA fazia de 0 a 6 lançadores de mísseis por partida. modernFleetFrom (rodada 46): a frota só faz a fragata e o submarino e, sem a técnica da fragata ou sem o cobre deles, espera, porque saíam naus e dhows da era 4, que levavam de 120 a 230 de cobre por cidade numa partida; com o segundo Cais e sem essa regra, duas partidas de quatro e de seis cidades foram aos 33,2 e 34,6 min. quayRationFrom e quayRations (rodada 46): os barcos só levam a Magan o alimento que sobra além de quayRations rações do exército, a ração que se paga a cada 30 s, porque com o segundo Cais as cidades passavam com fome 10,8% do tempo, contra 1,2% na rodada 45; guardando três rações, 3,9%, e guardando só no segundo barco a fome não caía. rationReserveFrom e rationReserve (rodada 47): a próxima ração do exército, rationReserve vezes a última paga, fica fora dos gastos de comida em trabalhadores, soldados, obras, decretos e pesquisas, porque, rastreadas as falhas da ração nas 10 sementes, 63% da comida gasta antes delas foi em trabalhadores novos, que repunham os mortos. foodFirstFrom (rodada 47): com fome, ou com menos comida que a próxima ração, quem fica ocioso vai primeiro à comida, e a cada decisão um trabalhador sai da madeira ou do barro para ela, mesmo sem sobra deles, porque com fome ficavam 9 de 24 trabalhadores na comida, com campos livres, e o barro abaixo da meta levava os ociosos. Sozinha, essa regra subiu a fome de 3,9% para 5,6% do tempo nas 10 sementes; com a ração guardada, a fome foi a 1,2%, contra 1,6% só com a ração, e nas 19 partidas a 1,3%, contra 4,5%. Números de jogo." },
   "eras": [
     { "n": 1, "id": "bronze", "nameKey": "era.1", "periodKey": "era.1.period", "descKey": "era.1.desc", "historyRef": "h.era1" },
     { "n": 2, "id": "iron", "nameKey": "era.2", "periodKey": "era.2.period", "descKey": "era.2.desc", "historyRef": "h.era2", "advance": "era2",
@@ -19,44 +21,56 @@
     { "n": 7, "id": "combustion", "nameKey": "era.7", "periodKey": "era.7.period", "descKey": "era.7.desc", "historyRef": "h.era7", "advance": "era7",
       "start": { "workers": 18, "resources": { "food": 1500, "wood": 1100, "clay": 900, "copper": 240, "coal": 150, "oil": 60 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "rifleman": 5, "horseman": 2 } } },
     { "n": 8, "id": "greatwar", "nameKey": "era.8", "periodKey": "era.8.period", "descKey": "era.8.desc", "historyRef": "h.era8", "advance": "era8",
-      "start": { "workers": 20, "resources": { "food": 1700, "wood": 1300, "clay": 1000, "copper": 300, "coal": 200, "oil": 160 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "rifleman": 5, "machineGun": 2, "horseman": 1 } } }
+      "start": { "workers": 20, "resources": { "food": 1700, "wood": 1300, "clay": 1000, "copper": 300, "coal": 200, "oil": 160 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "rifleman": 5, "machineGun": 2, "horseman": 1 } } },
+    { "n": 9, "id": "aviation", "nameKey": "era.9", "periodKey": "era.9.period", "descKey": "era.9.desc", "historyRef": "h.era9", "advance": "era9",
+      "start": { "workers": 22, "resources": { "food": 1900, "wood": 1500, "clay": 1100, "copper": 340, "coal": 220, "oil": 200 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "rifleman": 5, "machineGun": 2 } } },
+    { "n": 10, "id": "atomic", "nameKey": "era.10", "periodKey": "era.10.period", "descKey": "era.10.desc", "historyRef": "h.era10", "advance": "era10",
+      "start": { "workers": 24, "resources": { "food": 2100, "wood": 1700, "clay": 1250, "copper": 380, "coal": 240, "oil": 600 }, "buildings": ["house", "house", "house", "house", "granary", "storehouse", "tablethouse", "barracks", "market", "quay", "workshop"], "units": { "rifleman": 5, "machineGun": 2 } } }
   ],
   "items": {
     "units": {
-      "worker": [1, 8], "spearman": [1, 5], "slinger": [1, 2], "wagon": [1, 2], "ladder": [1, 8], "siegeTower": [1, 3],
-      "archer": [2, 5], "horseman": [3, 8], "prau": [4, 8], "dhow": [4, 8], "nau": [4, 8], "arquebusier": [5, 5],
-      "rifleman": [6, 8], "cannon": [6, 8], "locomotive": [6, 8], "machineGun": [7, 8], "armoredCar": [7, 8], "truck": [7, 8],
+      "worker": [1, 10], "spearman": [1, 5], "slinger": [1, 2], "wagon": [1, 2], "ladder": [1, 10], "siegeTower": [1, 3],
+      "archer": [2, 5], "horseman": [3, 8], "prau": [4, 10], "dhow": [4, 10], "nau": [4, 10], "arquebusier": [5, 5],
+      "rifleman": [6, 10], "cannon": [6, 10], "locomotive": [6, 10], "machineGun": [7, 10], "armoredCar": [7, 10], "truck": [7, 10],
       "tank": [8, 8], "gasMortar": [8, 8], "fighter": [8, 8], "airship": [8, 8], "bomber": [8, 8],
-      "boat": [1, 8], "caravan": [1, 8]
+      "monoplane": [9, 9], "heavyBomber": [9, 10], "transportPlane": [9, 10], "carrier": [9, 10],
+      "jetFighter": [10, 10], "attackHelicopter": [10, 10], "transportHelicopter": [10, 10], "frigate": [10, 10], "submarine": [10, 10], "satellite": [10, 10],
+      "mediumTank": [9, 9], "bazooka": [9, 9], "aaGun": [9, 9], "rocketLauncher": [9, 9],
+      "battleTank": [10, 10], "atgm": [10, 10], "samBattery": [10, 10], "missileLauncher": [10, 10],
+      "boat": [1, 10], "caravan": [1, 10]
     },
     "buildings": {
-      "center": [1, 8], "house": [1, 8], "farm": [1, 8], "granary": [1, 8], "storehouse": [1, 8], "barracks": [1, 8], "quay": [1, 8],
-      "workshop": [1, 8], "market": [1, 8], "tablethouse": [1, 8], "shrine": [1, 8], "wall": [1, 8], "gate": [1, 8], "fishery": [1, 8],
-      "pasture": [1, 8], "brewery": [1, 8], "orchard": [1, 8], "canal": [1, 8], "monument": [1, 8],
-      "mosque": [3, 8], "saltpeterHouse": [5, 5], "embassy": [1, 8],
-      "station": [6, 8], "rail": [6, 8], "unrail": [6, 8], "airfield": [8, 8], "trench": [8, 8], "wire": [8, 8]
+      "center": [1, 10], "house": [1, 10], "farm": [1, 10], "granary": [1, 10], "storehouse": [1, 10], "barracks": [1, 10], "quay": [1, 10],
+      "workshop": [1, 10], "market": [1, 10], "tablethouse": [1, 10], "shrine": [1, 10], "wall": [1, 10], "gate": [1, 10], "fishery": [1, 10],
+      "pasture": [1, 10], "brewery": [1, 10], "orchard": [1, 10], "canal": [1, 10], "monument": [1, 10],
+      "mosque": [3, 10], "saltpeterHouse": [5, 5], "embassy": [1, 10],
+      "station": [6, 10], "rail": [6, 10], "unrail": [6, 10], "airfield": [8, 10], "trench": [8, 10], "wire": [8, 10], "radar": [9, 10], "launchSite": [10, 10], "nuclearPlant": [10, 10]
     },
     "techs": {
-      "writing": [1, 8], "irrigation": [1, 8], "pottery": [1, 8], "nets": [1, 8], "weaving": [1, 8], "accounting": [1, 8], "law": [1, 8],
-      "seals": [1, 8], "measures": [1, 8], "citystate": [1, 8], "hegemony": [1, 8], "shields": [1, 8], "helmets": [1, 8], "sapping": [1, 8],
-      "bronze": [1, 8], "tools": [1, 8], "bitumen": [1, 8], "canals": [1, 8], "dikes": [1, 8], "plow": [1, 8], "maltFestival": [1, 8],
-      "phalanx": [1, 8], "sling": [1, 2], "wagons": [1, 2], "towers": [1, 3],
-      "era2": [1, 1], "compositeBow": [2, 5], "camels": [2, 8],
-      "era3": [2, 2], "horses": [3, 8], "quranSchools": [3, 8],
-      "era4": [3, 3], "bombards": [4, 8], "teak": [4, 8],
+      "writing": [1, 10], "irrigation": [1, 10], "pottery": [1, 10], "nets": [1, 10], "weaving": [1, 10], "accounting": [1, 10], "law": [1, 10],
+      "seals": [1, 10], "measures": [1, 10], "citystate": [1, 10], "hegemony": [1, 10], "shields": [1, 10], "helmets": [1, 10], "sapping": [1, 10],
+      "bronze": [1, 10], "tools": [1, 10], "bitumen": [1, 10], "canals": [1, 10], "dikes": [1, 10], "plow": [1, 10], "maltFestival": [1, 10],
+      "phalanx": [1, 10], "sling": [1, 2], "wagons": [1, 2], "towers": [1, 3],
+      "era2": [1, 1], "compositeBow": [2, 5], "camels": [2, 10],
+      "era3": [2, 2], "horses": [3, 10], "quranSchools": [3, 10],
+      "era4": [3, 3], "bombards": [4, 10], "teak": [4, 10],
       "era5": [4, 4], "gunCopy": [5, 5], "hayago": [5, 5], "breechScrew": [5, 5],
-      "era6": [5, 5], "minie": [6, 8], "rifledGuns": [6, 8], "locomotion": [6, 8], "wroughtRails": [6, 8], "telegraph": [6, 8],
-      "era7": [6, 6], "maxim": [7, 8], "combustion": [7, 8], "boltAction": [7, 8], "quickFiring": [7, 8],
-      "era8": [7, 7], "tanks": [8, 8], "gasWarfare": [8, 8], "gasMask": [8, 8], "aviation": [8, 8], "airships": [8, 8], "bombers": [8, 8]
+      "era6": [5, 5], "minie": [6, 10], "rifledGuns": [6, 10], "locomotion": [6, 10], "wroughtRails": [6, 10], "telegraph": [6, 10],
+      "era7": [6, 6], "maxim": [7, 10], "combustion": [7, 10], "boltAction": [7, 10], "quickFiring": [7, 10],
+      "era8": [7, 7], "tanks": [8, 8], "gasWarfare": [8, 8], "gasMask": [8, 10], "aviation": [8, 8], "airships": [8, 8], "bombers": [8, 8],
+      "era9": [8, 8], "monoplanes": [9, 9], "heavyBombers": [9, 10], "airlift": [9, 10], "carriers": [9, 10], "radar": [9, 10],
+      "mediumTanks": [9, 9], "bazookas": [9, 9], "antiAircraft": [9, 9], "rocketArtillery": [9, 9],
+      "era10": [9, 9], "jets": [10, 10], "helicopters": [10, 10], "airmobile": [10, 10], "battleTanks": [10, 10], "guidedMissiles": [10, 10],
+      "samMissiles": [10, 10], "tacticalMissiles": [10, 10], "frigates": [10, 10], "nuclearPower": [10, 10], "nuclearSubs": [10, 10], "spaceflight": [10, 10]
     },
     "routes": {
-      "mountains": [1, 8], "highlands": [1, 8], "dilmun": [1, 8], "elam": [1, 8], "elamLand": [1, 8], "magan": [2, 8], "meluhha": [2, 8], "embassy": [1, 8],
-      "coalExport": [6, 8], "timberRail": [6, 8]
+      "mountains": [1, 10], "highlands": [1, 10], "dilmun": [1, 10], "elam": [1, 10], "elamLand": [1, 10], "magan": [2, 10], "meluhha": [2, 10], "embassy": [1, 10],
+      "coalExport": [6, 10], "timberRail": [6, 10]
     }
   },
   "overlay": {
     "units": {
-      "worker": { "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "oil": 0.45, "farm": 0.6 } },
+      "worker": { "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "oil": 0.45, "uranium": 0.3, "farm": 0.6 } },
       "horseman": { "descKey": "unit.horseman.era.desc", "cost": { "food": 70, "copper": 12 }, "requires": ["horses"] },
       "prau": { "nameKey": "unit.prau.era", "descKey": "unit.prau.era.desc", "historyRef": "h.era4" },
       "dhow": { "descKey": "unit.dhow.era.desc", "cost": { "wood": 80, "copper": 8 }, "historyRef": "h.era4" },
@@ -65,13 +79,13 @@
       "archer": { "descKey": "unit.archer.era.desc" }
     },
     "buildings": {
-      "quay": { "descKey": "bld.quay.era.desc", "trains": ["prau", "dhow", "nau"], "researches": ["bombards", "teak"] },
+      "quay": { "descKey": "bld.quay.era.desc", "trains": ["prau", "dhow", "nau", "carrier", "frigate", "submarine"], "researches": ["bombards", "teak", "carriers", "frigates", "nuclearSubs"] },
       "mosque": { "descKey": "bld.mosque.era.desc", "cost": { "clay": 260, "wood": 120, "copper": 40 }, "requires": [], "historyRef": "h.era3" },
       "saltpeterHouse": { "descKey": "bld.saltpeterHouse.era.desc", "requires": ["gunCopy"], "historyRef": "h.era5" },
-      "barracks": { "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie", "maxim", "boltAction", "gasMask"] },
-      "workshop": { "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "rifledGuns", "combustion", "quickFiring", "tanks", "gasWarfare"] },
+      "barracks": { "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie", "maxim", "boltAction", "gasMask", "bazookas", "guidedMissiles"] },
+      "workshop": { "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "rifledGuns", "combustion", "quickFiring", "tanks", "gasWarfare", "mediumTanks", "antiAircraft", "rocketArtillery", "battleTanks", "samMissiles", "tacticalMissiles"] },
       "market": { "researches": ["camels"] },
-      "storehouse": { "dropoff": ["wood", "clay", "coal", "oil"] },
+      "storehouse": { "dropoff": ["wood", "clay", "coal", "oil", "uranium"] },
       "station": { "descKey": "bld.station.era.desc", "factions": null, "cost": { "wood": 120, "clay": 120, "copper": 30 }, "dropoff": ["coal"], "trade": { "carrier": "train", "routes": ["coalExport", "timberRail"] }, "researches": ["locomotion", "wroughtRails", "telegraph"], "historyRef": "h.era6" },
       "rail": { "descKey": "bld.rail.era.desc", "factions": null, "cost": { "wood": 2, "copper": 1 } },
       "unrail": { "descKey": "bld.unrail.era.desc", "factions": null, "refund": { "wood": 1 } }

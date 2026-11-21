@@ -16,7 +16,7 @@ import {
   placementStatus, fertilityContext, tileFertility, farmFertility, inGuedena, unitStat, getCost, canScale,
   inChapter, decreeStatus, activeDecree, isResearching, appointStatus, activePost, exchangeStatus, exchangeAmount, marketDef, marketType, canForm, needsRepair, repairFullCost,
 } from '../core/rules.js';
-import { nearestNode, nearerMiddle, breachPoint } from '../core/systems.js';
+import { nearestNode, nearerMiddle, breachPoint, isVisibleTo } from '../core/systems.js';
 import { center, distTo } from '../core/state.js';
 import { industryTick } from './industry.js';
 import { eraCommands } from './era.js';
@@ -443,6 +443,18 @@ export function underConstruction(snap, type) {
   return snap.buildings.some((b) => !b.complete && (!type || b.type === type));
 }
 
+// Era 8 (rodada 42, seção 3): a obra própria sem construtor e sem soldado rival a 8 tiles recebe de volta o trabalhador
+// mais perto. Uma por decisão; o pedido é o mesmo do jogador que clica na obra com o trabalhador (commands.js, gather).
+function resumeOrphan(g, pid, snap) {
+  const open = snap.buildings.filter((b) => !b.complete && !snap.workers.some((w) => w.order && w.order.type === 'build' && w.order.target === b.id));
+  if (!open.length) return;
+  const foes = [];
+  for (const e of g.s.entities.values()) if (e.kind === 'unit' && hostile(g, pid, e.owner) && !['civilian', 'boat', 'caravan', 'train', 'siege'].includes(g.data.units[e.type].class)) foes.push(e);
+  const b = open.find((o) => { const c = center(o); return !foes.some((f) => Math.hypot(f.x - c.x, f.y - c.y) <= 8); });
+  const w = b && pickBuilder(g, snap, center(b), []);
+  if (w) { enqueue(g, { type: 'gather', player: pid, unitIds: [w.id], targetId: b.id }); snap.reserved.add(w.id); }
+}
+
 export function queueLen(snap, type) {
   return snap.buildings.filter((b) => b.type === type).reduce((n, b) => n + b.queue.length, 0);
 }
@@ -490,7 +502,15 @@ export function aiTick(g, pid) {
   // para ela vale como a da Realeza de Kish.
   const eraNow = eraOf(g, pid);
   if (s.eras && M.era !== eraNow) { M.era = eraNow; M.eraSince = t; if (eraNow >= 4 && M.navyFrom === undefined) M.navyFrom = t; }
-  const nextEra = nextEraTech(g, pid);
+  // Ajustes da IA por era (rodada 42; data/eras.json, bloco ai): cada um vale da era dada em diante, e sem a chave nunca,
+  // para as eras de antes seguirem iguais.
+  const eraAi = (g.data.eras && g.data.eras.ai) || {};
+  const fromEra = (key) => !!s.eras && eraNow >= (eraAi[key] || Infinity);
+  // Era 10 (rodada 47; data/eras.json, ai.rationReserveFrom e ai.rationReserve): a próxima ração do exército (p.lastUpkeep,
+  // paga a cada 30 s) fica fora dos gastos de comida, nos trabalhadores, soldados, obras, decretos e pesquisas. Rastreadas
+  // as falhas da ração nas 10 sementes, 63% da comida gasta antes delas foi em trabalhadores novos, que repunham os mortos.
+  const foodFloor = fromEra('rationReserveFrom') ? Math.round((p.lastUpkeep || 0) * (eraAi.rationReserve || 1)) : 0;
+  const nextEra = aiNextEra(g, pid);
   const eraDue = !!nextEra && !!d.eras && t >= (M.eraSince ?? 0) + d.eras.after;
   const savingEra = eraDue && onlyRes(nextEra);
   const savingHeg = (g.data.techs.hegemony && t >= (d.hegemonyAt ?? Infinity) && (countBuildings(g, pid, 'monument') > 0 || t >= d.monumentAfter + 300) && onlyRes('hegemony')) || savingEra;
@@ -527,9 +547,10 @@ export function aiTick(g, pid) {
   const ladderGoal = !needShop && !towerGoal && !!d.engines && wallAhead && !savingHeg && p.techs.citystate && snap.buildings.some((b) => b.type === 'workshop' && b.complete) && engineCount('ladder') < d.engines.ladders && popUsed(g, pid) + g.data.units.ladder.pop <= popCap(g, pid) ? { kind: 'unit', type: 'ladder' } : null;
   const engineGoal = towerGoal || ladderGoal;
   const reserved = nextTech ? techReserve : engineGoal ? getCost(g, pid, engineGoal.kind, engineGoal.type) : {};
+  const templeDue = monumentOn && p.techs.citystate && t > d.monumentAfter && countBuildings(g, pid, 'monument') === 0;   // o templo em terraço devido e ainda não começado
   const spare = (kind, type) => {
     const cost = getCost(g, pid, kind, type);
-    return Object.keys(cost).every((r) => res[r] - cost[r] >= (reserved[r] || 0));
+    return Object.keys(cost).every((r) => res[r] - cost[r] >= (reserved[r] || 0) + (r === 'food' ? foodFloor : 0));
   };
   // A reserva vale quando é a irrigação ou o metal já com o cobre em estoque; o metal à espera
   // do cobre (que chega de barco, às vezes tarde) reservava 100 de madeira que a IA normal
@@ -539,11 +560,14 @@ export function aiTick(g, pid) {
   const spareLoose = (kind, type) => {
     if (!metalWaiting) return spare(kind, type);
     const cost = getCost(g, pid, kind, type);
-    return Object.keys(cost).every((r) => res[r] >= cost[r] + (r === 'wood' ? 30 : 0));
+    return Object.keys(cost).every((r) => res[r] >= cost[r] + (r === 'wood' ? 30 : 0) + (r === 'food' ? foodFloor : 0));
   };
 
   // 1) Trabalhadores
-  const wantWorkers = Math.min(d.maxWorkers, 8 + Math.floor(t * d.workersPerMin / 60));
+  // Era 8 (rodada 42; data/eras.json, ai.workersFrom e ai.workersAdd): o teto de trabalhadores sobe, porque o petróleo e o
+  // carvão levam 8 deles e a lavoura ficava com 4 a 10 (medido; na era 7, 7 a 14).
+  const workersCap = d.maxWorkers + (fromEra('workersFrom') ? eraAi.workersAdd || 0 : 0);
+  const wantWorkers = Math.min(workersCap, 8 + Math.floor(t * d.workersPerMin / 60));
   const yieldToArmy = armyShort && res.food < 100 && snap.workers.length >= 10;
   if (!yieldToArmy && !((saving || savingHeg) && snap.workers.length >= 16) && snap.workers.length + queueLen(snap, 'center') < wantWorkers && snap.home.queue.length < 2 && unitStatus(g, pid, 'worker').ok && spare('unit', 'worker')) {
     enqueue(g, { type: 'train', player: pid, buildingId: snap.home.id, unitType: 'worker' });
@@ -557,6 +581,11 @@ export function aiTick(g, pid) {
 
   // 3) Ordem de construção
   const n = (type) => countBuildings(g, pid, type);
+  // Era 8 (rodada 42; data/eras.json, ai.orphansFrom): a obra sem construtor, que morreu ou foi tirado dela, recebe de volta o
+  // trabalhador mais perto, uma por decisão e longe de soldado rival, como o canteiro de muralha da seção 3b. Sem isso,
+  // duas obras largadas fechavam `canStart` para sempre: medido numa partida de quatro cidades, a fazenda e a cervejaria
+  // de uma cidade paradas dos 17 aos 33 min do registro, e nenhuma obra nova nesse tempo, nem o templo.
+  if (fromEra('orphansFrom')) resumeOrphan(g, pid, snap);
   const canStart = !underConstruction(snap) || snap.buildings.filter((b) => !b.complete).length < 2;
   if (canStart && t - M.lastBuild > 6) {
     let built = false, wait = false;
@@ -586,6 +615,11 @@ export function aiTick(g, pid) {
     wait ||= short('tablethouse', snap.workers.length >= (d.tabletWorkers ?? 12));
     want('quay', p.techs.writing, { minR: 2, maxR: 18, score: (x, y) => -Math.hypot(x - home.x, y - home.y) });
     wait ||= short('quay', p.techs.writing) && !!findSpot(g, pid, 'quay', home, 2, 18); // só se houver margem de rio
+    // Era 10 (rodada 46; data/eras.json, ai.secondQuayFrom): um segundo Cais, com o segundo barco na rota do cobre. O
+    // cobre só chega pelos barcos, uns 45 por minuto com um, e as onze técnicas, a Usina, a Base, o templo, o
+    // antitanque, a fragata, o submarino e o lançador de mísseis disputavam esse cobre: aos 12 min a cidade tinha de 0 a
+    // 42, e o lançador saía de 0 a 6 vezes por partida (medido).
+    if (!built && !wait && fromEra('secondQuayFrom') && n('quay') === 1 && snap.buildings.some((b) => b.type === 'quay' && b.complete)) built = tryBuild(g, pid, snap, 'quay', home, { minR: 2, maxR: 18, score: (x, y) => -Math.hypot(x - home.x, y - home.y) });
     want('market', p.techs.writing && t > ((d.trade && d.trade.marketAt) ?? Infinity) && !saving, { minR: 3, maxR: 10 });   // Mercado: trocas e caravanas (data/buildings.json)
     want('mosque', ((!!p.techs.hajj && !saving) || (!!s.eras && eraNow >= 3 && !saving && !savingHeg)) && n('mosque') === 0, { minR: 3, maxR: 12 });   // capítulo 3: a Grande Mesquita, depois da peregrinação; com eras, da 3 em diante
     if (!built && !wait && d.barracks2At && t > d.barracks2At && n('barracks') === 1 && !saving) {
@@ -733,6 +767,7 @@ export function aiTick(g, pid) {
   // 4) Pesquisas
   const research = (bType, tech) => {
     if (!tech) return;
+    if (foodFloor && res.food - (getCost(g, pid, 'tech', tech).food || 0) < foodFloor) return;   // era 10: a ração antes
     const b = snap.buildings.find((x) => x.type === bType && x.complete && x.queue.length === 0);
     if (b && techStatus(g, pid, tech).ok) enqueue(g, { type: 'research', player: pid, buildingId: b.id, techId: tech });
   };
@@ -814,6 +849,7 @@ export function aiTick(g, pid) {
       const pref = d.decrees[grp];
       const want = typeof pref === 'function' ? pref(t) : pref;
       if (!want || activeDecree(g, pid, grp) === want) continue;
+      if (foodFloor && res.food - (getCost(g, pid, 'decree', want).food || 0) < foodFloor) continue;   // era 10: a ração antes
       if (decreeStatus(g, pid, want).ok) enqueue(g, { type: 'decree', player: pid, id: want });
     }
   }
@@ -834,8 +870,17 @@ export function aiTick(g, pid) {
     }
   }
 
-  // 5) Distribuição de trabalhadores ociosos (no ano seco, mais gente na comida)
-  assignIdleWorkers(g, pid, snap, home, t, d, dryYear ? 0.05 + 0.05 * droughtYears : 0);
+  // 5) Distribuição de trabalhadores ociosos (no ano seco, mais gente na comida). Era 10 (rodada 45; data/eras.json,
+  // ai.hungerFoodFrom): com a cidade com fome, mais 15% na comida. Medido numa partida de quatro cidades: as duas que
+  // restaram passaram com fome a maior parte dos 21 aos 30 min, com 45% dos trabalhadores na comida, sem templo nem
+  // conquista até os 40 min; com o reforço, uma conquistou a outra aos 23,9.
+  const hungerBoost = fromEra('hungerFoodFrom') && p.hungry ? 0.15 : 0;
+  // Era 10 (rodada 47; ai.foodFirstFrom): com fome, ou com menos comida que a próxima ração, quem fica ocioso vai primeiro à
+  // comida, e a cada decisão um trabalhador sai da madeira ou do barro para ela, mesmo sem sobra deles. Rastreado: com fome,
+  // 9 de 24 trabalhadores na comida e campos livres, porque o barro, abaixo da meta, levava os ociosos, e o reforço acima
+  // só movia gente com a madeira ou o barro dois acima da meta deles.
+  const foodFirst = fromEra('foodFirstFrom') && (p.hungry || res.food < (p.lastUpkeep || 0));
+  assignIdleWorkers(g, pid, snap, home, t, d, (dryYear ? 0.05 + 0.05 * droughtYears : 0) + hungerBoost, foodFirst);
 
   // Cais: o destino segue o que falta (wantRoute) — cobre para o ramo de metal ou o templo,
   // senão madeira enquanto sobra comida além da reserva da pesquisa; sem sobra, a rota fecha
@@ -844,6 +889,11 @@ export function aiTick(g, pid) {
   const quays = snap.buildings.filter((b) => b.type === 'quay' && b.complete);
   if (quays.length && g.data.trade) {
     M.routed ||= {};
+    // Era 10 (rodada 46; data/eras.json, ai.quayRationFrom e ai.quayRations): os barcos só levam o alimento que sobra além
+    // de quayRations rações do exército (p.lastUpkeep, a cada 30 s). Com o segundo Cais, as cidades passavam com fome 10,8%
+    // do tempo, a pior 30,7% (na rodada 45, 1,2% e 12,5%); guardando uma ração, 6,0% e 34,2%, e três, 3,9% e 22,9%, com os
+    // mesmos lançadores de mísseis (medido nas 10 sementes). Só no segundo barco, a fome não caiu.
+    const ration = fromEra('quayRationFrom') ? Math.round((p.lastUpkeep || 0) * (eraAi.quayRations || 1)) : 0;
     for (const q of quays) {
       if (d.teppo && isJapan(g)) {   // Japão: o Porto busca salitre quando falta, ou prata com o arroz que sobra
         const want = teppoRoute(d, res, q);
@@ -852,7 +902,7 @@ export function aiTick(g, pid) {
       }
       // Cais novo: começa como a troca antiga começava, ligada (limiares de "manter"): a
       // primeira viagem de madeira sai logo, e a irrigação do normal não fica sem os 80.
-      const want = wantRoute(g, pid, d, p, res, t, snap, M.routed[q.id] ? q.route : 'mountains', techReserve.food || 0);
+      const want = wantRoute(g, pid, d, p, res, t, snap, M.routed[q.id] ? q.route : 'mountains', (techReserve.food || 0) + ration);
       M.routed[q.id] = true;
       if (q.route === want || (want && !routeStatus(g, pid, q, want).ok)) continue;
       enqueue(g, { type: 'setRoute', player: pid, buildingId: q.id, route: want });
@@ -877,6 +927,15 @@ export function aiTick(g, pid) {
     else if (towerGoal && res.wood < (getCost(g, pid, towerGoal.kind, towerGoal.type).wood || 0) && free('clay') >= lot + 150) { give = 'clay'; get = 'wood'; }   // o barro que sobra paga a madeira da torre
     else if (res.wood < lowX && free('clay') >= highX) { give = 'clay'; get = 'wood'; }
     else if (res.clay < lowX && free('wood') >= highX) { give = 'wood'; get = 'clay'; }
+    // Era 8 (rodada 42; data/eras.json, ai.templeTradeFrom): com o templo devido e ainda não começado, a madeira que sobra,
+    // além da do próprio templo, paga o barro ou o alimento que mais faltam a ele. A troca comum só vinha com o barro
+    // abaixo de 60: medido, numa partida de quatro cidades, as quatro com 74 a 166 de barro dos 18 aos 33 min, os
+    // barreiros perto de casa esgotados, até 2.000 de madeira parada e nenhum templo começado.
+    if (!give && templeDue && fromEra('templeTradeFrom')) {
+      const mc = getCost(g, pid, 'building', 'monument');
+      const need = ['clay', 'food'].filter((r) => res[r] < (mc[r] || 0)).sort((a, b) => (res[a] - mc[a]) - (res[b] - mc[b]))[0];
+      if (need && free('wood') - (mc.wood || 0) >= lot + 150) { give = 'wood'; get = need; }
+    }
     // Japão: sem salitre para os arcabuzes (ou sem prata), o Mercado troca a comida ou o barro que sobram.
     if (!give && d.teppo && isJapan(g)) {
       const want = (res.saltpeter || 0) < d.teppo.keep * 2 ? 'saltpeter' : (res.silver || 0) < 20 ? 'silver' : null;
@@ -929,7 +988,7 @@ export function aiTick(g, pid) {
 
   // 6) Exército
   const armyCap = Math.min(d.armyMax, 6 + Math.floor(t / 60) * 2);
-  const reserveOk = res.food > 60 * d.reserve && !p.hungry;
+  const reserveOk = res.food > 60 * d.reserve + foodFloor && !p.hungry;
   // Contra-unidades (rodada 27; data/combat.json counters): o normal e o difícil leem o exército rival visto nos últimos
   // 150 s e puxam a mistura para o que vence aquilo; o fácil mantém a mistura fixa.
   const mix = d.reads ? enemyMix(g, M) : null;
@@ -958,7 +1017,14 @@ export function aiTick(g, pid) {
     // Era 7 (rodada 40): uma metralhadora a cada 4 soldados, a cada 2 contra cavalaria, com a Metralhadora Maxim.
     const mgs = s.eras && eraNow >= 7 ? snap.military.filter((u) => u.type === 'machineGun').length + snap.buildings.reduce((a, q) => a + q.queue.filter((x) => x.kind === 'unit' && x.type === 'machineGun').length, 0) : 0;
     const wantMg = !!s.eras && eraNow >= 7 && mgs * (vsMounted ? 2 : 4) < snap.military.length + queueLen(snap, 'barracks') && unitStatus(g, pid, 'machineGun').ok;
-    const type = wantMg ? 'machineGun' : wantGun ? 'arquebusier' : wantBow ? 'archer' : wantSling ? 'slinger' : wantHorse ? 'horseman' : p.techs.wagons && !vsMounted && snap.military.length % (vsMissile ? 2 : 3) === (vsMissile ? 0 : 2) && unitStatus(g, pid, 'wagon').ok ? 'wagon' : footman;
+    // Era 9 (rodada 43): uma bazuca a cada 4 soldados, a cada 2 contra a cavalaria que sobrou da era 8, antes da
+    // metralhadora. Medida e descartada: a cada 2 contra os blindados vistos, que levou uma partida de quatro cidades de
+    // 21,8 aos 40 min sem vencedor e uma de duas de 23,2 a 29,1.
+    // Era 10 (rodada 44): o antitanque guiado no lugar da bazuca, na mesma conta.
+    const at = s.eras && eraNow >= 10 ? 'atgm' : 'bazooka';
+    const bazookas = s.eras && eraNow >= 9 ? snap.military.filter((u) => u.type === at).length + snap.buildings.reduce((a, q) => a + q.queue.filter((x) => x.kind === 'unit' && x.type === at).length, 0) : 0;
+    const wantBaz = !!s.eras && eraNow >= 9 && bazookas * (vsMounted ? 2 : 4) < snap.military.length + queueLen(snap, 'barracks') && unitStatus(g, pid, at).ok;
+    const type = wantBaz ? at : wantMg ? 'machineGun' : wantGun ? 'arquebusier' : wantBow ? 'archer' : wantSling ? 'slinger' : wantHorse ? 'horseman' : p.techs.wagons && !vsMounted && snap.military.length % (vsMissile ? 2 : 3) === (vsMissile ? 0 : 2) && unitStatus(g, pid, 'wagon').ok ? 'wagon' : footman;
     // Na defesa e no cerco (vantagem a aproveitar), os soldados saem mesmo com pesquisa reservada;
     // o exército mínimo também, mas só nos 3 min antes da primeira onda (antes disso há folga, e
     // os primeiros soldados comiam a comida da irrigação enquanto a madeira do cais chegava —
@@ -1011,8 +1077,32 @@ export function aiTick(g, pid) {
 
   if (s.relations) relationsPolicy(g, pid, M, d, snap, home, t);   // diplomacia entre várias cidades (rodada 36)
 
+  // 6c) Era 10 (rodada 45; data/eras.json, ai.templeGuardFrom): com o próprio templo pronto e à frente na posse de
+  // todos os templos rivais, o exército fica com ele: ataca o inimigo a até 14 tiles do templo e, sem ninguém, volta
+  // para junto dele; não vai ao templo rival nem às ondas. Empatada ou atrás, ataca o templo rival mais perto de vencer
+  // (seção 7). Sem a guarda, cada cidade com templo mandava o exército ao templo da outra, e os templos caíam sem guarda
+  // em um minuto, um atrás do outro: numa partida de quatro cidades, sete templos caíram dos 15 aos 30 min, todos para
+  // exércitos de duas ou três cidades, com nenhum soldado do dono a 12 tiles (medido). Guardando também empatada, as
+  // duas cidades de uma partida guardaram os templos completados juntos, que pela regra não dão vitória a ninguém, até
+  // os 40 min (medido).
+  const guard = fromEra('templeGuardFrom');
+  const monument = rivalMonument(g, pid, guard);
+  const ownTemple = guard && p.monumentHold > 0 && (!monument || p.monumentHold > s.players[monument.owner].monumentHold) ? snap.buildings.find((b) => b.type === 'monument' && b.complete) : null;
+  if (ownTemple && snap.military.length && !inTruce(g)) {
+    const tc = center(ownTemple), threat = findThreat(g, pid, snap, tc);
+    if (threat) {
+      const idle = snap.military.filter((u) => !u.order || u.order.type !== 'attack');
+      if (idle.length) enqueue(g, { type: 'attack', player: pid, unitIds: idle.map((u) => u.id), targetId: threat.id });
+    } else {
+      const away = snap.military.filter((u) => Math.hypot(u.x - tc.x, u.y - tc.y) > 7 && !(u.order && u.order.type === 'attackMove' && Math.hypot(u.order.x - tc.x, u.order.y - tc.y) <= 7));   // quem já vai para lá segue
+      if (away.length) enqueue(g, { type: 'attackMove', player: pid, unitIds: away.map((u) => u.id), x: tc.x, y: tc.y });
+    }
+    M.attacking = M.besieging = false;
+    M.defending = !!threat;
+    return;
+  }
+
   // 7) Templo em terraço rival anunciado: tudo contra ele (é vitória do outro em 2 min).
-  const monument = rivalMonument(g, pid);
   if (monument && snap.military.length && inTruce(g)) {
     // Juramento em vigor, mas o templo anunciado decide a partida em 2 min: a IA rompe a
     // trégua (paga compensação e desconfiança como qualquer jogador) e ataca no tick seguinte.
@@ -1648,6 +1738,15 @@ export function power(g, u) {
 // e a carga de ida (60) nunca sai da comida reservada para a próxima pesquisa (`reservedFood`):
 // sem isso o barco partia a cada 60 de comida e a irrigação do normal nunca saía — medido.
 // null fecha a rota; o barco em viagem termina a viagem.
+// A próxima era que a IA persegue (rodada 43; data/eras.json, ai.stayFrom): da era dada em diante, nenhuma; o jogador
+// segue podendo pesquisá-la. Na era 8 com a 9 aberta, a IA pesquisava antes as técnicas que a 9 pede, puxava cobre para
+// ela e poupava, e quase nunca a alcançava: as partidas de quatro cidades começando na era 8 iam aos 35,8 e 40 min sem
+// vencedor (medido; na rodada 42, com a 8 como última, 21,0 e 24,9).
+function aiNextEra(g, pid) {
+  const stay = g.data.eras && g.data.eras.ai && g.data.eras.ai.stayFrom;
+  return g.s.eras && stay && eraOf(g, pid) >= stay ? null : nextEraTech(g, pid);
+}
+
 function wantRoute(g, pid, d, p, res, t, snap, current, reservedFood = 0) {
   const has = (type) => snap.buildings.some((b) => b.type === type && b.complete);
   const metal = d.branches.metal;
@@ -1674,7 +1773,7 @@ function wantRoute(g, pid, d, p, res, t, snap, current, reservedFood = 0) {
   // Eras (rodada 35): o cobre da próxima pesquisa de era e, da era 3 em diante, uma reserva para cavaleiros, navios e
   // arcabuzes; da era 2, a rota de Magan, que traz mais.
   if (g.s.eras) {
-    const next = nextEraTech(g, pid);
+    const next = aiNextEra(g, pid);
     if (next && !isResearching(g, pid, next)) copper = Math.max(copper, getCost(g, pid, 'tech', next).copper || 0);
     if (eraOf(g, pid) >= 3) copper = Math.max(copper, (d.eras && d.eras.copper) || 60);
   }
@@ -1758,18 +1857,23 @@ function enemyPowerNear(g, pid, group) {
   let enemy = 0;
   for (const e of g.s.entities.values()) {
     if (e.kind !== 'unit' || !hostile(g, pid, e.owner) || ['civilian', 'boat', 'caravan', 'train', 'siege'].includes(g.data.units[e.type].class)) continue;
-    if (Math.hypot(e.x - cx, e.y - cy) > 9 || !vis[Math.floor(e.y) * w + Math.floor(e.x)]) continue;
+    if (Math.hypot(e.x - cx, e.y - cy) > 9 || !vis[Math.floor(e.y) * w + Math.floor(e.x)] || (g.data.units[e.type].stealth && !isVisibleTo(g, pid, e))) continue;   // era 10 (rodada 44): o submarino escondido
     enemy += power(g, e);
   }
   return enemy;
 }
 
 
-function rivalMonument(g, pid) {
+// lead (era 10, rodada 45): o templo rival mais perto de vencer, o de mais posse; sem ele, o primeiro achado, como antes.
+function rivalMonument(g, pid, lead = false) {
+  let best = null;
   for (const e of g.s.entities.values()) {
-    if (e.kind === 'building' && e.type === 'monument' && e.complete && hostile(g, pid, e.owner) && g.s.players[e.owner].monumentHold > 0) return e;
+    if (e.kind === 'building' && e.type === 'monument' && e.complete && hostile(g, pid, e.owner) && g.s.players[e.owner].monumentHold > 0) {
+      if (!lead) return e;
+      if (!best || g.s.players[e.owner].monumentHold > g.s.players[best.owner].monumentHold) best = e;
+    }
   }
-  return null;
+  return best;
 }
 
 // Fertilidade dos 4 tiles mais a estação (core/seasons.js): a beira do rio alaga na cheia
@@ -1914,7 +2018,7 @@ function marshNear(g, x, y) {
   return false;
 }
 
-function assignIdleWorkers(g, pid, snap, home, t, d, foodBoost = 0) {
+function assignIdleWorkers(g, pid, snap, home, t, d, foodBoost = 0, foodFirst = false) {
   const counts = { food: 0, wood: 0, clay: 0 };
   for (const w of snap.workers) if (w.order && w.order.type === 'gather') counts[w.order.res]++;
   const p = g.s.players[pid];
@@ -1927,7 +2031,7 @@ function assignIdleWorkers(g, pid, snap, home, t, d, foodBoost = 0) {
   const foodShort = counts.food < Math.round(total * ratio.food) - 1;
   if (foodShort) {
     const over = ['wood', 'clay'].sort((a, b) => counts[b] / Math.max(1, total * ratio[b]) - counts[a] / Math.max(1, total * ratio[a]))[0];
-    if (counts[over] > Math.round(total * ratio[over]) + 1) {
+    if (counts[over] > (foodFirst ? 1 : Math.round(total * ratio[over]) + 1)) {   // era 10 com fome: mesmo sem sobra
       const target = foodTargetFor(g, pid, snap, home);
       const mover = snap.workers.find((w) => w.order && w.order.type === 'gather' && w.order.res === over && !w.carry && !snap.reserved.has(w.id));
       if (target && mover) {
@@ -1976,7 +2080,7 @@ function assignIdleWorkers(g, pid, snap, home, t, d, foodBoost = 0) {
   const idle = snap.workers.filter((w) => !w.order && !snap.reserved.has(w.id));
   for (const w of idle) {
     let pick = 'food', worst = Infinity;
-    for (const r of ['food', 'wood', 'clay']) {
+    for (const r of foodFirst ? [] : ['food', 'wood', 'clay']) {   // era 10 com fome: a comida primeiro
       const v = counts[r] / Math.max(1, total * ratio[r]);
       if (v < worst) { worst = v; pick = r; }
     }

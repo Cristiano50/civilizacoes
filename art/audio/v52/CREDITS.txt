@@ -1,0 +1,20 @@
+Áudio v52 — fontes e transformações
+
+1. Generic V8 Engine Sound — DerMeehdrescher / Meehdrescher Studios.
+Source: https://opengameart.org/content/generic-v8-engine-sound
+Download: https://opengameart.org/sites/default/files/genericv8sound.zip
+License: CC BY-SA 4.0 (LICENSE-V8.txt).
+Acc_05570.wav => truck-engine.wav; Dec_05581.wav => armored-engine.wav. Original WAV bytes preserved. Runtime mono conversion, DC removal, gain, seam taper, filtering and speed adjustments. These assets and adaptations remain CC BY-SA 4.0; this does not relicense unrelated game code. Generic engine effects, not historical recordings of the depicted vehicles.
+
+2. Tank Firing — snottyboy / SoundBible.
+Source: https://soundbible.com/1326-Tank-Firing.html
+Download: https://soundbible.com/mp3/Tank%20Firing-SoundBible.com-998264747.mp3
+License: CC BY 3.0 (LICENSE-Tank.txt). Original MP3 bytes preserved. Runtime trim, mono conversion, gain, fades, lowpass and small pitch variations. Not a recording of the exact historical tank depicted.
+
+3. Portuguese unit acknowledgements — synthetic preset voices, project-authored text.
+Generated locally with hexgrad/Kokoro-82M v1.0, Apache-2.0 (LICENSE-Kokoro.txt); model and inference dependencies are not included in the game.
+Model: https://huggingface.co/hexgrad/Kokoro-82M
+Voice documentation: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+ONNX export: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1
+Generator: kokoro-onnx 0.6.1 (MIT), using pt-br phonemes. Voices pm_alex (workers) and pm_santa (military); no custom voice clone.
+Text, preset, duration and hashes: voices.json. Generated as 24 kHz mono, trimmed, DC-removed, normalized and faded, encoded Ogg Vorbis. Military speed 1.03; worker speed 1.0. Runtime gain normalization. These are synthesized performances, not recordings of actors. Perceptual review by a Portuguese-speaking listener remains recommended.

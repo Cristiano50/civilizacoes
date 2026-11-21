@@ -60,7 +60,7 @@ export function resolveScenarios(data) {
 }
 
 // Verifica referências cruzadas. Retorna lista de mensagens (vazia = ok).
-const RESOURCE_IDS = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds', 'oil'];   // o petróleo, da era 7 (rodada 40)
+const RESOURCE_IDS = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds', 'oil', 'uranium'];   // o petróleo, da era 7 (rodada 40); o urânio, da era 10 (rodada 44)
 
 // As fases do calendário de um cenário: as do bloco da região ou do capítulo, quando ele tem
 // fases; senão, as do capítulo 1 (o capítulo 3 só troca o aviso da abertura).

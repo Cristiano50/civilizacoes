@@ -456,7 +456,7 @@ export class Panels {
       el('summary', { text: this.t('set.listen') }),
       el('div', { class: 'cues' }, ...cueItems.map(([name, variant, key]) => el('button', { class: 'btn', onclick: () => { a.sound.unlock(); a.sound.play(name, { variant }); } }, this.t(key)))),
       el('div', { class: 'row' }, el('span', { text: this.t('set.musicMood') }),
-        ...[['calm', 'set.musicCalm'], ['tension', 'set.musicTension'], ['off', 'set.musicStop']].map(([m, k]) =>
+        ...[['calm', 'set.musicCalm'], ['development','set.musicDevelopment'], ['tension', 'set.musicTension'], ['off', 'set.musicStop']].map(([m, k]) =>
           el('button', { class: 'btn', onclick: () => { a.sound.unlock(); a.sound.hold = true; a.sound.setMood(m, true); } }, this.t(k)))));
 
     const keys = el('table', { class: 'keys' }, el('tbody', {}, ...ACTIONS.map((act) => {
@@ -478,6 +478,12 @@ export class Panels {
         check('pauseOnEvents', 'set.pauseOnEvents')),
       el('fieldset', {}, el('legend', { text: this.t('set.sound') }),
         volume('sfxVolume', 'set.sfxVolume'), volume('musicVolume', 'set.musicVolume'),
+        volume('ambienceVolume','set.ambienceVolume'), volume('alertVolume','set.alertVolume'), volume('voiceVolume','set.voiceVolume'),
+        check('unitVoices','set.unitVoices'), volume('unitVoiceVolume','set.unitVoiceVolume'),
+        el('p',{class:'small',text:this.t('set.unitVoiceNote')}),
+        check('compactAudio','set.compactAudio'),
+        el('a',{class:'btn',href:'tests/audio-scenes.html',target:'_blank',rel:'noopener',text:this.t('set.audioScenes')}),
+        el('a',{class:'btn',href:'art/audio/v50/CREDITS.html',target:'_blank',rel:'noopener',text:this.t('set.audioCredits')}),
         el('label', { class: 'opt' },
           el('input', { type: 'checkbox', checked: !!s.muted, onchange: (e) => { s.muted = e.target.checked; apply(); } }),
           this.t('set.muted', { k: a.keybinds.label('mute') })),

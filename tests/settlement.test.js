@@ -1,3 +1,4 @@
+import {Sound} from '../src/audio/sound.js';
 import {describe,it,assert} from './harness.js';
 import {newGame,place,spawn} from './helpers.js';
 import {productionActivity,productionMessage,buildingActive} from '../src/render/activity.js';
@@ -67,7 +68,8 @@ describe('Vida e clareza do assentamento',()=>{
   });
   it('som de trabalho respeita pausa, visibilidade e limitação de frequência',async()=>{
     const g=await newGame(),u=spawn(g,'worker',1,20,20),b=place(g,'pasture',1,21,20);u.workT=g.s.tick;u.order={type:'gather',res:'food',target:b.id};
-    const cam={w:100,h:100,toScreen:()=>({x:50,y:50})},calls=[],sound={running:()=>true,play:(...x)=>calls.push(x)},a=new SettlementAmbience();
+    const cam={w:100,h:100,toScreen:()=>({x:50,y:50}),toWorld:()=>({x:20,y:20})},calls=[],sound=new Sound({sfxVolume:.7,musicVolume:.4},{context:new OfflineAudioContext(2,22050,22050)}),a=new SettlementAmbience();
+    const play=sound.play.bind(sound);sound.play=(...args)=>{const accepted=play(...args);if(accepted)calls.push(args);return accepted;};
     g.s.players[1].visible.fill(0);a.update(g,cam,1,sound,true,false,1000);assert.equal(calls.length,0);
     a.update(g,cam,1,sound,false,true,2000);assert.equal(calls.length,0);
     a.update(g,cam,1,sound,true,true,3000);assert.equal(calls.length,1);

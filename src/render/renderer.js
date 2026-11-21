@@ -1,3 +1,8 @@
+import {loadColdwarArt,loadSettlementArt,settlementMetrics,settlementAnchors,settlementCovers} from './coldwar-art.js';
+import {loadAviationArt,aviationReady} from './aviation-art.js';
+import {aircraftShadow,fuelIndicator} from './aviation-finish.js';
+import {ownerArchitecture,buildingMaterial,modernSettlementEnabled} from '../core/appearance.js';
+import {cannonCombatPose,weaponFlash} from '../core/weapon-pose.js';
 import {loadWarArt,warReady,warHeight,paintMaskBadge} from './greatwar-art.js';
 import {selectionFootprint,selectionHeight} from './selection-style.js';
 import {machinePosture,smokeOpacity} from './modern-continuity.js';
@@ -12,6 +17,20 @@ import { trainPartKey, paintTrainPart, TRAIN_PART_BOX } from './industrial.js';
 import { paintCannon, cannonKey, CANNON_BOX } from './cannon.js';   // era 6 (rodada 38): o canhão raiado
 import { paintArmoredCar, armoredCarKey, paintTruck, truckKey, MOTOR_BOX } from './motor.js';   // era 7 (rodada 40): o carro blindado e o caminhão
 import { paintTank, tankKey, TANK_BOX, paintAircraft, airKey, AIR_BOX, AIR_ALT, AIR_SHADOW, WRECK_ARTS, paintGasCloud } from './greatwar.js';   // era 8 (rodada 41): o tanque, os aviões e o gás
+import {
+  AVIATION_AIR, AVIATION_VEHICLES, AVIATION_WRECKS, AVIATION_ALT, AVIATION_SHADOW, AVIATION_HEIGHT, PLANE_BOX, VEHICLE_BOX, CARRIER_BOX,
+  RADAR_HEAD_BOX, RADAR_MAST, RADAR_TOP, RADAR_FRAMES, RADAR_SPIN_MS, CARRIER_DECK, PARA_MS, ROCKET_BLAST_MS, SALVO_GAP_MS, FLAK_BURST_MS,
+  aviationAirKey, paintAviationAir, vehicleKey, paintVehicle, carrierKey, paintCarrier, paintCarrierSink, radarHeadKey, paintRadarHead,
+  paintRocketShot, paintFlakShot, paintParachute,
+} from './aviation.js';   // era 9 (rodada 43): os aviões, o porta-aviões, os veículos, o radar e os efeitos
+import {
+  COLDWAR_AIR, COLDWAR_VEHICLES, COLDWAR_SHIPS, COLDWAR_WRECKS, COLDWAR_ALT, COLDWAR_SHADOW, COLDWAR_HEIGHT, COLD_AIR_BOX, COLD_VEHICLE_BOX,
+  NAVY_BOX, ROTOR_FRAMES, HELI_DROP_MS, NAVY_SINK_MS, ATGM_BLAST_MS, SAM_BURST_MS, MISSILE_BLAST_MS, TORPEDO_BLAST_MS, LAUNCH_MS, LAUNCH_ROCKET,
+  LAUNCH_TOP, PLANT_STEAM, PLANT_TOP, coldAirKey, paintColdAir, coldVehicleKey, paintColdVehicle, navyKey, paintNavy, paintNavySink,
+  paintAtgmShot, paintSamShot, paintMissileShot, paintTorpedoShot, paintRocketLaunch, paintSteamPlume, coldwarMuzzle,
+} from './coldwar.js';   // era 10 (rodada 44): o jato, os helicópteros, os veículos, a fragata, o submarino, as obras e os efeitos
+import { isVisibleTo } from '../core/systems.js';   // era 10: o submarino escondido (só leitura)
+import { hostile } from '../core/teams.js';
 import {residenceReady,residenceTop,RESIDENCE_ANCHORS} from './residence-art.js';
 import {gunCycle} from '../core/gun-state.js';
 import {gunnerReady,paintGunBadge} from './gunner-art.js';
@@ -92,19 +111,23 @@ function skinDye(faction, dye, skin) {
   return dyesWithSkin.get(faction);
 }
 const CANOPY = ['tree', 'palm', 'acacia', 'baobab'];
-const shooter = (type) => type === 'archer' || type === 'slinger' || type === 'arquebusier' || type === 'rifleman' || type === 'cannon' || type === 'machineGun' || type === 'armoredCar' || type === 'tank' || type === 'gasMortar' || type === 'fighter' || type === 'airship' || type === 'bomber';   // disparo em voo (data/units.json, shot): sem faísca nem golpe na hora
+const COLD_SHOOTERS = new Set(['jetFighter', 'attackHelicopter', 'battleTank', 'atgm', 'samBattery', 'missileLauncher', 'frigate', 'submarine']);   // era 10 (rodada 44)
+const shooter = (type) => type === 'archer' || type === 'slinger' || type === 'arquebusier' || type === 'rifleman' || type === 'cannon' || type === 'machineGun' || type === 'armoredCar' || type === 'tank' || type === 'gasMortar' || type === 'fighter' || type === 'airship' || type === 'bomber' || type === 'monoplane' || type === 'heavyBomber' || type === 'mediumTank' || type === 'bazooka' || type === 'aaGun' || type === 'rocketLauncher' || COLD_SHOOTERS.has(type);   // disparo em voo (data/units.json, shot): sem faísca nem golpe na hora
+// Era 10: o tempo depois do voo de cada tiro novo (a explosão, o estouro, a coluna de água).
+const COLD_AFTER = { atgm: ATGM_BLAST_MS, sam: SAM_BURST_MS, missile: MISSILE_BLAST_MS, torpedo: TORPEDO_BLAST_MS };
 // Arcabuzeiro com seis folhas próprias em oito direções.
 const hasDir = (type, o) => warReady(type)||modernReady(type)||regionalUnitReady(type,o)||paintedUnitReady(type,o)||(type === 'arquebusier' ? gunnerReady() : hasDirectional(type, o));
 // Boca do cano medida na pose de disparo, para alinhar projétil e fumaça.
 function muzzleAt(cam, f) {
   const p = cam.toScreen(f.x, f.y), dx = (f.x1 ?? f.x) - f.x, dy = (f.y1 ?? f.y) - f.y, th = Math.atan2(dx + dy, dx - dy), z = cam.zoom;
-  const anchors=[[20,-35],[13,-28],[0,-24],[-12,-29],[-20,-35],[-16,-39],[-5,-42],[15,-39]],dir=dirFromDelta(dx,dy),a=modernMuzzle(f.sourceType,dir)||anchors[dir];
+  const anchors=[[20,-35],[13,-28],[0,-24],[-12,-29],[-20,-35],[-16,-39],[-5,-42],[15,-39]],dir=dirFromDelta(dx,dy),a=modernMuzzle(f.sourceType,dir)||coldwarMuzzle(f.sourceType,dir)||anchors[dir];   // era 10: a boca do canhão longo do carro de combate
   return { x: p.x+a[0]*z, y:p.y+a[1]*z, cx:Math.cos(th),cy:Math.sin(th)*.5 };
 }
-// A altura do avião no ar (era 8, rodada 41; render/greatwar.js), pelo tipo da unidade; 0 para quem anda no chão.
-const airAltOf = (g, type) => { const def = type && g.data.units[type]; return def && def.air ? AIR_ALT[def.art] || 56 : 0; };
+// A altura do avião no ar (era 8, rodada 41; render/greatwar.js; era 9, rodada 43: render/aviation.js), pelo tipo da
+// unidade; 0 para quem anda no chão.
+const airAltOf = (g, type) => { const def = type && g.data.units[type]; return def && def.air ? AIR_ALT[def.art] || AVIATION_ALT[def.art] || COLDWAR_ALT[def.art] || 56 : 0; };   // era 10: o jato e os helicópteros
 const BOMB_BLAST_MS = 420;
-const EFFECT_MS = { bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
+const EFFECT_MS = { atgm: 1100, sam: 1200, missile: 2800, torpedo: 1600, launch: LAUNCH_MS, navySink: NAVY_SINK_MS, rocket: 900, flak: 700, carrierSink: 3600, bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
 // Luz da estação sobre o terreno (core/seasons.js): véu leve — verão seco mais quente,
 // inverno e cheia mais frios. Só apresentação.
 const SEASON_TINT = { sowing: 'rgba(150,110,60,0.05)', winter: 'rgba(90,130,190,0.06)', flood: 'rgba(60,120,170,0.05)', summer: 'rgba(255,190,80,0.11)', ne: 'rgba(255,220,150,0.04)', pre: 'rgba(255,190,110,0.07)', sw: 'rgba(60,90,140,0.13)', post: 'rgba(120,170,120,0.05)', niRains: 'rgba(90,130,190,0.06)', niFlood: 'rgba(60,120,170,0.05)', niFall: 'rgba(150,140,70,0.05)', niDry: 'rgba(255,190,80,0.11)' };
@@ -159,10 +182,32 @@ export class Renderer {
     const f = { type, x, y, t0: this.vt, ...extra };
     if (type === 'gunshot') this.effects.push({ type: 'gunsmoke', sourceType:extra.sourceType, x, y, x1: extra.x1, y1: extra.y1, t0: this.vt });   // a fumaça dura mais que a bala
     if (type === 'bomb') { f.fall = extra.duration || 900; f.duration = f.fall + BOMB_BLAST_MS; }   // era 8: a queda e depois a explosão
+    if (type === 'rocket' || type === 'flak') { f.flight = extra.duration || 200; f.duration = f.flight + (type === 'flak' ? FLAK_BURST_MS : ROCKET_BLAST_MS + 3 * SALVO_GAP_MS); }   // era 9: o voo e depois o estouro
+    if (COLD_AFTER[type] !== undefined) { f.flight = extra.duration || 200; f.duration = f.flight + COLD_AFTER[type]; }   // era 10: o míssil guiado, o terra-ar, o tático e o torpedo
+    if (type === 'launch') {   // era 10: o foguete da Base de lançamento; o mesmo lançamento chega uma vez só
+      if (this.effects.some((q) => q.type === 'launch' && q.id === extra.id && this.vt - q.t0 < LAUNCH_MS)) return;
+      f.owner = extra.owner ?? extra.player; f.duration = LAUNCH_MS;
+    }
     if(type==='dhowSink'||type==='ancientWreck'){const a=this.anim.get(extra.id);f.dir=a?.dir??extra.dir??2;f.x=a?.x??x;f.y=a?.y??y;}
     if(type==='ruin')f.wallMask=this.fortMasks?.get(extra.id)??0;
     if (type === 'corpse' && extra.id !== undefined) { const an = this.anim.get(extra.id); if (an) {f.dir = an.dir;if(hasMeleePresentation(extra.unitType)||shooter(extra.unitType)){f.x=an.x;f.y=an.y;}} }
     this.effects.push(f);
+  }
+
+  // Era 10 (rodada 44): o satélite pronto sobe num foguete da Base de lançamento do dono. O evento 'launch' da simulação
+  // (core/systems.js, updateBuilding) não passa pelo desenho, porque main.js consome os eventos antes; aqui se vê o fim
+  // do treino pelo relógio da órbita do dono (satUntil), só lendo, e a subida vai para a base dele. Se main.js passar o
+  // evento a addEffect('launch', x, y, { id, player }), o mesmo lançamento não se repete.
+  watchLaunches(g) {
+    const s = g.s;
+    if (this.launchGame !== g) { this.launchGame = g; this.satSeen = new Map(); for (const p of s.players) if (p) this.satSeen.set(p.id, p.satUntil || 0); return; }
+    for (const p of s.players) {
+      if (!p) continue;
+      const now = p.satUntil || 0, was = this.satSeen.get(p.id);
+      this.satSeen.set(p.id, now);
+      if (was === undefined || now <= was) continue;
+      for (const e of s.entities.values()) if (e.kind === 'building' && e.owner === p.id && e.type === 'launchSite' && e.complete) { const n = entitySize(e) / 2; this.addEffect('launch', e.x + n, e.y + n, { id: e.id, owner: p.id }); break; }
+    }
   }
 
   // Posição interpolada entre ticks (suaviza o movimento a 10 ticks/s).
@@ -209,6 +254,9 @@ export class Renderer {
     ctx.fillStyle = '#16130f';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     if(Object.values(g.s.players).some(p=>p?.era>=8))loadWarArt();
+    if(Object.values(g.s.players).some(p=>p?.era>=9))loadAviationArt();
+    if(Object.values(g.s.players).some(p=>p?.era>=10))loadColdwarArt();
+    else if(Object.keys(g.s.players).some(id=>modernSettlementEnabled(g,id)))loadSettlementArt();
     loadModernArt(Math.max(1,...Object.values(g.s.players).filter(Boolean).map(p=>p.era||1)),Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.ownerStyle(g,Number(id)).arch));
     setPaintedArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
     setRegionalArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
@@ -275,6 +323,12 @@ export class Renderer {
     }
     this.buildingGround(list);
     for (const it of list) if (it.e && sel.has(it.e.id)) this.selectionRing(it.e, it.c);
+    for (const it of list) if (it.e?.kind === 'building' && sel.has(it.e.id) && it.e.complete && g.data.buildings[it.e.type].airSight) this.radarRange(g.data.buildings[it.e.type].airSight, it.c.x, it.c.y, 1);   // era 9: o alcance do radar
+    // Era 9 (rodada 43): o porta-aviões visto há pouco que sumiu das entidades afundou; o desenho dele desce na água.
+    // Era 10 (rodada 44): a fragata e o submarino também (navySink, com a arte do navio).
+    if (this.carrierGame !== g) { this.carrierGame = g; this.carrierSeen = new Map(); }
+    for (const [id, k] of this.carrierSeen) if (!s.entities.has(id)) { this.carrierSeen.delete(id); if (this.t - k.at < 1500) this.effects.push({ type: k.art ? 'navySink' : 'carrierSink', art: k.art, x: k.x, y: k.y, dir: k.dir, owner: k.owner, color: k.color, shape: k.shape, t0: this.vt }); }
+    this.watchLaunches(g);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.drawGround(g,view);
     if (this.canopyMap !== m) {this.canopyMap=m;this.canopyFades=new Map();}
@@ -299,7 +353,7 @@ export class Renderer {
     this.drawBirds();
     this.rain(g);
     if (!view.revealAll) this.drawFog(g, me);
-    for (const it of list) if (it.e && (sel.has(it.e.id) || (it.e.hp !== undefined && !it.remembered && it.e.kind !== 'node' && this.damaged(g, it.e)))) this.healthBar(g, it.e, it.c, sel.has(it.e.id));
+    for (const it of list) if (it.e && (sel.has(it.e.id) || (it.e.hp !== undefined && !it.remembered && it.e.kind !== 'node' && this.damaged(g, it.e)) || (it.e.kind === 'unit' && g.data.units[it.e.type].fuel && (it.e.id===this.hoverId||fuelIndicator(it.e,g.data.units[it.e.type]).low)))) this.healthBar(g, it.e, it.c, sel.has(it.e.id));   // era 9: o avião sob o cursor mostra o combustível
 
     if(!g.s.valley)this.labels(g, me, view);
     this.rally(g, view);
@@ -308,9 +362,9 @@ export class Renderer {
     // Reconstitui o trecho restante de uma flecha ao carregar durante o voo.
     for(const p of s.projectiles||[]){
       const shotId=p.attacker.id+':'+p.release;
-      if(!p.launched||this.effects.some(f=>(f.type==='arrow'||f.type==='stone'||f.type==='cannon'||f.type==='gunshot'||f.type==='bomb')&&f.shotId===shotId))continue;
-      const age=Math.max(0,(s.tick-p.release-1)*100),flight=(p.impact-p.release)*100;
-      this.effects.push({type:p.effect||'arrow',sourceType:p.attacker.type,duration:flight+(p.effect==='bomb'?BOMB_BLAST_MS:0),fall:p.effect==='bomb'?flight:undefined,shotId,target:p.target,x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});
+      if(!p.launched||this.effects.some(f=>(f.type==='arrow'||f.type==='stone'||f.type==='cannon'||f.type==='gunshot'||f.type==='bomb'||f.type==='rocket'||f.type==='flak'||COLD_AFTER[f.type]!==undefined)&&f.shotId===shotId))continue;   // era 10: os mísseis e o torpedo também
+      const cold=COLD_AFTER[p.effect],age=Math.max(0,(s.tick-p.release-1)*100),flight=(p.impact-p.release)*100,after=p.effect==='bomb'?BOMB_BLAST_MS:p.effect==='rocket'?ROCKET_BLAST_MS+3*SALVO_GAP_MS:p.effect==='flak'?FLAK_BURST_MS:cold??0;   // era 9: o foguete e a antiaérea também
+      this.effects.push({type:p.effect||'arrow',sourceType:p.attacker.type,duration:flight+after,fall:p.effect==='bomb'?flight:undefined,flight:p.effect==='rocket'||p.effect==='flak'||cold!==undefined?flight:undefined,shotId,target:p.target,x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});
       if(p.effect==='gunshot')this.effects.push({type:'gunsmoke',sourceType:p.attacker.type,x:p.attacker.x,y:p.attacker.y,x1:p.x1,y1:p.y1,t0:this.vt-age});   // tiro reconstituído também solta fumaça
     }
     this.drawEffects(g,view);
@@ -570,7 +624,8 @@ export class Renderer {
     const m = g.s.map;
     if (e.abroad) return false;   // barco fora do mapa
     if (e.owner === me.id) return true;
-    if (e.kind === 'unit') return me.visible[Math.floor(e.y) * m.w + Math.floor(e.x)] === 1;
+    // Era 10 (rodada 44): o submarino inimigo (stealth em data/units.json) só aparece detectado (core/systems.js, isVisibleTo).
+    if (e.kind === 'unit') return me.visible[Math.floor(e.y) * m.w + Math.floor(e.x)] === 1 && (!g.data.units[e.type]?.stealth || isVisibleTo(g, me.id, e));
     const sz = entitySize(e);
     for (let y = e.y; y < e.y + sz; y++) for (let x = e.x; x < e.x + sz; x++) if (me.visible[y * m.w + x]) return true;
     return false;
@@ -587,8 +642,8 @@ export class Renderer {
     const f = g.data.factions[p.faction];
     const scn = g.data.scenarios[g.s.scenarioId];
     // Civilizações (rodada 37; core/civs.js): cada dono com a arquitetura da facção dele; a da Suméria é a de sempre.
-    const arch = scn.architecture === 'faction' ? f.architecture : g.s.civs && f.architecture !== 'mudbrick' ? f.architecture : scn.architecture || null;
-    return { faction:f.architecture==='nihon'?'nihon':f.artAs||p.faction, color: f.color, shape: f.marker, stage: p.stage, dye: scn.skin && !f.noSkin ? skinDye(p.faction, f.dye, scn.skin) : f.dye, arch };   // artAs: facções dos capítulos 2 e 3 usam as folhas de Lagash e Umma; scn.skin: tom das folhas no capítulo 3
+    const arch = ownerArchitecture(g,owner);
+    return { modernSettlement:modernSettlementEnabled(g,owner), faction:f.architecture==='nihon'?'nihon':f.artAs||p.faction, color: f.color, shape: f.marker, stage: p.stage, dye: scn.skin && !f.noSkin ? skinDye(p.faction, f.dye, scn.skin) : f.dye, arch };   // artAs: facções dos capítulos 2 e 3 usam as folhas de Lagash e Umma; scn.skin: tom das folhas no capítulo 3
   }
 
   // Estado de animação da unidade: direção (8), distância percorrida (escolhe o quadro
@@ -635,7 +690,7 @@ export class Renderer {
     if (o.type === 'gather') {
       if (target && target.kind === 'building') return ['orchard','pasture','fishery'].includes(target.type)?'harvest':'sickle';
       if (target && target.kind === 'node' && (target.type === 'coalSeam' || target.type === 'ironstone')) return 'pick';   // capítulo 5: picareta no carvão e no minério
-      if (o.res === 'coal' || o.res === 'iron') return 'pick';
+      if (o.res === 'coal' || o.res === 'iron' || o.res === 'uranium') return 'pick';   // era 10: a picareta também na mina de urânio
       if (o.res === 'wood') return 'axe';
       if (o.res === 'clay') return 'pick';
       if (o.res === 'food') return 'harvest';
@@ -709,7 +764,7 @@ export class Renderer {
     if (it.stele) return this.drawTreatyStele(g,this.ctx,cam);
     if (it.fauna) return this.drawFauna(it, xf);
     const { e, c, remembered } = it;
-    if(e.kind==='unit'&&this.effects.some(f=>f.type==='transport'&&!f.boarding&&f.id===e.id&&this.vt-f.t0<500))return;
+    if(e.kind==='unit'&&this.effects.some(f=>f.type==='transport'&&!f.boarding&&f.id===e.id&&this.vt-f.t0<(f.duration||500)))return;   // era 9: o paraquedista só aparece no chão
     if (e.kind === 'node') {
       const offset=e.type==='clay'?.26:.38;
       const sp=this.device(cam.toScreen(e.x+.5+(rnd(e.x,e.y,70)-.5)*offset,e.y+.5+(rnd(e.x,e.y,72)-.5)*offset));
@@ -726,7 +781,7 @@ export class Renderer {
       const def = g.data.buildings[e.type];
       const frac = e.hp / (e.city?maxHpOf(g,e):def.hp);
       const o = {
-        ...st, hideMarker: (!!paintedAnchors(e.type,e.size,st.arch,0,e.city?.kind)?.flag || (e.type==='wall'||def.line)&&(e.owner===view.pid||(e.x+e.y)%4!==0)) && !view.selection?.has(e.id) && this.hoverId!==e.id, complete: e.complete, progress: e.progress / def.buildTime,
+        ...st, hideMarker: (!settlementMetrics(e.type,e.size,st)&&!!paintedAnchors(e.type,e.size,st.arch,0,e.city?.kind)?.flag || (e.type==='wall'||def.line)&&(e.owner===view.pid||(e.x+e.y)%4!==0)) && !view.selection?.has(e.id) && this.hoverId!==e.id, complete: e.complete, progress: e.progress / def.buildTime,
         irrigated: e.type === 'farm' && hasIrrigation(g, e.owner), tradeBlocked: !!((e.tradeBlocked || e.aground) && e.route),
         salt: e.type === 'farm' ? Math.round(Math.max(0,Math.min(1,e.salt || 0)) * 8) / 8 : 0,   // nove níveis visuais com cache limitado
         young: e.type === 'orchard' && (orchardMaturity(g, e) ?? 1) < 1,   // palmeiras jovens (chave do sprite)
@@ -749,7 +804,14 @@ export class Renderer {
       }
       if (e.city) {o.razed=!!e.city.razed;o.cityVariant=[...e.city.id].reduce((n,c)=>n+c.charCodeAt(0),0)%3+(st.arch==='industrial'?({colliery:10,port:20})[e.city.kind]||0:0);}   // capítulo 5: a mina e o porto têm desenho próprio (render/industrial.js)
       const sp = this.device(cam.toScreen(c.x, c.y));
+      if(e.type==='radar'&&aviationReady('radar'))o.radarFrame=remembered?0:(Math.floor(this.vt/800)+e.id*5)%8;
+      if (e.type === 'radar' && e.complete && !remembered&&!aviationReady('radar')) o.headless = true;   // era 9 (rodada 43): a antena gira à parte, por cima do mastro
+      if (e.type === 'launchSite' && e.complete && !remembered && this.effects.some((f) => f.type === 'launch' && f.id === e.id && this.vt - f.t0 < LAUNCH_MS)) o.noRocket = true;   // era 10: o foguete subiu (drawEffects)
       this.blit(buildingKey(e, o), buildingBox(e.type, e.size), (x) => paintBuilding(x, e, o), sp, 1, remembered ? 0.65 : 1, xf);
+      if (o.headless) {
+        const s0 = cam.toScreen(c.x, c.y), spin = (Math.floor(this.vt / RADAR_SPIN_MS) + e.id * 5) % RADAR_FRAMES, ho = { dmg: o.dmg };
+        this.blit(radarHeadKey(spin, ho), RADAR_HEAD_BOX, (x) => paintRadarHead(x, spin, ho), this.device({ x: s0.x + RADAR_MAST.x * cam.zoom, y: s0.y + RADAR_MAST.y * cam.zoom }), 1, 1, xf);
+      }
       if (def.farm && e.complete && !remembered && farmFlooded(g, e) && (!def.work || (def.work.flooded ?? 0) < 1)) this.floodOverlay(e);   // campo alagado pela cheia (o pesqueiro rende mais nela)
       if (e.type === 'quay' && e.complete && !paintedBuildingReady('quay',st.arch)) {
         // Barco de junco balançando junto ao cais — só enquanto atracado (em viagem, ele é a
@@ -841,8 +903,8 @@ export class Renderer {
       const an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : 99;
       const target=e.order?.target?g.s.entities.get(e.order.target):null;
       if(target&&!e.path&&age>=0&&age<g.data.units[e.type].cooldown*10){const tc=center(target);an.dir=dirFromDelta(tc.x-c.x,tc.y-c.y);}
-      const shotAge=age-g.data.units[e.type].shot.release;
-      const co = { ...st, moving:!!e.path?.length, walkFrame:Math.floor(an.dist/.76*4)%4, servicing:age>=0&&age<g.data.units[e.type].cooldown*10, serviceFrame:Math.min(3,Math.floor(age/6)), dmg:e.hp<g.data.units[e.type].hp*.5, dir: an.dir, recoil: shotAge >= 0 && shotAge < 4 ? 4 - shotAge : 0, color: st.color, shape: st.shape };
+      const shotAge=age-g.data.units[e.type].shot.release,cycle=cannonCombatPose(age,g.data.units[e.type].shot.release,g.data.units[e.type].cooldown*10);
+      const co = { ...st, moving:!!e.path?.length, walkFrame:Math.floor(an.dist/.76*4)%4, servicing:cycle?.anim==='reload', serviceFrame:cycle?.frame||0, dmg:e.hp<g.data.units[e.type].hp*.5, dir: an.dir, recoil: shotAge >= 0 && shotAge < 4 ? 4 - shotAge : 0, color: st.color, shape: st.shape };
       this.blit(cannonKey(co), CANNON_BOX, (x) => paintCannon(x, co), this.device(sp0), 1, 1, xf);
       return;
     }
@@ -851,7 +913,7 @@ export class Renderer {
       const moving = !!(e.path && e.path.length);
       const target=e.order?.target?g.s.entities.get(e.order.target):null;
       if(target&&!moving&&artKind==='armoredCar'&&age>=0&&age<8){const tc=center(target);an.dir=dirFromDelta(tc.x-c.x,tc.y-c.y);}
-      const co = { ...st, integrity:e.hp/g.data.units[e.type].hp, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, dmg:e.hp<g.data.units[e.type].hp*.5, dir: this.transportDirection(an), moving, frame: moving ? Math.floor(an.dist / 0.3) % 4 : 0, fire: artKind === 'armoredCar' && age >= 0 && age < 2, load: !!(e.cargo && e.cargo.length), color: st.color, shape: st.shape };   // parado desde que saiu, de três quartos: de frente, o carro parece uma torre
+      const co = { ...st, integrity:e.hp/g.data.units[e.type].hp, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, dmg:e.hp<g.data.units[e.type].hp*.5, dir: this.transportDirection(an), moving, frame: moving ? Math.floor(an.dist / 0.3) % 4 : 0, fire: artKind === 'armoredCar' && weaponFlash(age,g.data.units[e.type].shot.release), load: !!(e.cargo && e.cargo.length), color: st.color, shape: st.shape };   // parado desde que saiu, de três quartos: de frente, o carro parece uma torre
       const turn=vehicleTurn(an,co.dir,this.vt),paint=artKind==='truck'?paintTruck:paintArmoredCar,key=artKind==='truck'?truckKey:armoredCarKey;
       if(turn.mix<1){const old={...co,dir:turn.previous};this.blit(key(old),MOTOR_BOX,x=>paint(x,old),this.device(sp0),1,1-turn.mix,xf);}
       if(turn.mix>0)this.blit(key(co),MOTOR_BOX,x=>paint(x,co),this.device(sp0),1,turn.mix,xf);
@@ -861,7 +923,7 @@ export class Renderer {
       const an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : 99;
       const moving = !!(e.path && e.path.length);
       const target=g.s.entities.get(e.order?.targetId??e.order?.target);if(target&&age>=0&&age<g.data.units[e.type].cooldown*10){const q=center(target);an.dir=dirFromDelta(q.x-c.x,q.y-c.y);}
-      const release=g.data.units[e.type].shot.release,co={...st,integrity:e.hp/g.data.units[e.type].hp,dir:an.dir??1,moving,frame:moving?Math.floor(an.dist/.25)%4:0,fire:age>=release&&age<release+2};
+      const release=g.data.units[e.type].shot.release,co={...st,integrity:e.hp/g.data.units[e.type].hp,dir:an.dir??1,moving,frame:moving?Math.floor(an.dist/.25)%4:0,fire:weaponFlash(age,release)};
       const turn=vehicleTurn(an,co.dir,this.vt);if(turn.mix<1){const old={...co,dir:turn.previous};this.blit(tankKey(old),TANK_BOX,x=>paintTank(x,old),this.device(sp0),1,1-turn.mix,xf);}if(turn.mix>0)this.blit(tankKey(co),TANK_BOX,x=>paintTank(x,co),this.device(sp0),1,turn.mix,xf);
       return;
     }
@@ -871,9 +933,104 @@ export class Renderer {
       ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.fillStyle = 'rgba(20,18,12,0.2)'; ctx.beginPath(); ctx.ellipse(sp0.x, sp0.y, sh[0] * z, sh[1] * z, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      const release=g.data.units[e.type].shot.release,co={...st,integrity:e.hp/g.data.units[e.type].hp,dir:an.dir??1,frame:artKind==='airship'?0:Math.floor(this.vt/70)%2,fire:artKind==='fighter'&&age>=release&&age<release+2};
+      const release=g.data.units[e.type].shot.release,co={...st,integrity:e.hp/g.data.units[e.type].hp,dir:an.dir??1,frame:artKind==='airship'?0:Math.floor(this.vt/70)%2,fire:artKind==='fighter'&&weaponFlash(age,release)};
       const turn=vehicleTurn(an,co.dir,this.vt),bank=artKind==='airship'?0:Math.sin(turn.mix*Math.PI)*.045,tx={...(xf||{}),rot:bank},ap=this.device({x:sp0.x,y:sp0.y-alt*z});
       if(turn.mix<1){const old={...co,dir:turn.previous};this.blit(airKey(artKind,old),AIR_BOX,x=>paintAircraft(x,artKind,old),ap,1,1-turn.mix,tx);}if(turn.mix>0)this.blit(airKey(artKind,co),AIR_BOX,x=>paintAircraft(x,artKind,co),ap,1,turn.mix,tx);
+      return;
+    }
+    // Era 9 (rodada 43; render/aviation.js): o caça monoplano, o bombardeiro pesado e o avião de transporte, no ar como os
+    // da era 8, com a sombra no chão; balançam de leve e inclinam na curva.
+    if (AVIATION_AIR.includes(artKind)) {
+      const def = g.data.units[e.type], an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), z = cam.zoom, age = e.atkT != null ? g.s.tick - e.atkT : 99;
+      const alt = AVIATION_ALT[artKind] + Math.sin(this.vt / 700 + e.id) * 1.6, ctx = this.ctx;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      aircraftShadow(ctx,sp0,artKind,an.dir??1,z);
+      ctx.restore();
+      const co = { ...st, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, integrity: e.hp / def.hp, dir: an.dir ?? 1, frame: Math.floor(this.vt / 60) % 2, fire: !!def.shot && weaponFlash(age, def.shot.release), deploying:artKind==='transportPlane'&&this.effects.some(f=>f.type==='transport'&&!f.boarding&&this.vt-f.t0<500&&Math.hypot(f.x-c.x,f.y-c.y)<4) };
+      const turn = vehicleTurn(an, co.dir, this.vt), tx = { ...(xf || {}), rot: Math.sin(turn.mix * Math.PI) * 0.045 }, ap = this.device({ x: sp0.x, y: sp0.y - alt * z });
+      co.banking=turn.mix<1;
+      if (turn.mix < 1) { const old = { ...co, dir: turn.previous }; this.blit(aviationAirKey(artKind, old), PLANE_BOX, (x) => paintAviationAir(x, artKind, old), ap, 1, 1 - turn.mix, tx); }
+      if (turn.mix > 0) this.blit(aviationAirKey(artKind, co), PLANE_BOX, (x) => paintAviationAir(x, artKind, co), ap, 1, turn.mix, tx);
+      return;
+    }
+    // Era 9: o tanque médio, com a torre virada para o alvo; o canhão antiaéreo, com os canos para o avião que persegue; o
+    // lança-foguetes, que vira o caminhão para o alvo e mostra os trilhos vazios até recarregar.
+    if (AVIATION_VEHICLES.includes(artKind)) {
+      const def = g.data.units[e.type], an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : 99;
+      const moving = !!(e.path && e.path.length), release = def.shot?.release ?? 1, cd = (def.cooldown || 1) * 10;
+      const target = g.s.entities.get(e.order?.target ?? e.order?.targetId), q = target ? center(target) : null;
+      const aim = q && (e.order?.type === 'attack' || (age >= 0 && age < cd + 20)) ? dirFromDelta(q.x - c.x, q.y - c.y) : null;
+      if (aim != null && artKind === 'rocketLauncher' && !moving) an.dir = aim;
+      const co = { ...st, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, integrity: e.hp / def.hp, dir: an.dir ?? 1, moving, frame: moving ? Math.floor(an.dist / 0.25) % 4 : 0, fire: weaponFlash(age, release), loaded: artKind !== 'rocketLauncher' || !(age >= release && age < cd * 0.75) };   // só o lança-foguetes mostra os trilhos vazios
+      co.aim = aim ?? co.dir;
+      const turn = vehicleTurn(an, co.dir, this.vt);
+      if (turn.mix < 1) { const old = { ...co, dir: turn.previous, aim: aim ?? turn.previous }; this.blit(vehicleKey(artKind, old), VEHICLE_BOX, (x) => paintVehicle(x, artKind, old), this.device(sp0), 1, 1 - turn.mix, xf); }
+      if (turn.mix > 0) this.blit(vehicleKey(artKind, co), VEHICLE_BOX, (x) => paintVehicle(x, artKind, co), this.device(sp0), 1, turn.mix, xf);
+      return;
+    }
+    // Era 9: o porta-aviões na água, balançando devagar, com os aviões a bordo estacionados no convés.
+    if (artKind === 'carrier') {
+      const def = g.data.units[e.type], an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), frac = e.hp / def.hp;
+      const bob = Math.sin(this.vt / 1100 + e.id) * 0.7, tilt = Math.sin(this.vt / 1500 + e.id) * 0.006;
+      const planes = (e.cargo || []).filter((id) => !this.effects.some((f) => f.type === 'transport' && f.boarding && f.id === id && this.vt - f.t0 < 500)).length;
+      const co = { ...st, dir: this.transportDirection(an), planes, wake: !!(e.path && e.path.length), dmg: frac < 0.3 ? 2 : frac < 0.6 ? 1 : 0 };
+      this.blit(carrierKey(co), CARRIER_BOX, (x) => paintCarrier(x, co), this.device({ x: sp0.x, y: sp0.y + bob * cam.zoom }), 1, 1, { ...(xf || {}), shear: tilt });
+      (this.carrierSeen ||= new Map()).set(e.id, { x: c.x, y: c.y, dir: co.dir, owner: e.owner, color: st.color, shape: st.shape, at: this.t });
+      return;
+    }
+    // Era 10 (rodada 44; render/coldwar.js): o caça a jato, mais alto que os aviões da era 9, e os dois helicópteros, bem
+    // mais baixos, que pairam balançando devagar, com o rotor girando em quatro quadros e a poeira do rotor no chão; o de
+    // ataque vira para o alvo enquanto atira, parado no ar. A sombra no chão vai à parte, como a dos aviões.
+    if (COLDWAR_AIR.includes(artKind)) {
+      const def = g.data.units[e.type], an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), z = cam.zoom, age = e.atkT != null ? g.s.tick - e.atkT : Infinity;
+      const heli = artKind !== 'jetFighter', moving = !!(e.path && e.path.length), cd = (def.cooldown || 1) * 10;
+      const target = heli && def.shot ? g.s.entities.get(e.order?.target ?? e.order?.targetId) : null;
+      if (target && !moving && age >= 0 && age < cd + 10) { const q = center(target); an.dir = dirFromDelta(q.x - c.x, q.y - c.y); }
+      const sh = COLDWAR_SHADOW[artKind], alt = COLDWAR_ALT[artKind] + Math.sin(this.vt / (heli ? 950 : 700) + e.id) * (heli ? 2.4 : 1.6), ctx = this.ctx;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.fillStyle = 'rgba(20,18,12,0.2)'; ctx.beginPath(); ctx.ellipse(sp0.x, sp0.y, sh[0] * z, sh[1] * z, 0, 0, Math.PI * 2); ctx.fill();
+      if (heli && !moving) { const ph = (this.vt / 650 + e.id * 0.37) % 1; ctx.strokeStyle = `rgba(214,204,170,${(0.3 * (1 - ph)).toFixed(3)})`; ctx.lineWidth = Math.max(1, 1.1 * z); ctx.beginPath(); ctx.ellipse(sp0.x, sp0.y, (sh[0] + ph * 12) * z, (sh[1] + ph * 5) * z, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+      const co = { ...st, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, integrity: e.hp / def.hp, dir: an.dir ?? 1, frame: heli ? Math.floor(this.vt / 40) % ROTOR_FRAMES : Math.floor(this.vt / 60) % 2, moving: heli && moving, fire: !!def.shot && weaponFlash(age, def.shot.release) };
+      const turn = vehicleTurn(an, co.dir, this.vt), tx = { ...(xf || {}), rot: heli ? 0 : Math.sin(turn.mix * Math.PI) * 0.045 }, ap = this.device({ x: sp0.x, y: sp0.y - alt * z }), box = COLD_AIR_BOX[artKind];
+      if (turn.mix < 1) { const old = { ...co, dir: turn.previous }; this.blit(coldAirKey(artKind, old), box, (x) => paintColdAir(x, artKind, old), ap, 1, 1 - turn.mix, tx); }
+      if (turn.mix > 0) this.blit(coldAirKey(artKind, co), box, (x) => paintColdAir(x, artKind, co), ap, 1, turn.mix, tx);
+      return;
+    }
+    // Era 10: o carro de combate, com a torre virada para o alvo; a bateria antiaérea, que gira e ergue os trilhos para o
+    // avião e mostra um míssil a menos logo depois do tiro; o lança-mísseis, que vira para o alvo, ergue o míssil até ficar
+    // de pé antes do tiro (o braço sobe no estado do desenho, an.erect) e fica sem ele enquanto recarrega.
+    if (COLDWAR_VEHICLES.includes(artKind)) {
+      const def = g.data.units[e.type], an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), age = e.atkT != null ? g.s.tick - e.atkT : Infinity;
+      const moving = !!(e.path && e.path.length), release = def.shot?.release ?? 1, cd = (def.cooldown || 1) * 10;
+      const target = g.s.entities.get(e.order?.target ?? e.order?.targetId), q = target ? center(target) : null;
+      const engaged = !!q && (e.order?.type === 'attack' || (age >= 0 && age < cd + 20));
+      const aim = engaged ? dirFromDelta(q.x - c.x, q.y - c.y) : null;
+      if (aim != null && artKind === 'missileLauncher' && !moving) an.dir = aim;
+      const co = { ...st, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, integrity: e.hp / def.hp, dir: an.dir ?? 1, moving, frame: moving ? Math.floor(an.dist / 0.25) % 4 : 0, fire: weaponFlash(age, release) };
+      co.aim = aim ?? co.dir;
+      if (artKind === 'samBattery') { co.raised = engaged && !moving; co.loaded = !(age >= release && age < cd * 0.75); }
+      if (artKind === 'missileLauncher') {
+        const fired = age >= release && age < cd * 0.85, dt = view.running ? view.dt || 0 : 0, want = !fired && engaged && !moving ? 1 : 0, rate = age >= 0 && age < release ? 4 : 1.1;
+        if (an.erect == null) an.erect = want;
+        an.erect += Math.max(-rate * dt, Math.min(rate * dt, want - an.erect));
+        if (age >= 0 && age < release) an.erect = Math.max(an.erect, Math.min(1, (age + (view.alpha || 0)) / release));   // o tiro nunca sai antes de o míssil ficar de pé
+        co.erect = Math.round(an.erect * 4); co.missile = !fired;
+      }
+      const turn = vehicleTurn(an, co.dir, this.vt);
+      if (turn.mix < 1) { const old = { ...co, dir: turn.previous, aim: aim ?? turn.previous }; this.blit(coldVehicleKey(artKind, old), COLD_VEHICLE_BOX, (x) => paintColdVehicle(x, artKind, old), this.device(sp0), 1, 1 - turn.mix, xf); }
+      if (turn.mix > 0) this.blit(coldVehicleKey(artKind, co), COLD_VEHICLE_BOX, (x) => paintColdVehicle(x, artKind, co), this.device(sp0), 1, turn.mix, xf);
+      return;
+    }
+    // Era 10: a fragata e o submarino na água, balançando devagar, com a esteira ao andar. O submarino vai quase todo sob a
+    // água: o dono e os aliados o veem meio apagado; o inimigo só o vê detectado (isVisible), e um pouco mais nítido.
+    if (COLDWAR_SHIPS.includes(artKind)) {
+      const def = g.data.units[e.type], an = this.animState(e, c, view), sp0 = cam.toScreen(c.x, c.y), frac = e.hp / def.hp, sub = artKind === 'submarine', age = e.atkT != null ? g.s.tick - e.atkT : Infinity;
+      const bob = Math.sin(this.vt / 1050 + e.id) * (sub ? 0.35 : 0.6), tilt = Math.sin(this.vt / 1450 + e.id) * (sub ? 0.003 : 0.006);
+      const co = { ...st, compact:!this.settings.fullMarkers&&!view.selection?.has(e.id)&&e.id!==this.hoverId, dir: this.transportDirection(an), wake: !!(e.path && e.path.length), dmg: frac < 0.3 ? 2 : frac < 0.6 ? 1 : 0, fire: !!def.shot && weaponFlash(age, def.shot.release) };
+      const alpha = sub ? (view.pid == null || e.owner === view.pid || !hostile(g, view.pid, e.owner) ? 0.62 : 0.9) : 1;
+      this.blit(navyKey(artKind, co), NAVY_BOX[artKind], (x) => paintNavy(x, artKind, co), this.device({ x: sp0.x, y: sp0.y + bob * cam.zoom }), 1, alpha, { ...(xf || {}), shear: tilt });
+      (this.carrierSeen ||= new Map()).set(e.id, { x: c.x, y: c.y, dir: co.dir, owner: e.owner, color: st.color, shape: st.shape, at: this.t, art: artKind });
       return;
     }
     if (g.data.units[e.type].class === 'caravan') {
@@ -954,9 +1111,9 @@ export class Renderer {
         // a ferramenta bate: lascas (machado), poeira (enxada, maço) na ponta
         const reach = tool === 'axe' ? 15 : 14, h = tool === 'axe' ? -3 : tool === 'mallet' ? -12 : -2;
         this.addEffect(clay ? 'clayChips' : food ? 'harvest' : tool === 'axe' ? 'chips' : 'dust', c.x, c.y, { ox: Math.cos(theta) * reach, oy: Math.sin(theta) * reach * 0.5 + h });
-        if((tool==='axe'||tool==='mallet'&&construction==='work'||clay==='work'||repair==='work') && view.running){
+        if((tool==='axe'||tool==='mallet'&&construction==='work'||food==='work'||clay==='work'||repair==='work') && view.running){
           this.workSounds ||= [];
-          if(this.workSounds.length<16)this.workSounds.push({x:c.x,y:c.y,t:this.vt});
+          if(this.workSounds.length<16)this.workSounds.push({x:c.x,y:c.y,t:this.vt,material:repair==='work'&&target?buildingMaterial(g,target.type,target.owner):null,cue:repair==='work'?'repairWork':tool==='axe'?'woodWork':food==='work'?'harvestWork':clay==='work'?'clayWork':'buildWork'});
         }
       }
       an.workF = frame;
@@ -967,16 +1124,16 @@ export class Renderer {
       else frame = Math.floor((this.vt + e.id * 97) / 900) % FRAMES.idle;
     }
     // O ciclo do arcabuz acompanha o disparo real e todo o tempo de recarga.
-    if((e.type==='rifleman'||e.type==='machineGun'||e.type==='gasMortar')&&!walking){
+    if((e.type==='rifleman'||e.type==='machineGun'||e.type==='gasMortar'||e.type==='bazooka'||e.type==='atgm')&&!walking){   // era 9: a bazuca aponta, atira e recarrega no mesmo relógio; era 10: o míssil anticarro, ajoelhado
       const age=e.atkT==null?Infinity:g.s.tick-e.atkT+(view.running?(view.alpha||0):0),def=g.data.units[e.type];
       const pose=modernCombatPose(age,def.shot.release,def.cooldown*10);
       if(pose){anim=pose.anim;frame=pose.frame;}
       if(this.vt-(an.damageStart??-1e9)<180){anim='hurt';frame=0;}
     }
-    if(e.type==='machineGun'||e.type==='gasMortar'){
+    if(e.type==='machineGun'||e.type==='gasMortar'||e.type==='atgm'){
       const age=e.atkT==null?Infinity:g.s.tick-e.atkT+(view.running?(view.alpha||0):0);
       const def=g.data.units[e.type],posture=machinePosture(an,walking,this.vt,age<def.cooldown*10?age:Infinity,def.shot.release);
-      if(posture&&anim!=='hurt'&&(posture.anim==='deploy'||!['attack','reload'].includes(anim))){anim=posture.anim;frame=posture.frame;}
+      if(posture&&anim!=='hurt'&&(posture.anim==='deploy'||!['attack','reload'].includes(anim))){anim=e.type==='atgm'&&walking&&posture.anim==='deploy'?'rise':posture.anim;frame=anim==='rise'?3-posture.frame:posture.frame;}
     }
     const gc=e.type==='arquebusier'?gunCycle(g,e):null;
     if(gc&&!walking){
@@ -1066,19 +1223,21 @@ export class Renderer {
       const p = cam.toScreen(it.c.x, it.c.y), hx = p.x, hy = p.y - 18 * z;
       let covered = false;
       for (const b of blds) if (b.depth > it.depth && hx > b.x0 && hx < b.x1 && hy > b.y0 && hy < b.y1) {
-        const hit=paintedBuildingCovers(b.e.type,b.e.size,b.options,(hx-b.p.x)/z,(hy-b.p.y)/z);
+        const hit=settlementCovers(b.e.type,b.e.size,b.options,(hx-b.p.x)/z,(hy-b.p.y)/z)??paintedBuildingCovers(b.e.type,b.e.size,b.options,(hx-b.p.x)/z,(hy-b.p.y)/z);
         if(hit!==false){covered=true;break;}
       }
       if (!covered) continue;
       const e = it.e, st = this.ownerStyle(g, e.owner), an = this.anim.get(e.id);
       const compact= e.id!==this.hoverId && !this.settings.fullMarkers && !view.selection.has(e.id) && !this.orderTargets?.has(e.id);
       const fo = { ...st, compact:true, line: e.stance === 'line', bronze: !!g.s.players[e.owner].techs.bronze, anim: an?.anim||'idle', frame: an?.frame||0, carry: null, tool: null };
-      const dd = hasDir(e.type, fo) ? { d: an ? an.dir : 2, face: 1 } : drawnDir(an ? an.dir : 2);
+      const art9 = g.data.units[e.type].art, cold = COLDWAR_VEHICLES.includes(art9) ? 'vehicle' : COLDWAR_SHIPS.includes(art9) ? 'ship' : null, machine9 = AVIATION_VEHICLES.includes(art9) || art9 === 'carrier' || !!cold;   // era 9: o contorno do veículo, não de uma pessoa; era 10 também
+      const dd = machine9 || hasDir(e.type, fo) ? { d: an ? an.dir : 2, face: 1 } : drawnDir(an ? an.dir : 2);
       fo.dir = dd.d;
       const sp = this.device(p), xf = cam.animating ? { k: cam.display } : null;
-      const box=e.type==='wagon'?WAGON_BOX:personBox(fo.anim,e.type);
-      const paint=x=>e.type==='wagon'?paintWagon(x,fo):paintPerson(x,e.type,fo);
-      const key=e.type==='wagon'?wagonKey(fo):personKey(e.type,fo);
+      const vo = machine9 ? { ...st, dir: fo.dir, aim: fo.dir, noMarker: true, planes: 0 } : null;
+      const box=cold==='vehicle'?COLD_VEHICLE_BOX:cold==='ship'?NAVY_BOX[art9]:machine9?(art9==='carrier'?CARRIER_BOX:VEHICLE_BOX):e.type==='wagon'?WAGON_BOX:personBox(fo.anim,e.type);
+      const paint=x=>cold==='vehicle'?paintColdVehicle(x,art9,vo):cold==='ship'?paintNavy(x,art9,vo):machine9?(art9==='carrier'?paintCarrier(x,vo):paintVehicle(x,art9,vo)):e.type==='wagon'?paintWagon(x,fo):paintPerson(x,e.type,fo);
+      const key=cold==='vehicle'?coldVehicleKey(art9,vo):cold==='ship'?navyKey(art9,vo):machine9?(art9==='carrier'?carrierKey(vo):vehicleKey(art9,vo)):e.type==='wagon'?wagonKey(fo):personKey(e.type,fo);
       // Só o contorno aparece sobre a fachada; não um personagem opaco no telhado.
       this.blit('hidden-outline:'+key,box,x=>{
        const c=document.createElement('canvas');c.width=box.x1-box.x0;c.height=box.y1-box.y0;
@@ -1105,8 +1264,26 @@ export class Renderer {
         this.blit(tower?towerKey(o):boatKey(o),tower?TOWER_BOX:BOAT_BOX,x=>tower?paintTower(x,o):paintBoat(x,{...o,color:null}),this.device(p),1,alpha);
         continue;
       }
+      if (f.type === 'carrierSink') {   // era 9 (rodada 43; render/aviation.js): o porta-aviões desce na água, adernando, e some
+        const age = this.vt - f.t0;
+        if (age >= EFFECT_MS.carrierSink || (!view.revealAll && view.pid != null && !g.s.players[view.pid]?.visible[Math.floor(f.y) * g.s.map.w + Math.floor(f.x)])) continue;
+        const p = cam.toScreen(f.x, f.y), x = this.ctx;
+        x.save(); x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.translate(p.x, p.y); x.scale(z, z);
+        paintCarrierSink(x, { dir: f.dir, color: f.color, shape: f.shape }, age / EFFECT_MS.carrierSink);
+        x.restore();
+        continue;
+      }
+      if (f.type === 'navySink') {   // era 10 (rodada 44; render/coldwar.js): a fragata e o submarino descem na água e somem
+        const age = this.vt - f.t0;
+        if (age >= NAVY_SINK_MS || (!view.revealAll && view.pid != null && !g.s.players[view.pid]?.visible[Math.floor(f.y) * g.s.map.w + Math.floor(f.x)])) continue;
+        const p = cam.toScreen(f.x, f.y), x = this.ctx;
+        x.save(); x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.translate(p.x, p.y); x.scale(z, z);
+        paintNavySink(x, f.art, { dir: f.dir, color: f.color, shape: f.shape }, age / NAVY_SINK_MS);
+        x.restore();
+        continue;
+      }
       if (f.type !== 'corpse' && f.type !== 'ruin') continue;
-      if((hasMeleePresentation(f.unitType)||shooter(f.unitType))&&!view.revealAll&&view.pid!=null&&!g.s.players[view.pid].visible[Math.floor(f.y)*g.s.map.w+Math.floor(f.x)])continue;
+      if((hasMeleePresentation(f.unitType)||shooter(f.unitType)||AVIATION_WRECKS.has(g.data.units[f.unitType]?.art)||COLDWAR_WRECKS.has(g.data.units[f.unitType]?.art))&&!view.revealAll&&view.pid!=null&&!g.s.players[view.pid].visible[Math.floor(f.y)*g.s.map.w+Math.floor(f.x)])continue;
       const age = this.vt - f.t0;
       if (!g.s.players[f.owner]) continue;
       const st = this.ownerStyle(g, f.owner);
@@ -1128,6 +1305,18 @@ export class Renderer {
           const pos = { x: sp.x, y: sp.y - (air ? (1 - k * k) * AIR_ALT[wart] * z * this.dpr : 0) };
           if (wart === 'tank') this.blit(tankKey(wo), TANK_BOX, (x) => paintTank(x, wo), pos, 1, alpha, xf0);
           else this.blit(airKey(wart, wo), AIR_BOX, (x) => paintAircraft(x, wart, wo), pos, 1, alpha, xf0);
+        } else if (AVIATION_WRECKS.has(wart)) {   // era 9 (rodada 43): o avião cai em chamas, seguindo em frente, e fica em destroço; o tanque, o canhão e o caminhão queimam no lugar
+          const air = !!g.data.units[f.unitType].air, k = air ? Math.min(1, age / 900) : 1, th = (f.dir ?? 1) * Math.PI / 4, kz = z * this.dpr;
+          const wo = { ...st, dir: f.dir ?? 1, aim: f.dir ?? 1, frame: air && k < 1 ? Math.floor(age / 60) % 2 : 0, integrity: 0.1, falling: air && k < 1, dying: !air || k >= 1, noMarker: true };
+          const pos = air ? { x: sp.x + Math.cos(th) * 22 * k * kz, y: sp.y + Math.sin(th) * 11 * k * kz - (1 - k * k) * AVIATION_ALT[wart] * kz } : sp;
+          if (air) this.blit(aviationAirKey(wart, wo), PLANE_BOX, (x) => paintAviationAir(x, wart, wo), pos, 1, alpha, xf0);
+          else this.blit(vehicleKey(wart, wo), VEHICLE_BOX, (x) => paintVehicle(x, wart, wo), pos, 1, alpha, xf0);
+        } else if (COLDWAR_WRECKS.has(wart)) {   // era 10 (rodada 44): o jato cai em chamas, seguindo em frente; o helicóptero cai girando, quase no lugar; os veículos queimam no lugar
+          const air = !!g.data.units[f.unitType].air, heli = air && wart !== 'jetFighter', k = air ? Math.min(1, age / (heli ? 1100 : 800)) : 1, th = (f.dir ?? 1) * Math.PI / 4, kz = z * this.dpr, fwd = heli ? 5 : 26;
+          const wo = { ...st, dir: heli && k < 1 ? ((f.dir ?? 1) + Math.floor(age / 110)) & 7 : f.dir ?? 1, aim: f.dir ?? 1, frame: air && k < 1 ? Math.floor(age / 60) % 4 : 0, integrity: 0.1, falling: air && k < 1, dying: !air || k >= 1, noMarker: true };
+          const pos = air ? { x: sp.x + Math.cos(th) * fwd * k * kz, y: sp.y + Math.sin(th) * fwd * 0.5 * k * kz - (1 - k * k) * COLDWAR_ALT[wart] * kz } : sp;
+          if (air) this.blit(coldAirKey(wart, wo), COLD_AIR_BOX[wart], (x) => paintColdAir(x, wart, wo), pos, 1, alpha, xf0);
+          else this.blit(coldVehicleKey(wart, wo), COLD_VEHICLE_BOX, (x) => paintColdVehicle(x, wart, wo), pos, 1, alpha, xf0);
         } else if (f.unitType === 'wagon') {
           const w=wagonWreckPose(age);o.dir=f.dir??(f.face===-1?3:1);o.wrecking=true;
           if(w.live>0)this.blit(wagonKey(o),WAGON_BOX,x=>paintWagon(x,o),{x:sp.x,y:sp.y+w.sink*z*this.dpr},1,alpha*w.live,{...(xf0||{}),rot:w.tilt});
@@ -1160,7 +1349,7 @@ export class Renderer {
     for (const it of list) {
       const e = it.e;
       if (!e || e.kind !== 'building' || !e.complete || g.data.buildings[e.type].line) continue;   // a trincheira e o arame não queimam nem têm bandeira
-      const arch=this.ownerStyle(g,e.owner).arch,painted=paintedAnchors(e.type,e.size,arch,e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0,e.city?.kind),an=painted|| (e.type==='quay'&&['coast','feitoria'].includes(arch)?QUAY_ANCHORS:e.type==='center'&&arch==='nihon'&&residenceReady()?RESIDENCE_ANCHORS:arch==='industrial'&&industrialAnchors(e.type,e.size,e.city?.kind)||buildingAnchors(e.type,e.size));
+      const arch=this.ownerStyle(g,e.owner).arch,painted=paintedAnchors(e.type,e.size,arch,e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0,e.city?.kind),an=settlementAnchors(e.type,e.size,this.ownerStyle(g,e.owner))||painted|| (e.type==='quay'&&['coast','feitoria'].includes(arch)?QUAY_ANCHORS:e.type==='center'&&arch==='nihon'&&residenceReady()?RESIDENCE_ANCHORS:arch==='industrial'&&industrialAnchors(e.type,e.size,e.city?.kind)||buildingAnchors(e.type,e.size));
       const frac = e.hp / (e.city?maxHpOf(g,e):g.data.buildings[e.type].hp);
       const burning = !!an.fire && !it.remembered && frac < 0.3, smoking = !!an.fire && !it.remembered && frac < 0.6;   // fazendas não queimam
       if(!it.remembered && (this.working?.get(e.id)||0)>0 && z>=.8) {
@@ -1168,6 +1357,12 @@ export class Renderer {
         ctx.save();ctx.globalAlpha=(1-phase)*.4;ctx.lineWidth=Math.max(.6,z*.6);
         ctx.strokeStyle=e.type==='fishery'?'#d2e6d6':'#e5d5aa';
         ctx.beginPath();ctx.ellipse(pp.x,pp.y+e.size*9*z,(3+phase*8)*z,(1+phase*3)*z,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+      }
+      // Era 10 (rodada 44): a Usina nuclear ligada (o reator do dono com urânio, players[dono].reactorUntil, só lido) solta o
+      // vapor branco pela boca da torre de arrefecimento; parada, nada.
+      if (e.type === 'nuclearPlant' && !it.remembered && (g.s.players[e.owner]?.reactorUntil || 0) > g.s.tick) {
+        const pp = cam.toScreen(it.c.x, it.c.y);
+        paintSteamPlume(ctx, { x: pp.x + PLANT_STEAM.x * z, y: pp.y + PLANT_STEAM.y * z }, z, vt, e.id);
       }
       if (!an.flag && !an.smoke && !an.soot && !an.brazier && !smoking) continue;
       const p = cam.toScreen(it.c.x, it.c.y);
@@ -1419,10 +1614,13 @@ export class Renderer {
 
   // Altura aproximada (px de sprite) do topo de uma construção acima do centro do terreno.
   buildingTop(e,g) {
-    if(g){const m=paintedBuildingMetrics(e.type,e.size,{arch:this.ownerStyle(g,e.owner).arch,cityKind:e.city?.kind,razed:e.city?.razed,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime,dmg:e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0});if(m)return m.top;}
+    if(g){const urban=settlementMetrics(e.type,e.size,{...this.ownerStyle(g,e.owner),complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime});if(urban)return urban.top;const m=paintedBuildingMetrics(e.type,e.size,{arch:this.ownerStyle(g,e.owner).arch,cityKind:e.city?.kind,razed:e.city?.razed,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime,dmg:e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0});if(m)return m.top;}
     if(g&&e.type==='center'&&this.ownerStyle(g,e.owner).arch==='nihon'&&residenceReady())return residenceTop({complete:e.complete,progress:e.progress/g.data.buildings.center.buildTime,dmg:e.hp/g.data.buildings.center.hp<.3?2:e.hp/g.data.buildings.center.hp<.6?1:0});
     if(g&&e.type==='quay'&&['coast','feitoria'].includes(this.ownerStyle(g,e.owner).arch))return quayArtTop({arch:this.ownerStyle(g,e.owner).arch,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime});
     if(e.type==='airfield')return 106;
+    if(e.type==='radar')return RADAR_TOP;   // era 9 (rodada 43): o alto da antena
+    if(e.type==='launchSite')return LAUNCH_TOP;   // era 10 (rodada 44): o alto da torre de serviço
+    if(e.type==='nuclearPlant')return PLANT_TOP;   // era 10: a boca da torre de arrefecimento
     if (e.type === 'city') return 64;   // topo da muralha de trás, na folha
     const H = WALL_H[e.type] || 16;
     const tiers = e.type === 'monument' ? 3 : e.type === 'center' ? 2 : 1;
@@ -1432,7 +1630,7 @@ export class Renderer {
   healthBar(g, e, c, selected) {
     const ctx = this.ctx, z = this.cam.zoom;
     let max, top;
-    if (e.kind === 'unit') { max = g.data.units[e.type].hp; const p = this.cam.toScreen(c.x, c.y), alt = airAltOf(g, e.type); top = { x: p.x, y: p.y - (alt ? alt + warHeight(e.type,this.anim.get(e.id)?.dir)/2+8 : FLEET_SIZE[g.data.units[e.type].art]?fleetMastHeight(g.data.units[e.type].art,this.anim.get(e.id)?.dir):g.data.units[e.type].art==='dhow'?dhowMastHeight(this.anim.get(e.id)?.dir):e.type==='tank'?warHeight('tank',this.anim.get(e.id)?.dir)+8:selectionHeight(e.type,this.anim.get(e.id)?.poseCurrent)) * z }; }
+    if (e.kind === 'unit') { max = g.data.units[e.type].hp; const p = this.cam.toScreen(c.x, c.y), alt = airAltOf(g, e.type); top = { x: p.x, y: p.y - (alt ? alt + (AVIATION_HEIGHT[g.data.units[e.type].art] ?? COLDWAR_HEIGHT[g.data.units[e.type].art] ?? warHeight(e.type,this.anim.get(e.id)?.dir)/2)+8 : FLEET_SIZE[g.data.units[e.type].art]?fleetMastHeight(g.data.units[e.type].art,this.anim.get(e.id)?.dir):g.data.units[e.type].art==='dhow'?dhowMastHeight(this.anim.get(e.id)?.dir):e.type==='tank'?warHeight('tank',this.anim.get(e.id)?.dir)+8:selectionHeight(e.type,this.anim.get(e.id)?.poseCurrent)) * z }; }
     else if (e.kind === 'building') { max = e.city?maxHpOf(g,e):g.data.buildings[e.type].hp; const p = this.cam.toScreen(c.x, c.y); top = { x: p.x, y: p.y - (this.buildingTop(e,g) + 8) * z }; }
     else return;
     const w = (e.kind === 'unit' ? Math.max(24,selectionFootprint(e.type)[0]) : 44) * z, h = 4;
@@ -1445,6 +1643,29 @@ export class Renderer {
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(top.x - w / 2 - 1, top.y + h + 1, w + 2, h + 2);
       ctx.fillStyle = '#7fb6e6'; ctx.fillRect(top.x - w / 2, top.y + h + 2, w * pr, h);
     }
+    // Era 9 (rodada 43): o combustível do avião escolhido ou sob o cursor, num fio azul embaixo da vida; com alerta estável no fim.
+    const fuelDef = e.kind === 'unit' && g.data.units[e.type];
+    if (fuelDef && fuelDef.fuel && (selected || e.id === this.hoverId || fuelIndicator(e,fuelDef).low)) {
+      const full = fuelDef.fuel * 10, k = Math.max(0, Math.min(1, (e.fuel ?? full) / full));
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(top.x - w / 2 - 1, top.y + h + 1, w + 2, 4);
+      ctx.fillStyle = k<.2 ? '#e1a54d' : '#3f93e6'; ctx.fillRect(top.x - w / 2, top.y + h + 2, w * k, 2);
+      const status=fuelIndicator(e,fuelDef,g);ctx.save();ctx.font='bold 11px sans-serif';ctx.textAlign='left';ctx.fillStyle=status.low?'#ffd785':'#d5e6f1';ctx.strokeStyle='#171c1c';ctx.lineWidth=2.5;const glyph=status.refueling?'＋':status.low?'!':status.returning?'↩':'◆';ctx.strokeText(glyph,top.x+w/2+4,top.y+h+5);ctx.fillText(glyph,top.x+w/2+4,top.y+h+5);ctx.restore();
+    }
+  }
+
+  // Era 9 (rodada 43): o alcance do radar (airSight, em tiles) em volta do centro (wx, wy): o círculo no chão, de leve,
+  // tracejado, com o raio da varredura girando devagar. ctx em px de tela.
+  radarRange(R, wx, wy, alpha = 1) {
+    const ctx = this.ctx, z = this.cam.zoom, p = this.cam.toScreen(wx, wy), rx = R * TW * Math.SQRT1_2 * z, ry = R * TH * Math.SQRT1_2 * z;
+    if (p.x + rx < 0 || p.x - rx > this.cam.w || p.y + ry < 0 || p.y - ry > this.cam.h) return;
+    ctx.save();
+    ctx.fillStyle = `rgba(120,200,170,${(0.045 * alpha).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(160,236,200,${(0.5 * alpha).toFixed(3)})`; ctx.lineWidth = 1.4; ctx.setLineDash([10, 7]); ctx.stroke(); ctx.setLineDash([]);
+    const a = this.vt / 1800;
+    const g = ctx.createLinearGradient(p.x, p.y, p.x + Math.cos(a) * rx, p.y + Math.sin(a) * ry);
+    g.addColorStop(0, `rgba(170,240,210,${(0.05 * alpha).toFixed(3)})`); g.addColorStop(1, `rgba(170,240,210,${(0.35 * alpha).toFixed(3)})`);
+    ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * rx, p.y + Math.sin(a) * ry); ctx.stroke();
+    ctx.restore();
   }
 
   labels(g, me, view) {
@@ -1521,6 +1742,57 @@ export class Renderer {
     ctx.restore();
   }
 
+  // Era 9 (rodada 43): o avião que pousa no porta-aviões desce do alto até o convés, diminuindo e sumindo; o que decola
+  // sobe do convés até a altura do voo (só então o desenho da unidade volta). f: o efeito 'transport' do avião.
+  planeTransfer(g, view, f, age) {
+    const art = g.data.units[f.unitType].art, cold = COLDWAR_AIR.includes(art);   // era 10: o jato e o helicóptero de ataque também pousam no porta-aviões
+    if (!AVIATION_AIR.includes(art) && !cold) return;
+    const ship = f.boarding ? g.s.entities.get(f.shipId) : null, t = Math.min(1, age / 500), m = g.s.map;
+    const x1 = ship ? ship.x : f.x1 ?? f.x, y1 = ship ? ship.y : f.y1 ?? f.y, wx = f.x + (x1 - f.x) * t, wy = f.y + (y1 - f.y) * t;
+    if (!view.revealAll && !g.s.players[view.pid]?.visible[Math.floor(wy) * m.w + Math.floor(wx)]) return;
+    const up = f.boarding ? 1 - t : t, alt = CARRIER_DECK + ((cold ? COLDWAR_ALT[art] : AVIATION_ALT[art]) - CARRIER_DECK) * up, z = this.cam.zoom, q = this.cam.toScreen(wx, wy);
+    const dir = f.boarding ? dirFromDelta(x1 - f.x, y1 - f.y) : this.anim.get(f.id)?.dir ?? 1;
+    const co = { ...this.ownerStyle(g, f.owner), dir, frame: cold && art !== 'jetFighter' ? Math.floor(this.vt / 40) % ROTOR_FRAMES : Math.floor(this.vt / 60) % 2, integrity: 1 };
+    const k = (this.cam.animating ? this.cam.display : 1) * (0.62 + 0.38 * up), alpha = f.boarding ? 1 - t * t : Math.min(1, t * 1.6), at = this.device({ x: q.x, y: q.y - alt * z });
+    if (cold) this.blit(coldAirKey(art, co), COLD_AIR_BOX[art], (x) => paintColdAir(x, art, co), at, 1, alpha, { k });
+    else this.blit(aviationAirKey(art, co), PLANE_BOX, (x) => paintAviationAir(x, art, co), at, 1, alpha, { k });
+  }
+
+  // Era 10 (rodada 44): quem desce do helicóptero de carga desce pela corda, bem embaixo da porta, e dá uns passos até o
+  // tile onde fica (perto dele: landRadius em data/units.json); sem paraquedas. f: o efeito 'transport' com heli.
+  heliDrop(g, view, f, age) {
+    const t = Math.min(1, age / (f.duration || HELI_DROP_MS)), m = g.s.map, rope = 0.62;
+    const x1 = f.x1 ?? f.x, y1 = f.y1 ?? f.y, k = t < rope ? 0 : (t - rope) / (1 - rope), wx = f.x + (x1 - f.x) * k, wy = f.y + (y1 - f.y) * k;
+    if (!view.revealAll && !g.s.players[view.pid]?.visible[Math.floor(wy) * m.w + Math.floor(wx)]) return;
+    const ctx = this.ctx, z = this.cam.zoom, q = this.cam.toScreen(wx, wy), st = this.ownerStyle(g, f.owner), top = Math.max(8, (f.dropAlt || 33) - 6);
+    const h = t < rope ? top * (1 - t / rope) : 0, door = this.cam.toScreen(f.x, f.y);
+    if (t < rope + 0.12) {   // a corda, da porta até o chão
+      ctx.strokeStyle = 'rgba(58,48,34,0.85)'; ctx.lineWidth = Math.max(0.6, 0.7 * z);
+      ctx.beginPath(); ctx.moveTo(door.x + 3 * z, door.y - top * z); ctx.lineTo(door.x + 3 * z + Math.sin(this.vt / 180) * z, door.y); ctx.stroke();
+    }
+    if (t >= rope && t < rope + 0.2) { const kk = (t - rope) / 0.2; ctx.fillStyle = `rgba(200,182,140,${(0.4 * (1 - kk)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(door.x, door.y, (4 + kk * 8) * z, (2 + kk * 3) * z, 0, 0, Math.PI * 2); ctx.fill(); }   // a poeira do pouso
+    const fo = { ...st, compact: true, line: false, bronze: false, anim: t < rope ? 'idle' : 'walk', frame: t < rope ? 0 : Math.floor(k * 12) % 12, carry: null, tool: null };
+    const dir = t < rope ? 2 : dirFromDelta(x1 - f.x, y1 - f.y), dd = hasDir(f.unitType, fo) ? { d: dir, face: 1 } : drawnDir(dir);
+    fo.dir = dd.d;
+    this.blit(personKey(f.unitType, fo), personBox(fo.anim, f.unitType), (x) => paintPerson(x, f.unitType, fo), this.device({ x: q.x + (t < rope ? 3 * z : 0), y: q.y - h * z }), dd.face, 1, this.cam.animating ? { k: this.cam.display } : null);
+  }
+
+  // Era 9: o paraquedista do avião de transporte desce do alto até o tile onde pousa, menor no começo, balançando, com a
+  // cúpula na cor clara do dono; perto do chão o paraquedas murcha. f: o efeito 'transport' com para (drawEffects).
+  paratrooper(g, view, f, age) {
+    const t = Math.min(1, age / (f.duration || PARA_MS)), m = g.s.map, ease = 1 - (1 - t) * (1 - t);
+    const wx = f.x + ((f.x1 ?? f.x) - f.x) * ease, wy = f.y + ((f.y1 ?? f.y) - f.y) * ease;
+    if (!view.revealAll && !g.s.players[view.pid]?.visible[Math.floor(wy) * m.w + Math.floor(wx)]) return;
+    const ctx = this.ctx, z = this.cam.zoom, q = this.cam.toScreen(wx, wy), st = this.ownerStyle(g, f.owner);
+    const k = 0.7 + 0.3 * Math.max(0, (t - 0.72) / 0.28), h = Math.max(0, (f.dropAlt || 64) - 34) * (1 - t);
+    const open = t < 0.12 ? t / 0.12 : t > 0.88 ? Math.max(0.15, (1 - t) / 0.12) : 1, sway = Math.sin(this.vt / 320 + (f.id || 0)) * 0.14 * open;
+    ctx.fillStyle = `rgba(20,18,12,${(0.12 + 0.18 * t).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(q.x, q.y, (5 + 4 * t) * z, (2 + 1.6 * t) * z, 0, 0, Math.PI * 2); ctx.fill();
+    const feet = { x: q.x + Math.sin(sway) * 6 * z, y: q.y - h * z };
+    paintParachute(ctx, feet, z * k, st.color, open, sway);
+    const fo = { ...st, compact: true, line: false, bronze: false, anim: 'idle', frame: 0, carry: null, tool: null, dir: 2 };
+    this.blit(personKey(f.unitType, fo), personBox('idle', f.unitType), (x) => paintPerson(x, f.unitType, fo), this.device(feet), 1, 1, { k: (this.cam.animating ? this.cam.display : 1) * k });
+  }
+
   drawEffects(g,view={}) {
     const ctx = this.ctx, now = this.vt, z = this.cam.zoom;
     this.effects = this.effects.filter((f) => now - f.t0 < (f.duration || EFFECT_MS[f.type] || 700));
@@ -1531,8 +1803,16 @@ export class Renderer {
     }
     for (const f of this.effects) {
       const age = now - f.t0;
-      if (age < 0 || f.type === 'corpse' || f.type === 'ruin'||f.type==='ancientWreck') continue;
+      if (age < 0 || f.type === 'corpse' || f.type === 'ruin'||f.type==='ancientWreck'||f.type==='carrierSink'||f.type==='navySink') continue;
       const p = this.cam.toScreen(f.x, f.y);
+      if(f.type==='transport'&&g.data.units[f.unitType]?.air){ctx.save();this.planeTransfer(g,view,f,age);ctx.restore();continue;}   // era 9: o avião pousa no porta-aviões ou decola dele
+      if(f.type==='transport'&&!f.boarding&&f.para===undefined){   // era 9: quem desce do avião de transporte desce de paraquedas; era 10: do helicóptero de carga (landRadius), pela corda, sem paraquedas
+        let plane=null,best=2.5;for(const u of g.s.entities.values())if(u.kind==='unit'&&u.owner===f.owner&&g.data.units[u.type].air&&g.data.units[u.type].transport){const d=Math.hypot(u.x-f.x,u.y-f.y);if(d<best){best=d;plane=u;}}
+        const heli=!!plane&&!!g.data.units[plane.type].landRadius;
+        f.para=!!plane&&!heli;f.heli=heli;if(plane){f.dropAlt=airAltOf(g,plane.type);f.duration=heli?HELI_DROP_MS:PARA_MS;}
+      }
+      if(f.type==='transport'&&f.para){ctx.save();this.paratrooper(g,view,f,age);ctx.restore();continue;}
+      if(f.type==='transport'&&f.heli){ctx.save();this.heliDrop(g,view,f,age);ctx.restore();continue;}
       if(f.type==='transport'){
         const target=f.boarding?g.s.entities.get(f.shipId):null,t=Math.min(1,age/500),wx=f.x+((target?.x??f.x1)-f.x)*t,wy=f.y+((target?.y??f.y1)-f.y)*t,i=Math.floor(wy)*g.s.map.w+Math.floor(wx);
         if(!view.revealAll&&!g.s.players[view.pid]?.visible[i])continue;
@@ -1614,23 +1894,54 @@ export class Renderer {
             ctx.beginPath(); ctx.ellipse(x, y, (2.5 + 5 * t + i) * z, (2 + 3.6 * t + i * 0.6) * z, 0, 0, Math.PI * 2); ctx.fill();
           }
         }
-      } else if (f.type === 'bomb') {   // era 8 (rodada 41): a bomba cai do avião e explode no alvo
+      } else if (f.type === 'bomb') {   // era 8 (rodada 41): a bomba cai do avião e explode no alvo; era 9: o bombardeiro pesado solta uma fieira de três
         const target = g.s.entities.get(f.target); if (target) { const c = center(target); f.x1 = c.x; f.y1 = c.y; }
         const bx0 = Math.floor(f.x1 ?? f.x), by0 = Math.floor(f.y1 ?? f.y);
         if (!view.revealAll && view.pid != null && !g.s.players[view.pid].visible[by0 * g.s.map.w + bx0]) continue;
-        const fall = f.fall || Math.max(200, (f.duration || EFFECT_MS.bomb) - BOMB_BLAST_MS), q = this.cam.toScreen(f.x1 ?? f.x, f.y1 ?? f.y);
-        if (age < fall) {
-          const k = age / fall, sy = p.y - airAltOf(g, f.sourceType) * z;
-          const bx = p.x + (q.x - p.x) * k, by = sy + (q.y - 4 * z - sy) * k * k;
-          ctx.fillStyle = '#25231f'; ctx.beginPath(); ctx.ellipse(bx, by, 1.3 * z, 2.6 * z, 0, 0, Math.PI * 2); ctx.fill();
-        } else {
-          const t = (age - fall) / BOMB_BLAST_MS, r = (5 + 15 * t) * z, cy = q.y - 6 * z;
-          const gl = ctx.createRadialGradient(q.x, cy, 0, q.x, cy, r);
-          gl.addColorStop(0, `rgba(255,236,170,${(0.95 * (1 - t)).toFixed(3)})`); gl.addColorStop(0.5, `rgba(240,140,50,${(0.7 * (1 - t)).toFixed(3)})`); gl.addColorStop(1, 'rgba(90,60,40,0)');
-          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(q.x, cy, r, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = `rgba(70,62,54,${(0.5 * (1 - t)).toFixed(3)})`;
-          for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4; ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * r * 0.8, cy - t * 14 * z + Math.sin(a) * r * 0.3, (3 + 6 * t) * z, 0, Math.PI * 2); ctx.fill(); }
+        const fall = f.fall || Math.max(200, (f.duration || EFFECT_MS.bomb) - BOMB_BLAST_MS), q0 = this.cam.toScreen(f.x1 ?? f.x, f.y1 ?? f.y);
+        const n = g.data.units[f.sourceType]?.art === 'heavyBomber' ? 3 : 1;
+        for (let i = 0; i < n; i++) {
+          const off = i - (n - 1) / 2, q = { x: q0.x + off * 11 * z, y: q0.y + off * 3.5 * z }, p0 = { x: p.x + off * 4 * z, y: p.y + off * 1.5 * z };
+          if (age < fall) {
+            const k = age / fall, sy = p0.y - airAltOf(g, f.sourceType) * z;
+            const bx = p0.x + (q.x - p0.x) * k, by = sy + (q.y - 4 * z - sy) * k * k;
+            ctx.fillStyle = '#25231f'; ctx.beginPath(); ctx.ellipse(bx, by, 1.3 * z, 2.6 * z, 0, 0, Math.PI * 2); ctx.fill();
+          } else {
+            const t = (age - fall) / BOMB_BLAST_MS, r = (5 + 15 * t) * z, cy = q.y - 6 * z;
+            const gl = ctx.createRadialGradient(q.x, cy, 0, q.x, cy, r);
+            gl.addColorStop(0, `rgba(255,236,170,${(0.95 * (1 - t)).toFixed(3)})`); gl.addColorStop(0.5, `rgba(240,140,50,${(0.7 * (1 - t)).toFixed(3)})`); gl.addColorStop(1, 'rgba(90,60,40,0)');
+            ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(q.x, cy, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = `rgba(70,62,54,${(0.5 * (1 - t)).toFixed(3)})`;
+            for (let j = 0; j < 4; j++) { const a = j * 1.6 + 0.4; ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * r * 0.8, cy - t * 14 * z + Math.sin(a) * r * 0.3, (3 + 6 * t) * z, 0, Math.PI * 2); ctx.fill(); }
+          }
         }
+      } else if (f.type === 'rocket' || f.type === 'flak') {   // era 9 (rodada 43; render/aviation.js): o foguete da bazuca, a salva do lança-foguetes e o tiro antiaéreo
+        const te = f.target != null ? g.s.entities.get(f.target) : null; if (te) { const tc = center(te); f.x1 = tc.x; f.y1 = tc.y; f.ta = te.kind === 'unit' ? airAltOf(g, te.type) : 0; }   // o avião abatido no estouro: a nuvem fica na altura dele
+        const x1 = f.x1 ?? f.x, y1 = f.y1 ?? f.y, m = g.s.map, me = view.pid != null ? g.s.players[view.pid] : null;
+        if (!view.revealAll && me && !me.visible[Math.floor(y1) * m.w + Math.floor(x1)] && !me.visible[Math.floor(f.y) * m.w + Math.floor(f.x)]) continue;
+        const sdef = g.data.units[f.sourceType] || {}, art = sdef.art || f.sourceType, d8 = dirFromDelta(x1 - f.x, y1 - f.y), th = d8 * Math.PI / 4, ct = Math.cos(th), st = Math.sin(th);
+        // a boca, em px do desenho no zoom 1: a frente dos trilhos, a ponta dos canos antiaéreos ou a boca da bazuca no ombro
+        // direito (no ombro esquerdo nas direções espelhadas da figura, figures.js drawnDir)
+        const mouth = art === 'rocketLauncher' ? [13, 0, 24] : art === 'aaGun' ? [13, 0, 31] : art === 'attackHelicopter' ? [5, (f.t0 | 0) % 2 ? 6.3 : -6.3, airAltOf(g, f.sourceType) - 2] : [10.6, d8 >= 3 && d8 <= 5 ? -4.4 : 4.4, 26.4];   // era 10: os casulos das asas do helicóptero, lá no alto
+        const src = this.cam.toScreen(f.x, f.y), dst = this.cam.toScreen(x1, y1), ta = f.ta ?? (f.type === 'flak' ? 64 : 0);
+        const a = { x: src.x + (mouth[0] * ct - mouth[1] * st) * z, y: src.y + ((mouth[0] * st + mouth[1] * ct) * 0.5 - mouth[2]) * z };
+        const b = { x: dst.x, y: dst.y - (ta || (sdef.splash ? 2 : 9)) * z }, seed = Math.floor(f.t0) % 97;
+        if (f.type === 'flak') paintFlakShot(ctx, a, b, age, f.flight || 200, z, seed);
+        else paintRocketShot(ctx, a, b, age, f.flight || 200, z, sdef.splash ? 4 : 1, seed, sdef.splash ? { rx: sdef.splash.radius * TW * Math.SQRT1_2 * z, ry: sdef.splash.radius * TH * Math.SQRT1_2 * z } : null);
+      } else if (COLD_AFTER[f.type] !== undefined) {   // era 10 (rodada 44; render/coldwar.js): o míssil anticarro guiado por fio, o terra-ar, o tático e o torpedo
+        const te = f.target != null ? g.s.entities.get(f.target) : null; if (te) { const tc = center(te); f.x1 = tc.x; f.y1 = tc.y; f.ta = te.kind === 'unit' ? airAltOf(g, te.type) : 0; }
+        const x1 = f.x1 ?? f.x, y1 = f.y1 ?? f.y, m = g.s.map, me = view.pid != null ? g.s.players[view.pid] : null;
+        if (!view.revealAll && me && !me.visible[Math.floor(y1) * m.w + Math.floor(x1)] && !me.visible[Math.floor(f.y) * m.w + Math.floor(f.x)]) continue;
+        const sdef = g.data.units[f.sourceType] || {}, d8 = dirFromDelta(x1 - f.x, y1 - f.y), src = this.cam.toScreen(f.x, f.y), dst = this.cam.toScreen(x1, y1), seed = Math.floor(f.t0) % 97;
+        const mz = coldwarMuzzle(sdef.art || f.sourceType, d8) || [0, -14], a = { x: src.x + mz[0] * z, y: src.y + mz[1] * z };
+        const b = { x: dst.x, y: dst.y - ((f.ta ?? 0) || (f.type === 'torpedo' ? 0 : f.type === 'missile' ? 2 : 9)) * z };
+        if (f.type === 'atgm') paintAtgmShot(ctx, a, b, age, f.flight || 600, z, seed);
+        else if (f.type === 'sam') paintSamShot(ctx, a, b, age, f.flight || 500, z, seed);
+        else if (f.type === 'missile') paintMissileShot(ctx, a, b, age, f.flight || 1100, z, seed, sdef.splash ? { rx: sdef.splash.radius * TW * Math.SQRT1_2 * z, ry: sdef.splash.radius * TH * Math.SQRT1_2 * z } : null);
+        else paintTorpedoShot(ctx, a, b, age, f.flight || 600, z, seed);
+      } else if (f.type === 'launch') {   // era 10: o foguete do satélite sobe da Base de lançamento, só onde quem olha enxerga
+        if (!view.revealAll && view.pid != null && !g.s.players[view.pid]?.visible[Math.floor(f.y) * g.s.map.w + Math.floor(f.x)]) continue;
+        paintRocketLaunch(ctx, { x: p.x + LAUNCH_ROCKET.x * z, y: p.y + LAUNCH_ROCKET.y * z }, age, z, g.s.players[f.owner] ? this.ownerStyle(g, f.owner).color : '#8a7a55', f.id || 0);
       } else if (f.type === 'arrow' || f.type === 'stone' || f.type === 'cannon') {
         // flecha ou bala de barro em arco baixo, de quem atira até o alvo
         const target=g.s.entities.get(f.target);if(target){const c=center(target);f.x1=c.x;f.y1=c.y;}
@@ -1733,6 +2044,7 @@ export class Renderer {
       ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);
     }
+    if (def.airSight) this.radarRange(def.airSight, pl.x + s / 2, pl.y + s / 2, 0.8);   // era 9: o alcance da Estação de radar ao escolher o lugar
     const pts = [[pl.x, pl.y], [pl.x + s, pl.y], [pl.x + s, pl.y + s], [pl.x, pl.y + s]].map(([x, y]) => this.cam.toScreen(x, y));
     const size = Math.round(12 * (this.settings.textScale || 1));
     ctx.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
@@ -1765,8 +2077,9 @@ export class Renderer {
         const c = this.pos(e, view);
         const p = this.cam.toScreen(c.x, c.y);
         const alt = airAltOf(g, e.type);   // o avião (era 8) se escolhe no alto, onde é desenhado
-        const d = Math.hypot(p.x - sx, p.y - (alt ? alt + 4 : e.ship ? 26 : 17) * this.cam.zoom - sy);
-        if (d < (alt ? 30 : e.ship ? 36 : 20) * this.cam.zoom) score = d - 100 - (alt ? 5 : 0);   // unidades têm prioridade; navios são maiores; o avião fica por cima
+        const art9 = g.data.units[e.type].art, big = art9 === 'carrier' || art9 === 'frigate' ? 2 : art9 === 'heavyBomber' || art9 === 'transportPlane' ? 1 : 0;   // era 9: o porta-aviões e os aviões grandes; era 10, a fragata
+        const d = Math.hypot(p.x - sx, p.y - (alt ? alt + 4 : e.ship ? (big === 2 ? 18 : 26) : 17) * this.cam.zoom - sy);
+        if (d < (alt ? (big ? 42 : 30) : e.ship ? (big === 2 ? 64 : 36) : 20) * this.cam.zoom) score = d - 100 - (alt ? 5 : 0);   // unidades têm prioridade; navios são maiores; o avião fica por cima
         if (score === Infinity && e.trade && e.trade.path && g.data.units[e.type].class === 'train') {   // capítulo 5: os vagões atrás da locomotiva também selecionam o trem
           for(const car of trainPoses(c,e.trade)){
             const q=this.cam.toScreen(car.x,car.y),d2=Math.hypot(q.x-sx,q.y-8*this.cam.zoom-sy);

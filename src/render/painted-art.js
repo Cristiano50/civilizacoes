@@ -163,7 +163,7 @@ export function paintPaintedUnit(ctx,type,o){
 const thumbnails=new Map();
 export function paintedThumbnail(type,arch,size=2){
  if(!paintedBuildingReady(type,arch))return null;const id=arch+':'+type;if(thumbnails.has(id))return thumbnails.get(id);
- const c=document.createElement('canvas');c.width=144;c.height=128;const x=c.getContext('2d');x.translate(72,92);const k=120/(size*64);x.scale(k,k);paintPaintedBuilding(x,{type,size},{arch,complete:true,dmg:0});const url=c.toDataURL();thumbnails.set(id,url);return url;
+ const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.translate(144,200);const k=240/(size*64);x.scale(k,k);paintPaintedBuilding(x,{type,size},{arch,complete:true,dmg:0});const url=c.toDataURL();thumbnails.set(id,url);return url;
 }
 
 

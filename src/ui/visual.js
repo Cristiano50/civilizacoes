@@ -1,3 +1,6 @@
+import {modernSettlementEnabled,ownerArchitecture} from '../core/appearance.js';
+import {coldwarArtRevision,paintedColdwarThumbnail,settlementThumbnail} from '../render/coldwar-art.js';
+import {aviationRevision} from '../render/aviation-art.js';
 import {commandIcon} from './command-icons.js';
 import {buildLobby} from './lobby.js';
 import {modernRevision} from '../render/modern-art.js';
@@ -14,8 +17,11 @@ import {paintPerson} from '../render/figures.js';
 import {paintCannon} from '../render/cannon.js';
 import {paintArmoredCar,paintTruck} from '../render/motor.js';
 import {warThumbnail} from '../render/greatwar.js';
+import {aviationThumbnail} from '../render/aviation.js';
+import {coldwarThumbnail} from '../render/coldwar.js';
 import {el} from './dom.js';
-let artStyle=null;
+let artStyle=null,artContext=null;
+export function setArtContext(g,owner){artContext={g,owner};}
 export function setArtStyle(style){artStyle=style||null;}
 export const label=(app,pt,en)=>app.i18n.primary==='en'?en:pt;
 const ART_AS={akkad:'lagash',uruk:'umma',kish:'umma',gutium:'umma',cities:'umma',mali:'lagash',sosso:'umma',gao:'umma',tuareg:'umma',towns:'umma',malacca:'lagash',siam:'umma',calicut:'lagash',portugal:'lagash',gujarat:'umma',ports:'umma',tanegashima:'lagash',nejime:'umma',oda:'lagash',miyoshi:'umma',tokugawa:'lagash',takeda:'umma',jpTowns:'umma'};   // o capítulo 2 usa as folhas de Lagash e Umma com a tinta da facção (def.dye)
@@ -24,7 +30,7 @@ const gunnerThumbs=new Map();
 function gunnerThumbnail(faction,def){
   const key=faction+':'+(def?.color||'-')+':'+(def?.dye?.h??'-');
   if(!gunnerThumbs.has(key)){
-    const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+    const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.scale(3,3);
     x.translate(46,88);x.scale(1.75,1.75);
     paintPerson(x,'arquebusier',{faction,dye:def?.dye,color:def?.color||'#8a7a55',shape:def?.marker||'square',dir:1,anim:'idle',frame:0,compact:true});
     gunnerThumbs.set(key,c.toDataURL());
@@ -36,7 +42,7 @@ const victorianThumbs=new Map();
 function victorianThumbnail(def){
   const key=paintedRevision()+':'+(def?.color||'-')+':'+(def?.marker||'-');
   if(!victorianThumbs.has(key)){
-    const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+    const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.scale(3,3);
     x.translate(46,88);x.scale(1.75,1.75);
     paintPerson(x,'worker',{faction:'victorian',dye:def?.dye,color:def?.color||'#8a7a55',shape:def?.marker||'square',dir:1,anim:'idle',frame:0,compact:true});
     victorianThumbs.set(key,c.toDataURL());
@@ -44,15 +50,19 @@ function victorianThumbnail(def){
   return victorianThumbs.get(key);
 }
 export function artwork(type,faction='lagash',def=null) {
+  const owner=artContext&&(artContext.g.s.players[artContext.owner]?.faction===faction?artContext.owner:Object.entries(artContext.g.s.players).find(([id,p])=>p?.faction===faction)?.[0]);
+  const pid=owner??artContext?.owner;
+  if(artContext&&modernSettlementEnabled(artContext.g,pid)){const url=settlementThumbnail(type,def?.architecture||ownerArchitecture(artContext.g,pid),def?.color,def?.marker,def?.dye);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}
+  const cold=paintedColdwarThumbnail(type,def?.color,def?.marker,def?.dye);if(cold)return el('img',{class:'art-thumb',alt:'',src:cold});
   if(type==='boat'&&!['industrial','coast','feitoria','nihon','banco'].includes(artStyle)&&regionalReady('reed-boat')){
     const key='reed:'+regionalRevision()+':'+(def?.color||'');
-    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.translate(48,76);paintBoat(x,{dir:1,frame:0,color:def?.color,cargo:'food'});victorianThumbs.set(key,c.toDataURL());}
+    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.scale(3,3);x.translate(48,76);paintBoat(x,{dir:1,frame:0,color:def?.color,cargo:'food'});victorianThumbs.set(key,c.toDataURL());}
     return el('img',{class:'art-thumb',alt:'',src:victorianThumbs.get(key)});
   }
   const paintedUnitOptions={faction:artStyle==='industrial'?'victorian':artStyle==='nihon'?'nihon':faction,arch:artStyle,anim:'idle',dir:1,frame:0,dye:def?.dye,color:def?.color||'#406e91',shape:def?.marker||'square',compact:true};
   if(regionalUnitReady(type,paintedUnitOptions)||paintedUnitReady(type,paintedUnitOptions)){
     const key='painted:'+type+':'+paintedRevision()+':'+regionalRevision()+':'+paintedUnitOptions.faction+':'+artStyle+':'+paintedUnitOptions.color;
-    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.translate(48,86);const k=type==='horseman'?1:1.7;x.scale(k,k);paintPerson(x,type,paintedUnitOptions);victorianThumbs.set(key,c.toDataURL());}
+    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.scale(3,3);x.translate(48,86);const k=type==='horseman'?1:1.7;x.scale(k,k);paintPerson(x,type,paintedUnitOptions);victorianThumbs.set(key,c.toDataURL());}
     return el('img',{class:'art-thumb',alt:'',src:victorianThumbs.get(key)});
   }
   const painted=paintedThumbnail(type,artStyle,type==='city'?4:type==='fishery'?1:type==='center'||type==='barracks'||type==='mill'?3:2);
@@ -61,10 +71,12 @@ export function artwork(type,faction='lagash',def=null) {
   faction=ART_AS[faction]||def?.artAs||faction;   // as cidades do capítulo 1 que usam a folha de Lagash ou de Umma (artAs, data/factions.json)
   if(type==='arquebusier')return el('img',{class:'art-thumb',alt:'',src:gunnerThumbnail(faction,def)});
   if(['tank','gasMortar','fighter','airship','bomber','airfield','trench','wire'].includes(type)){const url=warThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // Era 8: miniaturas pintadas, com alternativa procedural durante o carregamento.
-  if(type==='rifleman'||type==='cannon'||type==='machineGun'||type==='armoredCar'||type==='truck'||type==='gasMortar'){   // era 6 (rodada 38): o fuzileiro e o canhão; era 7 (rodada 40): a metralhadora, o carro blindado e o caminhão, desenhados por código
-    const key='steam:'+modernRevision()+':'+type+':'+(def?.color||'');
+  if(['monoplane','heavyBomber','transportPlane','carrier','mediumTank','aaGun','rocketLauncher','radar'].includes(type)){const url=aviationThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // era 9 (rodada 43): desenhadas por código (render/aviation.js)
+  if(['jetFighter','attackHelicopter','transportHelicopter','battleTank','samBattery','missileLauncher','frigate','submarine','launchSite','nuclearPlant','uraniumMine','satellite'].includes(type)){const url=coldwarThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // era 10 (rodada 44): desenhadas por código (render/coldwar.js)
+  if(type==='rifleman'||type==='cannon'||type==='machineGun'||type==='armoredCar'||type==='truck'||type==='gasMortar'||type==='bazooka'||type==='atgm'){   // era 6 (rodada 38): o fuzileiro e o canhão; era 7 (rodada 40): a metralhadora, o carro blindado e o caminhão; era 9 (rodada 43): a bazuca; era 10 (rodada 44): o míssil anticarro; desenhados por código
+    const key='steam:'+coldwarArtRevision()+':'+aviationRevision()+':'+modernRevision()+':'+type+':'+(def?.color||'');
     const car=type==='cannon'||type==='armoredCar'||type==='truck';
-    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.translate(48,car?64:86);const k=car?(type==='cannon'?.82:.78):1.7;x.scale(k,k);const o={anim:'idle',dir:1,frame:0,color:def?.color||'#406e91',shape:def?.marker||'square',compact:true,noMarker:true};if(type==='cannon')paintCannon(x,o);else if(type==='armoredCar')paintArmoredCar(x,o);else if(type==='truck')paintTruck(x,o);else paintPerson(x,type,o);victorianThumbs.set(key,c.toDataURL());}
+    if(!victorianThumbs.has(key)){const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.scale(3,3);x.translate(48,car?64:86);const k=car?(type==='cannon'?.82:.78):1.7;x.scale(k,k);const o={anim:'idle',dir:1,frame:0,color:def?.color||'#406e91',shape:def?.marker||'square',compact:true,noMarker:true};if(type==='cannon')paintCannon(x,o);else if(type==='armoredCar')paintArmoredCar(x,o);else if(type==='truck')paintTruck(x,o);else paintPerson(x,type,o);victorianThumbs.set(key,c.toDataURL());}
     return el('img',{class:'art-thumb',alt:'',src:victorianThumbs.get(key)});
   }
   if(artStyle==='nihon'&&nihonThumbnail(type))return el('img',{class:'art-thumb',alt:'',src:nihonThumbnail(type)});

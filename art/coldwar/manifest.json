@@ -1,0 +1,236 @@
+{
+  "version": 3,
+  "producer": "Built-in image_gen",
+  "directions": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "sheets": {
+    "battleTank": {
+      "file": "battleTank.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 86
+    },
+    "battleTank-parts": {
+      "file": "battleTank-parts.png",
+      "columns": 8,
+      "rows": 4,
+      "target": 68
+    },
+    "atgm": {
+      "file": "atgm.png",
+      "columns": 8,
+      "rows": 8,
+      "target": 43
+    },
+    "atgm-reload": {
+      "file": "atgm-reload.png",
+      "columns": 8,
+      "rows": 4,
+      "target": 31
+    },
+    "samBattery": {
+      "file": "samBattery.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 78
+    },
+    "missileLauncher": {
+      "file": "missileLauncher.png",
+      "columns": 8,
+      "rows": 8,
+      "target": 88
+    },
+    "jetFighter": {
+      "file": "jetFighter.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 74
+    },
+    "attackHelicopter": {
+      "file": "attackHelicopter-body.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 96
+    },
+    "transportHelicopter": {
+      "file": "transportHelicopter-body.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 100
+    },
+    "frigate": {
+      "file": "frigate.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 112
+    },
+    "submarine": {
+      "file": "submarine.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 88
+    },
+    "launchSite": {
+      "file": "launchSite.png",
+      "columns": 4,
+      "rows": 2,
+      "target": 190
+    },
+    "nuclearPlant": {
+      "file": "nuclearPlant.png",
+      "columns": 4,
+      "rows": 2,
+      "target": 190
+    },
+    "uraniumMine": {
+      "file": "uraniumMine.png",
+      "columns": 3,
+      "rows": 2,
+      "target": 65
+    },
+    "satellite": {
+      "file": "satellite.png",
+      "columns": 1,
+      "rows": 1,
+      "target": 72
+    },
+    "samBattery-parts": {
+      "file": "samBattery-parts.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 70
+    },
+    "missileLauncher-damage": {
+      "file": "missileLauncher-damage.png",
+      "columns": 8,
+      "rows": 7,
+      "target": 88
+    },
+    "rocket": {
+      "file": "rocket.png",
+      "columns": 1,
+      "rows": 1,
+      "target": 122
+    },
+    "atgm-transition": {
+      "file": "atgm-continuity.png",
+      "columns": 8,
+      "rows": 7,
+      "target": 43
+    },
+    "submarine-submerged": {
+      "file": "submarine-submerged.png",
+      "columns": 8,
+      "rows": 6,
+      "target": 88
+    },
+    "missileLauncher-se": {
+      "file": "missileLauncher-se.png",
+      "columns": 4,
+      "rows": 4,
+      "target": 73
+    },
+    "frigate-e": {
+      "file": "frigate-e-volume.png",
+      "columns": 2,
+      "rows": 3,
+      "target": 112
+    },
+    "industrial-ground": {
+      "file": "industrial-ground.png",
+      "columns": 2,
+      "rows": 2,
+      "target": 220
+    },
+    "samBattery-damage-parts": {
+      "file": "samBattery-damage-parts.png",
+      "columns": 8,
+      "rows": 4,
+      "target": 62
+    },
+    "launchSite-damage": {
+      "file": "launchSite-damage.png",
+      "columns": 2,
+      "rows": 1,
+      "target": 190
+    },
+    "rotor-painted": {
+      "file": "rotor-painted.png",
+      "columns": 1,
+      "rows": 1,
+      "target": 66
+    },
+    "tread-painted": {
+      "file": "tread-painted.png",
+      "columns": 1,
+      "rows": 1,
+      "target": 40
+    },
+    "settlement-quay": {
+      "file": "settlement-quay.png",
+      "columns": 3,
+      "rows": 6,
+      "target": 128
+    },
+    "settlement-workshop": {
+      "file": "settlement-workshop.png",
+      "columns": 3,
+      "rows": 6,
+      "target": 128
+    },
+    "settlement-storehouse": {
+      "file": "settlement-storehouse.png",
+      "columns": 3,
+      "rows": 6,
+      "target": 128
+    }
+  },
+  "registration": "Runtime alpha bounds; registered horizontal bands for frigate-e and missileLauncher-se. Submarine hull gutters registered. Companion headings: frigate-e E only; missileLauncher-se SE only. No mirrored direction.",
+  "stateNotes": {
+    "atgm-transition": "standing, lowering, kneeling, rising, falling, prone; final corpse uses original sheet",
+    "missileLauncher-se": "first 8 intact states; next 8 damaged; elevation0..4, empty5, alternate empty6, wreck7",
+    "industrial-ground": "launch apron, reactor apron, construction access, ruin ground"
+  },
+  "sourceReferences": [
+    "attackHelicopter.png",
+    "transportHelicopter.png"
+  ],
+  "finish": {
+    "prompts": "finish-prompts.json",
+    "newSheets": 9,
+    "newCells": 152,
+    "settlement": {
+      "gate": "free_* scenarios, eras enabled, owner era >= 8",
+      "columns": [
+        "mudbrick",
+        "industrial",
+        "nihon"
+      ],
+      "rows": [
+        "foundation",
+        "construction",
+        "intact",
+        "light damage",
+        "heavy damage",
+        "ruins"
+      ]
+    },
+    "atgmRows": [
+      "standing",
+      "lowering",
+      "kneeling",
+      "rising",
+      "falling hand support",
+      "falling back",
+      "prone"
+    ]
+  }
+}

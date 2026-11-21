@@ -31,7 +31,7 @@
     summary.textContent = 'Executando…';
     // ?only=render (ou core, seasons, expansion, phases, people, market, combat, siege, content, tutorial, audio) roda só aquele arquivo
     const only = new URLSearchParams(location.search).get('only');
-    for (const name of ['greatwar-art', 'modern-art', 'regional-units', 'core', 'multiplayer', 'ring', 'eras', 'era6', 'era7', 'era8', 'relations', 'civs', 'seasons', 'expansion', 'phases', 'people', 'market', 'combat', 'siege', 'akkad', 'archer', 'fortifications', 'folhas', 'slinger', 'mali', 'mali-visual', 'indico', 'teppo', 'gunner', 'residence', 'vapor', 'train-curves', 'visual-quality', 'painted-art', 'painted-special', 'nature-art', 'dhow', 'fleet', 'coast-ux', 'harbor', 'content', 'tutorial', 'audio', 'render', 'expansion-art', 'settlement', 'woodcutting', 'construction', 'food', 'clay', 'repair', 'worker-combat', 'spearman-combat', 'wagon-combat']) if (!only || only === name) await import(`./${name}.test.js`);
+    for (const name of ['coldwar-finish', 'coldwar-painted', 'greatwar-art', 'aviation-art', 'aviation-painted', 'coldwar-art', 'modern-art', 'regional-units', 'core', 'multiplayer', 'ring', 'eras', 'era6', 'era7', 'era8', 'era9', 'era10', 'relations', 'civs', 'seasons', 'expansion', 'phases', 'people', 'market', 'combat', 'siege', 'akkad', 'archer', 'fortifications', 'folhas', 'slinger', 'mali', 'mali-visual', 'indico', 'teppo', 'gunner', 'residence', 'vapor', 'train-curves', 'visual-quality', 'painted-art', 'painted-special', 'nature-art', 'dhow', 'fleet', 'coast-ux', 'harbor', 'content', 'tutorial', 'audio', 'render', 'expansion-art', 'settlement', 'woodcutting', 'construction', 'food', 'clay', 'repair', 'worker-combat', 'spearman-combat', 'wagon-combat']) if (!only || only === name) await import(`./${name}.test.js`);
     let match = null;
     if (document.getElementById('withMatch').checked && !only) {
       match = await import('./match.test.js');
@@ -54,6 +54,7 @@
 </script>
 </body>
 </html>
+
 
 
 

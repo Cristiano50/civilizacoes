@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Audio endurance</title><p id="status">Renderizando 20 minutos de áudio de combate em mono…</p>
+<script type="module">
+import {renderScene} from './audio-scenarios.js';
+try{
+ const started=performance.now(),b=await renderScene('battle','mono',1200);let peak=0,sum=0,finite=true;
+ for(let c=0;c<b.numberOfChannels;c++)for(const x of b.getChannelData(c)){peak=Math.max(peak,Math.abs(x));sum+=x*x;if(!Number.isFinite(x))finite=false;}
+ window.__endurance={seconds:b.duration,peak,rms:Math.sqrt(sum/(b.length*b.numberOfChannels)),finite,renderMs:performance.now()-started};
+ document.querySelector('#status').textContent=JSON.stringify(window.__endurance);
+}catch(e){window.__endurance={error:String(e)};}
+</script>

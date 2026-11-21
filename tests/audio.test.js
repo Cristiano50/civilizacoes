@@ -3,7 +3,7 @@
 // reproduzível pela semente; volumes, silêncio, repetição rápida e som posicional.
 
 import { describe, it, assert } from './harness.js';
-import { CUES, TIERS } from '../src/audio/synth.js';
+import { CUES, TIERS, FOLEY } from '../src/audio/synth.js';
 import { Sound, spatial, renderCue } from '../src/audio/sound.js';
 import { composePiece, renderMusic, SCALE_HZ, freqOf } from '../src/audio/music.js';
 
@@ -36,7 +36,7 @@ export function loudness(buf) {
   return 20 * Math.log10(Math.sqrt(best) + 1e-9);
 }
 
-const VARIANTS = (name) => (name === 'select' ? ['civil', 'military', 'building', 'other'] : name === 'hit' ? [0, 0.9] : [0]);
+const VARIANTS = (name) => (name === 'select' ? ['civil', 'military', 'building', 'other'] : name === 'hit' || name in FOLEY ? [0, 0.43, 0.86] : [0]);
 const notes = (p) => p.events.filter((e) => e.kind === 'note');
 
 describe('Som e música', () => {
@@ -115,9 +115,9 @@ describe('Som e música', () => {
     settings.sfxVolume = 0.7;
     assert.ok(!s.play('order', { gain: 0 }), 'longe demais da tela');
     assert.ok(!s.play('inexistente'));
-    s.voices = 24;
+    for(let i=0;i<24;i++)s.play('alert',{group:'capacity-'+i});
     assert.ok(!s.play('order'), 'vozes demais');
-    s.voices = 0;
+    for(const v of s.active)v.p.disconnect();s.active=[];s.voices=0;
     assert.ok(s.play('order'));
   });
 
@@ -130,4 +130,297 @@ describe('Som e música', () => {
     assert.equal(far.gain, 0);
     assert.ok(spatial(cam, 0, 300).pan < -0.5);
   });
+});
+
+import {shotCue,impactCue,wreckCue} from '../src/audio/combat.js';
+import {movementCue,SettlementAmbience} from '../src/audio/ambience.js';
+import {MusicPlayer,THEMES,musicTheme} from '../src/audio/music.js';
+import {DEFAULT_SETTINGS} from '../src/ui/profile.js';
+import {updateProjectiles} from '../src/core/systems.js';
+const mix=()=>new Sound({...DEFAULT_SETTINGS},{context:new OfflineAudioContext(2,22050*4,22050)});
+describe('Áudio v49: integração e batalha',()=>{
+  it('era 8 distingue armas, impactos e destroços',()=>{
+    assert.equal(shotCue('tank','gunshot'),'tankShot');
+    assert.equal(shotCue('machineGun','gunshot'),'machineBurst');
+    assert.equal(shotCue('gasMortar','cannon'),'mortarShot');
+    assert.equal(shotCue('bomber','bomb'),'bombFall');
+    assert.equal(impactCue('bomber','bomb','building'),'shellImpact');
+    assert.equal(impactCue('gasMortar','cannon','infantry'),'gasImpact');
+    assert.equal(wreckCue('truck','unit','transport'),'vehicleWreck');
+    assert.equal(wreckCue('wagon','unit','vehicle'),'collapse');
+    assert.equal(wreckCue('bomber','unit','air'),'aircraftCrash');
+  });
+  it('200 pedidos de som preservam quatro vagas para avisos',()=>{
+    const s=mix();let accepted=0;
+    for(let i=0;i<200;i++)if(s.play('footstep',{group:'unit-'+i}))accepted++;
+    assert.equal(accepted,20);assert.equal(s.active.length,20);
+    for(const n of ['alert','hunger','gasAlert','warn'])assert.ok(s.play(n),n);
+    assert.equal(s.active.length,24);
+    assert.ok(s.play('victory'),'aviso substitui textura');assert.equal(s.active.length,24);
+    assert.ok(!s.play('footstep',{group:'extra'}),'efeito secundário não rouba aviso');
+  });
+  it('avisos, ambiente e efeitos possuem controles independentes',()=>{
+    const s=mix();s.settings.sfxVolume=0;s.apply();assert.ok(s.play('alert'));assert.ok(!s.play('rifleShot'));
+    s.settings.alertVolume=0;s.settings.sfxVolume=.7;s.apply();assert.ok(!s.play('gasAlert'));assert.ok(s.play('rifleShot'));
+    s.settings.muted=true;assert.ok(!s.play('victory'));
+  });
+  it('avisos abaixam música e ambiente; modo compacto aumenta compressão',async()=>{
+    const s=mix();s.play('gasAlert');assert.ok(s.alertUntil>s.ctx.currentTime);
+    s.settings.compactAudio=true;s.apply();assert.equal(s.compressor.ratio.value,8);
+    const b=await s.ctx.startRendering();assert.ok(measure(b).peak<.98);s.cleanup();assert.equal(s.active.length,0);assert.equal(s.alertUntil,0);
+  });
+  it('mistura de batalha com música não satura nem produz valores inválidos',async()=>{
+    const s=mix();s.setTheme('greatwar');s.music.mood='tension';s.music.gain.gain.value=1;s.music.drums.gain.value=1;
+    for(const e of composePiece(7,'greatwar').events)if(e.t<4)s.music.play(e,e.t);
+    for(const n of ['rifleShot','machineBurst','tankShot','cannonShot','mortarShot','shellImpact','metalImpact','vehicleWreck','aircraftCrash','gasImpact','alert'])s.play(n);
+    const m=measure(await s.ctx.startRendering());assert.ok(!m.bad&&m.peak<.98&&m.rms>.005,JSON.stringify(m));
+  });
+  it('as seis famílias musicais são audíveis e têm duração coerente',async()=>{
+    for(const theme of Object.keys(THEMES)){
+      const p=composePiece(5,theme);assert.ok(p.events.every(e=>e.t>=0&&e.t<p.length));
+      const m=measure(await renderMusic(16,{theme}));assert.ok(!m.bad&&m.rms>.005&&m.peak<.6,theme+JSON.stringify(m));
+    }
+    assert.notEqual(composePiece(5,'japan').length,composePiece(5,'greatwar').length);
+  });
+  it('a mudança de tema preserva a peça atual e a fase musical',()=>{
+    const s=mix(),p=composePiece(2);s.music.piece=p;s.music.i=12;s.setTheme('industrial');assert.equal(s.music.piece,p);assert.equal(s.music.i,12);
+    assert.equal(musicTheme({s:{players:[null,{era:8}],scenarioId:'a'},data:{scenarios:{a:{chapter:1}}}},1),'greatwar');
+  });
+  it('movimentação distingue superfície, cascos, rodas e esteiras',()=>{
+    assert.equal(movementCue({type:'worker'},{class:'civilian'},2),'wetStep');
+    assert.equal(movementCue({type:'worker'},{class:'civilian'},0),'footstep');
+    assert.equal(movementCue({type:'tank'},{class:'vehicle'},0),'trackRoll');
+    assert.equal(movementCue({type:'horseman'},{class:'cavalry'},0),'hoofStep');
+    assert.equal(movementCue({type:'fighter'},{air:true},0),null);
+  });
+  it('névoa oculta motores, passos e ambientes; pausa encerra as camadas',()=>{
+    const a=new SettlementAmbience(),s=mix(),cam={w:100,h:100,toScreen:()=>({x:50,y:50}),toWorld:()=>({x:1,y:1})};
+    const g={s:{tick:10,entities:new Map([[1,{id:1,kind:'unit',type:'tank',x:1,y:1}]]),map:{w:4,h:4,terrain:new Uint8Array(16).fill(1)},players:[null,{visible:new Uint8Array(16)}]},data:{units:{tank:{class:'vehicle'}},nodes:{},buildings:{}}};
+    a.update(g,cam,1,s,true,false,0);g.s.entities.get(1).x=2;a.update(g,cam,1,s,true,false,200);
+    assert.equal(a.scape.layers.size,0);assert.equal(s.active.length,0);
+    g.s.players[1].visible.fill(1);a.update(g,cam,1,s,true,false,400);assert.ok(a.scape.layers.has('river'));
+    a.update(g,cam,1,s,false,false,600);assert.equal(a.scape.layers.size,0);assert.equal(a.positions.size,0);
+  });
+});
+
+import {newGame,spawn,data as gameData} from './helpers.js';
+describe('Áudio v49: tempo e contexto',()=>{
+ it('o impacto só é emitido no tick de chegada, separado do lançamento',async()=>{
+   const g=await newGame(),a=spawn(g,'bomber',1,10,10),b=spawn(g,'worker',2,12,10);
+   a.order={type:'attack',target:b.id};g.events=[];
+   g.s.projectiles=[{attacker:{id:a.id,owner:1,type:'bomber',x:10,y:10},target:b.id,owner:2,damage:1,release:1,impact:4,effect:'bomb',x1:12,y1:10}];
+   g.s.tick=1;updateProjectiles(g);assert.equal(g.events.filter(e=>e.type==='arrowReleased').length,1);assert.equal(g.events.filter(e=>e.type==='projectileImpact').length,0);
+   g.s.tick=3;updateProjectiles(g);assert.equal(g.events.filter(e=>e.type==='projectileImpact').length,0);
+   g.s.tick=4;updateProjectiles(g);const hit=g.events.find(e=>e.type==='projectileImpact');assert.ok(hit);assert.equal(hit.x,12);assert.equal(hit.sourceType,'bomber');assert.equal(g.s.projectiles.length,0);
+ });
+ it('campanhas do Índico e Japão recebem os perfis corretos',async()=>{
+   const d=await gameData();
+   for(const [id,expected] of [['ak_sargon','ancient'],['ml_kirina','sahel'],['in_diu','maritime'],['jp_sakai','japan'],['en_rainhill','industrial']]){
+     assert.equal(musicTheme({s:{scenarioId:id,players:[null,{}]},data:d},1),expected,id);
+   }
+ });
+});
+
+import {addMotor,motorFamily} from '../src/audio/ambience.js';
+import {CombatAudio,impactMaterial} from '../src/audio/combat.js';
+import {SampleBank,SAMPLE_CUES} from '../src/audio/samples.js';
+import {UnitResponses} from '../src/audio/responses.js';
+describe('Áudio v50: motores, transições e gravações',()=>{
+ it('motor parado continua audível e a posição independe da ordem das entidades',()=>{
+  const a={},b={},left={gain:1,pan:-.6},right={gain:.7,pan:.6};addMotor(a,'engine',left,0);assert.ok(a.engine>0);addMotor(a,'engine',right,1);addMotor(b,'engine',right,1);addMotor(b,'engine',left,0);
+  assert.ok(Math.abs(a.enginePan-b.enginePan)<1e-10);assert.ok(Math.abs(a.engineLoad-b.engineLoad)<1e-10);
+  assert.equal(motorFamily({type:'tank'},{}),'tankEngine');assert.equal(motorFamily({type:'airship'},{air:true}),'airshipEngine');
+ });
+ it('desligar e retomar não reativa bordões da peça anterior',async()=>{
+  const ctx=new OfflineAudioContext(2,22050*2,22050),m=new MusicPlayer(ctx,ctx.destination);m.setMood('calm');m.drone(0,10);const old=m.score;
+  assert.equal(m.drones.size,2);m.setMood('off');m.setMood('calm');assert.notEqual(m.score,old);assert.equal(m.drones.size,0);
+  const b=await ctx.startRendering();assert.ok(measure(b,.6).rms<.00001,'som antigo deve terminar');
+ });
+ it('os arquivos licenciados carregam, variam e terminam suavemente',async()=>{
+  const ctx=new OfflineAudioContext(2,22050*2,22050),bank=new SampleBank(ctx);await bank.load();assert.equal(bank.failures.length,0,JSON.stringify(bank.failures));assert.equal(bank.buffers.size,Object.keys(SAMPLE_CUES).length);
+  for(const [name,takes] of bank.buffers){assert.equal(takes.length,SAMPLE_CUES[name].files.length,name);for(const b of takes){const m=measure(b);assert.ok(!m.bad&&m.peak<=.551&&m.rms>.001,name+JSON.stringify(m));assert.equal(b.getChannelData(0)[b.length-1],0,name);}}
+  const a=bank.buffers.get('rifleShot');assert.notEqual(a[0].getChannelData(0)[100],a[1].getChannelData(0)[100]);
+  assert.ok(bank.play('rifleShot',ctx.destination,0,.43));assert.equal(bank.play('unknown',ctx.destination,0),false);
+ });
+ it('batalha com gravações mantém proteção de pico e prioridade',async()=>{
+  const s=mix();await s.samples.load();
+  for(let i=0;i<200;i++)s.play(i%2?'rifleShot':'machineBurst',{group:'formation-'+i,pan:i%2?-.4:.4});
+  assert.ok(s.play('gasAlert'));assert.ok(s.active.length<=24);const m=measure(await s.ctx.startRendering());assert.ok(!m.bad&&m.peak<.98&&m.rms>.005,JSON.stringify(m));
+ });
+ it('recarga acompanha o tick, não o relógio externo, e respeita a névoa',()=>{
+  const observer=new CombatAudio(),u={id:7,type:'rifleman',x:2,y:3,atkT:10},g={data:{units:{rifleman:{shot:{release:2},cooldown:2}}},s:{tick:12,entities:new Map([[7,u]])}},calls=[],sound={play:(n)=>calls.push(n)},cam={w:100,h:100,toScreen:()=>({x:50,y:50})};
+  observer.release(g,{sourceId:7,sourceType:'rifleman'});observer.update(g,sound,cam,()=>true,true);assert.equal(calls.length,0);
+  g.s.tick=14;observer.update(g,sound,cam,()=>true,false);assert.equal(calls.length,0);observer.update(g,sound,cam,()=>true,true);assert.equal(calls[0],'rifleBoltOpen');
+  observer.release(g,{sourceId:7,sourceType:'rifleman'});g.s.tick=16;observer.update(g,sound,cam,()=>false,true);assert.equal(calls.length,1);assert.equal(observer.pending.size,0);
+ });
+ it('carro de guerra recebe impacto de madeira, alvenaria e metal são distintos',async()=>{
+  const d=await gameData(),g={data:d};assert.equal(impactMaterial(g,'wagon','unit'),'wood');
+  assert.equal(impactCue('rifleman','gunshot','vehicle','wood'),'woodImpact');assert.equal(impactCue('rifleman','gunshot','building','stone'),'stoneImpact');assert.equal(impactCue('rifleman','gunshot','vehicle','metal'),'metalImpact');
+  assert.equal(movementCue({type:'locomotive'},{class:'train'},0),'railClack');
+ });
+ it('respostas locais não acumulam ordens nem interrompem a pronúncia ao desativar',()=>{
+  let said=0,cancelled=0;const synth={speaking:false,getVoices:()=>[{localService:true,lang:'pt-BR'}],speak:()=>said++,cancel:()=>cancelled++},settings={...DEFAULT_SETTINGS},sound={duck:()=>{}},unit={kind:'unit',type:'worker'};
+  const v=new UnitResponses(settings,sound,()=> 'pt-BR',synth,text=>({text}));assert.ok(v.say('select',unit,0));assert.ok(!v.say('move',unit,100));assert.equal(said,1);v.stop();assert.equal(cancelled,1);
+  settings.unitVoices=false;synth.speaking=true;v.apply();assert.equal(cancelled,1,'não cancela uma voz que não pertence às respostas');
+  const remote=new UnitResponses({...DEFAULT_SETTINGS},sound,()=> 'pt-BR',{...synth,getVoices:()=>[{localService:false,lang:'pt-BR'}]});assert.ok(!remote.available());
+ });
+ it('ambiente reproduz marcha lenta e encerra os motores ao perder visibilidade',()=>{
+  const a=new SettlementAmbience(),s=mix(),cam={w:100,h:100,toScreen:()=>({x:50,y:50}),toWorld:()=>({x:1,y:1})};
+  const g={s:{tick:10,entities:new Map([[1,{id:1,kind:'unit',type:'tank',x:1,y:1}]]),map:{w:4,h:4,terrain:new Uint8Array(16)},players:[null,{visible:new Uint8Array(16).fill(1)}]},data:{units:{tank:{class:'vehicle',speed:1.1}},nodes:{},buildings:{}}};
+  a.update(g,cam,1,s,true,false,0);assert.ok(a.scape.layers.has('tankEngineL')&&a.scape.layers.has('tankEngineR'));assert.equal(a.positions.get(1).speed,0);
+  g.s.players[1].visible.fill(0);a.update(g,cam,1,s,true,false,200);assert.equal(a.positions.size,0);g.s.players[1].visible.fill(1);g.s.entities.get(1).abroad=true;a.update(g,cam,1,s,true,false,400);assert.equal(a.positions.size,0,'portador fora do mapa fica silencioso');a.stop();assert.equal(a.scape.layers.size,0);
+ });
+});
+
+import {SCENES,renderScene} from './audio-scenarios.js';
+describe('Áudio v50: cenários de escuta',()=>{
+ it('cidade, combate, chuva, navios e trens passam nos dois perfis de escuta',async()=>{
+  for(const key of Object.keys(SCENES))for(const profile of ['full','small']){const m=measure(await renderScene(key,profile));assert.ok(!m.bad&&m.peak<.98&&m.rms>.001,key+'/'+profile+JSON.stringify(m));}
+ });
+});
+
+import {reloadPose} from '../src/audio/combat.js';
+import {SettlementTrails} from '../src/render/trails.js';
+import {industryActive} from '../src/audio/ambience.js';
+describe('Áudio v51: sincronização e superfícies',()=>{
+ it('as três etapas da recarga usam quadros distintos e cancelam ao andar ou trocar ordem',()=>{
+  const u={id:1,type:'rifleman',x:1,y:1,atkT:0,order:{type:'attack',target:2}},g={s:{tick:2,entities:new Map([[1,u]])},data:{units:{rifleman:{shot:{release:2},cooldown:2}}}},a=new CombatAudio(),calls=[],sound={play:n=>calls.push(n)},cam={w:100,h:100,toScreen:()=>({x:50,y:50})};
+  a.release(g,{sourceId:1,sourceType:u.type});
+  for(const tick of [2,4,4,8,12,16,20]){g.s.tick=tick;a.update(g,sound,cam,()=>true,true);}
+  assert.equal(calls.join(','),'rifleBoltOpen,rifleClip,rifleBoltClose');assert.equal(a.pending.size,0);
+  g.s.tick=2;a.release(g,{sourceId:1,sourceType:u.type});u.path=[{x:2,y:1}];a.update(g,sound,cam,()=>true,true);assert.equal(a.pending.size,0);
+  u.path=null;a.release(g,{sourceId:1,sourceType:u.type});u.order={type:'move'};a.update(g,sound,cam,()=>true,true);assert.equal(a.pending.size,0);
+ });
+ it('recarga lenta do arcabuz acompanha gunCycle inclusive na chuva',async()=>{
+  const g=await newGame(),u=spawn(g,'arquebusier',1,10,10);u.atkT=0;u.gunAttack={tick:0,mode:'shot',duration:8};u.cd=6;g.s.tick=20;
+  assert.equal(reloadPose(g,u).anim,'reload');assert.equal(reloadPose(g,u).frame,0);
+  g.s.tick=65;u.cd=1.5;assert.equal(reloadPose(g,u).frame,3);
+ });
+ it('pontes e pátios usam seus materiais sem pavimentar água nem campos',()=>{
+  const trails=new SettlementTrails(),m={w:8,h:8,terrain:new Uint8Array(64),rail:new Uint8Array(64)};trails.theme='industrial';trails.yards=[{x:2,y:2,size:2,farm:false}];trails.pavers=[];
+  assert.equal(trails.surfaceAt(m,1.7,2.5),'stone');m.terrain[17]=2;assert.equal(trails.surfaceAt(m,1.7,2.5),null);m.rail[17]=1;assert.equal(trails.surfaceAt(m,1.7,2.5),'wood');
+  assert.equal(movementCue({type:'worker'},{},2,'wood'),'stepWood');assert.equal(movementCue({type:'worker'},{},0,'stone'),'stepStone');assert.equal(movementCue({type:'merchant'},{class:'caravan',art:'camel'},0),'hoofStep');
+ });
+ it('material independe do custo e indústria ociosa fica silenciosa',()=>{
+  assert.equal(impactMaterial({data:{buildings:{house:{audioMaterial:'earth',cost:{wood:1000}}}}},'house','building'),'earth');
+  const b={id:1,queue:[]},g={s:{tick:20,entities:new Map()}};assert.ok(!industryActive(g,b));b.queue.push({});assert.ok(industryActive(g,b));
+ });
+ it('fala reduz efeitos secundários e ambiente, preservando os alertas',async()=>{
+  const s=mix();s.duck(true);await s.ctx.startRendering();assert.ok(s.sfx.gain.value<.5);assert.ok(s.ambience.gain.value<.2);assert.ok(s.alerts.gain.value>.8);
+ });
+ it('mudança musical aguarda o próximo compasso e pode ser cancelada',()=>{
+  const s=mix(),m=s.music;m.mood='calm';m.piece=composePiece(2);m.start=0;m.setMood('tension');assert.equal(m.mood,'calm');assert.ok(m.pendingMood.at>0);m.setMood('calm');assert.equal(m.pendingMood,null);m.setMood('tension');m.setMood('off');assert.equal(m.pendingMood,null);
+ });
+ it('motor gravado possui emenda suave e alternativa procedural',async()=>{
+  const s=mix();await s.samples.load();const b=s.samples.loops.get('heavyEngine');assert.ok(b);const d=b.getChannelData(0);assert.ok(Math.abs(d[0]-d[Math.round(b.loopEnd*b.sampleRate)])<.00001);assert.ok(measure(b).rms>.001);
+  const a=new SettlementAmbience();a.scape.update(s,{engine:1,engineLoad:.7});assert.ok(a.scape.layers.get('engine').recorded);a.stop();
+ });
+ it('cenário de combate permanece audível e limitado em mono',async()=>{
+  const b=await renderScene('battle','mono');const m=measure(b);assert.ok(!m.bad&&m.peak<.98&&m.rms>.001);const l=b.getChannelData(0),r=b.getChannelData(1);assert.equal(l[10000],r[10000]);
+ });
+});
+
+import {industryStatus,updateIndustry} from '../src/core/mills.js';
+import {place} from './helpers.js';
+import {cannonCombatPose,weaponFlash} from '../src/core/weapon-pose.js';
+import {addSpatialMotor} from '../src/audio/ambience.js';
+import {buildingMaterial} from '../src/core/appearance.js';
+import {repairCue} from '../src/audio/combat.js';
+describe('Áudio v52: indústria, artilharia, vozes e materiais',()=>{
+ it('fábrica automática soa sem fila, produz e silencia sem insumos ou trabalhadores',async()=>{
+  const g=await newGame({scenario:'free_en'}),b=place(g,'mill',1,24,24),p=g.s.players[1];for(let i=0;i<6;i++)place(g,'house',1,30+i*2,30);
+  p.resources.cotton=100;p.resources.coal=100;assert.equal(b.queue.length,0);assert.equal(industryStatus(g,b),null);assert.ok(industryActive(g,b));
+  const before={...p.resources};industryActive(g,b);assert.equal(p.resources.cotton,before.cotton,'consulta não consome recursos');b.millT=11;updateIndustry(g);assert.ok(p.resources.yarn>0);assert.equal(p.resources.cotton,before.cotton-10);
+  p.resources.coal=0;assert.equal(industryStatus(g,b),'input');assert.ok(!industryActive(g,b));p.resources.coal=100;assert.equal(industryStatus(g,b,false),'hands');
+  for(const e of g.s.entities.values())if(e.kind==='building'&&e.owner===1&&g.data.buildings[e.type].popCap)e.complete=false;
+  assert.equal(industryStatus(g,b),'hands');assert.ok(!industryActive(g,b));
+ });
+ it('canhão só inicia recarga após recuo e mantém as fases até o final',()=>{
+  const u={id:1,type:'cannon',atkT:0,x:1,y:1},g={s:{tick:3,entities:new Map([[1,u]])},data:{units:{cannon:{shot:{release:3},cooldown:6}}}},a=new CombatAudio(),calls=[];a.release(g,{sourceId:1,sourceType:'cannon'});
+  for(let tick=3;tick<60;tick++){g.s.tick=tick;const pose=cannonCombatPose(tick,3,60);assert.equal(JSON.stringify(reloadPose(g,u)),JSON.stringify(pose));a.update(g,{play:cue=>calls.push({tick,cue})},{w:100,h:100,toScreen:()=>({x:50,y:50})},()=>true,true);}
+  assert.equal(calls.map(c=>c.tick).join(','),'7,21,47');assert.ok(!weaponFlash(0,1));assert.ok(weaponFlash(1,1));assert.ok(!weaponFlash(3,1));
+ });
+ it('formações de motores conservam esquerda e direita com orçamento fixo',async()=>{
+  const s=mix(),weights={};await s.samples.load();for(let i=0;i<200;i++)addSpatialMotor(weights,'engine',{gain:1,pan:i%2?-.7:.7},.8);
+  const a=new SettlementAmbience();a.scape.update(s,weights);assert.equal(a.scape.layers.size,2);const l=a.scape.layers.get('engineL'),r=a.scape.layers.get('engineR');await s.ctx.startRendering();assert.ok(l.p.pan.value<-.6);assert.ok(r.p.pan.value>.6);assert.ok(l.g.gain.value+r.g.gain.value<=.0281);a.stop();
+  assert.notEqual(s.samples.loops.get('truckEngine').length,s.samples.loops.get('armoredEngine').length);
+ });
+ it('29 falas portuguesas carregam sem voz de sistema, com alternância e sem fila',async()=>{
+  const s=mix();await s.voicePack.load();assert.equal(s.voicePack.failures.length,0);assert.equal(s.voicePack.buffers.size,29);
+  for(const [key,b]of s.voicePack.buffers){const m=measure(b);assert.ok(!m.bad&&m.rms>.005&&m.peak<=.551&&b.duration>.4&&b.duration<4,key);}
+  const r=new UnitResponses({...DEFAULT_SETTINGS},s,()=> 'pt-BR',null),u={kind:'unit',type:'worker'};assert.ok(r.available());assert.ok(r.say('select',u,0));assert.ok(!r.say('move',u,100));assert.equal(r.takes.get('worker-select'),1);r.stop();assert.ok(!s.ducked);assert.ok(r.say('select',u,2400));assert.equal(r.takes.get('worker-select'),0);r.settings.unitVoices=false;r.apply();assert.equal(r.clip,null);assert.ok(!s.ducked);
+ });
+ it('falas passam pelo mixer e silêncio cancela a resposta imediatamente',async()=>{
+  const s=mix();await s.voicePack.load();const r=new UnitResponses({...DEFAULT_SETTINGS},s,()=> 'pt-BR',null);r.say('attack',{kind:'unit',type:'spearman'},0);const m=measure(await s.ctx.startRendering());assert.ok(m.rms>.005&&m.peak<.98);assert.equal(r.clip,null);assert.ok(!s.ducked);
+ });
+ it('materiais acompanham donos de civilizações diferentes na mesma partida',async()=>{
+  const d=await gameData(),g={data:{...d,factions:{jp:{architecture:'nihon'},en:{architecture:'industrial'},sum:{architecture:'mudbrick'}},scenarios:{mixed:{architecture:'faction'}}},s:{scenarioId:'mixed',players:[null,{faction:'jp'},{faction:'en'},{faction:'sum'}],civs:true}};
+  assert.equal(buildingMaterial(g,'house',1),'wood');assert.equal(buildingMaterial(g,'house',2),'stone');assert.equal(buildingMaterial(g,'house',3),'earth');assert.equal(repairCue('wood'),'woodWork');assert.equal(repairCue('stone'),'stoneWork');assert.equal(wreckCue('house','building',null,'wood'),'collapseWood');
+ });
+});
+
+import {reloadCue} from '../src/audio/combat.js';
+import {texture,motorState} from '../src/audio/textures.js';
+import {responseAction} from '../src/audio/voice-pack.js';
+describe('Áudio v53: identidade e prioridade',()=>{
+ it('cada mecanismo tem sua sequência; avião não recebe recarga manual',()=>{
+  const sequences=['rifleman','machineGun','cannon','tank','gasMortar'].map(t=>[0,1,2,3].map(f=>reloadCue(t,f)).join(','));assert.equal(new Set(sequences).size,5);
+  assert.equal(reloadCue('fighter',1),null);const a=new CombatAudio(),u={id:1,type:'fighter'},g={s:{entities:new Map([[1,u]])}};a.release(g,{sourceId:1,sourceType:'fighter'});assert.equal(a.pending.size,0);
+ });
+ it('motores alternam carga sem aumentar camadas por unidade e encerram fontes auxiliares',async()=>{
+  const s=mix();await s.samples.load();const a=new SettlementAmbience();a.scape.update(s,{engine:1,engineLoad:0});const layer=a.scape.layers.get('engine');assert.ok(layer.drive);assert.equal(layer.state,'idle');a.scape.update(s,{engine:1,engineLoad:.9});assert.equal(layer.state,'idle','mudança imediata não dispara transição');a.scape.update(s,{engine:1,engineLoad:.8});a.scape.update(s,{engine:1,engineLoad:.1});assert.equal(a.scape.layers.size,1);a.stop();await s.ctx.startRendering();assert.equal(a.scape.retiring.size,0);
+ });
+ it('ambientes têm buffers diferentes, limitados e emendas contínuas',()=>{
+  const c=new OfflineAudioContext(1,24000,24000),prints=[];
+  for(const family of ['river','coast','rain','leaves','wake','rigging','industry','workshop']){const b=texture(c,family),d=b.getChannelData(0),m=measure(b);assert.ok(!m.bad&&m.peak<=.701&&m.rms>.01,family);const end=d.length-Math.round(c.sampleRate*.08);assert.ok(Math.abs(d[0]-d[end])<.00001,family+' seam');prints.push(d[12000]);}assert.equal(new Set(prints).size,8);
+ });
+ it('respostas contextuais carregam e navegação não usa a resposta de caminhada',async()=>{
+  const s=mix();await s.voicePack.load();assert.equal(s.voicePack.failures.length,0);for(const k of ['worker-build-0','worker-repair-1','worker-gather-0','military-sail-1','military-drive-0'])assert.ok(s.voicePack.buffers.has(k),k);
+  assert.equal(responseAction('move',{type:'dhow'}),'sail');assert.equal(responseAction('move',{type:'tank'}),'drive');assert.equal(responseAction('move',{type:'worker'}),'move');
+ });
+ it('aviso urgente reduz o canal de voz e depois restaura, sem alterar o volume escolhido',async()=>{
+  const s=mix(),v=s.settings.unitVoiceVolume;s.play('gasAlert');const job=s.ctx.suspend(.2).then(()=>{assert.ok(s.unitVoice.gain.value<.35);assert.equal(s.settings.unitVoiceVolume,v);s.alertUntil=0;s.apply();return s.ctx.resume();});await s.ctx.startRendering();await job;assert.ok(s.unitVoice.gain.value>.99);
+ });
+});
+
+import {MotorHistory,motorTransition} from '../src/audio/textures.js';
+import {ARRANGEMENTS} from '../src/audio/music.js';
+describe('Áudio v55 — regressões de escuta e ciclo de vida',()=>{
+ it('a esteira na água nunca dispara vela após longa navegação',async()=>{const s=mix(),a=new SettlementAmbience(),calls=[];s.play=n=>calls.push(n);a.scape.update(s,{wake:.8});a.scape.layers.get('wake').lastAccent=0;a.scape.update(s,{wake:.8});assert.ok(calls.includes('waterWork'));assert.ok(!calls.includes('sailFlap'));a.stop();await s.ctx.startRendering();});
+ it('disparos simultâneos preservam duas frentes, mas agrupam cada região',()=>{const s=mix();assert.ok(s.play('tankShot',{pan:-.7}));assert.ok(s.play('tankShot',{pan:.7}));assert.ok(!s.play('tankShot',{pan:-.5}));for(let i=0;i<200;i++)s.play('tankShot',{pan:i%2?-.7:.7,group:'unit-'+i});assert.equal(s.active.length,2);assert.ok(s.play('alert'));});
+ it('camadas sem contribuintes param e desconectam fontes após a tolerância',async()=>{const ctx=new OfflineAudioContext(2,22050*3,22050),s=new Sound({...DEFAULT_SETTINGS},{context:ctx}),a=new SettlementAmbience();a.scape.update(s,{wind:1,jetEngine:1});a.scape.update(s,{});const check=ctx.suspend(1.5).then(()=>{a.scape.update(s,{});assert.equal(a.scape.layers.size,0);return ctx.resume();});await ctx.startRendering();await check;assert.equal(a.scape.retiring.size,0);});
+ it('retorno breve à tela cancela a retirada da camada',async()=>{const ctx=new OfflineAudioContext(2,22050*2,22050),s=new Sound({...DEFAULT_SETTINGS},{context:ctx}),a=new SettlementAmbience();a.scape.update(s,{wind:1});const layer=a.scape.layers.get('wind');a.scape.update(s,{});a.scape.update(s,{wind:1});assert.equal(a.scape.layers.get('wind'),layer);assert.equal(layer.silentSince,null);a.stop();await ctx.startRendering();});
+ it('pilotos usam três falas incluídas mesmo sem voz de sistema',async()=>{const s=mix();await s.voicePack.load();const v=new UnitResponses({...DEFAULT_SETTINGS,unitVoices:true},s,()=> 'pt-BR',null);for(let i=0;i<3;i++){assert.ok(v.say('move',{kind:'unit',type:'jetFighter'},3000*i));assert.equal(v.clip.src.buffer,s.voicePack.buffers.get('military-fly-'+i));v.stop();}assert.equal(v.takes.get('military-fly'),0);await s.ctx.startRendering();});
+ it('mudança de era agenda a próxima frase e troca arranjo, andamento e camadas',async()=>{const s=mix(),m=s.music;m.mood='development';m.theme='greatwar';m.piece=composePiece(8,'greatwar');m.start=0;m.i=4;const old=m.piece,score=m.score;m.setTheme('coldwar');assert.ok(m.pendingTheme.at<=2*old.barSeconds+.35);assert.equal(m.piece,old);const at=m.pendingTheme.at;m.setTheme('coldwar');assert.equal(m.pendingTheme.at,at);m.switchPhrase('coldwar',.1);assert.equal(m.theme,'coldwar');assert.notEqual(m.piece,old);assert.notEqual(m.score,score);assert.equal(m.pendingTheme,null);assert.ok(m.i>0);assert.notEqual(m.piece.barSeconds,old.barSeconds);m.setMood('off',true);await s.ctx.startRendering();});
+ it('cancelar mudança musical mantém o tema atual sem troca pendente',()=>{const s=mix(),m=s.music;m.mood='calm';m.piece=composePiece(1);m.start=0;m.setTheme('coldwar');assert.ok(m.pendingTheme);m.setTheme('ancient');assert.equal(m.pendingTheme,null);});
+ it('amostras modernas têm variantes reais e motores gravados',async()=>{const s=mix();await s.samples.load();for(const n of ['rocketLaunch','missileImpact']){const v=s.samples.buffers.get(n);assert.equal(v.length,2);assert.notEqual(v[0].getChannelData(0)[100],v[1].getChannelData(0)[100]);}const a=new SettlementAmbience();a.scape.update(s,{jetEngine:1,rotorEngine:1});assert.ok(a.scape.layers.get('jetEngine').recorded);assert.ok(a.scape.layers.get('rotorEngine').recorded);a.stop();await s.ctx.startRendering();});
+ it('combate moderno conserva alertas em mono',async()=>{const m=measure(await renderScene('modernBattle','mono',12));assert.ok(!m.bad&&m.peak<.98&&m.rms>.001);});
+});
+import {sailingRig} from '../src/audio/ambience.js';
+describe('Áudio moderno — eras 9 e 10',()=>{
+ it('armas modernas nunca usam o disparo de flecha ou rifle genérico',async()=>{const d=await gameData();for(const [type,cue] of Object.entries({battleTank:'tankShot',mediumTank:'tankShot',atgm:'atgmLaunch',samBattery:'samLaunch',missileLauncher:'missileLaunch',submarine:'torpedoLaunch',frigate:'samLaunch',attackHelicopter:'rocketLaunch',jetFighter:'machineBurst',bazooka:'rocketLaunch',aaGun:'flakShot'})){assert.equal(shotCue(type,d.units[type].shot.effect),cue,type);assert.ok(CUES[cue]);}assert.equal(impactCue('battleTank','gunshot','vehicle','metal'),'shellImpact');assert.equal(impactCue('submarine','torpedo','ship','metal'),'underwaterBlast');});
+ it('motores correspondem às unidades e esteiras não soam como rodas',async()=>{const d=await gameData();for(const [type,family] of Object.entries({battleTank:'tankEngine',samBattery:'tankEngine',missileLauncher:'armoredEngine',jetFighter:'jetEngine',attackHelicopter:'rotorEngine',transportHelicopter:'rotorEngine',frigate:'navalEngine',submarine:'subEngine'}))assert.equal(motorFamily({type},d.units[type]),family);for(const type of ['battleTank','mediumTank','samBattery'])assert.equal(movementCue({type},d.units[type],0),'trackRoll');});
+ it('navegação moderna não produz velas e tem destroços próprios',async()=>{const d=await gameData();for(const type of ['frigate','carrier','submarine'])assert.ok(!sailingRig({type},d.units[type]));assert.ok(sailingRig({type:'dhow'},d.units.dhow));assert.equal(wreckCue('submarine','unit','ship','metal'),'submarineSink');assert.equal(wreckCue('frigate','unit','ship','metal'),'steelShipSink');});
+ it('trava do SAM coincide com a reposição visual de 75% do ciclo',async()=>{const d=await gameData(),u={type:'samBattery',atkT:0},g={data:d,s:{tick:0}},cd=d.units.samBattery.cooldown*10;g.s.tick=Math.ceil(cd*.75)-1;assert.equal(reloadPose(g,u).frame,0);g.s.tick=Math.ceil(cd*.75);assert.equal(reloadPose(g,u).frame,1);assert.equal(reloadCue(u.type,1),'rackLatch');g.s.tick=cd;assert.equal(reloadPose(g,u),null);});
+ it('cancelamento de ordem encerra a recarga moderna pendente',async()=>{const d=await gameData(),u={id:1,type:'atgm',atkT:0,x:1,y:1,order:{type:'attack'}},g={data:d,s:{tick:0,entities:new Map([[1,u]])}},a=new CombatAudio();a.release(g,{sourceId:1,sourceType:'atgm'});assert.equal(a.pending.size,1);u.order={type:'move'};a.update(g,{play:()=>{throw Error('recarga cancelada');}},null,()=>true,true);assert.equal(a.pending.size,0);});
+ it('materiais e respostas modernas respeitam veículo, aeronave e navio',async()=>{const d=await gameData();for(const type of ['jetFighter','attackHelicopter','transportHelicopter']){assert.equal(d.units[type].audioMaterial,'metal');assert.equal(responseAction('move',{type}),'fly');}assert.equal(responseAction('move',{type:'battleTank'}),'drive');assert.equal(responseAction('move',{type:'submarine'}),'sail');});
+ it('reator só contribui com som enquanto está ativo',()=>{const g={s:{tick:10,players:[null,{reactorUntil:11}]}},b={type:'nuclearPlant',owner:1};assert.ok(industryActive(g,b));g.s.tick=11;assert.ok(!industryActive(g,b));});
+ it('eras finais têm música própria sem mudar campanhas antigas',()=>{const g={s:{players:[null,{era:8}],scenarioId:'free_procedural'},data:{scenarios:{}}};assert.equal(musicTheme(g,1),'greatwar');g.s.players[1].era=9;assert.equal(musicTheme(g,1),'worldwar');g.s.players[1].era=10;assert.equal(musicTheme(g,1),'coldwar');});
+ it('ambiente não revela submarino inimigo não detectado',async()=>{const g=await newGame();g.s.entities.clear();g.s.players[1].visible.fill(1);const sub=spawn(g,'submarine',2,10,10);sub.atkT=-9999;const a=new SettlementAmbience();a.scape={update(){},stop(){}};const sound={running:()=>true,play:()=>{}},cam={w:100,h:100,toScreen:()=>({x:50,y:50}),toWorld:()=>({x:10,y:10})};a.update(g,cam,1,sound,true,false,100);assert.ok(!a.positions.has(sub.id));a.update(g,cam,1,sound,true,true,400);assert.ok(a.positions.has(sub.id));});
+});
+describe('Áudio v54: transições, vozes e arranjos',()=>{
+ it('oscilação curta não dispara motor e aceleração sustentada respeita permanência',()=>{
+  const h=new MotorHistory();let events=[];for(let i=0;i<20;i++){const t=i*.18,e=h.update(i%2?.15:0,t).event;if(e)events.push(e);}assert.equal(events.length,0);
+  const a=new MotorHistory();for(let i=0;i<8;i++)a.update(0,i*.18);for(let i=8;i<15;i++){const e=a.update(.9,i*.18).event;if(e)events.push(e);}assert.equal(events.join(','),'accelerating');
+  assert.equal(motorTransition('steam','accelerating'),'trainWhistle');assert.equal(motorTransition('propeller','accelerating'),'propellerRise');assert.equal(motorTransition('engine','decelerating'),'engineStop');
+ });
+ it('redução de volume tem donos independentes e não termina antes da pronúncia',()=>{const s=mix();s.duck(true,'units');s.duck(true,'education');s.duck(false,'units');assert.ok(s.ducked);s.duck(false,'education');assert.ok(!s.ducked);});
+ it('voz do sistema preserva navegação e condução e espera pronúncia pendente',()=>{
+  const texts=[],synth={speaking:false,pending:false,getVoices:()=>[{localService:true,lang:'en-US'}],speak:u=>texts.push(u.text),cancel:()=>{}},s={duck:()=>{}},v=new UnitResponses({...DEFAULT_SETTINGS},s,()=> 'en-US',synth,text=>({text}));
+  v.say('move',{kind:'unit',type:'dhow'},0);v.stop();v.say('move',{kind:'unit',type:'truck'},3000);assert.ok(texts[0].includes('sail'));assert.ok(texts[1].includes('route')||texts[1].includes('Vehicle'));v.stop();synth.pending=true;assert.ok(!v.say('move',{kind:'unit',type:'worker'},6000));
+ });
+ it('indústrias em lados opostos mantêm direção e orçamento fixo',async()=>{const s=mix(),w={};for(let i=0;i<200;i++)addSpatialMotor(w,'industry',{gain:1,pan:i%2?-.7:.7},0);const a=new SettlementAmbience();a.scape.update(s,w);assert.equal(a.scape.layers.size,2);await s.ctx.startRendering();assert.ok(a.scape.layers.get('industryL').p.pan.value<-.6);assert.ok(a.scape.layers.get('industryR').p.pan.value>.6);a.stop();});
+ it('temas diferem em acompanhamento, ritmos e pausas mantendo notas válidas',()=>{
+  const patterns=[];for(const theme of Object.keys(ARRANGEMENTS)){const p=composePiece(3,theme);assert.equal(JSON.stringify(p),JSON.stringify(composePiece(3,theme)));assert.ok(p.events.every(e=>!e.freq||SCALE_HZ.has(Math.round(e.freq*100)/100)));patterns.push(JSON.stringify(p.events.filter(e=>e.kind==='bass'||e.kind==='drum')));for(const bar of ARRANGEMENTS[theme].rest)assert.ok(!p.events.some(e=>e.kind==='note'&&e.t>(bar+.05)*p.barSeconds&&e.t<(bar+1.95)*p.barSeconds));}assert.equal(new Set(patterns).size,Object.keys(ARRANGEMENTS).length);
+ });
 });

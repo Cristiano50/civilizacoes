@@ -1,0 +1,183 @@
+{
+  "model": "hexgrad/Kokoro-82M v1.0 (ONNX export)",
+  "license": "Apache-2.0 model; project-authored text; synthetic preset voices",
+  "language": "pt-BR",
+  "files": [
+    {
+      "file": "voice-pt-worker-select-0.ogg",
+      "text": "Estou pronto.",
+      "group": "worker",
+      "action": "select",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.1115416666666667,
+      "bytes": 10357,
+      "sha256": "0daf85f1244e51ec8e018e67735c25407769f557a0f69c97dac239c5a46d64ad"
+    },
+    {
+      "file": "voice-pt-worker-select-1.ogg",
+      "text": "Pode contar comigo.",
+      "group": "worker",
+      "action": "select",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.59025,
+      "bytes": 13347,
+      "sha256": "23aea9a08cb3a1ea623e0b332728d4c5c2fb5d68e08a43e808635a69d2c09aee"
+    },
+    {
+      "file": "voice-pt-worker-move-0.ogg",
+      "text": "Estou a caminho.",
+      "group": "worker",
+      "action": "move",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.1824166666666667,
+      "bytes": 10940,
+      "sha256": "bc27e2992aab52810fe9ae471667287f4d24947a09201325d562ba84f7c05e82"
+    },
+    {
+      "file": "voice-pt-worker-move-1.ogg",
+      "text": "Vamos até lá.",
+      "group": "worker",
+      "action": "move",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.159,
+      "bytes": 10457,
+      "sha256": "5a6bcb909cac44080293e5ebe38b8785a99c61ad902c474610b7e9f82483ca4b"
+    },
+    {
+      "file": "voice-pt-worker-work-0.ogg",
+      "text": "Vou começar o trabalho.",
+      "group": "worker",
+      "action": "work",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.683375,
+      "bytes": 13813,
+      "sha256": "2ab589e227a0a57971038ee8586c8f81f2372ef32c3e6dabc706d688b2cbcad3"
+    },
+    {
+      "file": "voice-pt-worker-work-1.ogg",
+      "text": "Pode deixar comigo.",
+      "group": "worker",
+      "action": "work",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.613,
+      "bytes": 13568,
+      "sha256": "b52cac2358c09498b7ad04361c37d603af2da51915d789216a72042136e49520"
+    },
+    {
+      "file": "voice-pt-worker-attack-0.ogg",
+      "text": "Vou me defender.",
+      "group": "worker",
+      "action": "attack",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.3894583333333332,
+      "bytes": 11867,
+      "sha256": "a9edf46d2151a281d51a445e0a9e629894a28c2a54b44a9d55f8afd7019d0a08"
+    },
+    {
+      "file": "voice-pt-worker-attack-1.ogg",
+      "text": "Vamos enfrentar o inimigo.",
+      "group": "worker",
+      "action": "attack",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.9065,
+      "bytes": 15230,
+      "sha256": "9da758b6e57c2005b61c273fd6657b45813b6b4086a8253f9beafe176221ae29"
+    },
+    {
+      "file": "voice-pt-military-select-0.ogg",
+      "text": "Aguardando suas ordens.",
+      "group": "military",
+      "action": "select",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 1.739625,
+      "bytes": 14406,
+      "sha256": "1c9b1f58caa9ee3d9263f71c15d5da648c81423de7230b4391231ee68ba5695b"
+    },
+    {
+      "file": "voice-pt-military-select-1.ogg",
+      "text": "Pronto para avançar.",
+      "group": "military",
+      "action": "select",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 1.398375,
+      "bytes": 12465,
+      "sha256": "7b3415098544882391fda0f64b549f774527b4f6c6a29d52dc4bdb7b3e6c195b"
+    },
+    {
+      "file": "voice-pt-military-move-0.ogg",
+      "text": "Avançando para a posição.",
+      "group": "military",
+      "action": "move",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 1.7110833333333333,
+      "bytes": 14082,
+      "sha256": "13afc4f1358d3f9f40a8458c2c0790d610e628553c128e759f7426ee3e5d4aef"
+    },
+    {
+      "file": "voice-pt-military-move-1.ogg",
+      "text": "Estamos a caminho.",
+      "group": "military",
+      "action": "move",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 1.3645416666666668,
+      "bytes": 12045,
+      "sha256": "4152b53da327c9882b2863475d7e2d6771ee2f830bf3701e123546e5c8654939"
+    },
+    {
+      "file": "voice-pt-military-work-0.ogg",
+      "text": "Vamos preparar a posição.",
+      "group": "military",
+      "action": "work",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 1.711125,
+      "bytes": 14830,
+      "sha256": "fa87c6e2770ea1817a680e263cbdd8a5c19af1e7a5c726a6d304fa321841fa23"
+    },
+    {
+      "file": "voice-pt-military-work-1.ogg",
+      "text": "Pode contar conosco.",
+      "group": "military",
+      "action": "work",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 1.6639166666666667,
+      "bytes": 14556,
+      "sha256": "f0845c62660ff152e4c346fa407c3b67fc78f4ee792e91d209247fcd430bb3fe"
+    },
+    {
+      "file": "voice-pt-military-attack-0.ogg",
+      "text": "Vamos ao ataque!",
+      "group": "military",
+      "action": "attack",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 1.2555833333333333,
+      "bytes": 10975,
+      "sha256": "200784e8fe5483c950f52bb38300586717953c7d4677da656cad456201898f80"
+    },
+    {
+      "file": "voice-pt-military-attack-1.ogg",
+      "text": "Avançar contra o inimigo!",
+      "group": "military",
+      "action": "attack",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 1.7365,
+      "bytes": 14696,
+      "sha256": "892b836dc2c2b976fc82f53760751cb69dd5b5106a1be1968248ea2f2ba4ad44"
+    }
+  ]
+}

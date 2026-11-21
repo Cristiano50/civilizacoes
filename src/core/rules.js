@@ -702,9 +702,9 @@ export function isAir(g, e) {
 export function canTarget(g, a, t) {
   const da = g.data.units[a.type];
   if (!da) return true;
+  if (da.onlyShips) return !!(t && t.kind === 'unit' && t.ship);   // era 10 (rodada 44): o submarino só ataca navios
   if (isAir(g, t)) return !!da.hitsAir;
-  if (da.air) return da.hitsGround !== false;
-  return true;
+  return da.hitsGround !== false;   // era 9 (rodada 43): o canhão antiaéreo, no chão, também tem `hitsGround: false`
 }
 
 // Muro de escudos: armadura extra de um soldado em formação com `allies` companheiros também

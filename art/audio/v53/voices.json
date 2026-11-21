@@ -1,0 +1,117 @@
+{
+  "model": "hexgrad/Kokoro-82M v1.0 (ONNX export)",
+  "license": "Apache-2.0 model; project-authored text; synthetic preset voices",
+  "language": "pt-BR",
+  "files": [
+    {
+      "file": "voice-pt-worker-build-0.ogg",
+      "text": "Vou levantar esta construção.",
+      "group": "worker",
+      "action": "build",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.9097916666666668,
+      "bytes": 15279,
+      "sha256": "e9ebc21cde06abe71a62fa46def4f56fde9c07c909302c28e10bcefc8aa3e8b0"
+    },
+    {
+      "file": "voice-pt-worker-build-1.ogg",
+      "text": "Vamos começar a obra.",
+      "group": "worker",
+      "action": "build",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.5596666666666668,
+      "bytes": 13170,
+      "sha256": "df36d5686c7293e8b3ab6f779cadbd14f577f332bdabfea4d1fba0565c580094"
+    },
+    {
+      "file": "voice-pt-worker-repair-0.ogg",
+      "text": "Vou consertar os danos.",
+      "group": "worker",
+      "action": "repair",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.6859583333333332,
+      "bytes": 14428,
+      "sha256": "54205107213531d729bdc63f01cfab84a473c6969e665303ff74c6ac9cbb37ee"
+    },
+    {
+      "file": "voice-pt-worker-repair-1.ogg",
+      "text": "Vamos reparar a construção.",
+      "group": "worker",
+      "action": "repair",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.7142916666666668,
+      "bytes": 14183,
+      "sha256": "582be1170fc9857ed4a4aebad900263093f0e0511078aba95d812ebc6422660d"
+    },
+    {
+      "file": "voice-pt-worker-gather-0.ogg",
+      "text": "Vou recolher os recursos.",
+      "group": "worker",
+      "action": "gather",
+      "index": 0,
+      "voice": "pm_alex",
+      "seconds": 1.7597083333333334,
+      "bytes": 14209,
+      "sha256": "7ef835d2d93c014d5e46ad3993855e881be04414c86269aeab8f47c94af9d4e3"
+    },
+    {
+      "file": "voice-pt-worker-gather-1.ogg",
+      "text": "Vamos abastecer a cidade.",
+      "group": "worker",
+      "action": "gather",
+      "index": 1,
+      "voice": "pm_alex",
+      "seconds": 1.9095416666666667,
+      "bytes": 15701,
+      "sha256": "f09ff4b78da4d2ecd0dc544aa38a61200160d537bffa760822e0226eee567062"
+    },
+    {
+      "file": "voice-pt-military-sail-0.ogg",
+      "text": "Preparando para navegar.",
+      "group": "military",
+      "action": "sail",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 1.5527916666666666,
+      "bytes": 14065,
+      "sha256": "65f1c30b4485b106afce1d68b66672f2fbb89a810d464ac88a6a26eb0b9e9c7d"
+    },
+    {
+      "file": "voice-pt-military-sail-1.ogg",
+      "text": "Seguimos para o destino.",
+      "group": "military",
+      "action": "sail",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 1.4697083333333334,
+      "bytes": 12849,
+      "sha256": "715ca74f3b6dc04f323a64e3a6a45521f09b9f32b5609ad88d37f48e4f8c34af"
+    },
+    {
+      "file": "voice-pt-military-drive-0.ogg",
+      "text": "Veículo pronto para partir.",
+      "group": "military",
+      "action": "drive",
+      "index": 0,
+      "voice": "pm_santa",
+      "seconds": 1.794,
+      "bytes": 15492,
+      "sha256": "5acfb92cbce60a85c20fcc352063a929204c633c3e73c0e7e780527326d387d1"
+    },
+    {
+      "file": "voice-pt-military-drive-1.ogg",
+      "text": "Seguindo pela rota indicada.",
+      "group": "military",
+      "action": "drive",
+      "index": 1,
+      "voice": "pm_santa",
+      "seconds": 2.0523333333333333,
+      "bytes": 16537,
+      "sha256": "e9e33a6fdaf08610e83c368f40faace3019ec14ab0486927451e4471177045e6"
+    }
+  ]
+}

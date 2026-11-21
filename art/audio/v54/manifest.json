@@ -1,0 +1,12 @@
+{
+  "version": 54,
+  "scope": "Audio presentation for eras 9 and 10; no simulation rule changes",
+  "origin": "Original procedural Web Audio effects and music; existing licensed tank and engine recordings retained",
+  "effects": ["rocketLaunch", "atgmLaunch", "samLaunch", "missileLaunch", "torpedoLaunch", "flakShot", "underwaterBlast", "airBurst", "missileImpact", "submarineSink", "steelShipSink", "steelHull", "tubeOpen", "tubeLoad", "tubeLatch", "rackLatch", "jetRise", "jetFall", "rotorRise", "rotorFall"],
+  "ambience": ["jetEngine", "rotorEngine", "navalEngine", "subEngine", "hangar", "electronics", "launchWorks", "reactor"],
+  "music": {"era9": "worldwar", "era10": "coldwar"},
+  "timing": {"infantry": "Shared modernCombatPose clock", "samBattery": "Rack restored at 75% cooldown", "missileLauncher": "Rack restored at 85% cooldown"},
+  "voices": "Existing Portuguese drive/sail clips extended to modern units; pilot lines use available local system speech, otherwise bundled military movement acknowledgements",
+  "visibility": "Submarine ambience requires isVisibleTo unless diagnostic reveal is enabled; no automatic sonar ping",
+  "review": "tests/audio-scenes.html includes modernBattle, modernAir, modernSea and modernCity; offline measurements do not replace subjective listening"
+}

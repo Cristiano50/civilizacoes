@@ -1,5 +1,7 @@
 {
   "center": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.center.en", "descKey": "bld.center.en.desc", "historyRef": "h.sdr", "dropoff": ["food", "wood", "clay", "coal", "iron"], "researches": [] },
     "jp": { "nameKey": "bld.center.jp", "descKey": "bld.center.jp.desc", "historyRef": "h.nagashinoSiege" },
     "ch4": { "nameKey": "bld.center.in", "descKey": "bld.center.in.desc", "historyRef": "h.zamorin" },
@@ -8,10 +10,12 @@
     "size": 3, "hp": 1500, "armor": 3, "sight": 8, "popCap": 10,
     "cost": {}, "buildTime": 120, "buildable": false, "repairCost": { "wood": 150, "clay": 150 },
     "dropoff": ["food", "wood", "clay"],
-    "trains": ["worker"], "researches": ["citystate", "hegemony", "era2", "era3", "era4", "era5", "era6", "era7", "era8"],
+    "trains": ["worker"], "researches": ["citystate", "hegemony", "era2", "era3", "era4", "era5", "era6", "era7", "era8", "era9", "era10"],
     "historyRef": "h.templeHousehold"
   },
   "house": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.house.en", "descKey": "bld.house.en.desc", "historyRef": "h.ancoats" },
     "jp": { "nameKey": "bld.house.jp", "descKey": "bld.house.jp.desc", "historyRef": "h.ashigaru" },
     "ch3": { "nameKey": "bld.house.ml", "descKey": "bld.house.ml.desc", "historyRef": "h.banco" },
@@ -22,6 +26,8 @@
     "historyRef": "h.mudbrick"
   },
   "granary": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.granary.en", "descKey": "bld.granary.en.desc", "researches": [], "historyRef": "h.englishFields" },
     "jp": { "nameKey": "bld.granary.jp", "descKey": "bld.granary.jp.desc", "historyRef": "h.ashigaru" },
     "ch4": { "historyRef": "h.pepper" },
@@ -33,6 +39,8 @@
     "historyRef": "h.rations"
   },
   "storehouse": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.storehouse.en", "descKey": "bld.storehouse.en.desc", "dropoff": ["wood", "clay", "coal", "iron"], "researches": [], "historyRef": "h.staiths" },
     "jp": { "nameKey": "bld.storehouse.jp", "descKey": "bld.storehouse.jp.desc", "historyRef": "h.sakai" },
     "ch4": { "historyRef": "h.calicutPort" },
@@ -44,6 +52,7 @@
     "historyRef": "h.mudbrick"
   },
   "farm": {
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.farm.en", "descKey": "bld.farm.en.desc", "work": { "kind": "field", "base": 1.0 }, "historyRef": "h.englishFields" },
     "jp": { "nameKey": "bld.farm.jp", "descKey": "bld.farm.jp.desc", "historyRef": "h.ashigaru" },
     "ch4": { "nameKey": "bld.farm.in", "descKey": "bld.farm.in.desc", "historyRef": "h.pepper" },
@@ -56,6 +65,8 @@
     "historyRef": "h.irrigation"
   },
   "tablethouse": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.tablethouse.en", "descKey": "bld.tablethouse.en.desc", "researches": ["staiths", "telegraph", "rateCut", "secondLocks"], "historyRef": "h.telegraph" },
     "jp": { "nameKey": "bld.tablethouse.jp", "descKey": "bld.tablethouse.jp.desc", "historyRef": "h.sakai" },
     "ch4": { "nameKey": "bld.tablethouse.in", "descKey": "bld.tablethouse.in.desc", "historyRef": "h.calicutPort" },
@@ -63,10 +74,12 @@
     "nameKey": "bld.tablethouse", "descKey": "bld.tablethouse.desc",
     "size": 2, "hp": 500, "armor": 1, "sight": 4,
     "cost": { "wood": 80, "clay": 80 }, "buildTime": 25,
-    "researches": ["writing", "accounting", "law", "seals", "measures", "gurAgade", "royalKin", "staiths", "telegraph", "rateCut", "secondLocks"],
+    "researches": ["writing", "accounting", "law", "seals", "measures", "gurAgade", "royalKin", "staiths", "telegraph", "rateCut", "secondLocks", "radar", "spaceflight", "nuclearPower"],
     "historyRef": "h.cuneiform"
   },
   "barracks": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "jp": { "nameKey": "bld.barracks.jp", "descKey": "bld.barracks.jp.desc", "historyRef": "h.ashigaru" },
     "ch4": { "nameKey": "bld.barracks.in", "descKey": "bld.barracks.in.desc", "historyRef": "h.nairs" },
@@ -74,10 +87,11 @@
     "nameKey": "bld.barracks", "descKey": "bld.barracks.desc",
     "size": 3, "hp": 700, "armor": 2, "sight": 5,
     "cost": { "wood": 120, "clay": 50 }, "buildTime": 30,
-    "trains": ["spearman", "slinger", "wagon", "archer", "horseman", "arquebusier", "rifleman", "machineGun"], "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie", "maxim", "boltAction", "gasMask"],
+    "trains": ["spearman", "slinger", "wagon", "archer", "horseman", "arquebusier", "rifleman", "machineGun", "bazooka", "atgm"], "researches": ["horses", "sling", "bronze", "wagons", "shields", "phalanx", "sapping", "compositeBow", "hayago", "minie", "maxim", "boltAction", "gasMask", "bazookas", "guidedMissiles"],
     "historyRef": "h.vultures"
   },
   "quay": {
+    "audioMaterial": "wood",
     "ch5": { "nameKey": "bld.quay.en", "descKey": "bld.quay.en.desc", "historyRef": "h.bridgewater", "trains": [], "researches": [], "factions": ["bridgewater", "mcconnel", "murray"], "trade": { "routes": ["cottonCanal", "cottonBuyCanal", "yarnCanal"] } },
     "jp": { "nameKey": "bld.quay.jp", "descKey": "bld.quay.jp.desc", "historyRef": "h.nanbanTrade", "trains": ["prau", "dhow", "nau"] },
     "ch4": { "nameKey": "bld.quay.in", "descKey": "bld.quay.in.desc", "historyRef": "h.beypore", "trains": ["prau", "dhow", "nau"], "needsNetwork": true },
@@ -86,11 +100,12 @@
     "size": 2, "hp": 400, "armor": 1, "sight": 5,
     "cost": { "wood": 90, "clay": 40 }, "buildTime": 25,
     "needsWater": true,
-    "researches": ["bombards", "monsoonPilots", "teak", "cartaz", "gunPurchase", "atakebune"],
+    "researches": ["bombards", "monsoonPilots", "teak", "cartaz", "gunPurchase", "atakebune", "carriers", "frigates", "nuclearSubs"],
     "trade": { "routes": ["mountains", "dilmun", "elam", "magan", "meluhha", "deltaRice", "redSea", "carreira", "coromandel", "beyporeWood"] },
     "historyRef": "h.trade"
   },
   "canal": {
+    "audioMaterial": "earth",
     "chapter": [1, 2],
     "nameKey": "bld.canal", "descKey": "bld.canal.desc",
     "size": 1, "hp": 80, "armor": 0, "sight": 2,
@@ -99,6 +114,7 @@
     "historyRef": "h.irrigation"
   },
   "monument": {
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "nameKey": "bld.monument", "descKey": "bld.monument.desc",
     "size": 3, "hp": 1800, "armor": 3, "sight": 7,
@@ -108,6 +124,7 @@
     "historyRef": "h.terraceTemple"
   },
   "orchard": {
+    "audioMaterial": "wood",
     "chapter": [1, 2],
     "nameKey": "bld.orchard", "descKey": "bld.orchard.desc",
     "size": 2, "hp": 150, "armor": 0, "sight": 2,
@@ -118,6 +135,7 @@
     "historyRef": "h.orchards"
   },
   "pasture": {
+    "audioMaterial": "wood",
     "ch5": { "off": true },
     "jp": { "nameKey": "bld.pasture.jp", "descKey": "bld.pasture.jp.desc", "historyRef": "h.takedaArmy" },
     "ch3": { "historyRef": "h.sahelFood", "work": { "kind": "pasture", "base": 0.7, "steppeBonus": 0.1, "phase": { "niDry": 0.85 }, "flooded": 0.5, "drySummer": 0.6 } },
@@ -129,6 +147,7 @@
     "historyRef": "h.sheep"
   },
   "fishery": {
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "jp": { "nameKey": "bld.fishery.jp", "descKey": "bld.fishery.jp.desc", "historyRef": "h.ashigaru" },
     "ch3": { "historyRef": "h.niger", "work": { "kind": "fishery", "base": 0.8, "marshBonus": 0.3, "phase": { "niFlood": 0.8 }, "flooded": 0.8, "dryFlood": 1.0, "drySummer": 0.7 } },
@@ -140,6 +159,8 @@
     "historyRef": "h.fishermen"
   },
   "brewery": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "chapter": [1, 2],
     "nameKey": "bld.brewery", "descKey": "bld.brewery.desc",
     "size": 2, "hp": 400, "armor": 1, "sight": 4,
@@ -149,6 +170,8 @@
     "historyRef": "h.beer"
   },
   "workshop": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.workshop.en", "descKey": "bld.workshop.en.desc", "trains": [], "researches": ["locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule"], "historyRef": "h.rocket" },
     "jp": { "nameKey": "bld.workshop.jp", "descKey": "bld.workshop.jp.desc", "historyRef": "h.kinbei" },
     "ch4": { "nameKey": "bld.workshop.in", "descKey": "bld.workshop.in.desc", "historyRef": "h.carrack" },
@@ -156,11 +179,13 @@
     "nameKey": "bld.workshop", "descKey": "bld.workshop.desc",
     "size": 2, "hp": 450, "armor": 1, "sight": 4,
     "cost": { "wood": 70, "clay": 60 }, "buildTime": 25, "maxCount": 1,
-    "trains": ["ladder", "siegeTower", "cannon", "armoredCar", "truck", "tank", "gasMortar"],
-    "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "lacquerBox", "locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule", "rifledGuns", "combustion", "quickFiring", "tanks", "gasWarfare"],
+    "trains": ["ladder", "siegeTower", "cannon", "armoredCar", "truck", "tank", "gasMortar", "mediumTank", "aaGun", "rocketLauncher", "battleTank", "samBattery", "missileLauncher"],
+    "researches": ["pottery", "bitumen", "helmets", "towers", "gunCopy", "breechScrew", "lacquerBox", "locomotion", "wroughtRails", "blastpipe", "multitube", "floatingRails", "selfActingMule", "rifledGuns", "combustion", "quickFiring", "tanks", "gasWarfare", "mediumTanks", "antiAircraft", "rocketArtillery", "battleTanks", "samMissiles", "tacticalMissiles"],
     "historyRef": "h.crafts"
   },
   "shrine": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "jp": { "nameKey": "bld.shrine.jp", "descKey": "bld.shrine.jp.desc", "historyRef": "h.honkokuji" },
     "ch4": { "nameKey": "bld.shrine.in", "descKey": "bld.shrine.in.desc", "historyRef": "h.zamorin" },
@@ -171,6 +196,8 @@
     "historyRef": "h.shrine"
   },
   "market": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
+    "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.market.en", "descKey": "bld.market.en.desc", "historyRef": "h.coalPrices", "researches": [], "trade": { "carrier": "caravan", "routes": ["coalCart", "ironCart", "cottonCart"] }, "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay", "coal", "iron", "pounds"], "value": { "food": 1, "wood": 1, "clay": 1, "coal": 0.6, "iron": 2.5, "pounds": 1.5 } } },
     "jp": { "nameKey": "bld.market.jp", "descKey": "bld.market.jp.desc", "historyRef": "h.sakai", "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay", "silver", "saltpeter"], "value": { "silver": 5, "saltpeter": 4 } } },
     "ch4": { "nameKey": "bld.market.in", "descKey": "bld.market.in.desc", "historyRef": "h.calicutPort" },
@@ -185,6 +212,8 @@
     "historyRef": "h.market"
   },
   "wall": {
+    "audioMaterials": {"nihon":"stone","industrial":"stone","mudbrick":"earth","sahel":"earth"},
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "jp": { "nameKey": "bld.wall.jp", "descKey": "bld.wall.jp.desc", "historyRef": "h.nagashino", "cost": { "wood": 8 }, "hp": 260, "armor": 2, "buildTime": 4 },
     "ch4": { "nameKey": "bld.wall.in", "descKey": "bld.wall.in.desc", "historyRef": "h.albuquerque" },
@@ -196,6 +225,8 @@
     "historyRef": "h.cityWall"
   },
   "gate": {
+    "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth"},
+    "audioMaterial": "earth",
     "ch5": { "off": true },
     "jp": { "nameKey": "bld.gate.jp", "descKey": "bld.gate.jp.desc", "historyRef": "h.nagashino", "cost": { "wood": 30 }, "hp": 240, "armor": 2 },
     "ch4": { "historyRef": "h.albuquerque" },
@@ -207,6 +238,7 @@
     "historyRef": "h.cityWall"
   },
   "city": {
+    "audioMaterial": "stone",
     "ch5": { "nameKey": "bld.city.en", "descKey": "bld.city.en.desc", "historyRef": "h.collieries", "popCap": 0 },
     "jp": { "nameKey": "bld.city.jp", "descKey": "bld.city.jp.desc", "historyRef": "h.sakai" },
     "ch4": { "historyRef": "h.calicutPort" },
@@ -217,11 +249,13 @@
     "historyRef": "h.subjectCities"
   },
   "mosque": {
+    "audioMaterial": "stone",
     "nameKey": "bld.mosque", "descKey": "bld.mosque.desc", "chapter": 3,
     "size": 3, "hp": 1200, "cost": { "wood": 120, "clay": 260, "gold": 60 }, "buildTime": 60,
     "requires": ["hajj"], "researches": ["quranSchools"], "popCap": 6, "historyRef": "h.djinguereber"
   },
   "embassy": {
+    "audioMaterial": "stone",
     "chapter": [1],
     "nameKey": "bld.embassy", "descKey": "bld.embassy.desc",
     "size": 2, "hp": 350, "armor": 1, "sight": 6,
@@ -229,6 +263,7 @@
     "historyRef": "h.embassy"
   },
   "saltpeterHouse": {
+    "audioMaterial": "earth",
     "nameKey": "bld.saltpeterHouse", "descKey": "bld.saltpeterHouse.desc", "chapter": 4, "off": true,
     "jp": { "off": false },
     "size": 2, "hp": 260, "armor": 1, "sight": 3,
@@ -237,6 +272,7 @@
     "historyRef": "h.saltpeter"
   },
   "rail": {
+    "audioMaterial": "wood",
     "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
     "nameKey": "bld.rail", "descKey": "bld.rail.desc",
     "size": 1, "hp": 60, "armor": 0, "sight": 1,
@@ -245,6 +281,7 @@
     "historyRef": "h.wroughtRails"
   },
   "unrail": {
+    "audioMaterial": "wood",
     "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
     "nameKey": "bld.unrail", "descKey": "bld.unrail.desc",
     "size": 1, "hp": 1, "armor": 0, "sight": 0,
@@ -253,6 +290,7 @@
     "historyRef": "h.wroughtRails"
   },
   "station": {
+    "audioMaterial": "stone",
     "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
     "nameKey": "bld.station", "descKey": "bld.station.desc",
     "size": 2, "hp": 500, "armor": 1, "sight": 5,
@@ -262,6 +300,7 @@
     "historyRef": "h.sdr"
   },
   "mill": {
+    "audioMaterial": "stone",
     "chapter": 5, "factions": ["mcconnel", "murray"],
     "nameKey": "bld.mill", "descKey": "bld.mill.desc",
     "size": 3, "hp": 900, "armor": 1, "sight": 4,
@@ -272,15 +311,18 @@
     "historyRef": "h.murraysMills"
   },
   "airfield": {
+    "audioMaterial": "metal",
     "off": true,
     "nameKey": "bld.airfield", "descKey": "bld.airfield.desc",
     "size": 3, "hp": 900, "armor": 2, "sight": 7,
     "cost": { "wood": 200, "clay": 120, "copper": 20 }, "buildTime": 60,
-    "trains": ["fighter", "airship", "bomber"],
-    "researches": ["aviation", "airships", "bombers"],
+    "airBase": true,
+    "trains": ["fighter", "airship", "bomber", "monoplane", "heavyBomber", "transportPlane", "jetFighter", "attackHelicopter", "transportHelicopter"],
+    "researches": ["aviation", "airships", "bombers", "monoplanes", "heavyBombers", "airlift", "jets", "helicopters", "airmobile"],
     "historyRef": "h.airWar"
   },
   "trench": {
+    "audioMaterial": "earth",
     "off": true,
     "nameKey": "bld.trench", "descKey": "bld.trench.desc",
     "size": 1, "hp": 400, "armor": 3, "sight": 2,
@@ -289,11 +331,41 @@
     "historyRef": "h.trenches"
   },
   "wire": {
+    "audioMaterial": "metal",
     "off": true,
     "nameKey": "bld.wire", "descKey": "bld.wire.desc",
     "size": 1, "hp": 120, "armor": 1, "sight": 1,
     "cost": { "wood": 3, "copper": 1 }, "buildTime": 4,
     "walkable": true, "line": true, "slow": 0.35,
     "historyRef": "h.barbedWire"
+  },
+  "radar": {
+    "audioMaterial": "metal",
+    "off": true,
+    "nameKey": "bld.radar", "descKey": "bld.radar.desc",
+    "size": 2, "hp": 500, "armor": 2, "sight": 6, "airSight": 26,
+    "cost": { "wood": 140, "clay": 100, "copper": 40 }, "buildTime": 45,
+    "requires": ["radar"],
+    "historyRef": "h.radar"
+  },
+  "launchSite": {
+    "audioMaterial": "stone",
+    "off": true,
+    "nameKey": "bld.launchSite", "descKey": "bld.launchSite.desc",
+    "size": 3, "hp": 700, "armor": 2, "sight": 6,
+    "cost": { "wood": 300, "clay": 200, "copper": 30 }, "buildTime": 60, "maxCount": 1,
+    "trains": ["satellite"],
+    "requires": ["spaceflight"],
+    "historyRef": "h.satellite"
+  },
+  "nuclearPlant": {
+    "audioMaterial": "stone",
+    "off": true,
+    "nameKey": "bld.nuclearPlant", "descKey": "bld.nuclearPlant.desc",
+    "size": 3, "hp": 900, "armor": 3, "sight": 5,
+    "cost": { "wood": 260, "clay": 300, "copper": 20 }, "buildTime": 60, "maxCount": 1,
+    "requires": ["nuclearPower"],
+    "reactor": { "every": 10, "uranium": 1, "trainMult": 1.3, "buildings": ["workshop", "airfield", "quay"] },
+    "historyRef": "h.nuclearPower"
   }
 }

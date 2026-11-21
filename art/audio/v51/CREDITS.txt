@@ -1,0 +1,11 @@
+Engine-loop heavy vehicle/tank — Nayckron; collaborator qubodup
+Source: https://opengameart.org/content/engine-loop-heavy-vehicletank
+License selected: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Original file: https://opengameart.org/sites/default/files/engine_heavy_loop_1.ogg
+
+Battle at sea — Thimras
+Source: https://opengameart.org/content/battle-at-sea
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+Original: https://opengameart.org/sites/default/files/cannon_fire_1.ogg
+
+Downloads unmodified. Runtime adaptations: mono, gain, seam taper (engine), trim/fade (cannon), pitch/filter; tank adds procedural bass. Not recordings of every historical vehicle.

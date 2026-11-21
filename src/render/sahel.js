@@ -623,8 +623,8 @@ export function sahelThumbnail(type, color) {
   const key = type + ':' + (color || '-');
   if (thumbs.has(key)) return thumbs.get(key);
   const c = document.createElement('canvas');
-  c.width = c.height = 96;
-  const x = c.getContext('2d');
+  c.width=c.height=288;
+  const x = c.getContext('2d');x.scale(3,3);
   if(type==='slinger'){x.translate(48,84);x.scale(2,2);drawMaliPose(x,'slinger-walk',1,1,40,36,1);}
   else if (type === 'horseman') { x.translate(46, 86); x.scale(1.2, 1.2); drawHorseman(x, { dir: 0, anim: 'idle', frame: 0, color }); }
   else if (type === 'pirogue' || type === 'boat') { x.translate(48, 62); x.scale(1.4, 1.4); paintPirogue(x, {dir:1,cargo:'salt',color}); }

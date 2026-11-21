@@ -937,14 +937,15 @@ function marshDetail(ctx, x, y, map) {
   if(landscapeReady('wetlands')){
     const wet=(a,b)=>a>=0&&b>=0&&a<map.w&&b<map.h&&map.terrain[b*map.w+a]===TERRAIN.MARSH;
     const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!wet(x+a,y+b));
-    if(rnd(x,y,749)<(edge?.38:.19))return;
+    const patch=.5+.25*Math.sin(x*.39+y*.17)+.25*Math.cos(y*.31-x*.09);
+    if(rnd(x,y,749)<(edge?.5:.35)+(.5-patch)*.4)return;
     const p=at(x,y,.15+rnd(x,y,750)*.7,.15+rnd(x,y,751)*.7);
-    ctx.save();ctx.translate(p.x,p.y);
+    ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.68+rnd(x,y,758)*.25;ctx.scale(rnd(x,y,759)>.5?-1:1,.85+rnd(x,y,760)*.22);
     if(edge&&detailReady('details')&&rnd(x,y,755)>.48){
       ctx.globalAlpha=.82;paintDetail(ctx,'details',13,TW*(.65+rnd(x,y,756)*.45),19,7);ctx.restore();return;
     }
     const group=edge?8:rnd(Math.floor(x/3),Math.floor(y/3),752)>.55?4:0;
-    paintLandscape(ctx,'wetlands',group+Math.floor(rnd(x,y,753)*4),TW*(edge?.8+rnd(x,y,757)*.4:1.2+rnd(x,y,757)*.5),edge?22:32,7);
+    paintLandscape(ctx,'wetlands',group+Math.floor(rnd(x,y,753)*4),TW*(edge?.65+rnd(x,y,757)*.35:.85+rnd(x,y,757)*.5),edge?22:32,7);
     ctx.restore();return;
   }
   const pools = rnd(x, y, 2) < 0.6 ? 1 : 2;

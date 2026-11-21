@@ -1,0 +1,105 @@
+{
+  "version": 52,
+  "modelHashes": {
+    "kokoro-v1.0.onnx": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+  },
+  "assets": [
+    {
+      "file": "armored-engine.wav",
+      "bytes": 99372,
+      "sha256": "536155a1f5a8717a079061a81ccaf4e95b26db2e37432ff46fc59bbeb0032cf3"
+    },
+    {
+      "file": "tank-shot.mp3",
+      "bytes": 18774,
+      "sha256": "04a41c861237a6c6de98bc40837a9630cdc2475aae653657c5835a40f677877d"
+    },
+    {
+      "file": "truck-engine.wav",
+      "bytes": 210988,
+      "sha256": "1a12efd3a28ed9c07eaae5d3c9461b088ed0c3b87f30098cb9e1fc7f6a7fb645"
+    },
+    {
+      "file": "voice-pt-military-attack-0.ogg",
+      "bytes": 10975,
+      "sha256": "200784e8fe5483c950f52bb38300586717953c7d4677da656cad456201898f80"
+    },
+    {
+      "file": "voice-pt-military-attack-1.ogg",
+      "bytes": 14696,
+      "sha256": "892b836dc2c2b976fc82f53760751cb69dd5b5106a1be1968248ea2f2ba4ad44"
+    },
+    {
+      "file": "voice-pt-military-move-0.ogg",
+      "bytes": 14082,
+      "sha256": "13afc4f1358d3f9f40a8458c2c0790d610e628553c128e759f7426ee3e5d4aef"
+    },
+    {
+      "file": "voice-pt-military-move-1.ogg",
+      "bytes": 12045,
+      "sha256": "4152b53da327c9882b2863475d7e2d6771ee2f830bf3701e123546e5c8654939"
+    },
+    {
+      "file": "voice-pt-military-select-0.ogg",
+      "bytes": 14406,
+      "sha256": "1c9b1f58caa9ee3d9263f71c15d5da648c81423de7230b4391231ee68ba5695b"
+    },
+    {
+      "file": "voice-pt-military-select-1.ogg",
+      "bytes": 12465,
+      "sha256": "7b3415098544882391fda0f64b549f774527b4f6c6a29d52dc4bdb7b3e6c195b"
+    },
+    {
+      "file": "voice-pt-military-work-0.ogg",
+      "bytes": 14830,
+      "sha256": "fa87c6e2770ea1817a680e263cbdd8a5c19af1e7a5c726a6d304fa321841fa23"
+    },
+    {
+      "file": "voice-pt-military-work-1.ogg",
+      "bytes": 14556,
+      "sha256": "f0845c62660ff152e4c346fa407c3b67fc78f4ee792e91d209247fcd430bb3fe"
+    },
+    {
+      "file": "voice-pt-worker-attack-0.ogg",
+      "bytes": 11867,
+      "sha256": "a9edf46d2151a281d51a445e0a9e629894a28c2a54b44a9d55f8afd7019d0a08"
+    },
+    {
+      "file": "voice-pt-worker-attack-1.ogg",
+      "bytes": 15230,
+      "sha256": "9da758b6e57c2005b61c273fd6657b45813b6b4086a8253f9beafe176221ae29"
+    },
+    {
+      "file": "voice-pt-worker-move-0.ogg",
+      "bytes": 10940,
+      "sha256": "bc27e2992aab52810fe9ae471667287f4d24947a09201325d562ba84f7c05e82"
+    },
+    {
+      "file": "voice-pt-worker-move-1.ogg",
+      "bytes": 10457,
+      "sha256": "5a6bcb909cac44080293e5ebe38b8785a99c61ad902c474610b7e9f82483ca4b"
+    },
+    {
+      "file": "voice-pt-worker-select-0.ogg",
+      "bytes": 10357,
+      "sha256": "0daf85f1244e51ec8e018e67735c25407769f557a0f69c97dac239c5a46d64ad"
+    },
+    {
+      "file": "voice-pt-worker-select-1.ogg",
+      "bytes": 13347,
+      "sha256": "23aea9a08cb3a1ea623e0b332728d4c5c2fb5d68e08a43e808635a69d2c09aee"
+    },
+    {
+      "file": "voice-pt-worker-work-0.ogg",
+      "bytes": 13813,
+      "sha256": "2ab589e227a0a57971038ee8586c8f81f2372ef32c3e6dabc706d688b2cbcad3"
+    },
+    {
+      "file": "voice-pt-worker-work-1.ogg",
+      "bytes": 13568,
+      "sha256": "b52cac2358c09498b7ad04361c37d603af2da51915d789216a72042136e49520"
+    }
+  ],
+  "credits": "CREDITS.txt"
+}

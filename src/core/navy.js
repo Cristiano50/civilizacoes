@@ -39,9 +39,25 @@ export function isTransport(g, u) { return !!u && u.kind === 'unit' && (!!u.ship
 export function seatsOf(g, ship) { return g.data.units[ship.type].seats || 0; }
 export function seatsFree(g, ship) { return seatsOf(g, ship) - (ship.cargo ? ship.cargo.length : 0); }
 
-export function isBoardable(g, u) {
+// Era 9 (rodada 43; ficha "O porta-aviões"): o navio com `carries` (data/units.json) leva só essas classes, e quem é delas
+// só sobe nele. Sem navio dado, o avião com combustível sobe se o dono tem um porta-aviões; os outros seguem a lista da frota.
+export function isBoardable(g, u, ship = null) {
   const D = navyDef(g);
-  return navyOn(g) && !!D.boardable && u.kind === 'unit' && !u.ship && !u.aboard && D.boardable.includes(g.data.units[u.type].class);
+  if (!navyOn(g) || u.kind !== 'unit' || u.ship || u.aboard) return false;
+  const cls = g.data.units[u.type].class, carries = ship ? g.data.units[ship.type].carries : null;
+  if (carries) return carries.includes(cls) && (cls !== 'air' || deckPlane(g, u.type));
+  if (cls === 'air') return !ship && deckPlane(g, u.type) && hasCarrier(g, u.owner);
+  return !!D.boardable && D.boardable.includes(cls);
+}
+
+// Era 9 (rodada 43): só os aviões de combate com combustível pousam no porta-aviões; o avião de transporte, que leva
+// soldados, e os aviões da era 8, sem combustível, não.
+export function deckPlane(g, type) { const d = g.data.units[type]; return !!(d && d.air && d.fuel && !d.transport); }
+
+// O dono tem um navio que leva aviões?
+export function hasCarrier(g, pid) {
+  for (const e of g.s.entities.values()) if (e.kind === 'unit' && e.owner === pid && e.ship && (g.data.units[e.type].carries || []).includes('air')) return true;
+  return false;
 }
 
 export function embark(g, u, ship) {
@@ -84,7 +100,8 @@ export function sinkCargo(g, ship, attacker) {
     n++;
   }
   delete ship.cargo;
-  if (n) emit(g, { type: 'notify', player: ship.owner, key: ship.ship ? 'msg.shipLostCargo' : 'msg.truckLostCargo', params: { n }, level: 'warn', x: ship.x, y: ship.y });
+  const key = ship.ship ? 'msg.shipLostCargo' : g.data.units[ship.type].air ? 'msg.planeLostCargo' : 'msg.truckLostCargo';   // era 9 (rodada 43): o avião de transporte
+  if (n) emit(g, { type: 'notify', player: ship.owner, key, params: { n }, level: 'warn', x: ship.x, y: ship.y });
 }
 
 // Soldados a pé parados perto do navio, do mais perto para o mais longe (botão "Chamar soldados").

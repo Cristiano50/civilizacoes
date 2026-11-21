@@ -42,6 +42,10 @@ function setupFree(card,a,box){
  const labels=options.querySelectorAll('label.opt');labels.forEach(l=>l.classList.add('setup-field'));
  const originalNotes=[...options.querySelectorAll('p.small')];if(originalNotes.length){const details=el('details',{class:'setup-notes'},el('summary',{text:tr(a,'Regras e detalhes das opções','Rules and option details')}));originalNotes.filter(p=>!p.id).forEach(p=>details.append(p));options.append(details);}
  const difficulty=box.querySelector('#difficulty');if(difficulty){const l=difficulty.closest('label');if(l){options.append(l);l.classList.add('setup-field');}const desc=box.querySelector('#diff-desc');if(desc)options.append(desc);}
+ const advanced=el('details',{class:'setup-advanced'},el('summary',{text:tr(a,'Opções avançadas: semente e comportamento','Advanced: seed and behaviour')}));
+ for(const id of ['seed','free-conduct']){const label=card.querySelector('#'+id)?.closest('label');if(label)advanced.append(label);}
+ options.append(advanced);
+ const eraPreview=el('div',{class:'era-preview',hidden:true}),eraIcon=el('img',{alt:'',width:72,height:72}),eraText=el('span');eraPreview.append(eraIcon,eraText);preview.append(eraPreview);
  let timer;function update(){clearTimeout(timer);timer=setTimeout(()=>{
   if(!card.isConnected||card.closest('[hidden]'))return;
   try{
@@ -53,6 +57,8 @@ function setupFree(card,a,box){
    const side=Number(value('free-side'))||1;
    for(const e of g.s.entities.values())if(e.kind==='building'&&e.type==='center'){const p=m.toMini(e.x+1.5,e.y+1.5);x.beginPath();x.arc(p.x,p.y,e.owner===side?11:7,0,Math.PI*2);x.fillStyle=e.owner===side?'#f2d28b':'#526d75';x.fill();x.strokeStyle='#17201f';x.lineWidth=3;x.stroke();x.fillStyle='#141e20';x.textAlign='center';x.font='bold 12px sans-serif';x.fillText(String(e.owner),p.x,p.y+4);}
    identity.textContent=(card.querySelector('#free-civ')?.textContent||'')+' · '+(card.querySelector('#free-side option:checked')?.textContent||'');
+   const modern=Number(value('free-era'))>=10;eraPreview.hidden=!modern;
+   if(modern){eraText.textContent=tr(a,'Era 10 · Átomo e Mísseis — aviação, blindados e energia','Era 10 · Atom and Missiles — aviation, armor and energy');import('../render/coldwar-art.js').then(async m=>{await m.loadColdwarArt();if(card.isConnected)eraIcon.src=m.paintedColdwarThumbnail('battleTank')||'';});}
    caption.textContent=tr(a,'Prévia do terreno inicial','Initial terrain preview')+' · '+g.s.map.w+' × '+g.s.map.h+' · '+tr(a,'semente ','seed ')+sd;
   }catch(e){caption.textContent=tr(a,'Prévia indisponível para esta combinação.','Preview unavailable for these settings.');}
  },180);}

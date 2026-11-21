@@ -18,6 +18,12 @@ export const DEFAULT_SETTINGS = {
   renderScale: 'native', // native = resolução da tela; reduced = até 1,5×; low = 1×
   sfxVolume: 0.7,        // 0–1
   musicVolume: 0.4,      // 0–1
+  ambienceVolume: 0.45,
+  alertVolume: 0.85,
+  voiceVolume: 0.85,
+  unitVoices: true,
+  unitVoiceVolume: 0.65,
+  compactAudio: false,
   muted: false,
 };
 
