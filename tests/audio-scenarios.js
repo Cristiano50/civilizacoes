@@ -25,8 +25,13 @@ export const SCENES={
  sea:{title:'Navegação',theme:'maritime',layers:{wake:.7,rigging:.4,wind:.4},cues:['hullCreak','sailFlap','waterWork','hullCreak','shipSink']},
  rail:{title:'Ferrovia e indústria',theme:'industrial',layers:{steam:.7,steamLoad:.5,industry:.4},cues:['trainWhistle','railClack','railClack','railClack','trainBrake']},
 };
-export async function renderScene(name,profile='full',seconds=12){
- const scene=SCENES[name],ctx=new OfflineAudioContext(2,24000*seconds,24000),sound=new Sound({...DEFAULT_SETTINGS},{context:ctx});await sound.samples.load();if(name==='voices'||name==='priority')await sound.voicePack.load();const responses=new UnitResponses(sound.settings,sound,()=>'pt-BR',null);
+SCENES.bridgeTraffic={title:'Travessias: cascos, rodas e esteiras',theme:'industrial',layers:{river:.35,wind:.2},cues:['hoofWood','hoofStone','hoofWet','wheelWood','wheelStone','wheelWet','trackWood']};
+SCENES.clarity={title:'Clareza: erro, pesquisa, combate e ambiente cheio',theme:'coldwar',layers:{rain:1,wind:1,river:1},timeline:[[.5,'complete'],[.6,'error'],[1,'research'],[2,'tankShot'],[3,'trackStone'],[4,'wheelWood'],[5,'hoofWet'],[6,'gasAlert'],[6.1,'hunger'],[8,'rifleShot'],[9,'trackWet']],cues:[]};
+for(const family of ['engine','armoredEngine','tankEngine','propeller','airshipEngine','steam','jetEngine','rotorEngine','navalEngine','subEngine','industry','workshop','hangar','electronics','launchWorks','reactor'])for(const side of ['L','R']){SCENES.clarity.layers[family+side]=.5;SCENES.clarity.layers[family+side+'Sum']=.5;SCENES.clarity.layers[family+side+'Pan']=side==='L'?-.6:.6;}
+export async function renderScene(name,profile='full',seconds=12,{source='recorded',bus='all'}={}){
+ const scene=SCENES[name],ctx=new OfflineAudioContext(2,24000*seconds,24000),sound=new Sound({...DEFAULT_SETTINGS},{context:ctx});if(source==='recorded')await sound.samples.load();if(name==='voices'||name==='priority')await sound.voicePack.load();const responses=new UnitResponses(sound.settings,sound,()=>'pt-BR',null);
+ if(bus!=='all')for(const key of ['sfx','alerts','ambience','musicBus','unitVoice'])if(key!==bus){sound[key].disconnect();}
+ const delayed=source==='slow';let recovered=false;
  let output=ctx.destination;
  if(profile==='mono'){const mono=ctx.createGain();mono.channelCount=1;mono.channelCountMode='explicit';mono.connect(ctx.destination);output=mono;}
  if(profile==='small'){const hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;lp.type='lowpass';lp.frequency.value=6000;hp.connect(lp).connect(ctx.destination);output=hp;}
@@ -50,6 +55,6 @@ export async function renderScene(name,profile='full',seconds=12){
  pumpMusic(scheduled[0]?.t??seconds);
  const buckets=new Map();for(const e of scheduled){const frame=Math.floor(e.t*ctx.sampleRate/128);if(!buckets.has(frame))buckets.set(frame,[]);buckets.get(frame).push(e);}
  const groups=[...buckets.entries()];
- const jobs=groups.map(([frame,events],i)=>ctx.suspend(frame*128/ctx.sampleRate).then(()=>{for(const e of events)trigger(e);pumpMusic(groups[i+1]?.[0]*128/ctx.sampleRate||seconds);return ctx.resume();}));
+ const jobs=groups.map(([frame,events],i)=>ctx.suspend(frame*128/ctx.sampleRate).then(async()=>{if(delayed&&!recovered&&ctx.currentTime>=4){await sound.samples.load();recovered=true;}for(const e of events)trigger(e);pumpMusic(groups[i+1]?.[0]*128/ctx.sampleRate||seconds);return ctx.resume();}));
  const buffer=await ctx.startRendering();await Promise.all(jobs);scape.stop();return buffer;
 }

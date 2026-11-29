@@ -8,8 +8,14 @@ export function texture(ctx,family){
   low+=.035*(white-low);slow+=.003*(white-slow);const swell=.65+.35*Math.sin(2*Math.PI*t/seconds);
   if(family==='jetEngine')d[i]=white*.15+low*.6+Math.sin(2*Math.PI*640*t)*.045;
   else if(family==='rotorEngine')d[i]=(low*1.4+white*.08)*(.25+.75*Math.pow(.5+.5*Math.sin(2*Math.PI*16*t),4));
-  else if(family==='navalEngine')d[i]=Math.sin(2*Math.PI*64*t)*.13+low*.8+Math.sin(2*Math.PI*128*t)*.04;
-  else if(family==='subEngine')d[i]=Math.sin(2*Math.PI*48*t)*.1+slow*.9;
+  else if(family==='navalEngine'){
+   const blades=.5+.5*Math.sin(2*Math.PI*12*t),diesel=Math.sin(2*Math.PI*64*t)+.32*Math.sin(2*Math.PI*128*t)+.12*Math.sin(2*Math.PI*192*t);
+   d[i]=diesel*.12*(.88+.12*Math.sin(2*Math.PI*4*t))+low*(.4+.55*blades**3)+slow*.18;
+  }
+  else if(family==='subEngine'){
+   const electric=Math.sin(2*Math.PI*48*t)*.11+Math.sin(2*Math.PI*96*t)*.025+Math.sin(2*Math.PI*240*t)*.008;
+   d[i]=electric*(.96+.04*Math.sin(2*Math.PI*.5*t))+slow*.65+low*.12*(.75+.25*Math.sin(2*Math.PI*8*t));
+  }
   else if(family==='reactor')d[i]=Math.sin(2*Math.PI*100*t)*.045+low*.7;
   else if(family==='electronics')d[i]=Math.sin(2*Math.PI*320*t)*.025+low*.2;
   else if(family==='hangar'||family==='launchWorks')d[i]=low*.8+white*.06+Math.sin(2*Math.PI*180*t)*.04*swell;
@@ -48,4 +54,11 @@ export function motorTransition(family,state){
  if(family==='rotorEngine')return start?'rotorRise':'rotorFall';
  if(family==='navalEngine'||family==='subEngine')return 'steelHull';
  return family==='steam'?(start?'trainWhistle':'trainBrake'):['propeller','airshipEngine'].includes(family)?(start?'propellerRise':'propellerFall'):(start?'engineStart':'engineStop');
+}
+
+// Long, independent cycles alter color, flow and level without new buffers or simulation RNG.
+export function naturalMotion(family,time){
+ if(!['wind','river','coast','leaves','rain'].includes(family))return null;
+ const phase=[...family].reduce((n,c)=>n+c.charCodeAt(0),0)*.017;
+ return {gain:.86+.09*Math.sin(time*2*Math.PI/31+phase)+.05*Math.sin(time*2*Math.PI/73+phase*1.7),color:1+.14*Math.sin(time*2*Math.PI/47+phase*.8),rate:1+.012*Math.sin(time*2*Math.PI/59+phase)};
 }

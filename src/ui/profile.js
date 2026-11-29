@@ -7,6 +7,7 @@ const GLOSSARY = 'cls.glossary';
 export const DEFAULT_SETTINGS = {
   density: 2,            // 0 = sem inglês, 1 = palavras, 2 = palavras e frases
   textScale: 1,
+  autoUiScale: true,
   pronunciation: true,
   edgeScroll: true,
   scrollSpeed: 1,

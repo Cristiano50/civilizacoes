@@ -1,7 +1,7 @@
 import {coldwarArtRevision,paintSettlement} from './coldwar-art.js';
 import {aviationRevision} from './aviation-art.js';
 import {paintWarStructure,warRevision,warReady} from './greatwar-art.js';
-import {paintFoundation} from './foundation.js';
+import {paintFoundation,paintEntranceWear} from './foundation.js';
 import {paintModern,modernRevision,modernReady} from './modern-art.js';
 import {paintRegionalCycle} from './regional-units.js';
 import {paintPaintedBuilding,paintedBuildingReady} from './painted-art.js';
@@ -289,13 +289,14 @@ function stairs(ctx, b, tx, ty, w, col) {
   ctx.stroke();
 }
 
-export const WALL_H = { mosque: 30, city: 15, center: 20, house: 18, granary: 11, storehouse: 18, tablethouse: 22, barracks: 16, monument: 16, brewery: 16, workshop: 15, shrine: 13, fishery: 10, market: 14, wall: 13, gate: 15, embassy: 14 };
+export const WALL_H = { mosque: 30, city: 15, center: 20, house: 30, granary: 11, storehouse: 18, tablethouse: 22, barracks: 16, monument: 16, brewery: 16, workshop: 15, shrine: 13, fishery: 10, market: 14, wall: 13, gate: 15, embassy: 14 };
 
 // Lotes pisáveis (fazenda e os campos de outro tipo): sem pátio batido nem sombra de parede.
 const PLOTS = new Set(['farm', 'orchard', 'pasture']);
 
 // Caixa da construção (px de sprite): pátio batido, terreno, paredes, estandarte e sombra.
 export function buildingBox(type, s) {
+  if(type==='house')return {x0:-s*TW/2-30,y0:-s*TH/2-90,x1:s*TW/2+40,y1:s*TH/2+18};
   if(type==='airfield')return {x0:-118,y0:-140,x1:118,y1:65};
   if(type==='radar')return {...RADAR_BOX};   // era 9: o mastro alto com a antena
   if(type==='launchSite')return {...LAUNCH_BOX};   // era 10: a torre de serviço e o foguete de pé
@@ -575,6 +576,7 @@ export function paintBuilding(ctx, b, o) {
     const width=s*TW*.46, foot=s*TH*.47;
     if(b.type!=='quay'){
       paintFoundation(ctx,s,foot);
+      if(o.complete&&!o.ruin)paintEntranceWear(ctx,s,foot);
     }
     if(o.complete){
       ctx.save();ctx.translate(-width*.39,foot*.78);

@@ -717,5 +717,106 @@
         ]
       }
     ]
+  },
+  "frente": {
+    "titleKey": "camp.fr.title",
+    "chapter": 6,
+    "textKey": "menu.frText",
+    "progressKey": "camp.progressNoteFr",
+    "transition": {
+      "titleKey": "camp.fr.tr.title",
+      "introKey": "camp.fr.tr.intro",
+      "rows": [
+        { "labelKey": "camp.in.tr.place", "fromKey": "camp.fr.tr.place.from", "toKey": "camp.fr.tr.place.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.fr.tr.calendar.from", "toKey": "camp.fr.tr.calendar.to" },
+        { "labelKey": "camp.in.tr.power", "fromKey": "camp.fr.tr.power.from", "toKey": "camp.fr.tr.power.to" },
+        { "labelKey": "camp.in.tr.trade", "fromKey": "camp.fr.tr.trade.from", "toKey": "camp.fr.tr.trade.to" },
+        { "labelKey": "camp.in.tr.sources", "fromKey": "camp.fr.tr.sources.from", "toKey": "camp.fr.tr.sources.to" }
+      ],
+      "playKey": "camp.fr.tr.play",
+      "refs": ["h.marne", "h.verdun", "h.amiens", "h.ww1Dead"]
+    },
+    "legacy": {
+      "acrossFactions": true,
+      "about": "O que a missão seguinte herda da anterior, mesmo trocando de exército (acrossFactions; em Amiens o lado aliado é o Império Britânico): técnicas com desconto e cobre e petróleo pelos objetivos opcionais. As três missões são do lado aliado.",
+      "noteKey": "camp.fr.legacy.note", "historyRef": "h.noria",
+      "bonuses": { "taxis": { "oil": 40 }, "quickFiring": { "copper": 40 }, "douaumont": { "copper": 60 }, "airfield": { "oil": 60 } }
+    },
+    "epilogue": { "titleKey": "camp.fr.epilogue.title", "textKey": "camp.fr.epilogue.text", "refs": ["h.armistice", "h.versailles", "h.ww1Dead", "h.shellShock"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "fr_marne",
+        "titleKey": "camp.fr.m1.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "ourcq", "type": "unitInRegion", "region": { "x": 28, "y": 34, "r": 6 }, "textKey": "obj.fr.ourcq" },
+          { "id": "combustion", "type": "research", "tech": "combustion", "textKey": "obj.fr.combustion" },
+          { "id": "chateau", "type": "cityTaken", "city": "chateauThierry", "textKey": "obj.fr.chateau" },
+          { "id": "win", "type": "victory", "textKey": "obj.fr.win1" },
+          { "id": "taxis", "type": "landed", "count": 9, "optional": true, "textKey": "obj.fr.taxis" },
+          { "id": "quickFiring", "type": "research", "tech": "quickFiring", "optional": true, "textKey": "obj.fr.quickFiring" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.fr1.intro.title", "textKey": "ev.fr1.intro.text", "refs": ["h.marne", "h.invasion1914"] },
+          { "id": "taxis", "kind": "historical", "trigger": { "type": "script", "id": "taxis" }, "titleKey": "ev.fr1.taxis.title", "textKey": "ev.fr1.taxis.text", "refs": ["h.marneTaxis"] },
+          { "id": "bulow", "kind": "historical", "trigger": { "type": "script", "id": "bulow" }, "titleKey": "ev.fr1.bulow.title", "textKey": "ev.fr1.bulow.text", "refs": ["h.marne"] },
+          { "id": "gap", "kind": "historical", "trigger": { "type": "script", "id": "gap" }, "titleKey": "ev.fr1.gap.title", "textKey": "ev.fr1.gap.text", "refs": ["h.marne"] },
+          { "id": "bef", "kind": "historical", "trigger": { "type": "script", "id": "bef" }, "titleKey": "ev.fr1.bef.title", "textKey": "ev.fr1.bef.text", "refs": ["h.marne"] },
+          { "id": "french75", "kind": "context", "trigger": { "type": "tech", "tech": "quickFiring" }, "titleKey": "ev.fr1.french75.title", "textKey": "ev.fr1.french75.text", "refs": ["h.french75"] },
+          { "id": "taken", "kind": "simulated", "trigger": { "type": "city", "action": "taken" }, "titleKey": "ev.fr1.taken.title", "textKey": "ev.fr1.taken.text", "refs": ["h.marne"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.fr1.end.title", "textKey": "ev.fr1.end.text", "refs": ["h.marne", "h.trenches"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "fr_verdun",
+        "titleKey": "camp.fr.m2.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "voieSacree", "type": "landed", "count": 12, "textKey": "obj.fr.voieSacree" },
+          { "id": "gasMask", "type": "research", "tech": "gasMask", "textKey": "obj.fr.gasMask" },
+          { "id": "verdunHold", "type": "cityHeldEnd", "city": "verdun", "textKey": "obj.fr.verdunHold" },
+          { "id": "win", "type": "victory", "textKey": "obj.fr.win2" },
+          { "id": "douaumont", "type": "cityTaken", "city": "douaumont", "optional": true, "textKey": "obj.fr.douaumont" },
+          { "id": "airfield", "type": "buildCount", "building": "airfield", "count": 1, "optional": true, "textKey": "obj.fr.airfield" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.fr2.intro.title", "textKey": "ev.fr2.intro.text", "refs": ["h.verdun"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.fr2.prev.win", "refs": ["h.marne"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.fr2.prev.defeat", "refs": ["h.trenches"] },
+          { "id": "gericht", "kind": "historical", "trigger": { "type": "script", "id": "gericht" }, "titleKey": "ev.fr2.gericht.title", "textKey": "ev.fr2.gericht.text", "refs": ["h.verdun"] },
+          { "id": "douaumont", "kind": "historical", "trigger": { "type": "script", "id": "douaumont" }, "titleKey": "ev.fr2.douaumont.title", "textKey": "ev.fr2.douaumont.text", "refs": ["h.douaumont"] },
+          { "id": "noria", "kind": "historical", "trigger": { "type": "script", "id": "noria" }, "titleKey": "ev.fr2.noria.title", "textKey": "ev.fr2.noria.text", "refs": ["h.noria", "h.voieSacree"] },
+          { "id": "gas", "kind": "context", "trigger": { "type": "time", "t": 420 }, "titleKey": "ev.fr2.gas.title", "textKey": "ev.fr2.gas.text", "refs": ["h.gas", "h.gasMask"] },
+          { "id": "lost", "kind": "simulated", "trigger": { "type": "city", "action": "lost", "city": "vaux" }, "titleKey": "ev.fr2.vaux.title", "textKey": "ev.fr2.vaux.text", "refs": ["h.douaumont"] },
+          { "id": "retaken", "kind": "historical", "trigger": { "type": "objective", "id": "douaumont" }, "titleKey": "ev.fr2.retaken.title", "textKey": "ev.fr2.retaken.text", "refs": ["h.douaumont"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.fr2.end.title", "textKey": "ev.fr2.end.text", "refs": ["h.verdun", "h.zoneRouge"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "fr_amiens",
+        "titleKey": "camp.fr.m3.title",
+        "perspectives": [1],
+        "objectives": [
+          { "id": "first", "type": "cityCount", "count": 2, "textKey": "obj.fr.first" },
+          { "id": "harbonnieres", "type": "cityTaken", "city": "harbonnieres", "textKey": "obj.fr.harbonnieres" },
+          { "id": "win", "type": "victory", "textKey": "obj.fr.win3" },
+          { "id": "tanks", "type": "unitCount", "unit": "tank", "count": 8, "optional": true, "textKey": "obj.fr.tanks" },
+          { "id": "air", "type": "unitCount", "unit": "fighter", "count": 4, "optional": true, "textKey": "obj.fr.air" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.fr3.intro.title", "textKey": "ev.fr3.intro.text", "refs": ["h.amiens", "h.hamel"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.fr3.prev.win", "refs": ["h.verdun"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.fr3.prev.defeat", "refs": ["h.verdun"] },
+          { "id": "canadians", "kind": "historical", "trigger": { "type": "script", "id": "canadians" }, "titleKey": "ev.fr3.canadians.title", "textKey": "ev.fr3.canadians.text", "refs": ["h.amiens"] },
+          { "id": "tanks", "kind": "context", "trigger": { "type": "time", "t": 180 }, "titleKey": "ev.fr3.tanks.title", "textKey": "ev.fr3.tanks.text", "refs": ["h.amiensTanks", "h.tank"] },
+          { "id": "blackDay", "kind": "historical", "trigger": { "type": "city", "action": "taken" }, "titleKey": "ev.fr3.blackDay.title", "textKey": "ev.fr3.blackDay.text", "refs": ["h.blackDay"] },
+          { "id": "home", "kind": "context", "trigger": { "type": "time", "t": 600 }, "titleKey": "ev.fr3.home.title", "textKey": "ev.fr3.home.text", "refs": ["h.munitionettes", "h.labourCorps"] },
+          { "id": "end", "kind": "simulated", "trigger": { "type": "end" }, "titleKey": "ev.fr3.end.title", "textKey": "ev.fr3.end.text", "refs": ["h.armistice", "h.ww1Dead"] }
+        ]
+      }
+    ]
   }
 }

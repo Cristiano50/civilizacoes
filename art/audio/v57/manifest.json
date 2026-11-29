@@ -1,0 +1,58 @@
+{
+  "version": 57,
+  "base": "20e1ed17842e87b58b18af651c3205a7c1af7d0e",
+  "changes": [
+    "Bounded transient retries with backoff, timeout and cooldown; failed jobs released for future demand",
+    "Global proximity/selection priority at voice saturation, preserving alert capacity",
+    "Selection-aware voice prefetch and immediate generic confirmation while specific lines load; no deferred order queue",
+    "Shared source preparation and release of original decoded buffers",
+    "Eight licensed layered variations; four takes for launches, impacts and material work, drawn without replacement",
+    "Audition panel with recorded/procedural A/B, isolated buses, simulated slow loading and existing listening profiles"
+  ],
+  "assets": "Derived from existing licensed v50/v55 sources; see CREDITS.txt and samples.json",
+  "validation": {
+    "audioTests": 86,
+    "failures": 0,
+    "longSession": {
+      "seconds": 600,
+      "peak": 0.5824183225631714,
+      "rms": 0.05464939247923285,
+      "finite": true,
+      "maxVoices": 12,
+      "maxLayers": 2,
+      "maxRetiring": 2,
+      "remainingLayers": 0,
+      "remainingRetiring": 0,
+      "pauses": 10,
+      "nearWins": 180,
+      "silentChecks": 120,
+      "themes": [
+        "greatwar",
+        "worldwar",
+        "coldwar"
+      ],
+      "passed": true
+    },
+    "panelAndMemory": {
+      "rawJobs": 0,
+      "jobs": 0,
+      "decodedMiB": 5.956821441650391,
+      "variants": 4,
+      "panelStarted": true,
+      "panelStopped": true
+    },
+    "browserSmoke": {
+      "before": "running",
+      "hidden": "suspended",
+      "resumed": "running",
+      "frozen": true,
+      "era": 10,
+      "samples": 9,
+      "loops": 3,
+      "failures": [],
+      "errors": []
+    }
+  },
+  "scope": "Audio presentation only; upstream AI and economy changes preserved",
+  "listening": "Automated render and browser verification; final subjective listening remains available in tests/audio-scenes.html"
+}

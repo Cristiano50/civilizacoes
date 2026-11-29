@@ -1,0 +1,90 @@
+[
+  {
+    "file": "launch-0.ogg",
+    "sources": [
+      "v55/rocket.ogg",
+      "v55/missile.ogg"
+    ],
+    "delaySeconds": 0.017,
+    "blend": 0.25,
+    "seconds": 1.35,
+    "sha256": "b0a5240ddb1b387010a74536c5dbcb4056abcdd4a758cf7ae64d21b15f7dc3bd"
+  },
+  {
+    "file": "launch-1.ogg",
+    "sources": [
+      "v55/rocket.ogg",
+      "v55/missile.ogg"
+    ],
+    "delaySeconds": 0.036,
+    "blend": 0.6,
+    "seconds": 1.35,
+    "sha256": "713a8aa9440dfc6770df367fb0af4a214afbb3ec82c5e53cfad5a19ee10f9b84"
+  },
+  {
+    "file": "impact-0.ogg",
+    "sources": [
+      "v55/blast.ogg",
+      "v55/grenade.ogg"
+    ],
+    "delaySeconds": 0.017,
+    "blend": 0.25,
+    "seconds": 1.75,
+    "sha256": "16f197b470f3d6fd5d83bb85a74164d109050832098332927e6eabc6c056fa37"
+  },
+  {
+    "file": "impact-1.ogg",
+    "sources": [
+      "v55/blast.ogg",
+      "v55/grenade.ogg"
+    ],
+    "delaySeconds": 0.036,
+    "blend": 0.6,
+    "seconds": 1.75,
+    "sha256": "f0dd87b452b317621d0380e54356fd1651491b53a880e0c803533a043e164934"
+  },
+  {
+    "file": "wood-0.ogg",
+    "sources": [
+      "v50/wood-0.ogg",
+      "v50/wood-2.ogg"
+    ],
+    "delaySeconds": 0.017,
+    "blend": 0.25,
+    "seconds": 0.4,
+    "sha256": "e755754fe4c2f291c677de6190ddfdce7cf490f7d0f8ecff0402538c6cd8bcc8"
+  },
+  {
+    "file": "metal-0.ogg",
+    "sources": [
+      "v50/metal-0.ogg",
+      "v50/metal-2.ogg"
+    ],
+    "delaySeconds": 0.017,
+    "blend": 0.25,
+    "seconds": 0.4,
+    "sha256": "9c683c0ee8302e3d2a98ac61a25d430ad1cf836e7e60674d9a4bef67d1fddd67"
+  },
+  {
+    "file": "stone-0.ogg",
+    "sources": [
+      "v50/stone-0.ogg",
+      "v50/stone-2.ogg"
+    ],
+    "delaySeconds": 0.017,
+    "blend": 0.25,
+    "seconds": 0.45,
+    "sha256": "cf92f94c186a39d8ccace1baf98427faadd00897277782d7111bee44b7fa33e3"
+  },
+  {
+    "file": "earth-0.ogg",
+    "sources": [
+      "v50/earth-0.ogg",
+      "v50/earth-2.ogg"
+    ],
+    "delaySeconds": 0.017,
+    "blend": 0.25,
+    "seconds": 0.4,
+    "sha256": "4e800b15a0278a2f63daf74d352b9680b35190f8d3ed9c0cca405b252d81648f"
+  }
+]

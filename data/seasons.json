@@ -88,5 +88,17 @@
     ],
     "historyRef": "h.englishFields",
     "noteKey": "menu.seasonsNote.ch5", "noteIcon": "🌾"
+  },
+  "ch6": {
+    "about": "Capítulo 6 (rodada 48): as estações só mudam o rendimento das fazendas atrás da frente; sem cheia nem ano seco. O ano do jogo é o mesmo de sempre e serve de relógio às vitórias por resistência.",
+    "climate": null,
+    "phases": [
+      { "id": "frSpring", "share": 0.25, "nameKey": "season.fr.spring", "descKey": "season.fr.spring.desc", "farmMult": 1.0 },
+      { "id": "frSummer", "share": 0.25, "nameKey": "season.fr.summer", "descKey": "season.fr.summer.desc", "farmMult": 1.2 },
+      { "id": "frAutumn", "share": 0.25, "nameKey": "season.fr.autumn", "descKey": "season.fr.autumn.desc", "farmMult": 1.05 },
+      { "id": "frWinter", "share": 0.25, "nameKey": "season.fr.winter", "descKey": "season.fr.winter.desc", "farmMult": 0.75 }
+    ],
+    "historyRef": "h.verdun",
+    "noteKey": "menu.seasonsNote.ch6", "noteIcon": "🌾"
   }
 }

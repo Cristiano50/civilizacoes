@@ -141,6 +141,7 @@
   "free_in": { "extends": "in_malacca", "menuKey": "menu.free.in", "titleKey": "scn.freeIn.title", "introKey": "scn.freeIn.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
   "free_jp": { "extends": "jp_sakai", "menuKey": "menu.free.jp", "titleKey": "scn.freeJp.title", "introKey": "scn.freeJp.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
   "free_en": { "extends": "en_stockton", "menuKey": "menu.free.en", "titleKey": "scn.freeEn.title", "introKey": "scn.freeEn.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "free_fr": { "extends": "fr_marne", "menuKey": "menu.free.fr", "titleKey": "scn.freeFr.title", "introKey": "scn.freeFr.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
   "free_four": { "extends": "free_procedural", "menuKey": "menu.free.four", "titleKey": "scn.four.title", "introKey": "scn.four.intro", "factKey": "scn.four.fact", "simKey": "scn.four.sim",
     "map": { "kind": "procedural", "players": 4, "minSize": 128, "noticeKey": "map.notice.procedural4", "size": 72, "river": { "amp": 8, "freq": 0.15, "halfWidth": 1.3, "fords": [0.3, 0.5, 0.7] }, "canals": true, "marsh": 3, "starts": [[56, 56], [15, 56], [15, 15], [56, 15]], "labels": [{ "key": "map.island4", "x": 36, "y": 36, "kind": "region" }], "relief": { "ridgeAt": 0.5, "pass": 3, "passHill": 2.4, "tells": 2, "center": true } },
     "mapVariants": { "meanders": { "nameKey": "map.variant.meanders" }, "canal": { "nameKey": "map.variant.canal", "river": { "amp": 2, "freq": 0.1, "halfWidth": 1.3, "fords": [0.3, 0.7] }, "marsh": 1 }, "marshes": { "nameKey": "map.variant.marshes", "river": { "amp": 5, "freq": 0.12, "halfWidth": 1.6, "fords": [0.25, 0.5, 0.75] }, "marsh": 5 }, "wide": { "nameKey": "map.variant.wide", "river": { "amp": 6, "freq": 0.1, "halfWidth": 2.4, "fords": [0.2, 0.5, 0.8] }, "marsh": 2 }, "steppe": { "nameKey": "map.variant.steppe", "type": "steppe", "river": { "amp": 5, "freq": 0.13, "halfWidth": 1.0, "fords": [0.3, 0.5, 0.7] }, "marsh": 1 } },
@@ -1144,5 +1145,200 @@
     ],
     "victory": ["cargo"],
     "cargo": { "res": "yarn", "amount": 2400, "kind": "export", "limit": 1500, "key": "vic.cargo.en3" }
+  },
+  "fr_marne": {
+    "mode": "historical",
+    "titleKey": "scn.fr1.title",
+    "introKey": "scn.fr1.intro",
+    "factKey": "scn.fr1.fact",
+    "simKey": "scn.fr1.sim",
+    "outcomeKey": "scn.fr1.outcome",
+    "campaign": ["frente", "m1"],
+    "chapter": 6,
+    "seed": 1914,
+    "eras": { "start": 7, "max": 7 },
+    "front": true,
+    "garrisonUnit": "rifleman",
+    "climate": ["normal", "normal", "normal", "normal", "normal"],
+    "seasonOffset": 210,
+    "neutralFaction": "frTowns",
+    "architecture": "faction",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.fr",
+      "size": 84,
+      "noStartCanal": true,
+      "rivers": [
+        { "id": "marne", "halfWidth": 1.6, "jitter": 1.0, "points": [[84, 8], [68, 22], [56, 34], [46, 46], [38, 58], [30, 70], [24, 84]], "fords": [0.12, 0.3, 0.5, 0.68, 0.86] },
+        { "id": "ourcq", "halfWidth": 1.0, "jitter": 0.8, "points": [[22, 0], [26, 14], [30, 28], [36, 40], [44, 47]], "fords": [0.25, 0.55, 0.8] },
+        { "id": "petitMorin", "halfWidth": 0.9, "jitter": 0.8, "points": [[84, 30], [74, 40], [62, 48], [50, 54], [40, 56]], "fords": [0.3, 0.6, 0.85] },
+        { "id": "grandMorin", "halfWidth": 1.0, "jitter": 0.8, "points": [[84, 52], [72, 60], [60, 66], [48, 70], [36, 72], [30, 71]], "fords": [0.25, 0.5, 0.75] }
+      ],
+      "steppeAt": 90,
+      "woods": 14,
+      "starts": [ [18, 62], [56, 12] ],
+      "cities": [
+        { "id": "meaux", "x": 34, "y": 50, "owner": 1, "garrison": 4, "tribute": { "food": 10, "copper": 6 } },
+        { "id": "nanteuil", "x": 14, "y": 34, "owner": 1, "garrison": 3, "tribute": { "food": 8, "copper": 4 } },
+        { "id": "chateauThierry", "x": 58, "y": 20, "owner": 2, "garrison": 4, "tribute": { "food": 10, "copper": 6 } },
+        { "id": "montmirail", "x": 72, "y": 50, "owner": 2, "garrison": 3, "tribute": { "food": 8, "copper": 4 } },
+        { "id": "coulommiers", "x": 50, "y": 62, "garrison": 3, "tribute": { "food": 8, "copper": 4 } }
+      ],
+      "labels": [ { "key": "map.marne", "x": 50, "y": 40, "kind": "water" }, { "key": "map.ourcq", "x": 28, "y": 20, "kind": "water" }, { "key": "map.morin", "x": 66, "y": 47, "kind": "water" } ]
+    },
+    "players": [
+      { "faction": "france", "controller": "human", "ruler": "joffre", "siteKey": "fac.france.site.marne" },
+      { "faction": "germany", "controller": "ai", "ruler": "kluck", "siteKey": "fac.germany.site.marne", "units": { "rifleman": 6, "machineGun": 1, "cannon": 1, "horseman": 2 } }
+    ],
+    "start": {
+      "resources": { "food": 600, "wood": 500, "clay": 300, "copper": 260, "coal": 120, "oil": 60 },
+      "workers": 14,
+      "techs": ["maxim"],
+      "buildings": ["storehouse", "granary", "barracks", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm"],
+      "units": { "rifleman": 8, "machineGun": 2, "horseman": 2, "cannon": 1 }
+    },
+    "script": [
+      { "id": "opening", "at": 6, "notifyKey": "ev.fr1.opening.notify" },
+      { "id": "taxis", "at": 150, "army": { "owner": 1, "units": { "truck": 3, "rifleman": 9 }, "at": [12, 56] }, "notifyKey": "ev.fr1.taxis.notify" },
+      { "id": "bulow", "at": 240, "army": { "owner": 2, "units": { "rifleman": 6, "cannon": 1 }, "at": [74, 34] }, "notifyKey": "ev.fr1.bulow.notify" },
+      { "id": "gap", "at": 360, "notifyKey": "ev.fr1.gap.notify" },
+      { "id": "bef", "at": 420, "army": { "owner": 1, "units": { "rifleman": 6, "machineGun": 1, "horseman": 2 }, "at": [40, 78] }, "notifyKey": "ev.fr1.bef.notify" }
+    ],
+    "victory": ["conquest", "empire", "survive"],
+    "empire": { "need": 4, "after": 480, "key": "vic.empire.fr1" },
+    "survive": { "player": 1, "seconds": 1470 },
+    "victoryKeys": { "survive": "vic.survive.fr1" }
+  },
+  "fr_verdun": {
+    "mode": "historical",
+    "titleKey": "scn.fr2.title",
+    "introKey": "scn.fr2.intro",
+    "factKey": "scn.fr2.fact",
+    "simKey": "scn.fr2.sim",
+    "outcomeKey": "scn.fr2.outcome",
+    "campaign": ["frente", "m2"],
+    "chapter": 6,
+    "seed": 1916,
+    "eras": { "start": 8, "max": 8 },
+    "front": true,
+    "garrisonUnit": "rifleman",
+    "climate": ["normal", "normal", "normal", "normal", "normal"],
+    "seasonOffset": 315,
+    "neutralFaction": "frTowns",
+    "architecture": "faction",
+    "techsOff": ["tanks", "bombers"],
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.fr",
+      "size": 84,
+      "noStartCanal": true,
+      "rivers": [
+        { "id": "meuse", "halfWidth": 1.5, "jitter": 1.0, "points": [[84, 80], [70, 66], [58, 56], [48, 46], [40, 36], [30, 22], [18, 10], [6, 0]], "fords": [0.15, 0.32, 0.46, 0.6, 0.78] }
+      ],
+      "steppeAt": 90,
+      "woods": 16,
+      "starts": [ [30, 74], [52, 10] ],
+      "cities": [
+        { "id": "verdun", "x": 51, "y": 37, "owner": 1, "garrison": 6, "tribute": { "food": 12, "copper": 8 } },
+        { "id": "douaumont", "x": 50, "y": 20, "owner": 1, "garrison": 2, "tribute": { "copper": 4 } },
+        { "id": "vaux", "x": 65, "y": 31, "owner": 1, "garrison": 4, "tribute": { "copper": 4 } },
+        { "id": "mortHomme", "x": 22, "y": 44, "owner": 1, "garrison": 3, "tribute": { "food": 6, "copper": 4 } },
+        { "id": "romagne", "x": 63, "y": 13, "owner": 2, "garrison": 3, "tribute": { "food": 8, "copper": 6 } }
+      ],
+      "works": [
+        { "type": "trench", "owner": 1, "line": [[44, 32], [51, 29], [57, 31], [60, 37], [60, 43]] },
+        { "type": "wire", "owner": 1, "gap": 5, "line": [[42, 30], [51, 27], [59, 29], [62, 37], [62, 44]] }
+      ],
+      "labels": [ { "key": "map.meuse", "x": 44, "y": 41, "kind": "water" }, { "key": "map.voieSacree", "x": 36, "y": 60, "kind": "land" } ]
+    },
+    "players": [
+      { "faction": "france", "controller": "human", "ruler": "petain", "siteKey": "fac.france.site.verdun", "units": { "truck": 2 }, "buildings": ["farm", "farm"] },
+      { "faction": "germany", "controller": "ai", "ruler": "falkenhayn", "siteKey": "fac.germany.site.verdun", "units": { "rifleman": 4, "cannon": 1 } }
+    ],
+    "start": {
+      "resources": { "food": 700, "wood": 600, "clay": 400, "copper": 300, "coal": 200, "oil": 160 },
+      "workers": 14,
+      "techs": ["maxim", "combustion", "boltAction", "quickFiring"],
+      "buildings": ["storehouse", "granary", "barracks", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm"],
+      "units": { "rifleman": 6, "machineGun": 2, "cannon": 1 }
+    },
+    "script": [
+      { "id": "defense", "at": 5, "army": { "owner": 1, "units": { "rifleman": 6, "machineGun": 2, "cannon": 1 }, "at": [46, 40] } },
+      { "id": "gericht", "at": 20, "army": { "owner": 2, "units": { "rifleman": 8, "machineGun": 2, "cannon": 2 }, "at": [54, 18], "goTo": [51, 31] }, "notifyKey": "ev.fr2.gericht.notify" },
+      { "id": "douaumont", "at": 60, "cities": ["douaumont"], "from": 1, "to": 2, "rebels": 4, "notifyKey": "ev.fr2.douaumont.notify" },
+      { "id": "noria", "at": 150, "every": 150, "until": 1260, "whileCity": { "city": "verdun", "owner": 1 }, "army": { "owner": 1, "units": { "rifleman": 3, "machineGun": 1 }, "at": [26, 70] }, "notifyKey": "ev.fr2.noria.notify", "againKey": "ev.fr2.noria.again" },
+      { "id": "divisions", "at": 240, "every": 180, "until": 900, "army": { "owner": 2, "units": { "rifleman": 3, "machineGun": 1 }, "at": [56, 14] } }
+    ],
+    "victory": ["conquest", "empire", "survive"],
+    "empire": { "need": 4, "after": 840, "key": "vic.empire.fr2" },
+    "survive": { "player": 1, "seconds": 1365 },
+    "ai": { "centerAfter": 1260 },
+    "victoryKeys": { "survive": "vic.survive.fr2" }
+  },
+  "fr_amiens": {
+    "mode": "historical",
+    "titleKey": "scn.fr3.title",
+    "introKey": "scn.fr3.intro",
+    "factKey": "scn.fr3.fact",
+    "simKey": "scn.fr3.sim",
+    "outcomeKey": "scn.fr3.outcome",
+    "campaign": ["frente", "m3"],
+    "chapter": 6,
+    "seed": 1918,
+    "eras": { "start": 8, "max": 8 },
+    "front": true,
+    "garrisonUnit": "rifleman",
+    "climate": ["normal", "normal", "normal", "normal", "normal"],
+    "seasonOffset": 150,
+    "neutralFaction": "frTowns",
+    "architecture": "faction",
+    "map": {
+      "kind": "schematic",
+      "noticeKey": "map.notice.fr",
+      "size": 84,
+      "noStartCanal": true,
+      "rivers": [
+        { "id": "somme", "halfWidth": 1.6, "jitter": 1.0, "points": [[70, 0], [52, 6], [36, 10], [22, 16], [12, 24], [6, 36], [2, 50]], "fords": [0.2, 0.45, 0.7] },
+        { "id": "luce", "halfWidth": 1.0, "jitter": 0.8, "points": [[84, 58], [70, 64], [56, 70], [44, 76], [36, 84]], "fords": [0.25, 0.5, 0.75] }
+      ],
+      "steppeAt": 90,
+      "woods": 12,
+      "starts": [ [16, 66], [68, 16] ],
+      "cities": [
+        { "id": "villersBretonneux", "x": 28, "y": 56, "owner": 1, "garrison": 3, "tribute": { "food": 8, "copper": 6 } },
+        { "id": "morcourt", "x": 36, "y": 24, "owner": 2, "garrison": 3, "tribute": { "food": 6, "copper": 4 } },
+        { "id": "harbonnieres", "x": 48, "y": 36, "owner": 2, "garrison": 4, "tribute": { "food": 8, "copper": 6 } },
+        { "id": "caix", "x": 58, "y": 48, "owner": 2, "garrison": 3, "tribute": { "food": 6, "copper": 4 } },
+        { "id": "rosieres", "x": 66, "y": 34, "owner": 2, "garrison": 4, "tribute": { "food": 8, "copper": 6 } }
+      ],
+      "works": [
+        { "type": "trench", "owner": 1, "line": [[15, 29], [35, 49], [55, 69]] },
+        { "type": "trench", "owner": 2, "line": [[20, 20], [42, 42], [64, 64]] },
+        { "type": "wire", "owner": 2, "gap": 6, "line": [[19, 22], [40, 43], [61, 64]] },
+        { "type": "trench", "owner": 2, "line": [[38, 16], [52, 30], [70, 48]] }
+      ],
+      "labels": [ { "key": "map.somme", "x": 30, "y": 12, "kind": "water" }, { "key": "map.luce", "x": 58, "y": 69, "kind": "water" }, { "key": "map.romanRoad", "x": 40, "y": 48, "kind": "land" } ]
+    },
+    "players": [
+      { "faction": "britain", "controller": "human", "ruler": "rawlinson", "siteKey": "fac.britain.site.amiens", "techs": ["tanks"], "units": { "tank": 5, "rifleman": 4, "cannon": 2, "fighter": 2 }, "buildings": ["farm", "farm"] },
+      { "faction": "germany", "controller": "ai", "ruler": "marwitz", "siteKey": "fac.germany.site.amiens", "units": { "machineGun": 3, "cannon": 2, "rifleman": 2 } }
+    ],
+    "start": {
+      "resources": { "food": 800, "wood": 700, "clay": 400, "copper": 320, "coal": 200, "oil": 320 },
+      "workers": 14,
+      "techs": ["maxim", "combustion", "boltAction", "quickFiring", "aviation", "gasMask"],
+      "buildings": ["storehouse", "granary", "barracks", "workshop", "tablethouse", "market", "airfield", "house", "house", "house", "house", "farm", "farm"],
+      "units": { "rifleman": 6, "machineGun": 2 }
+    },
+    "script": [
+      { "id": "opening", "at": 6, "notifyKey": "ev.fr3.opening.notify" },
+      { "id": "canadians", "at": 40, "army": { "owner": 1, "units": { "rifleman": 6, "machineGun": 2, "tank": 2 }, "at": [24, 74] }, "notifyKey": "ev.fr3.canadians.notify" },
+      { "id": "australians", "at": 300, "every": 360, "until": 1200, "army": { "owner": 1, "units": { "rifleman": 3, "tank": 1 }, "at": [20, 64] }, "notifyKey": "ev.fr3.reinforce.notify", "againKey": "ev.fr3.reinforce.again" },
+      { "id": "reserves", "at": 300, "every": 200, "until": 1200, "army": { "owner": 2, "units": { "rifleman": 3, "machineGun": 1 }, "at": [72, 22] } }
+    ],
+    "victory": ["conquest", "empire", "survive"],
+    "empire": { "need": 4, "after": 0, "only": [1], "key": "vic.empire.fr3" },
+    "survive": { "player": 2, "seconds": 1530 },
+    "victoryKeys": { "survive": "vic.survive.fr3" }
   }
 }

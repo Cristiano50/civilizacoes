@@ -1,0 +1,61 @@
+{
+  "version": 59,
+  "base": "e5e577c4875ebc51062857f4dc6f11c35df5e763",
+  "changes": [
+    "Load-dependent engine calibration for tank, truck, armored vehicle, jet and rotor",
+    "Coordinated 600 ms equal-power replacement; motor history preserved and retired sources disconnected",
+    "External system speech cancelled on volume changes or urgent alerts, without replaying stale orders; subsequent speech uses updated volume",
+    "Three-slot sample queue prioritizes current effects over queued prefetch; ongoing requests are not aborted",
+    "Distinct original synthesized naval diesel/propeller and quiet submarine electric/pump textures",
+    "Motor audition panel with load cycle, source replacement, combat, mono and small-speaker profiles"
+  ],
+  "assets": "No new external recordings. Existing licensed assets retained; naval textures are original synthesis.",
+  "validation": {
+    "audioTests": 98,
+    "failures": 0,
+    "calibration": "calibration.json",
+    "maxAbsoluteDeltaDb48000": 1.0999893683027508,
+    "longSession": {
+      "seconds": 600,
+      "peak": 0.5911237001419067,
+      "rms": 0.05447729210480381,
+      "finite": true,
+      "maxVoices": 12,
+      "maxLayers": 2,
+      "maxRetiring": 2,
+      "remainingLayers": 0,
+      "remainingRetiring": 0,
+      "pauses": 10,
+      "nearWins": 180,
+      "silentChecks": 120,
+      "themes": [
+        "greatwar",
+        "worldwar",
+        "coldwar"
+      ],
+      "passed": true
+    },
+    "browserSmoke": {
+      "before": "running",
+      "hidden": "suspended",
+      "resumed": "running",
+      "frozen": true,
+      "era": 10,
+      "samples": 9,
+      "loops": 3,
+      "failures": [],
+      "errors": []
+    },
+    "panel": {
+      "report": {
+        "swaps": 1,
+        "maxRetiring": 1,
+        "remaining": 0
+      },
+      "playing": "Ouvindo: troca para gravação aos 4 segundos.",
+      "stopped": "Reprodução parada."
+    }
+  },
+  "scope": "Audio presentation and evaluation only; other upstream work preserved",
+  "listening": "Automated signal measurements and browser checks, not subjective listening approval."
+}

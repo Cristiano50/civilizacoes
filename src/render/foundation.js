@@ -6,3 +6,14 @@ export function paintFoundation(ctx,size,foot){
   ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
  }
 }
+
+// Broken entrance wear, cached with the building sprite, not repainted every frame.
+export function paintEntranceWear(ctx,size,foot){
+ ctx.save();ctx.lineCap='round';
+ for(let i=0;i<7;i++){
+  const x=(i-3)*size*3.1,y=foot-3+Math.sin(i*2.3)*1.7;
+  ctx.strokeStyle=i%2?'rgba(177,150,103,.19)':'rgba(91,73,45,.12)';ctx.lineWidth=1.2+(i%3)*.65;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+size*1.5,y+2,x+size*3,y+4+(i%2));ctx.stroke();
+ }
+ ctx.restore();
+}

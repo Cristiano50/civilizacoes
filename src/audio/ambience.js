@@ -8,9 +8,10 @@ import {Soundscape} from './soundscape.js';
 export function movementCue(u,def,terrain,surface=null){
   if(def.air||def.class==='ship'||def.class==='boat')return null;
   if(def.class==='train')return 'railClack';
-  if(['tank','mediumTank','battleTank','samBattery'].includes(u.type))return 'trackRoll';
-  if((['horseman','wagon'].includes(u.type)||def.art==='camel'))return 'hoofStep';
-  if(['vehicle','transport','train','caravan','siege'].includes(def.class))return 'wheelRoll';
+  const material=surface==='wood'?'Wood':surface==='stone'?'Stone':terrain===TERRAIN.FORD||terrain===TERRAIN.MARSH?'Wet':'';
+  if(['tank','mediumTank','battleTank','samBattery'].includes(u.type))return material?'track'+material:'trackRoll';
+  if((['horseman','wagon'].includes(u.type)||def.art==='camel'))return material?'hoof'+material:'hoofStep';
+  if(['vehicle','transport','train','caravan','siege'].includes(def.class))return material?'wheel'+material:'wheelRoll';
   if(surface==='wood')return 'stepWood';if(surface==='stone')return 'stepStone';
   return terrain===TERRAIN.FORD||terrain===TERRAIN.MARSH?'wetStep':'footstep';
 }

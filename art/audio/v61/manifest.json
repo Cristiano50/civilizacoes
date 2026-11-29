@@ -1,0 +1,84 @@
+{
+  "version": 61,
+  "base": "eb8667a25cf7775c180b1d0e8ff29bfd14118bf4",
+  "changes": [
+    "Invalid-command error preempts informational completion but remains below immediate danger",
+    "Ambient admission and camera grace preserve stereo families as a group; creation reserves both slots",
+    "Prefetch obeys SFX, ambience and voice channels, and responds immediately to channel reactivation",
+    "Nine procedural hoof, wheel and track contacts for wood, stone and wet ground; shared family cooldowns",
+    "Bounded independent long cycles modulate natural ambience level, timbre and flow without extra buffers",
+    "Combined listening scenes and regression checks for notifications, crowded stereo, bridges and three listening profiles"
+  ],
+  "assets": "Original procedural changes only; existing licensed recordings retained. New effects named in Portuguese and English.",
+  "validation": {
+    "longSession": {
+      "seconds": 600,
+      "peak": 0.5873311758041382,
+      "rms": 0.05450019537839666,
+      "finite": true,
+      "maxVoices": 12,
+      "maxLayers": 12,
+      "maxRetiring": 12,
+      "remainingLayers": 0,
+      "remainingRetiring": 0,
+      "pauses": 10,
+      "nearWins": 180,
+      "silentChecks": 120,
+      "themes": [
+        "greatwar",
+        "worldwar",
+        "coldwar"
+      ],
+      "passed": true
+    },
+    "browser": {
+      "pronunciationCancelled": 1,
+      "pronunciationCleared": true,
+      "educationDuck": false,
+      "before": "running",
+      "hidden": "suspended",
+      "resumed": "running",
+      "frozen": true,
+      "era": 10,
+      "samples": 9,
+      "loops": 3,
+      "failures": [],
+      "errors": []
+    },
+    "reproducedCases": {
+      "loading": {
+        "samples": 0,
+        "loops": 0,
+        "voices": 0
+      },
+      "notices": {
+        "completion": true,
+        "research": false,
+        "ready": false,
+        "error": true
+      },
+      "budget": {
+        "layers": 11,
+        "keys": [
+          "wind",
+          "river",
+          "rain",
+          "engineL",
+          "engineR",
+          "armoredEngineL",
+          "armoredEngineR",
+          "airshipEngineL",
+          "airshipEngineR",
+          "jetEngineL",
+          "jetEngineR"
+        ],
+        "rain": true,
+        "wind": true
+      }
+    },
+    "audioTests": 110,
+    "failures": 0
+  },
+  "scope": "Audio and localized effect labels only; all other upstream work preserved.",
+  "listening": "Automated render and browser checks. Subjective headphone and speaker listening remains available in the panels."
+}

@@ -2,17 +2,36 @@ import {el} from './dom.js';
 import {createGame} from '../core/state.js';
 import {Minimap} from '../render/minimap.js';
 const tr=(a,pt,en)=>a.i18n.primary==='en'?en:pt;
-const ids=['first_cities','akkad','mali','indico','teppo','vapor'];
-const cards=['card-hist','card-akkad','card-mali','card-indico','card-teppo','card-vapor'];
-export function cover(index,cls=''){
+const ids=['first_cities','akkad','mali','indico','teppo','vapor','frente'];
+const cards=['card-hist','card-akkad','card-mali','card-indico','card-teppo','card-vapor','card-frente','card-next'];
+// Rodada 48: o cartão de cada campanha, para o teste conferir que nenhuma fica fora do menu.
+export const CAMPAIGN_CARDS=Object.fromEntries(ids.map((id,i)=>[id,cards[i]]));
+// Capítulos ainda sem campanha (data/intros.json): aparecem num cartão próprio depois das campanhas, em ordem.
+export function plannedChapters(intros){return (intros?.chapters||[]).filter(c=>c.status!=='playable').sort((p,q)=>p.n-q.n);}
+function nextChaptersCard(a){
+ const list=plannedChapters(a.data.intros),t=(k,p)=>a.i18n.t(k,p);if(!list.length)return null;
+ return el('section',{class:'card next-chapters',id:'card-next'},
+  el('div',{class:'mode-badge planned',text:t('menu.inPreparation')}),
+  el('h2',{text:t('menu.nextChapters')}),
+  el('ul',{class:'next-list'},...list.map(c=>el('li',{},el('b',{text:t('menu.chapterN',{n:c.n})}),' · '+t(c.titleKey)))),
+  el('p',{class:'campaign-progress',text:t('menu.nextText')}));
+}
+export function cover(index,cls='',mark=null){
+ // Capítulo 6 (rodada 48): a folha das capas tem seis; a sétima é uma capa lisa até haver pintura própria,
+ // com o número do capítulo no cartão do menu para não parecer imagem que faltou.
+ if(index>=6){const node=el('div',{class:'painted-cover cover-plain '+cls,'aria-hidden':'true'});if(mark?.[0])node.append(el('div',{class:'cover-mark'},el('b',{text:mark[0]}),mark[1]?el('span',{text:mark[1]}):null));return node;}
  const node=el('div',{class:'painted-cover '+cls,'aria-hidden':'true'});
  const art=el('div',{class:'cover-art'});node.append(art);art.style.backgroundPosition=`${index%3*50}% ${Math.floor(index/3)*100}%`;return node;
 }
 export function buildLobby(menu,a){
  const box=menu.querySelector('.menu-box'),grid=box.querySelector('.cards');box.classList.add('main-menu','painted-lobby');
+ const subtitle=box.querySelector(':scope > .subtitle');
+ if(subtitle)subtitle.textContent=tr(a,'Campanhas históricas · Das primeiras cidades à Frente Ocidental | Partida livre · Eras 1 a 10','Historical campaigns · From the first cities to the Western Front | Free play · Eras 1–10');
  const tabs=el('div',{class:'lobby-tabs',role:'tablist','aria-label':tr(a,'Escolher modo de jogo','Choose game mode')});
  const sections=['campaigns','free','multi','tutorial'].map((id,i)=>el('section',{id:'lobby-'+id,role:'tabpanel','aria-labelledby':'tab-'+id,hidden:i!==0,class:'lobby-page'}));
- cards.forEach((id,i)=>{const c=box.querySelector('#'+id);if(!c)return;c.prepend(cover(i));c.querySelector('.campaign-progress')?.classList.add('progress-caption');sections[0].append(c);});
+ const next=nextChaptersCard(a);if(next)grid.append(next);
+ const marks={'card-frente':['6','1914–1918'],'card-next':[plannedChapters(a.data.intros).map(c=>c.n).join(' · ')]};
+ cards.forEach((id,i)=>{const c=box.querySelector('#'+id);if(!c)return;c.prepend(cover(i,'',marks[id]));c.querySelector('.campaign-progress')?.classList.add('progress-caption');sections[0].append(c);});
  const free=box.querySelector('#card-free'),multi=box.querySelector('#btn-mp-create')?.closest('.card'),tutorial=box.querySelector('#card-tut');
  if(free)sections[1].append(free);if(multi)sections[2].append(multi);if(tutorial){tutorial.prepend(cover(0));sections[3].append(tutorial);}
  const names=[tr(a,'Campanhas','Campaigns'),tr(a,'Partida livre','Skirmish'),tr(a,'Multijogador','Multiplayer'),tr(a,'Aprender a jogar','Learn to play')];
@@ -75,7 +94,7 @@ export function decorateCampaign(menu,a,campId){
  const transition=box.querySelector('#chapter-transition');if(transition){const d=el('details',{},el('summary',{text:tr(a,'Entre capítulos: o que mudou','Between chapters: what changed')}));transition.before(d);d.append(transition);}
 }
 export function decorateBriefing(menu,a,scn){
- const box=menu.querySelector('.menu-box');box.classList.add('painted-briefing');const index=Math.max(0,ids.indexOf(scn.campaign?.[0]||({2:'akkad',3:'mali',4:scn.region==='japan'?'teppo':'indico',5:'vapor'})[scn.chapter]||'first_cities'));
+ const box=menu.querySelector('.menu-box');box.classList.add('painted-briefing');const index=Math.max(0,ids.indexOf(scn.campaign?.[0]||({2:'akkad',3:'mali',4:scn.region==='japan'?'teppo':'indico',5:'vapor',6:'frente'})[scn.chapter]||'first_cities'));
  const original=[...box.children],actions=box.querySelector('#btn-begin').parentElement,lead=box.querySelector('.lead'),title=box.querySelector('h1'),subtitle=box.querySelector('.subtitle'),badge=box.querySelector('.mode-badge');
  const win=original.find(n=>n.tagName==='SECTION'&&n.querySelector('h3')?.textContent===a.i18n.t('menu.howToWin'));
  const faction=box.querySelector('.faction h3'),summary=el('div',{class:'briefing-summary'},badge,title,subtitle,lead,faction?el('p',{class:'faction-summary',text:faction.textContent}):null,win);

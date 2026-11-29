@@ -170,9 +170,9 @@ export class MusicPlayer {
   }
 
   // Agenda as notas dos próximos instantes; chamado a cada ~50 ms.
-  pump() {
+  pump(offline=false) {
     this.retired=this.retired.filter(v=>{if(v.end>this.ctx.currentTime)return true;v.node.disconnect();return false;});
-    if (this.mood === 'off' || this.ctx.state !== 'running') return;
+    if (this.mood === 'off' || (!offline&&this.ctx.state !== 'running')) return;
     const now = this.ctx.currentTime;
     if(this.pendingTheme&&now>=this.pendingTheme.at)this.switchPhrase(this.pendingTheme.theme,Math.max(this.pendingTheme.at,now));
     if(this.pendingMood&&now>=this.pendingMood.at)this.setMood(this.pendingMood.m,true);

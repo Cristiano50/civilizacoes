@@ -1,0 +1,70 @@
+{
+  "version": 60,
+  "base": "793663182176246bbd8e15230c9e5a079732a874",
+  "changes": [
+    "Hidden tabs cancel unit and educational speech without resuming stale orders",
+    "Muted audio suppresses new ambient sources and prefetch; existing ambient layers retire and cached sources return smoothly",
+    "Global ambience budget: 12 active layers, 16 including fades; weighted relevance and brief camera-return tolerance",
+    "Foreground alert hierarchy: match result, gas danger, immediate danger, hunger, informational status; duplicate/lower-priority sounds suppressed without a stale queue",
+    "Short nonverbal confirmations use an ancient percussive tone or modern electronic tone by era",
+    "Expanded ten-minute mixed city/fleet/industry/combat test with mute cycles; live two-minute listening panel and device checklist"
+  ],
+  "assets": "Original procedural changes only; existing licensed assets retained.",
+  "validation": {
+    "audioTests": 103,
+    "failures": 0,
+    "longSession": {
+      "seconds": 600,
+      "peak": 0.5839066505432129,
+      "rms": 0.054475358904638185,
+      "finite": true,
+      "maxVoices": 12,
+      "maxLayers": 12,
+      "maxRetiring": 12,
+      "remainingLayers": 0,
+      "remainingRetiring": 0,
+      "pauses": 10,
+      "nearWins": 180,
+      "silentChecks": 120,
+      "themes": [
+        "greatwar",
+        "worldwar",
+        "coldwar"
+      ],
+      "passed": true
+    },
+    "livePanel": {
+      "hidden": {
+        "state": "suspended",
+        "cancel": 1,
+        "owned": false
+      },
+      "returned": {
+        "state": "running",
+        "spoken": 1
+      },
+      "muted": {
+        "layers": 0,
+        "retiring": 0
+      },
+      "resumed": 12,
+      "remaining": 0
+    },
+    "gameIntegration": {
+      "pronunciationCancelled": 1,
+      "pronunciationCleared": true,
+      "educationDuck": false,
+      "before": "running",
+      "hidden": "suspended",
+      "resumed": "running",
+      "frozen": true,
+      "era": 10,
+      "samples": 9,
+      "loops": 3,
+      "failures": [],
+      "errors": []
+    }
+  },
+  "limitations": "Browser automation simulates visibility events and uses speech mocks to verify cancellation. Subjective headphone/speaker listening and cross-device validation are available via tests/audio-session.html, not claimed as completed.",
+  "scope": "Audio presentation and test panels; other upstream work preserved."
+}

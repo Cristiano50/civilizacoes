@@ -293,6 +293,12 @@ export class Menu {
           el('p', { text: this.t('menu.enText') }),
           el('p', { class: 'campaign-progress', text: doneOf('vapor') }),
           el('button', { class: 'btn primary', id: 'btn-campaign-en', onclick: () => showCampaign('vapor') }, this.t('menu.openCampaign'))),
+        el('section', { class: 'card', id: 'card-frente' },   // capítulo 6 (rodada 48): a Frente Ocidental
+          el('div', { class: 'mode-badge historical', text: this.t('mode.historical') + ' · ' + this.t('menu.chapter6') }),
+          el('h2', { text: this.t('camp.fr.title') }),
+          el('p', { text: this.t('menu.frText') }),
+          el('p', { class: 'campaign-progress', text: doneOf('frente') }),
+          el('button', { class: 'btn primary', id: 'btn-campaign-fr', onclick: () => showCampaign('frente') }, this.t('menu.openCampaign'))),
         card('card-free', 'scn.free.title', 'alternative', 'menu.freeText',
           el('div', {},
             el('div', {}, el('label', { class: 'opt' }, this.t('menu.freeChapter') + ' ', chapSel), el('label', { class: 'opt' }, this.t('menu.freeSide') + ' ', sideSel), el('label', { class: 'opt' }, this.t('menu.seed') + ' ', seed)),

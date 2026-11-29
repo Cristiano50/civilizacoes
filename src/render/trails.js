@@ -84,7 +84,7 @@ export class SettlementTrails {
         const points=section.map(p=>iso(p.x,p.y));
         if(['industrial','nihon'].includes(this.theme)&&!['farm','pasture','orchard','fishery'].includes(site.type)){
           for(let j=0;j<section.length;j++){
-            const p=section[j];if(Math.min(Math.hypot(p.x-site.x,p.y-site.y),end.threshold?Math.hypot(p.x-end.x,p.y-end.y):Infinity)>2.7)continue;
+            const p=section[j];const nearby=end.threshold&&Math.hypot(site.x-end.x,site.y-end.y)<=9;if(!nearby&&Math.min(Math.hypot(p.x-site.x,p.y-site.y),end.threshold?Math.hypot(p.x-end.x,p.y-end.y):Infinity)>2.7)continue;
             const prev=section[Math.max(0,j-1)],steps=Math.max(1,Math.ceil(Math.hypot(p.x-prev.x,p.y-prev.y)/.25));
             for(let k=1;k<=steps;k++)this.pavers.push({x:prev.x+(p.x-prev.x)*k/steps,y:prev.y+(p.y-prev.y)*k/steps});
           }
@@ -162,8 +162,8 @@ export class SettlementTrails {
     // Join paved yards along the actual passable route, with land-only footprints.
     for(const p of this.pavers||[]){
       const q=iso(p.x,p.y);if(q.x<cam.x-80||q.y<cam.y-80||q.x>cam.x+cam.w/cam.zoom+80||q.y>cam.y+cam.h/cam.zoom+80)continue;
-      ctx.save();clipDry(ctx,map,p.x-1,p.y-1,p.x+1,p.y+1);ctx.translate(q.x,q.y);ctx.globalAlpha=.5;
-      paintGrounded(ctx,'urban-ground',this.theme==='nihon'?4:0,22,11,5,this.theme);ctx.restore();
+      ctx.save();clipDry(ctx,map,p.x-1,p.y-1,p.x+1,p.y+1);ctx.translate(q.x,q.y);ctx.globalAlpha=.38;
+      paintGrounded(ctx,'urban-ground',this.theme==='nihon'?4:0,25,12.5,5,this.theme);ctx.restore();
     }
     for(const b of this.yards||[]){
       if(!b.farm&&['industrial','nihon'].includes(this.theme)){
@@ -174,7 +174,7 @@ export class SettlementTrails {
           const a=iso(x,y),c=iso(x+1,y),d=iso(x+1,y+1),e=iso(x,y+1);ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.closePath();
         }ctx.clip();
         const p=iso(b.x+b.size/2,b.y+b.size/2),variant=Math.floor(rnd(b.x,b.y,902)*4)+(this.theme==='nihon'?4:0);
-        ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.85;
+        ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.72;
         paintGrounded(ctx,'urban-ground',variant,(b.size+1.2)*64,(b.size+1.2)*32,(b.size+1.2)*16,this.theme);ctx.restore();
         if(b.door){const d=iso((b.door.threshold.x+b.door.x+.5)/2,(b.door.threshold.y+b.door.y+.5)/2);ctx.save();ctx.translate(d.x,d.y);paintGrounded(ctx,'urban-ground',this.theme==='nihon'?7:2,60,30,15,this.theme);ctx.restore();}
         ctx.restore();
@@ -182,7 +182,7 @@ export class SettlementTrails {
       if(!b.farm){
         ctx.save();clipDry(ctx,map,b.x-1,b.y-1,b.x+b.size,b.y+b.size);
         const c=iso(b.x+b.size/2,b.y+b.size/2);ctx.translate(c.x,c.y);
-        contactShadow(ctx,b.size*29,b.size*14,.16);ctx.restore();
+        contactShadow(ctx,b.size*29,b.size*14,.21);ctx.restore();
       }
       // Several small irregular patches, clipped by land cells, blend the footprint into its surroundings.
       for(let yy=-1;yy<=b.size;yy++)for(let xx=-1;xx<=b.size;xx++){
@@ -192,7 +192,7 @@ export class SettlementTrails {
         const p=iso(gx+.5,gy+.5),seed=rnd(gx,gy,401);
         ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);
         const r=13+seed*9,g=ctx.createRadialGradient(0,0,2,0,0,r);
-        g.addColorStop(0,b.farm?'rgba(107,89,48,.22)':'rgba(155,123,78,.22)');g.addColorStop(1,'rgba(155,123,78,0)');
+        g.addColorStop(0,b.farm?'rgba(107,89,48,.22)':'rgba(155,123,78,.29)');g.addColorStop(1,'rgba(155,123,78,0)');
         ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.restore();
         // Small contact debris follows dry ground only, including the land side of a quay.
         if(seed>.55){ctx.fillStyle=b.shore?'rgba(93,82,61,.24)':'rgba(116,99,69,.18)';
@@ -209,7 +209,7 @@ export class SettlementTrails {
     }
     ctx.fillStyle='rgba(166,140,98,.17)';ctx.fill(this.edges);
     ctx.strokeStyle='rgba(92,76,49,.22)';ctx.lineWidth=.7;ctx.stroke(this.grit);
-    for(const [path,width,color] of [[this.cart,17,'rgba(159,133,92,.08)'],[this.cart,12,'rgba(159,133,92,.12)'],[this.cart,7,'rgba(169,149,115,.32)'],[this.foot,9,'rgba(184,153,106,.09)'],[this.foot,5,'rgba(166,146,110,.28)'],[this.wheels,.65,'rgba(78,69,49,.22)']]){
+    for(const [path,width,color] of [[this.cart,17,'rgba(159,133,92,.08)'],[this.cart,12,'rgba(159,133,92,.18)'],[this.cart,7,'rgba(169,149,115,.32)'],[this.foot,9,'rgba(184,153,106,.09)'],[this.foot,5,'rgba(166,146,110,.36)'],[this.wheels,.65,'rgba(78,69,49,.22)']]){
       ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(path===this.wheels?[8,2,3,1]:[]);ctx.stroke(path);
     }
     ctx.restore();

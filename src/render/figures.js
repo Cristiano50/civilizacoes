@@ -1,3 +1,4 @@
+import {personScale,scaledPersonBox} from './proportions.js';
 import {paintColdwarSprite,coldwarArtRevision} from './coldwar-art.js';
 import {paintAviationSprite,aviationRevision} from './aviation-art.js';
 import {paintedPlate} from './aviation-finish.js';
@@ -129,7 +130,9 @@ function along(p, a, L) { return [p[0] + Math.cos(a) * L, p[1], p[2] - Math.sin(
 export const PERSON_BOX = { x0: -24, y0: -56, x1: 32, y1: 12 };          // x1 cobre a lança na investida
 export const PERSON_BOX_DIE = { x0: -42, y0: -56, x1: 42, y1: 24 };   // deitada: ocupa a largura e, de costas para a câmera, cai abaixo dos pés
 const BAZOOKA_DIE_BOX = { x0: -46, y0: -58, x1: 46, y1: 28 };   // era 9: deitado, com o tubo no chão ao lado; era 10, o míssil anticarro também
-export function personBox(anim, type) { return type === 'spearman' || type === 'archer' ? {x0:-42,y0:-60,x1:42,y1:24} : (type === 'bazooka' || type === 'atgm') && anim === 'die' ? BAZOOKA_DIE_BOX : type === 'arquebusier' || type === 'rifleman' || type === 'machineGun' || type === 'gasMortar' || type === 'bazooka' || type === 'atgm' ? GUNNER_BOX : type === 'horseman' ? HORSEMAN_BOX : anim === 'die' ? PERSON_BOX_DIE : PERSON_BOX; }
+function rawPersonBox(anim, type) { return type === 'spearman' || type === 'archer' ? {x0:-42,y0:-60,x1:42,y1:24} : (type === 'bazooka' || type === 'atgm') && anim === 'die' ? BAZOOKA_DIE_BOX : type === 'arquebusier' || type === 'rifleman' || type === 'machineGun' || type === 'gasMortar' || type === 'bazooka' || type === 'atgm' ? GUNNER_BOX : type === 'horseman' ? HORSEMAN_BOX : anim === 'die' ? PERSON_BOX_DIE : PERSON_BOX; }
+
+export function personBox(anim,type){return scaledPersonBox(rawPersonBox(anim,type),type);}
 
 const ANIM_CODE = { idle: 'i', look: 'l', walk: 'm', work: 'k', attack: 'a', die: 'd', reload:'r', melee:'c', hurt:'h', deploy:'p', rise:'s', ready:'q' };
 
@@ -177,7 +180,11 @@ const FIELD = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#626
 const CAMO = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#6f734f', vest: '#687050', trousers: '#646a4a', boots: '#2a241c', hat: '#5d6444' };
 const CAMO_SPOTS = ['#3d4732', '#5e4a33', '#2a2a24', '#3d4732'];
 
-export function paintPerson(ctx, type, o) {
+export function paintPerson(ctx,type,o){
+ const k=personScale(type);ctx.save();ctx.scale(k,k);
+ try{return paintPersonOriginal(ctx,type,o);}finally{ctx.restore();}
+}
+function paintPersonOriginal(ctx, type, o) {
   if(type==='atgm'&&paintColdwarSprite(ctx,type,o))return;
   if(type==='bazooka'&&paintAviationSprite(ctx,type,o))return;
   if(paintWarUnit(ctx,type,o))return;

@@ -1398,8 +1398,10 @@ function updateVictory(g) {
   }
   const surv = g.data.scenarios[s.scenarioId].survive;
   if (!s.winner && surv && alive.includes(surv.player)) {
-    const season = currentSeason(g);
-    if (season && season.year > surv.years) { s.winner = surv.player; s.victoryType = 'survive'; }
+    // Capítulo 6 (rodada 48): o prazo em segundos de partida (survive.seconds), porque o ano do jogo não diz nada numa
+    // batalha de dias ou de meses; sem ele, os anos de antes.
+    const season = surv.seconds ? null : currentSeason(g);
+    if (surv.seconds ? s.tick / 10 >= surv.seconds : season && season.year > surv.years) { s.winner = surv.player; s.victoryType = 'survive'; }
   }
   // Capítulo 5: quem entregou primeiro a carga pedida (core/trade.js conta stats.exported e stats.imported); no
   // fim do prazo (cargo.limit, em segundos), quem entregou mais. Empate segue a partida.

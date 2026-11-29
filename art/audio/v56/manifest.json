@@ -1,0 +1,26 @@
+{
+  "version": 56,
+  "base": "9e9955dce834c17e0d057de9cfe8c79a43936b55",
+  "changes": [
+    "Tank sample calibrated after playback filtering to procedural fallback",
+    "At most one near/selected replacement per regional combat interval",
+    "No consecutive identical sample takes when alternatives exist",
+    "Single recorded source per aerial engine sector; restricted rotor pitch range",
+    "Era-aware and on-demand deduplicated loading; three concurrent sample downloads; voices loaded per action",
+    "Ten-minute audio lifecycle test with two fronts, three eras, pauses and camera departures"
+  ],
+  "assets": "Existing licensed v50-v55 assets retained; no new third-party audio",
+  "validation": {
+    "audioTests": 76,
+    "tankShortWindowDb": {
+      "procedural": -16.92,
+      "recorded": -16.85
+    },
+    "longSession": "tests/audio-long-session.html",
+    "seconds": 600,
+    "peak": 0.579321,
+    "maxVoices": 12,
+    "remainingAmbienceSources": 0
+  },
+  "scope": "Audio presentation only; existing AI/economy changes preserved"
+}

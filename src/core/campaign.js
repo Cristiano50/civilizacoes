@@ -129,6 +129,8 @@ function evalObjective(g, o, pid, atEnd) {
     // Capítulo 3: alianças, pedágios, a cadeia do sal ao ouro e cidades mantidas até o fim.
     case 'pacts': return (p.stats.pacts || 0) >= o.count ? 'done' : 'active';
     case 'landings': return (p.stats.landings || 0) >= (o.count || 1) ? 'done' : 'active';
+    // Capítulo 6 (rodada 48): soldados que desceram de um transporte (o caminhão da Voie Sacrée; core/navy.js, disembark).
+    case 'landed': return (p.stats.landed || 0) >= (o.count || 1) ? 'done' : 'active';
     case 'tolls': return ((p.stats.tollGoods || {})[o.good] || 0) >= o.amount ? 'done' : 'active';
     case 'chain': return c.flags.chain || chainHeld(g, pid) ? 'done' : 'active';
     case 'cityHeldEnd': { const b = cityById(g, o.city); return p.defeated ? 'failed' : atEnd ? (b && b.owner === pid ? 'done' : 'failed') : 'active'; }

@@ -1,0 +1,217 @@
+{
+  "method": "Isolated engine, load 0/0.5/1, RMS during seconds 2–4 of four-second offline playback through production mixer. Values are energy measurements, not subjective loudness.",
+  "sampleRate24000": [
+    {
+      "family": "tankEngine",
+      "load": 0,
+      "fallbackDb": -41.768182037755,
+      "recordedDb": -41.76956805975528,
+      "delta": -0.001386022000282594
+    },
+    {
+      "family": "tankEngine",
+      "load": 0.5,
+      "fallbackDb": -41.68740607307629,
+      "recordedDb": -41.68464412739802,
+      "delta": 0.0027619456782659313
+    },
+    {
+      "family": "tankEngine",
+      "load": 1,
+      "fallbackDb": -41.67657185811293,
+      "recordedDb": -41.678095576251536,
+      "delta": -0.0015237181386069665
+    },
+    {
+      "family": "engine",
+      "load": 0,
+      "fallbackDb": -43.68338116513425,
+      "recordedDb": -43.681642471796245,
+      "delta": 0.0017386933380052483
+    },
+    {
+      "family": "engine",
+      "load": 0.5,
+      "fallbackDb": -43.62253483640324,
+      "recordedDb": -43.61882770669722,
+      "delta": 0.003707129706022272
+    },
+    {
+      "family": "engine",
+      "load": 1,
+      "fallbackDb": -43.62022082480891,
+      "recordedDb": -43.62192719003829,
+      "delta": -0.0017063652293813902
+    },
+    {
+      "family": "armoredEngine",
+      "load": 0,
+      "fallbackDb": -41.4330561693625,
+      "recordedDb": -41.42948693930839,
+      "delta": 0.003569230054111472
+    },
+    {
+      "family": "armoredEngine",
+      "load": 0.5,
+      "fallbackDb": -41.646423490522906,
+      "recordedDb": -41.642354661511604,
+      "delta": 0.004068829011302455
+    },
+    {
+      "family": "armoredEngine",
+      "load": 1,
+      "fallbackDb": -41.714040809496765,
+      "recordedDb": -41.71757113077347,
+      "delta": -0.003530321276706161
+    },
+    {
+      "family": "jetEngine",
+      "load": 0,
+      "fallbackDb": -56.76743888566911,
+      "recordedDb": -56.763595665163564,
+      "delta": 0.003843220505544309
+    },
+    {
+      "family": "jetEngine",
+      "load": 0.5,
+      "fallbackDb": -56.122255207196766,
+      "recordedDb": -56.12475276336467,
+      "delta": -0.0024975561679028147
+    },
+    {
+      "family": "jetEngine",
+      "load": 1,
+      "fallbackDb": -55.82593656152412,
+      "recordedDb": -55.82697698761586,
+      "delta": -0.0010404260917411534
+    },
+    {
+      "family": "rotorEngine",
+      "load": 0,
+      "fallbackDb": -59.900265158522245,
+      "recordedDb": -59.901113527072994,
+      "delta": -0.0008483685507485461
+    },
+    {
+      "family": "rotorEngine",
+      "load": 0.5,
+      "fallbackDb": -59.63275321685834,
+      "recordedDb": -59.63369936575631,
+      "delta": -0.0009461488979667365
+    },
+    {
+      "family": "rotorEngine",
+      "load": 1,
+      "fallbackDb": -59.46560600466347,
+      "recordedDb": -59.46253110470312,
+      "delta": 0.00307489996035315
+    }
+  ],
+  "sampleRate48000": [
+    {
+      "family": "tankEngine",
+      "load": 0,
+      "fallbackDb": -41.76565893015067,
+      "recordedDb": -41.770874375701716,
+      "delta": -0.005215445551044695
+    },
+    {
+      "family": "tankEngine",
+      "load": 0.5,
+      "fallbackDb": -41.70056938386287,
+      "recordedDb": -41.67959683200415,
+      "delta": 0.020972551858719157
+    },
+    {
+      "family": "tankEngine",
+      "load": 1,
+      "fallbackDb": -41.679740470382434,
+      "recordedDb": -41.67874319039778,
+      "delta": 0.0009972799846522662
+    },
+    {
+      "family": "engine",
+      "load": 0,
+      "fallbackDb": -43.687822956737705,
+      "recordedDb": -43.72579164758352,
+      "delta": -0.037968690845815445
+    },
+    {
+      "family": "engine",
+      "load": 0.5,
+      "fallbackDb": -43.6338435455767,
+      "recordedDb": -43.64841224576945,
+      "delta": -0.01456870019274703
+    },
+    {
+      "family": "engine",
+      "load": 1,
+      "fallbackDb": -43.610078512287146,
+      "recordedDb": -43.63154199661424,
+      "delta": -0.021463484327092885
+    },
+    {
+      "family": "armoredEngine",
+      "load": 0,
+      "fallbackDb": -41.43190245984278,
+      "recordedDb": -41.46339177838457,
+      "delta": -0.03148931854178727
+    },
+    {
+      "family": "armoredEngine",
+      "load": 0.5,
+      "fallbackDb": -41.643016016899665,
+      "recordedDb": -41.65058291822007,
+      "delta": -0.007566901320402053
+    },
+    {
+      "family": "armoredEngine",
+      "load": 1,
+      "fallbackDb": -41.71473693922841,
+      "recordedDb": -41.72033501347962,
+      "delta": -0.005598074251210505
+    },
+    {
+      "family": "jetEngine",
+      "load": 0,
+      "fallbackDb": -57.61631908885224,
+      "recordedDb": -56.707440078484616,
+      "delta": 0.9088790103676203
+    },
+    {
+      "family": "jetEngine",
+      "load": 0.5,
+      "fallbackDb": -57.06287112172282,
+      "recordedDb": -55.99791801528515,
+      "delta": 1.0649531064376703
+    },
+    {
+      "family": "jetEngine",
+      "load": 1,
+      "fallbackDb": -56.72798961704429,
+      "recordedDb": -55.628000248741536,
+      "delta": 1.0999893683027508
+    },
+    {
+      "family": "rotorEngine",
+      "load": 0,
+      "fallbackDb": -59.37434643082079,
+      "recordedDb": -59.931209504082275,
+      "delta": -0.5568630732614821
+    },
+    {
+      "family": "rotorEngine",
+      "load": 0.5,
+      "fallbackDb": -59.40471628952988,
+      "recordedDb": -59.669925243899144,
+      "delta": -0.26520895436926395
+    },
+    {
+      "family": "rotorEngine",
+      "load": 1,
+      "fallbackDb": -59.318962963549154,
+      "recordedDb": -59.47200762473598,
+      "delta": -0.1530446611868257
+    }
+  ]
+}

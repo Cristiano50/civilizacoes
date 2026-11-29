@@ -29,9 +29,9 @@ function findSpot(g, pid, type) {
 const NEW_FICHAS = ['h.sanga', 'h.household', 'h.merchants', 'h.captains', 'h.barairnun', 'h.akurgal', 'h.enannatum1', 'h.enannatum2', 'h.enentarzi', 'h.urnansheWar', 'h.gishakidu', 'h.ukush', 'h.scribes', 'h.plowmen'];
 
 describe('Cargos: dados', () => {
-  it('47 governantes (6 do capítulo 2, 6 do capítulo 3, 6 do Índico, 6 do Japão e 6 da Inglaterra), 12 cargos com um titular por cidade do capítulo 1, 22 pessoas e 14 fichas novas; dados inválidos são apontados', async () => {
+  it('53 governantes (6 do capítulo 2, 6 do capítulo 3, 6 do Índico, 6 do Japão, 6 da Inglaterra e 6 da Frente Ocidental), 12 cargos com um titular por cidade do capítulo 1, 22 pessoas e 14 fichas novas; dados inválidos são apontados', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.rulers.rulers).length, 47);
+    assert.equal(Object.keys(d.rulers.rulers).length, 53);   // rodada 48: Joffre, Kluck, Pétain, Falkenhayn, Rawlinson e Marwitz
     assert.equal(Object.values(d.rulers.rulers).filter((r) => r.faction === 'lagash').length, 9);
     assert.equal(Object.keys(d.people.posts).length, 12);
     assert.equal(Object.keys(d.people.people).length, 76);   // rodada 30: Amabarasi de Ur e onze titulares sem nome de Ur e de Uruk (anonymous); rodada 33: 36 titulares sem nome das seis cidades novas; rodada 37: seis sem nome de qualquer facção, para as civilizações

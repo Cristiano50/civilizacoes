@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Áudio — sessão prolongada</title><p id="status">Verificando dez minutos de áudio, duas frentes, eras, pausas e câmera…</p>
+<script type="module">
+import {Sound} from '../src/audio/sound.js';
+import {Soundscape} from '../src/audio/soundscape.js';
+import {UnitResponses} from '../src/audio/responses.js';
+import {DEFAULT_SETTINGS} from '../src/ui/profile.js';
+try{
+ const duration=600,ctx=new OfflineAudioContext(2,16000*duration,16000),sound=new Sound({...DEFAULT_SETTINGS,unitVoices:true},{context:ctx}),scape=new Soundscape(),responses=new UnitResponses(sound.settings,sound,()=> 'pt-BR',null);
+ await sound.samples.load();await sound.voicePack.load();let maxVoices=0,maxLayers=0,maxRetiring=0,pauses=0,nearWins=0,silentChecks=0,themes=new Set();
+ const tasks=[];
+ for(let t=0;t<duration;t+=.25)tasks.push(ctx.suspend(t).then(async()=>{
+  try{
+   const now=ctx.currentTime,phase=t%60,era=8+Math.floor(t/60)%3,paused=phase>=30&&phase<34,away=phase>=44&&phase<50,ending=t>=duration-4;
+   if(phase===30)pauses++;
+   sound.settings.muted=phase>=36&&phase<40;sound.apply();
+   if(paused||ending){sound.setMood('off');scape.stop();responses.stop();}
+   else{
+    sound.setTheme(era===8?'greatwar':era===9?'worldwar':'coldwar');sound.setMood(phase>=10&&phase<30?'tension':'calm');
+    const city={};for(const family of ['tankEngine','rotorEngine','engine','armoredEngine','navalEngine','subEngine','industry','workshop','hangar','electronics','launchWorks','reactor','jetEngine','steam','propeller','airshipEngine'])for(const side of ['L','R']){city[family+side]=.5;city[family+side+'Sum']=.5;city[family+side+'Pan']=side==='L'?-.65:.65;city[family+side+'Load']=.7;}scape.update(sound,away?{}:city);
+    if(sound.settings.muted&&scape.layers.size)throw Error('Ambiente ativo durante silêncio');
+    if(scape.layers.size+scape.retiring.size>16)throw Error('Orçamento ambiental excedido');
+    if(away&&phase>=47){silentChecks++;if(scape.layers.size)throw Error('Camadas persistem fora da câmera');}
+    if(!away&&Number.isInteger(t)&&phase>=10&&phase<30){sound.play('tankShot',{gain:.25,pan:-.6});if(sound.play('tankShot',{gain:1,pan:-.5,important:true}))nearWins++;sound.play('tankShot',{pan:.6});sound.play('missileImpact',{pan:.6});}
+    if(phase===15)responses.say('move',{kind:'unit',type:'jetFighter'},t*1000);
+    if(phase===16)sound.play('alert');
+   }
+   sound.cleanup();sound.music.pump(true);themes.add(sound.music.theme);
+   maxVoices=Math.max(maxVoices,sound.active.length);maxLayers=Math.max(maxLayers,scape.layers.size);maxRetiring=Math.max(maxRetiring,scape.retiring.size);
+  }finally{await ctx.resume();}
+ }));
+ const audio=await ctx.startRendering();await Promise.all(tasks);sound.cleanup();let peak=0,sum=0,finite=true;
+ for(let ch=0;ch<audio.numberOfChannels;ch++)for(const x of audio.getChannelData(ch)){peak=Math.max(peak,Math.abs(x));sum+=x*x;if(!Number.isFinite(x))finite=false;}
+ const report={seconds:duration,peak,rms:Math.sqrt(sum/(audio.length*audio.numberOfChannels)),finite,maxVoices,maxLayers,maxRetiring,remainingLayers:scape.layers.size,remainingRetiring:scape.retiring.size,pauses,nearWins,silentChecks,themes:[...themes]};
+ report.passed=finite&&peak<.98&&maxVoices<=24&&maxLayers<=12&&report.remainingLayers===0&&report.remainingRetiring===0&&nearWins>0&&silentChecks>0&&themes.has('coldwar');window.__longAudio=report;
+ document.querySelector('#status').textContent=JSON.stringify(report);
+}catch(e){window.__longAudio={error:String(e)};document.querySelector('#status').textContent=String(e);}
+</script>

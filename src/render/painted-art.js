@@ -1,4 +1,5 @@
-import {paintFoundation} from './foundation.js';
+import {HOUSE_SCALE} from './proportions.js';
+import {paintFoundation,paintEntranceWear} from './foundation.js';
 // Atlases pintados: seis estados por edifício e oito direções por ação.
 // Catálogo explícito: falha de arquivo mantém o desenho anterior disponível.
 import {drawDyed} from './dye.js';
@@ -113,13 +114,14 @@ export function paintedBuildingMetrics(type,size,o){
  const state=paintedStage(o.razed?{...o,complete:true,dmg:2}:o);
  const c=s.cells[state],foot=size*16*.94;
  const width=size*64*.94,maxHeight=size*16+(({center:40,house:18,granary:11,storehouse:18,tablethouse:22,barracks:16,market:14,workshop:15,shrine:13}[type]||16)+42)+foot-5;
- const k=Math.min(width/Math.max(...s.cells.map(a=>a.r-a.l+1)),maxHeight/Math.max(...s.cells.map(a=>a.b-a.t+1)));
+ const k=(type==='house'?HOUSE_SCALE:1)*Math.min(width/Math.max(...s.cells.map(a=>a.r-a.l+1)),maxHeight/Math.max(...s.cells.map(a=>a.b-a.t+1)));
  return {s,c,k,foot,top:(c.b-c.t+1)*k-foot,state};
 }
 export function paintPaintedBuilding(ctx,b,o){
  const m=paintedBuildingMetrics(b.type,b.size,{...o,cityKind:b.city?.kind||o.cityKind});if(!m)return false;const {s,c,k,foot}=m;
  if(!['farm','pasture','fishery','quay'].includes(b.type)){
   paintFoundation(ctx,b.size,foot);
+  if(o.complete&&!o.ruin&&b.type!=='farm')paintEntranceWear(ctx,b.size,foot);
  }
  const draw=cell=>drawDyed(ctx,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,-(cell.r-cell.l+1)*k/2,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
  if(b.type==='farm'&&o.complete&&o.salt>0){

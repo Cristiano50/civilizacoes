@@ -1357,7 +1357,10 @@ function cityGoal(g, pid, M, home, t) {
   // Capítulo 3, com a vitória pela cadeia: a corrida é pelas cidades do caminho; só com a cadeia inteira a onda vai ao Complexo rival.
   // Depois de 25 min a corrida acaba: o exército vai ao Complexo, senão as duas IAs trocavam as mesmas cidades até os 40 min (medido).
   const racing = hasChainVictory(g) && t < 1500 && others.some((b) => chainTowns(g).includes(b.city.id));
-  if (!racing && (t >= 900 || (t >= 480 && !free && M.wave % 2 === 1))) { M.goalCenter = true; return null; }
+  // Capítulo 6 (rodada 48): o cenário pode adiar a ida ao Quartel-general (scenario.ai.centerAfter): em Verdun, o alvo
+  // alemão é a cidade e os fortes, não Bar-le-Duc; sem o campo, 15 min, e uma onda sim, outra não depois de 8 min.
+  const sai = g.data.scenarios[g.s.scenarioId].ai || {}, late = sai.centerAfter || 900, odd = sai.centerAfter || 480;
+  if (!racing && (t >= late || (t >= odd && !free && M.wave % 2 === 1))) { M.goalCenter = true; return null; }
   // Capítulo 3: as cidades da cadeia do sal ao ouro valem mais que as outras; o que falta para fechar a corrida vem primeiro.
   const chain = g.s.network && g.s.network.ends ? chainTowns(g) : null;
   const score = (b) => { const c = center(b); return Math.hypot(c.x - home.x, c.y - home.y) - (b.city.revolted ? 10 : 0) + (b.owner === pr.neutral ? 0 : 6) - (chain && chain.includes(b.city.id) ? (racing ? 200 : 14) : 0); };

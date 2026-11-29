@@ -18,7 +18,7 @@ export function loadGroundedArt(){
     if(r<l){resolve(false);return;}cells.push({x:l,y:t,w:r-l+1,h:b-t+1});
    }
    sheets.set(id,{img,cells,cols});revision++;canvas.width=canvas.height=1;resolve(true);
-  };img.src=new URL('../../art/painted/v42-'+id+'.png',import.meta.url).href;
+  };img.src=new URL(id==='regional-trees'?'../../art/painted/v63/regional-trees.png':'../../art/painted/v42-'+id+'.png',import.meta.url).href;
  })));
 }
 export function paintGrounded(ctx,id,index,width,height,foot=3,theme='',reference=index){
@@ -34,7 +34,8 @@ export function paintGroundedNature(ctx,type,o){
  if(type==='tree'&&['industrial','nihon'].includes(o.theme)){
   const col=(o.theme==='nihon'?3:0)+((o.variant||0)%3+3)%3;
   contactShadow(ctx,9,2.8,.17);
-  return paintGrounded(ctx,'regional-trees',stage*6+col,54,72,3,o.theme,col);
+  const form=Math.floor(Math.abs(o.variant||0)/3)%3,w=[.94,1,.88][form],h=[1,.92,1.04][form];
+  return paintGrounded(ctx,'regional-trees',stage*6+col,54*w,72*h,3,o.theme,col);
  }
  const col=['clay','coalSeam','ironstone'].indexOf(type);
  if(col>=0)contactShadow(ctx,col===0?16:18,4,.13);

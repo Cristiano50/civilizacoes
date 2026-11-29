@@ -204,7 +204,8 @@ export function deserialize(data, json) {
     const ent = JSON.parse(JSON.stringify(e));
     s.entities.set(ent.id, ent);
   }
-  const g = { s, data: s.eras ? dataForEras(data) : dataForChapter(data, (data.scenarios[obj.scenarioId] || {}).chapter, (data.scenarios[obj.scenarioId] || {}).region), events: [], pending: obj.pending || [] };
+  const scnOf = data.scenarios[obj.scenarioId] || {};   // capítulo 6 (rodada 48): as eras com os nomes do capítulo por cima
+  const g = { s, data: dataForChapter(s.eras ? dataForEras(data) : data, scnOf.chapter, scnOf.region), events: [], pending: obj.pending || [] };
   rebuildOcc(g);
   if (s.network) markRoads(g);
   g.s.map.occVersion = obj.map.occVersion || 0;   // a reconstrução da ocupação subiu o contador: volta ao valor salvo (determinismo)

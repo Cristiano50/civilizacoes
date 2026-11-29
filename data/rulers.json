@@ -282,6 +282,42 @@
       "nameKey": "rul.gmurray", "titleKey": "rul.gmurray.title", "bioKey": "rul.gmurray.bio", "traitKey": "rul.gmurray.trait",
       "effects": [ { "type": "boatSpeedMult", "mult": 1.15 } ],
       "historyRef": "h.murraysMills"
+    },
+    "joffre": {
+      "faction": "france", "period": "1852–1931",
+      "nameKey": "rul.joffre", "titleKey": "rul.joffre.title", "bioKey": "rul.joffre.bio", "traitKey": "rul.joffre.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "rifleman", "mult": 0.9 } ],
+      "historyRef": "h.marne"
+    },
+    "kluck": {
+      "faction": "germany", "period": "1846–1934",
+      "nameKey": "rul.kluck", "titleKey": "rul.kluck.title", "bioKey": "rul.kluck.bio", "traitKey": "rul.kluck.trait",
+      "effects": [ { "type": "unitStat", "unit": "rifleman", "stat": "speed", "add": 0.2 } ],
+      "historyRef": "h.marne"
+    },
+    "petain": {
+      "faction": "france", "period": "1856–1951",
+      "nameKey": "rul.petain", "titleKey": "rul.petain.title", "bioKey": "rul.petain.bio", "traitKey": "rul.petain.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "truck", "mult": 0.8 } ],
+      "historyRef": "h.noria"
+    },
+    "falkenhayn": {
+      "faction": "germany", "period": "1861–1922",
+      "nameKey": "rul.falkenhayn", "titleKey": "rul.falkenhayn.title", "bioKey": "rul.falkenhayn.bio", "traitKey": "rul.falkenhayn.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "cannon", "mult": 0.85 } ],
+      "historyRef": "h.verdun"
+    },
+    "rawlinson": {
+      "faction": "britain", "period": "1864–1925",
+      "nameKey": "rul.rawlinson", "titleKey": "rul.rawlinson.title", "bioKey": "rul.rawlinson.bio", "traitKey": "rul.rawlinson.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "tank", "mult": 0.9 } ],
+      "historyRef": "h.amiens"
+    },
+    "marwitz": {
+      "faction": "germany", "period": "1856–1929",
+      "nameKey": "rul.marwitz", "titleKey": "rul.marwitz.title", "bioKey": "rul.marwitz.bio", "traitKey": "rul.marwitz.trait",
+      "effects": [ { "type": "buildTimeMult", "building": "wire", "mult": 0.85 } ],
+      "historyRef": "h.amiens"
     }
   }
 }

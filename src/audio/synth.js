@@ -368,3 +368,8 @@ for(const [name,[tier,gap,dur,kind,pitch]] of Object.entries(FOLEY)) {
     foley(c,g,t,kind,pitch,typeof v==='number'?v:0);
   }};
 }
+
+// Keep vehicle identity while adding a restrained contact layer for the surface.
+for(const [family,base]of Object.entries({hoof:'hoofStep',wheel:'wheelRoll',track:'trackRoll'}))for(const [material,contact]of Object.entries({Wood:'stepWood',Stone:'stepStone',Wet:'wetStep'})){
+ const def=CUES[base];CUES[family+material]={tier:'texture',gap:def.gap,dur:Math.max(def.dur,CUES[contact].dur),bus:'sfx',movementFamily:base,play(c,out,t,v=0){const body=c.createGain(),surface=c.createGain();body.gain.value=.9;surface.gain.value=.35;body.connect(out);surface.connect(out);def.play(c,body,t,v);CUES[contact].play(c,surface,t+.015,v);}};
+}

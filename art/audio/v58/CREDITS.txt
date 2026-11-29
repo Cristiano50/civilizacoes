@@ -1,0 +1,8 @@
+Audio v58 — six designed variations, not additional field recordings.
+Tank: Tank Firing — snottyboy, CC BY 3.0.
+https://soundbible.com/1326-Tank-Firing.html
+Original source and license retained in ../v52/CREDITS.txt and ../v52/LICENSE-Tank.txt.
+Cannon: Battle at sea — Thimras, CC0.
+https://opengameart.org/content/battle-at-sea
+Original attribution retained in ../v51/CREDITS.txt.
+Transformations: original attack retained, body envelope shaping, low-pass reflected tail, mono 24 kHz, normalization and fades, OGG encoding. Derived tank variations remain CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. No endorsement implied. Source hashes and parameters in samples.json.

@@ -398,6 +398,20 @@ export function validateData(data, locale = null) {
       if (camp) need(camp.missions.some((m) => m.id === scn.campaign[1] && m.scenario === id), `scenario ${id}: missão ${scn.campaign[1]} não aponta para este cenário`);
     }
     keys.push(scn.titleKey, scn.introKey, scn.factKey, scn.simKey, scn.outcomeKey, scn.map && scn.map.noticeKey);
+    // Capítulo 6 (rodada 48): a era fixa da missão (core/eras.js, scenarioEras), as linhas prontas de trincheira e arame
+    // (provinces.placeWorks), os passos do roteiro que se repetem, a sede de cada lado e os textos próprios das vitórias.
+    if (scn.eras) need(Number.isInteger(scn.eras.start) && scn.eras.start >= 1 && (!data.eras || scn.eras.start <= data.eras.max) && (scn.eras.max === undefined || (scn.eras.max >= scn.eras.start && (!data.eras || scn.eras.max <= data.eras.max))), `scenario ${id}: era fixa inválida`);
+    for (const wk of (scn.map && scn.map.works) || []) need(data.buildings[wk.type] && data.buildings[wk.type].walkable && [1, 2].includes(wk.owner) && Array.isArray(wk.line) && wk.line.length >= 2 && wk.line.every((pt) => pt.length === 2), `scenario ${id}: linha pronta inválida ${wk.type}`);
+    for (const a of scn.script || []) {
+      if (a.every) need(a.every > 0 && (!a.until || a.until >= a.at), `scenario ${id}: passo repetido inválido ${a.id}`);
+      if (a.whileCity) need(scn.map && (scn.map.cities || []).some((c) => c.id === a.whileCity.city) && [1, 2].includes(a.whileCity.owner), `scenario ${id}: condição de cidade inválida ${a.id}`);
+      keys.push(a.notifyKey, a.againKey);
+    }
+    for (const p of scn.players || []) keys.push(p.siteKey);
+    if (scn.front) keys.push('ui.cityHeld.fr', 'ui.empireNeed.fr');   // a barra e o painel chamam as cidades de vilas e fortes
+    for (const k of Object.values(scn.victoryKeys || {})) keys.push(k + '.goal', k + '.done');
+    if (scn.empire && scn.empire.key) keys.push(scn.empire.key + '.goal', scn.empire.key + '.done');
+    if (scn.empire && scn.empire.only) need(scn.empire.only.every((pid) => pid >= 1 && pid <= scn.players.length), `scenario ${id}: domínio para jogador inexistente`);
     for (const v of scn.victory || []) {
       need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo'].includes(v), `scenario ${id}: vitória desconhecida ${v}`);
       keys.push('vic.' + v + '.goal', 'vic.' + v + '.done');
@@ -536,7 +550,7 @@ export function validateData(data, locale = null) {
         for (const e of scn.network.ends || []) need(known.includes(e), `scenario ${id}: ponta desconhecida ${e}`);
       }
       if ((scn.victory || []).includes('chain')) need(scn.network && scn.network.ends && scn.network.ends.length === 2, `scenario ${id}: vitória pela cadeia sem as duas pontas`);
-      if ((scn.victory || []).includes('survive')) need(scn.survive && scn.survive.years > 0 && scn.survive.player, `scenario ${id}: resistência sem prazo`);
+      if ((scn.victory || []).includes('survive')) need(scn.survive && (scn.survive.years > 0 || scn.survive.seconds > 0) && scn.survive.player, `scenario ${id}: resistência sem prazo`);
       if ((scn.victory || []).includes('empire')) need(!scn.empire || scn.empire.need <= known.length, `scenario ${id}: domínio pede mais cidades do que há`);
       for (const f of (scn.start.techs || [])) need(data.techs[f], `scenario ${id}: técnica inicial desconhecida ${f}`);
       for (const f of (scn.start.buildings || [])) need(data.buildings[f], `scenario ${id}: obra inicial desconhecida ${f}`);

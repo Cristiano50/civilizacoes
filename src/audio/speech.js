@@ -22,9 +22,10 @@ export class Speech {
   }
 
   // onSpeaking(true/false): avisa quando a voz começa e termina (a música abaixa enquanto fala).
-  apply(){if(this.settings.muted||this.settings.voiceVolume===0&&this.current){this.current=null;this.synth?.cancel();this.onSpeaking?.(false);}}
+  stop(){if(!this.current)return;this.current=null;this.synth?.cancel();this.onSpeaking?.(false);}
+  apply(){if(this.settings.muted||this.settings.voiceVolume===0)this.stop();}
   say(text) {
-    if (!this.available()||this.settings.muted||this.settings.voiceVolume===0) return;
+    if (globalThis.document?.hidden||!this.available()||this.settings.muted||this.settings.voiceVolume===0) return;
     this.onBeforeSpeaking?.();
     this.synth.cancel();
     const u = new SpeechSynthesisUtterance(text);

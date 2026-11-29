@@ -116,13 +116,19 @@ export function commandArtwork(btn,command,app){
 }
 export function compactObjectives(node,app){
   const objs=[...node.querySelectorAll('.obj')],note=node.lastElementChild;
+  const heading=node.querySelector('h3');
+  if(heading){
+    const toggle=el('button',{class:'objective-toggle',type:'button','aria-label':label(app,'Expandir ou recolher objetivos','Expand or collapse objectives'),'aria-expanded':String(!node.classList.contains('collapsed')),onclick:()=>app.hud.toggleObjectives()},'⌃');heading.append(toggle);
+  }
   const details=el('details',{class:'objective-details'},el('summary',{text:label(app,'Outros objetivos e regras','More objectives and rules')}));
   details.open=!!app.objectivesExpanded;
   details.ontoggle=()=>app.objectivesExpanded=details.open;
   const primary=objs.find(o=>!o.classList.contains('done')&&!o.classList.contains('failed'))||objs[0];
   objs.filter(o=>o!==primary).forEach(o=>details.append(o));
   if(note?.matches('p.small'))details.append(note);
-  if(objs.length>1)node.append(details);
+  // Context remains available without displacing the main task.
+  for(const child of [...node.children])if(child.matches('p,.mode-badge')&&child!==primary)details.append(child);
+  if(details.children.length>1)node.append(details);
 }
 export function menuVisual(menu,app){buildLobby(menu,app);}
 export function panelVisual(box,app,key){

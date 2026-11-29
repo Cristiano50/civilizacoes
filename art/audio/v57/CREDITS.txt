@@ -1,0 +1,7 @@
+Audio v57 — layered variations, not new field recordings.
+launch-0/1: derived from Bottle Rocket (Mike Koenig, CC BY 3.0) and Missle Launch (Kibblesbob, Public Domain).
+impact-0/1: derived from Blast and Grenade Explosion (Mike Koenig, CC BY 3.0).
+Original source URLs, licenses and authors: ../v55/CREDITS.txt.
+License: https://creativecommons.org/licenses/by/3.0/
+wood-0, metal-0, stone-0, earth-0: derived from existing Kenney material takes, CC0; see ../v50/CREDITS.html and ../v50/LICENSE-Kenney.txt.
+Edits: mono 24 kHz, offset layering, distinct blend ratios, DC removal, normalization and fades, OGG encoding. Source files and transformations in samples.json. No author endorsement implied.

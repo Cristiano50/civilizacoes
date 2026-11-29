@@ -1,0 +1,50 @@
+[
+  {
+    "file": "tank-0.ogg",
+    "source": "v52/tank-shot.mp3",
+    "sourceSha256": "04a41c861237a6c6de98bc40837a9630cdc2475aae653657c5835a40f677877d",
+    "seconds": 2,
+    "reflectionSeconds": 0.023,
+    "sha256": "79970722b8a1c6fbb1c90d4254591daead421fa626988cb3c0fbb92c820290b7"
+  },
+  {
+    "file": "tank-1.ogg",
+    "source": "v52/tank-shot.mp3",
+    "sourceSha256": "04a41c861237a6c6de98bc40837a9630cdc2475aae653657c5835a40f677877d",
+    "seconds": 2,
+    "reflectionSeconds": 0.041,
+    "sha256": "1683de3c44f777e1230fbf43681e30585e2160b0ddd709990ffc37b230fcf80a"
+  },
+  {
+    "file": "tank-2.ogg",
+    "source": "v52/tank-shot.mp3",
+    "sourceSha256": "04a41c861237a6c6de98bc40837a9630cdc2475aae653657c5835a40f677877d",
+    "seconds": 2,
+    "reflectionSeconds": 0.067,
+    "sha256": "e6ab4a63bbd06e071b286c6a588faa5946a9545a758c96fd8ef89def573457fa"
+  },
+  {
+    "file": "cannon-0.ogg",
+    "source": "v51/cannon.ogg",
+    "sourceSha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d",
+    "seconds": 2.2,
+    "reflectionSeconds": 0.023,
+    "sha256": "f646c38cf668313150e8b10e8eb2efd761dab28788b979fa3108b84c165ba385"
+  },
+  {
+    "file": "cannon-1.ogg",
+    "source": "v51/cannon.ogg",
+    "sourceSha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d",
+    "seconds": 2.2,
+    "reflectionSeconds": 0.041,
+    "sha256": "8ccfd7a406bd9ee59f28dd2283a8577a38d56dbc73c751e684b39b8c3c45cb35"
+  },
+  {
+    "file": "cannon-2.ogg",
+    "source": "v51/cannon.ogg",
+    "sourceSha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d",
+    "seconds": 2.2,
+    "reflectionSeconds": 0.067,
+    "sha256": "d264a3fc653b414d9d0028be1045840dbde8f44d59fec7eb7da6b09115af7ab1"
+  }
+]

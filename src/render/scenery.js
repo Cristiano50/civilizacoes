@@ -9,7 +9,7 @@ export async function loadScenery() {
     const img = new Image();
     img.onload = () => { images.set(type, img); resolve(); };
     img.onerror = () => resolve();
-    img.src = new URL('../../art/cenario/' + type + '.png', import.meta.url);
+    img.src = new URL(type==='house'?'../../art/painted/proportions/mudbrick-house.png':'../../art/cenario/' + type + '.png', import.meta.url);
   })));
 }
 

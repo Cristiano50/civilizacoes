@@ -35,12 +35,13 @@ export function paintNature(ctx,type,o={}){
  const stage=Math.min(3,Math.max(0,Math.floor((1-Math.max(0,Math.min(1,o.frac??1)))*4))),v=((o.variant||0)%3+3)%3;
  if(['fruit','palm'].includes(type)&&detailReady('food')){
   contactShadow(ctx,type==='palm'?7:9,2.8,.17);
-  return paintDetail(ctx,'food',stage*6+(type==='palm'?3:0)+v,54,type==='palm'?65:72,3,sceneLight(o.theme).filter);
+  const form=Math.floor(Math.abs(o.variant||0)/3)%3,scale=[.92,1,.96][form];
+  return paintDetail(ctx,'food',stage*6+(type==='palm'?3:0)+v,54*scale,(type==='palm'?65:72)*scale,3,sceneLight(o.theme).filter);
  }
  const resource=['clay','coalSeam','ironstone'].indexOf(type);
- if(resource>=0&&v>0&&detailReady('extraction')){
+ if(resource>=0&&detailReady('extraction')){
   contactShadow(ctx,resource===0?16:18,4,.13);
-  return paintDetail(ctx,'extraction',stage*6+resource*2+v-1,resource===0?44:49,resource===0?24:30,5,sceneLight(o.theme).filter);
+  return paintDetail(ctx,'extraction',stage*6+resource*2+(Math.abs(o.variant||0)%2),(resource===0?48:53)*[.9,1,.96][v],(resource===0?25:32)*[1,.91,.96][v],5,sceneLight(o.theme).filter);
  }
  if(paintGroundedNature(ctx,type,o))return true;
  const id=natureKind(type,o.theme),extra=['temperate','tropical','clay'].includes(id)&&((o.variant||0)%6+6)%6>=3,s=sheets.get(extra?id+'-extra':id)||sheets.get(id);if(!s)return false;

@@ -30,8 +30,10 @@ export function marker(ctx, x, y, shape, color, s = 5) {
   // Complex silhouettes need a little more area at tactical scale.
   if(['hexagon','pentagon','star','cross','hourglass','chevron'].includes(shape))s=Math.max(s,3.2);
   ctx.save();if(s<=3){s*=.82;ctx.globalAlpha*=.82;}
-  ctx.fillStyle = color;
-  ctx.strokeStyle = 'rgba(30,29,22,.8)';
+  const enamel=ctx.createLinearGradient(x-s,y-s,x+s,y+s);
+  enamel.addColorStop(0,mix(color,'#e7dbc1',.24));enamel.addColorStop(.45,color);enamel.addColorStop(1,shade(color,.72));
+  ctx.fillStyle = enamel;
+  ctx.strokeStyle = 'rgba(43,37,25,.9)';
   ctx.lineWidth = .7;
   ctx.beginPath();
   if (shape === 'hexagon') regular(ctx, x, y, s, 6, 0);
@@ -46,7 +48,8 @@ export function marker(ctx, x, y, shape, color, s = 5) {
   } else if (shape === 'circle') {
     ctx.arc(x, y, s, 0, Math.PI * 2);
   } else {
-    ctx.rect(x - s * 0.85, y - s * 0.85, s * 1.7, s * 1.7);
+    // A small chamfer preserves the square faction silhouette without a flat UI pixel.
+    const r=s*.8,b=s*.24;ctx.moveTo(x-r+b,y-r);ctx.lineTo(x+r-b,y-r);ctx.lineTo(x+r,y-r+b);ctx.lineTo(x+r,y+r-b);ctx.lineTo(x+r-b,y+r);ctx.lineTo(x-r+b,y+r);ctx.lineTo(x-r,y+r-b);ctx.lineTo(x-r,y-r+b);ctx.closePath();
   }
   ctx.fill(); ctx.stroke();ctx.restore();
 }

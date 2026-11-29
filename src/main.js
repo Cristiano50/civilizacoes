@@ -1,3 +1,5 @@
+import {interfaceScale} from './ui/display-scale.js';
+import {prepareSceneArt} from './render/scene-preload.js';
 import {UnitResponses} from './audio/responses.js';
 import {musicTheme} from './audio/music.js';
 import {shotCue, impactCue, wreckCue, impactMaterial, CombatAudio, repairCue} from './audio/combat.js';
@@ -67,6 +69,7 @@ class App {
     this.speech = new Speech(this.settings);
     this.sound = new Sound(this.settings);this.responses=new UnitResponses(this.settings,this.sound,()=>this.i18n.primary||'pt-BR');
     this.ambience = new SettlementAmbience();this.combatAudio=new CombatAudio();
+    this.sound.onSuspend = () => { this.responses.stop(); this.speech.stop(); };
     this.speech.onBeforeSpeaking = () => this.responses.stop();
     this.speech.onSpeaking = (on) => this.sound.duck(on,'education');
     this.pid = 1;
@@ -96,7 +99,7 @@ class App {
     this.panels = new Panels(this, root);
     this.menu = new Menu(this, root);
     this.input = new MouseKeyboard(this, this.canvas, this.minimap);
-    window.addEventListener('resize', () => this.renderer.resize());
+    window.addEventListener('resize', () => {this.applyDisplayScale();this.renderer.resize();});
     // Os navegadores só liberam áudio depois de um gesto: o primeiro clique ou tecla liga o som.
     window.addEventListener('pointerdown', () => this.sound.unlock(), true);
     window.addEventListener('keydown', () => this.sound.unlock(), true);
@@ -117,10 +120,16 @@ class App {
     window.__app = this;   // inspeção/depuração
   }
 
+  applyDisplayScale() {
+    const k=interfaceScale(innerWidth,innerHeight,this.settings.textScale,this.settings.autoUiScale!==false);
+    document.documentElement.style.fontSize=(15*k)+'px';
+    document.documentElement.style.setProperty('--ui-scale',k);
+  }
+
   applySettings() {
     const s = this.settings;
     this.i18n.density = s.density;
-    document.documentElement.style.fontSize = `${15 * s.textScale}px`;
+    this.applyDisplayScale();
     this.renderer.settings = s;
     if (this.minimap) this.minimap.mode = s.miniSignals || 'all';
     this.sound.apply();
@@ -244,6 +253,26 @@ class App {
     this.hud.lastSig = '';
     this.hud.objectives.dataset.sig = '';
     this.selectionChanged();
+    this.preparePresentation(g);
+  }
+
+  preparePresentation(g) {
+    this.artOverlay?.remove();this.artLoading=!this.net;
+    const arches=Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.renderer.ownerStyle(g,Number(id)).arch);
+    const english=this.i18n.primary==='en';
+    const overlay=el('div',{class:'art-loading',role:'status','aria-live':'polite'},el('strong',{text:english?'Preparing your world…':'Preparando seu mundo…'}),el('p',{text:english?'Loading terrain, buildings and units.':'Carregando terreno, construções e unidades.'}));
+    if(!this.net){this.artOverlay=overlay;document.body.append(overlay);}
+    const release=()=>{overlay.remove();if(this.g===g){this.artLoading=false;this.acc=0;}};
+    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches)).catch(()=>({ready:false,timedOut:false})).then(status=>{
+      if(this.g!==g){overlay.remove();return status;}
+      this.artStatus=status;
+      if(status.ready||this.net)release();
+      else{
+        overlay.replaceChildren(el('strong',{text:english?'Some artwork is still unavailable':'Algumas artes ainda estão indisponíveis'}),el('p',{text:english?'You can play with temporary graphics. Downloads already in progress continue in the background.':'Você pode jogar com gráficos temporários. Os carregamentos em andamento continuam em segundo plano.'}),el('button',{class:'btn primary',onclick:release,text:english?'Continue to game':'Continuar para o jogo'}));
+        overlay.querySelector('button').focus();
+      }
+      return status;
+    });
   }
 
   view() {
@@ -256,7 +285,7 @@ class App {
   }
 
   blocked() {
-    return this.panels.isOpen() || this.menu.isOpen();
+    return !!this.artLoading || this.panels.isOpen() || this.menu.isOpen();
   }
 
   onPanelOpened() { this.panelPause = true; }
@@ -266,6 +295,8 @@ class App {
   }
 
   selectionChanged() {
+    const unit=[...this.selection].map(id=>this.g?.s.entities.get(id)).find(e=>e?.kind==='unit');
+    this.responses.prepare(unit);
     this.hud.submenu = null;
     this.hud.refreshCommands();
   }
@@ -366,7 +397,7 @@ class App {
       if (!this._hudT || now - this._hudT > 150) { this.hud.update(); this._hudT = now; }
     } else if (g) {
       this.input.update(dt);
-      const running = !this.paused && !this.panelPause && !this.menu.isOpen() && !g.s.winner;
+      const running = !this.artLoading && !this.paused && !this.panelPause && !this.menu.isOpen() && !g.s.winner;
       this.running = running;
       if (running) {
         this.acc += dt * this.speed;
@@ -457,7 +488,7 @@ class App {
         if(this.seen(ev.x,ev.y)){
           this.renderer.addEffect(ev.effect||'arrow',ev.x,ev.y,{sourceType:ev.sourceType,duration:ev.duration,x1:ev.x1,y1:ev.y1,target:ev.target,shotId:ev.shotId});
           if(ev.effect==='cannon')this.renderer.addEffect('dust',ev.x,ev.y,{});
-          if(this.running){this.sound.play(shotCue(ev.sourceType,ev.effect),spatial(cam,ev.x,ev.y));this.combatAudio.release(g,ev);}
+          if(this.running){this.sound.play(shotCue(ev.sourceType,ev.effect),{...spatial(cam,ev.x,ev.y),important:this.selection.has(ev.sourceId)});this.combatAudio.release(g,ev);}
         }
       } else if(ev.type==='projectileImpact'){
         if(this.running&&this.seen(ev.x,ev.y))this.sound.play(impactCue(ev.sourceType,ev.effect,ev.targetClass,impactMaterial(g,ev.targetType,ev.targetKind,ev.targetOwner)),spatial(cam,ev.x,ev.y));
@@ -540,6 +571,7 @@ class App {
     }
     if(workingCount>=3)this.lastIndustry=performance.now();
     this.sound.setTheme(musicTheme(g,this.pid));
+    this.sound.prepareScene(g.s.players[this.pid]?.era||1);
     this.sound.setMood(s.winner ? 'off' : performance.now() - this.lastThreat < TENSION_MS ? 'tension' : performance.now()-(this.lastIndustry||-1e9)<4000?'development':'calm');
   }
 

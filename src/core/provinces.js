@@ -96,6 +96,13 @@ export function flagCity(g, pid, action, id) {
   f[action + ':any'] = true;
 }
 
+// O soldado das guarnições, das revoltas e do reforço das independentes: o lanceiro, ou o do cenário (capítulo 6: o
+// fuzileiro, rodada 48).
+export function garrisonUnit(g) { return (g.data.scenarios[g.s.scenarioId] || {}).garrisonUnit || 'spearman'; }
+
+// Capítulo 6 (rodada 48): na frente não há lealdade nem revolta; a vila muda de dono só pela força (scenario.front).
+export function frontCities(g) { return !!(g.data.scenarios[g.s.scenarioId] || {}).front; }
+
 function spawnAround(g, type, owner, b, n) {
   const c = center(b), out = [];
   for (let k = 0; k < n; k++) {   // em volta da cidade, um a cada ângulo
@@ -159,18 +166,20 @@ export function revoltCity(g, b, to, n) {
   c.since = g.s.tick;
   c.garrison = rebels;
   c.revolted = (c.revolted || 0) + 1;
-  spawnAround(g, 'spearman', to, b, rebels);
-  const lost = g.s.players[from];
+  spawnAround(g, garrisonUnit(g), to, b, rebels);
+  const lost = g.s.players[from], front = frontCities(g);   // capítulo 6 (rodada 48): o roteiro toma a vila ou o forte, sem revolta
   if (lost) lost.stats.citiesLost = (lost.stats.citiesLost || 0) + 1;
-  if (lost) lost.stats.revolts = (lost.stats.revolts || 0) + 1;
-  flagCity(g, from, 'revolt', c.id);
-  notifyCity(g, from, 'msg.cityRevolt', b, 'warn');
-  if (to !== pr.neutral && g.s.players[to]) notifyCity(g, to, 'msg.cityJoined', b, 'good');
+  if (lost && !front) lost.stats.revolts = (lost.stats.revolts || 0) + 1;
+  flagCity(g, from, front ? 'lost' : 'revolt', c.id);
+  if (front) flagCity(g, to, 'taken', c.id);
+  notifyCity(g, from, front ? 'msg.cityLost' : 'msg.cityRevolt', b, 'warn');
+  if (to !== pr.neutral && g.s.players[to]) notifyCity(g, to, front ? 'msg.cityTaken' : 'msg.cityJoined', b, 'good');
   emit(g, { type: 'city', action: 'revolt', city: c.id, by: to, from });
 }
 
 export function governorStatus(g, pid, b, kind) {
   const P = provincesDef(g), def = P && P.governors[kind];
+  if (frontCities(g)) return { ok: false, hidden: true, reasons: [] };   // capítulo 6 (rodada 48): a vila da frente não tem governador
   if (!def || !b || !b.city || b.owner !== pid) return { ok: false, reasons: [{ key: 'why.notYourCity' }] };
   const c = b.city;
   if (c.gov === kind) return { ok: false, active: true, reasons: [{ key: 'why.govActive' }] };
@@ -243,6 +252,7 @@ export function makePact(g, pid, b) {
 
 export function razeStatus(g, pid, b) {
   const P = provincesDef(g);
+  if (frontCities(g)) return { ok: false, hidden: true, reasons: [] };   // capítulo 6 (rodada 48): nem muralha a derrubar
   if (!P || !b || !b.city || b.owner !== pid) return { ok: false, reasons: [{ key: 'why.notYourCity' }] };
   if (b.city.razed) return { ok: false, active: true, reasons: [{ key: 'why.alreadyRazed' }] };
   if (!canAfford(g.s.players[pid], P.raze.cost)) return { ok: false, reasons: [{ key: 'why.needRes', params: { missing: missing(g.s.players[pid], P.raze.cost) } }] };
@@ -315,8 +325,24 @@ function runScript(g, pr, P) {
   const scn = g.data.scenarios[g.s.scenarioId];
   const t = g.s.tick / 10;
   for (const a of scn.script || []) {
-    if (pr.script.includes(a.id) || t < a.at) continue;
-    pr.script.push(a.id);
+    if (t < a.at) continue;
+    const again = pr.script.includes(a.id);
+    // Capítulo 6 (rodada 48): o passo com `every` volta a cada `every` s até `until`; com `whileCity`, só enquanto a
+    // cidade dada for do dono dado (o reforço pela Voie Sacrée chega enquanto Verdun resiste). O próximo fica salvo.
+    if (a.every) {
+      const next = (pr.next ||= {});
+      if (t < (next[a.id] ?? a.at) || (a.until && t > a.until)) continue;
+      next[a.id] = (next[a.id] ?? a.at) + a.every;
+      const wc = a.whileCity && cityById(g, a.whileCity.city);
+      if (a.whileCity && (!wc || wc.owner !== a.whileCity.owner)) continue;
+      if (again) {   // das outras vezes, só o reforço e o aviso curto; a primeira segue como os outros passos
+        if (a.army) runArmy(g, a.army);
+        if (a.againKey) emit(g, { type: 'notify', player: a.army ? a.army.owner : 0, key: a.againKey, level: 'info', ...(a.army ? {} : { forAll: true }) });
+        continue;
+      }
+      pr.script.push(a.id);
+    } else if (again) continue;
+    else pr.script.push(a.id);
     if (a.raid) runRaid(g, pr, a.raid);
     if (a.fleet) runFleet(g, a.fleet);
     if (a.army) runArmy(g, a.army);
@@ -348,7 +374,7 @@ function updateIndependent(g, b, P) {
   }
   if (!c.garrison || t % P.independent.regenEvery !== 0) return;
   const near = soldiersNear(g, b);
-  if (near.enemy === 0 && near.own < c.garrison) spawnAround(g, 'spearman', b.owner, b, 1);
+  if (near.enemy === 0 && near.own < c.garrison) spawnAround(g, garrisonUnit(g), b.owner, b, 1);
 }
 
 // Capítulo 5: a mina (ou a vila) com contrato manda o que produz pelos trilhos do dono — só chega se um trilho
@@ -401,15 +427,18 @@ export function railLinked(g, b, pid) {
 }
 
 function updateHeld(g, b, P) {
-  if (g.s.map.rail) { updateContract(g, b, P); return; }
+  if (g.s.map.rail && !g.s.eras) { updateContract(g, b, P); return; }   // capítulo 5; o capítulo 6 tem a grade dos trilhos das eras e vilas comuns
   const c = b.city, L = P.loyalty, pr = g.s.provinces;
   const near = soldiersNear(g, b);
-  let drift = -loyaltyDecay(g, b);
-  if (near.own >= L.garrisonMin) drift += L.garrisonGain;
-  c.loyalty = Math.max(0, Math.min(L.max, c.loyalty + drift));
-  if (c.loyalty <= 0) { revoltCity(g, b, pr.neutral, P.revolt.rebels); return; }
-  if (c.loyalty <= L.warnAt && !c.warned) { c.warned = true; notifyCity(g, b.owner, 'msg.cityUnrest', b, 'warn'); }
-  else if (c.loyalty > L.warnAt + 10 && c.warned) c.warned = false;
+  if (frontCities(g)) c.loyalty = L.max;   // capítulo 6 (rodada 48): sem lealdade a perder nem revolta
+  else {
+    let drift = -loyaltyDecay(g, b);
+    if (near.own >= L.garrisonMin) drift += L.garrisonGain;
+    c.loyalty = Math.max(0, Math.min(L.max, c.loyalty + drift));
+    if (c.loyalty <= 0) { revoltCity(g, b, pr.neutral, P.revolt.rebels); return; }
+    if (c.loyalty <= L.warnAt && !c.warned) { c.warned = true; notifyCity(g, b.owner, 'msg.cityUnrest', b, 'warn'); }
+    else if (c.loyalty > L.warnAt + 10 && c.warned) c.warned = false;
+  }
   c.tributeT += 1;
   if (c.tributeT >= P.tribute.every) {
     c.tributeT = 0;
@@ -434,6 +463,7 @@ function updateEmpire(g, pr, P) {
   for (let pid = 1; pid < g.s.players.length; pid++) {
     const p = g.s.players[pid];
     if (p.neutral || p.defeated) continue;
+    if (rule && rule.only && !rule.only.includes(pid)) continue;   // capítulo 6 (rodada 48): em Amiens, só quem ataca vence pelas vilas
     if (citiesHeld(g, pid) >= need) {
       if (!p.empireHold) emit(g, { type: 'notify', player: 0, key: 'msg.empireStarted', params: { faction: g.data.factions[p.faction].nameKey, s: P.empire.hold }, level: 'warn', forAll: true });
       p.empireHold = (p.empireHold || 0) + 1;
@@ -500,7 +530,7 @@ export function setupProvinces(g, tpl, neutralId) {
     if (def.noPact) b.city.noPact = true;
     if (def.kind) b.city.kind = def.kind;   // capítulo 5: 'colliery' (mina), 'port' (porto), 'town' (vila)
     s.provinces.ids.push(b.id);
-    if (def.garrison) spawnAround(g, 'spearman', owner, b, def.garrison);
+    if (def.garrison) spawnAround(g, garrisonUnit(g), owner, b, def.garrison);
   }
 }
 
@@ -586,10 +616,32 @@ export function applyScenarioStart(g, scn, map) {
   }
 }
 
+// Capítulo 6 (rodada 48): as linhas que já existiam no começo (map.works): trincheira ou arame de um dono, prontos,
+// tile a tile ao longo de cada polilinha `line`, só no chão de construir e livre. `gap`: a cada tantos tiles, uma
+// passagem (o último tile de cada trecho fica de fora).
+export function placeWorks(g, works) {
+  const m = g.s.map;
+  for (const wk of works) {
+    if (!g.data.buildings[wk.type]) continue;
+    const pts = wk.line;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let k = i ? 1 : 0; k <= n; k++) {
+        if (wk.gap && k % wk.gap === wk.gap - 1) continue;
+        const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n);
+        if (x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1) continue;
+        const j = y * m.w + x;
+        if (m.occ[j] || m.walk[j] || !TERRAIN_BUILDABLE[m.terrain[j]]) continue;
+        addEntity(g, makeBuilding(g, wk.type, wk.owner, x, y, true));
+      }
+    }
+  }
+}
+
 // A cidade que o jogador conduziu no capítulo anterior resiste mais (simulação; core/progress.js).
 export function applyChapterLegacy(g, ch) {
   const P = provincesDef(g), b = cityById(g, ch.city);
   if (!P || !b || !ch.garrison) return;
   b.city.garrison = (b.city.garrison || 0) + ch.garrison;
-  spawnAround(g, 'spearman', b.owner, b, ch.garrison);
+  spawnAround(g, garrisonUnit(g), b.owner, b, ch.garrison);
 }

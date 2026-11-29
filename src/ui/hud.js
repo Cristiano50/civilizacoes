@@ -38,7 +38,7 @@ import { counterInfo } from '../core/rules.js';
 import { canForm, shieldWall, needsRepair, repairCostNow, besieged, onHill, reliefDef } from '../core/rules.js';
 import { coachView, currentItem, markerFor } from './tutorial.js';
 import { LockTip } from './lock-tip.js';
-import { governorStatus, razeStatus, tributeNow, soldiersNear, loyaltyDecay, citiesHeld, empireNeed, hasEmpireVictory, pactStatus, pactCost } from '../core/provinces.js';
+import { governorStatus, razeStatus, tributeNow, soldiersNear, loyaltyDecay, citiesHeld, empireNeed, hasEmpireVictory, pactStatus, pactCost, frontCities } from '../core/provinces.js';
 import { chainStatus, hasChainVictory , chainText } from '../core/network.js';
 import { vicKey, cargoOf } from '../core/rules.js';
 import { seaClosed, navyOn, seatsOf, seatsFree, isBoardable, nearbyTroops, isTransport } from '../core/navy.js';
@@ -85,7 +85,7 @@ export class Hud {
     const resWrap = el('div', { class: 'res-group' });
     for (const r of RESOURCES) {
       const v = el('b', { class: 'val', text: '0' });
-      const chip = el('div', { class: 'chip', id: 'res-' + r }, icon(r), el('span', { class: 'lbl' }), v);
+      const chip = el('div', { class: 'chip', tabindex: '0', id: 'res-' + r }, icon(r), el('span', { class: 'lbl' }), v);
       this.resEls[r] = { chip, v, lbl: chip.querySelector('.lbl') };
       resWrap.append(chip);
     }
@@ -118,7 +118,10 @@ export class Hud {
       el('button', { class: 'btn', id: 'btn-help', onclick: () => a.panels.open('help') }, this.t('ui.help')),
       el('button', { class: 'btn', id: 'btn-menu', onclick: () => a.panels.open('quit') }, this.t('ui.menu')));
     this.citiesEl = el('div', { class: 'chip', id: 'cities-held', hidden: true });   // capítulo 2: cidades do jogador e prazo do domínio
-    this.top.append(resWrap, this.stageEl, this.alertEl, el('div', { class: 'spacer' }), this.citiesEl, this.mpEl, this.timeEl, this.seasonEl, speed, this.menuToggle, menu);
+    const quick=el('div',{class:'quick-actions'});
+    for(const id of ['btn-objectives','btn-decrees','btn-diplomacy'])quick.append(menu.querySelector('#'+id));
+    this.top.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.top.classList.contains('menu-open')){this.top.classList.remove('menu-open');this.menuToggle.setAttribute('aria-expanded','false');this.menuToggle.focus();e.stopPropagation();}});
+    this.top.append(resWrap, this.stageEl, this.alertEl, el('div', { class: 'spacer' }), this.citiesEl, this.mpEl, this.timeEl, this.seasonEl, speed, quick, this.menuToggle, menu);
 
     // Barra de modo e notificações dividem a coluna da esquerda: a barra de modo,
     // centralizada, cobria o painel de objetivos e as notificações com texto ampliado.
@@ -179,7 +182,11 @@ export class Hud {
       this.alertBtn.setAttribute('aria-label', this.alertBtn.title);
     }
     // Tela estreita ou texto ampliado: botões de menu viram menu suspenso.
-    this.top.classList.toggle('compact', innerWidth / a.settings.textScale < 1500);
+    this.top.classList.add('compact');
+    if(this.top.classList.contains('menu-open')){
+      const menu=this.top.querySelector('#menu-btns');
+      menu.style.right='auto';menu.style.left=Math.max(4,Math.min(this.menuToggle.offsetLeft,this.top.clientWidth-menu.offsetWidth-8))+'px';
+    }
     // Painéis flutuantes se ajustam à altura real das barras (texto ampliado, telas estreitas).
     const th = this.top.offsetHeight, bh = this.bottom.offsetHeight;
     if (th !== this._th || bh !== this._bh) {
@@ -230,7 +237,7 @@ export class Hud {
     this.citiesEl.hidden = !g.s.provinces;
     if (g.s.provinces) {
       const need = empireNeed(g), hold = g.data.provinces.empire.hold;
-      let text = this.t('ui.cityHeld', { n: citiesHeld(g, a.pid), need: g.s.provinces.ids.length });
+      let text = this.t(frontCities(g) ? 'ui.cityHeld.fr' : 'ui.cityHeld', { n: citiesHeld(g, a.pid), need: g.s.provinces.ids.length });   // capítulo 6 (rodada 48): vilas e fortes
       if (hasEmpireVictory(g)) {
         const me = g.s.players[a.pid], rival = g.s.players.slice(1).find((p) => !p.neutral && p.id !== a.pid);
         if (me.empireHold) text = this.t('ui.empireHold', { s: Math.max(0, hold - me.empireHold) });
@@ -629,12 +636,13 @@ export class Hud {
     }
     // Cidade submetida (core/provinces.js): quem governa, a muralha e a lista do reino.
     if (b.city && !g.data.scenarios[g.s.scenarioId].peace) {   // capítulo 5: a mina com contrato não tem governador nem muralha
-      const P = g.data.provinces, fdef = g.data.factions[p.faction];
-      for (const [kind, gd] of Object.entries(P.governors)) {
+      const P = g.data.provinces, fdef = g.data.factions[p.faction], front = frontCities(g);   // capítulo 6 (rodada 48): na vila da frente, só a lista das vilas
+      if (!front) for (const [kind, gd] of Object.entries(P.governors)) {
         const st = governorStatus(g, pid, b, kind);
         cmds.push({ id: 'gov:' + kind, key:governorKey(g,b.owner,kind), edu: true, ok: st.ok, active: !!st.active, reasons: st.reasons, cost: gd.cost, descKey:kind==='local'&&fdef.architecture==='banco'?'gov.local.ml.desc':gd.descKey, historyRef:kind==='local'&&fdef.architecture==='banco'?'h.banco':gd.historyRef,
           run: () => enqueue(g, { type: 'governor', player: pid, buildingId: b.id, kind }) });
       }
+      if (!front) {
       const rz = razeStatus(g, pid, b);
       cmds.push({ id: 'raze', key: 'cmd.razeWalls', edu: true, ok: rz.ok, active: !!rz.active, reasons: rz.reasons, cost: P.raze.cost, descKey: 'cmd.razeWalls.desc', historyRef: P.raze.historyRef,
         run: () => {
@@ -644,6 +652,7 @@ export class Hud {
             el('button',{class:'btn',text:en?'Keep walls':'Manter muralhas',onclick:()=>a.panels.close()}),
             el('button',{class:'btn danger-command',text:this.t('cmd.razeWalls'),onclick:()=>{enqueue(g,{type:'razeWalls',player:pid,buildingId:b.id});a.panels.close();}}));
         } });
+      }
       cmds.push({ id: 'cities', key: 'cmd.cities', edu: true, ok: true, descKey: 'cmd.cities.desc', historyRef: P.historyRef, run: () => a.panels.open('cities') });
     }
     const queueFull = b.queue.length >= 5 ? [{ key: 'why.queueFull' }] : [];   // o cadeado diz tudo o que falta, inclusive a fila
@@ -839,7 +848,8 @@ export class Hud {
   // ------------------------------------------------------------ objetivos
 
   toggleObjectives() {
-    this.objectives.classList.toggle('collapsed');
+    const collapsed=this.objectives.classList.toggle('collapsed');
+    this.objectives.querySelector('.objective-toggle')?.setAttribute('aria-expanded',String(!collapsed));
   }
 
   renderObjectives() {

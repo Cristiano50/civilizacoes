@@ -304,13 +304,14 @@ function riverSurface(map) {
   }
   const palette=[[0,160,150,113],[.23,147,159,128],[.48,111,153,142],[.71,73,127,127],[1,47,99,109]];
   for(let py=0;py<surface.height;py++) for(let px=0;px<surface.width;px++) {
-    const u=(px+.5)/detail-.5+.065*Math.sin(py*.17), v=(py+.5)/detail-.5+.065*Math.sin(px*.13), x=Math.floor(u), y=Math.floor(v);
-    const fx=u-x,fy=v-y;
+    const u=(px+.5)/detail-.5+.10*Math.sin(py*.055)+.035*Math.sin(py*.19), v=(py+.5)/detail-.5+.10*Math.sin(px*.045)+.035*Math.sin(px*.17), x=Math.floor(u), y=Math.floor(v);
+    const ease=t=>t*t*(3-2*t),fx=ease(u-x),fy=ease(v-y);
     const near=depths[index(x,y)]*(1-fx)+depths[index(x+1,y)]*fx;
     const far=depths[index(x,y+1)]*(1-fx)+depths[index(x+1,y+1)]*fx;
     const raw=near*(1-fy)+far*fy;
     if(raw<.07) continue;
-    const d=clamp(raw+.024*Math.sin(u*4+Math.sin(v*2))+.012*Math.cos(v*6+u),1);
+    const swell=Math.max(0,Math.min(1,(raw-.4)/.2))*(.025*Math.sin(u*.32+v*.18)+.018*Math.sin(v*.26-u*.12));
+    const d=clamp(raw+swell+.014*Math.sin(u*4+Math.sin(v*2))+.008*Math.cos(v*6+u),1);
     const hi=palette.findIndex((stop,i)=>i>0 && stop[0]>=d);
     const lo=palette[hi-1], top=palette[hi], k=(d-lo[0])/(top[0]-lo[0]);
     const offset=(py*surface.width+px)*4;
@@ -781,7 +782,7 @@ function shoreDetail(ctx, x, y, bits) {
     const points=[];
     for(let i=0;i<=8;i++){const t=i/8,bend=Math.sin(t*Math.PI)*(.08+.08*rnd(x,y,280+side+i));const px=p.x+(q.x-p.x)*t,py=p.y+(q.y-p.y)*t;points.push({x:px+(c.x-px)*bend,y:py+(c.y-py)*bend});}
     // Soft bank only: thin parallel outlines made every tile edge conspicuous.
-    for(const [width,color]of [[8,'rgba(148,130,90,.12)'],[4,'rgba(76,84,60,.10)']]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
+    for(const [width,color]of [[11,'rgba(148,130,90,.06)'],[5,'rgba(76,84,60,.05)']]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
   }
   ctx.restore();
   for (const side of [N, E, S_, W]) {
@@ -926,11 +927,7 @@ function waterDetail(ctx, x, y, bits) {
     const length=4+rnd(x,y,186)*6;
     ctx.beginPath(); ctx.moveTo(p.x-length,p.y);ctx.bezierCurveTo(p.x-length*.4,p.y-1.2,p.x+length*.3,p.y+1,p.x+length,p.y-.4);ctx.stroke();
   }
-  if (bits & 32 && rnd(x, y, 3) < 0.25) {
-    const p = at(x, y, rnd(x, y, 12), rnd(x, y, 13));
-    ctx.fillStyle = 'rgba(20,50,90,0.18)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 9, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-  }
+
 }
 
 function marshDetail(ctx, x, y, map) {
@@ -938,14 +935,16 @@ function marshDetail(ctx, x, y, map) {
     const wet=(a,b)=>a>=0&&b>=0&&a<map.w&&b<map.h&&map.terrain[b*map.w+a]===TERRAIN.MARSH;
     const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!wet(x+a,y+b));
     const patch=.5+.25*Math.sin(x*.39+y*.17)+.25*Math.cos(y*.31-x*.09);
-    if(rnd(x,y,749)<(edge?.5:.35)+(.5-patch)*.4)return;
+    // Broad clusters and quiet gaps; avoid a carpet of one miniature pool per tile.
+    const density=edge?.26:.22+patch*.27;
+    if(rnd(x,y,749)>density)return;
     const p=at(x,y,.15+rnd(x,y,750)*.7,.15+rnd(x,y,751)*.7);
-    ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.68+rnd(x,y,758)*.25;ctx.scale(rnd(x,y,759)>.5?-1:1,.85+rnd(x,y,760)*.22);
+    ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.68+rnd(x,y,758)*.25;ctx.scale(rnd(x,y,759)>.5?-1:1,.72+rnd(x,y,760)*.40);
     if(edge&&detailReady('details')&&rnd(x,y,755)>.48){
       ctx.globalAlpha=.82;paintDetail(ctx,'details',13,TW*(.65+rnd(x,y,756)*.45),19,7);ctx.restore();return;
     }
-    const group=edge?8:rnd(Math.floor(x/3),Math.floor(y/3),752)>.55?4:0;
-    paintLandscape(ctx,'wetlands',group+Math.floor(rnd(x,y,753)*4),TW*(edge?.65+rnd(x,y,757)*.35:.85+rnd(x,y,757)*.5),edge?22:32,7);
+    const group=edge?8:patch>.58?4:0;
+    paintLandscape(ctx,'wetlands',group+Math.floor(rnd(x,y,753)*4),TW*(edge?.48+rnd(x,y,757)*.48:.65+rnd(x,y,757)*.85),edge?18:28+rnd(x,y,761)*12,7);
     ctx.restore();return;
   }
   const pools = rnd(x, y, 2) < 0.6 ? 1 : 2;

@@ -27,7 +27,7 @@ export function loadAviationArt(){
    }
    const refs=cells.slice(id==='radar'?16:0,id==='radar'?24:8),extent=Math.max(...refs.map(c=>id.startsWith('bazooka')?c.h:c.w));
    sheets.set(id,{img,cells,scale:target/extent});revision++;canvas.width=canvas.height=1;resolve(true);
-  }catch{resolve(false);}};img.src=new URL('../../art/aviation/'+id+'.png',import.meta.url).href;
+  }catch{resolve(false);}};img.src=new URL(id==='radar'?'../../art/painted/v63/radar.png':'../../art/aviation/'+id+'.png',import.meta.url).href;
  })));return pending;
 }
 export function aviationRow(type,o={}){
@@ -64,7 +64,9 @@ export function paintAviationSprite(ctx,type,o={}){
  const y=type==='radar'?35:type==='carrier'?14:ground?3:0,w=c.w*k,h=c.h*k;
  ctx.save();
  if(ground&&type!=='radar'&&type!=='carrier')shadow(ctx,0,2,type==='bazooka'?9:24,type==='bazooka'?3:7,.17);
- drawDyed(ctx,s.img,c.x,c.y,c.w,c.h,-w/2,y-(ground?h:h/2),w,h,o.dye,'blue');
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(type==='radar')ctx.filter='contrast(1.06) saturate(.94)';
+ drawDyed(ctx,s.img,c.x,c.y,c.w,c.h,-w/2,y-(ground?h:h/2),w,h,o.dye,'blue');ctx.restore();
  if(type==='carrier'&&!dead&&o.planes>0&&(o.planes!==3||o.dmg)){
   const count=Math.min(6,o.planes|0),th=dir*Math.PI/4;
   for(let i=0;i<count;i++){const f=-22+Math.floor(i/2)*10,r=i%2?4:-4;ctx.save();ctx.translate(Math.cos(th)*f-Math.sin(th)*r,(Math.sin(th)*f+Math.cos(th)*r)*.5-18);ctx.scale(.13,.13);paintAviationSprite(ctx,'monoplane',{dir,noMarker:true,dye:o.dye});ctx.restore();}

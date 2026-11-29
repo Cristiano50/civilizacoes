@@ -68,7 +68,7 @@ export function loadColdwarArt(ids=Object.keys(COLDWAR_ART)){
    const refs=id==='launchSite'||id==='nuclearPlant'?cells.slice(2,4):cells.slice(0,cols);
    const extent=Math.max(...refs.map(v=>id.startsWith('atgm')||id==='rocket'?v.h:v.w));
    sheets.set(id,{img,cells,scale:target/extent,cols});revision++;c.width=c.height=1;resolve(true);
-  }catch{resolve(false);}};img.src=new URL('../../art/coldwar/'+(sourceNames[id]||id)+'.png',import.meta.url).href;
+  }catch{resolve(false);}};img.src=new URL(['attackHelicopter','transportHelicopter'].includes(id)?'../../art/painted/v63/'+id+'.png':'../../art/coldwar/'+(sourceNames[id]||id)+'.png',import.meta.url).href;
  });pending.set(id,promise);return promise;}));requests.set(requestKey,batch);return batch;
 }
 const air=new Set(['jetFighter','attackHelicopter','transportHelicopter']);
@@ -89,7 +89,7 @@ export function coldwarCell(type,o={}){
 }
 // Repainted directional companions preserve lighting and asymmetric equipment.
 const flipped={};
-function drawCell(ctx,s,c,k,dx,dy,o,flip=false){ctx.save();if(flip)ctx.scale(-1,1);drawDyed(ctx,s.img,c.x,c.y,c.w,c.h,flip?-dx-c.w*k:dx,dy,c.w*k,c.h*k,o.dye,'blue');ctx.restore();}
+function drawCell(ctx,s,c,k,dx,dy,o,flip=false){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(s===sheets.get('attackHelicopter')||s===sheets.get('transportHelicopter'))ctx.filter='contrast(1.05) saturate(.96)';if(flip)ctx.scale(-1,1);drawDyed(ctx,s.img,c.x,c.y,c.w,c.h,flip?-dx-c.w*k:dx,dy,c.w*k,c.h*k,o.dye,'blue');ctx.restore();}
 function paintTank(ctx,o){
  const s=sheets.get('battleTank-parts');if(!s||o.dying)return false;
  const d=(o.dir||0)&7,a=(o.aim??d)&7,hurt=(o.integrity??1)<.7,row=hurt?1:0,h=s.cells[row*8+d],t=s.cells[(row+2)*8+a],k=s.scale;

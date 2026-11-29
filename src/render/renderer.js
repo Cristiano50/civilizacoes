@@ -1,3 +1,4 @@
+import {WORKER_SCALE} from './proportions.js';
 import {loadColdwarArt,loadSettlementArt,settlementMetrics,settlementAnchors,settlementCovers} from './coldwar-art.js';
 import {loadAviationArt,aviationReady} from './aviation-art.js';
 import {aircraftShadow,fuelIndicator} from './aviation-finish.js';
@@ -166,7 +167,7 @@ export class Renderer {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
-    this.cam.w=r.width;this.cam.h=r.height;
+    this.cam.resize(r.width,r.height);
     const dpr = this.density();
     this.canvas.width = Math.max(1, Math.round(r.width * dpr));
     this.canvas.height = Math.max(1, Math.round(r.height * dpr));
@@ -1109,7 +1110,7 @@ export class Renderer {
       if(pose)frame=pose.frame;
       if ((pose?pose.impact:frame === STRIKE[tool] && an.workF !== frame) && !(food && ['pasture','fishery'].includes(target?.type))) {
         // a ferramenta bate: lascas (machado), poeira (enxada, maço) na ponta
-        const reach = tool === 'axe' ? 15 : 14, h = tool === 'axe' ? -3 : tool === 'mallet' ? -12 : -2;
+        const reach = (tool === 'axe' ? 15 : 14)*WORKER_SCALE, h = (tool === 'axe' ? -3 : tool === 'mallet' ? -12 : -2)*WORKER_SCALE;
         this.addEffect(clay ? 'clayChips' : food ? 'harvest' : tool === 'axe' ? 'chips' : 'dust', c.x, c.y, { ox: Math.cos(theta) * reach, oy: Math.sin(theta) * reach * 0.5 + h });
         if((tool==='axe'||tool==='mallet'&&construction==='work'||food==='work'||clay==='work'||repair==='work') && view.running){
           this.workSounds ||= [];
@@ -1694,8 +1695,8 @@ export class Renderer {
     if (m.kind !== 'procedural') {
       g.s.players.slice(1).filter((p) => !p.neutral).forEach((p, i) => {
         const st = m.starts[i];
-        const f = g.data.factions[p.faction];
-        draw(i18n.t(f.nameKey), i18n.t(f.nameKey + '.site'), st.x - 2.5, st.y + 4.8);
+        const f = g.data.factions[p.faction], sp = (g.data.scenarios[g.s.scenarioId].players || [])[i];
+        draw(i18n.t(f.nameKey), i18n.t((sp && sp.siteKey) || f.nameKey + '.site'), st.x - 2.5, st.y + 4.8);   // siteKey (rodada 48): a mesma facção com a sede em outro lugar em cada missão
       });
     }
     ctx.textAlign = 'start';

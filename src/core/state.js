@@ -7,12 +7,12 @@ import { generateMap, generateMap4, scaledTemplate } from './map.js';
 import { generateMapRing } from './map-ring.js';
 import { generateRegionMap } from './map-region.js';
 import { teamPlan } from './teams.js';
-import { setupProvinces, applyScenarioStart } from './provinces.js';
+import { setupProvinces, applyScenarioStart, placeWorks } from './provinces.js';
 import { setupNetwork } from './network.js';
 import { dataForChapter } from './chapters.js';
 import { hashString } from './rng.js';
 import { resolveConduct } from './conducts.js';
-import { dataForEras, erasOption, applyEraStart, coalSeams } from './eras.js';
+import { dataForEras, erasOption, scenarioEras, applyEraStart, coalSeams } from './eras.js';
 import { relationsOption, setupRelations } from './relations.js';
 import { civsOption } from './civs.js';
 
@@ -26,8 +26,9 @@ export function createGame(baseData, scenarioId, opts = {}) {
   const scn = baseData.scenarios[scenarioId];
   if (!scn) throw new Error(`Cenário desconhecido: ${scenarioId}`);
   // Eras (rodada 35; core/eras.js): só a partida livre do capítulo 1 e as salas do multijogador, com opts.era.
-  const eras = scn.mode === 'alternative' && scn.chapter === 1 && scn.map && scn.map.kind === 'procedural' ? erasOption(baseData, opts) : null;
-  const data = eras ? dataForEras(baseData) : dataForChapter(baseData, scn.chapter, scn.region);   // do capítulo 3 em diante, os nomes da região
+  // Capítulo 6 (rodada 48): a missão com a era fixa no cenário (core/eras.js, scenarioEras), com os nomes do capítulo.
+  const eras = scenarioEras(scn) || (scn.mode === 'alternative' && scn.chapter === 1 && scn.map && scn.map.kind === 'procedural' ? erasOption(baseData, opts) : null);
+  const data = dataForChapter(eras ? dataForEras(baseData) : baseData, scn.chapter, scn.region);   // do capítulo 3 em diante, os nomes da região
   const seed = (opts.seed ?? scn.seed ?? Math.floor(Math.random() * 1e9)) >>> 0;
   // Variante de mapa (modo livre): sobrepõe rio e pântanos ao modelo do cenário.
   let variant = opts.map && scn.mapVariants && scn.mapVariants[opts.map] ? { ...scn.map, ...scn.mapVariants[opts.map] } : scn.map;
@@ -146,6 +147,7 @@ export function createGame(baseData, scenarioId, opts = {}) {
   }
   applyScenarioStart(g, scn, map);
   if (eras) applyEraStart(g, map);   // a era de cada um e, depois da 1, o que a cidade já tem nela
+  if (variant.works) placeWorks(g, variant.works);   // capítulo 6 (rodada 48): as linhas de trincheira e de arame que já existiam
   // Diplomacia entre várias cidades (rodada 36, core/relations.js): na partida livre do capítulo 1 com três cidades ou
   // mais, quando o cartão pede (opts.diplomacy 'free'); depois das obras do começo, para as embaixadas não tomarem o lugar delas.
   if (scn.mode === 'alternative' && scn.chapter === 1 && scn.map && scn.map.kind === 'procedural' && relationsOption(opts, scn.players.length)) setupRelations(g);

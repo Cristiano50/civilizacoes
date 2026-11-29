@@ -36,3 +36,47 @@
 .era-preview{display:flex;gap:12px;align-items:center;padding:8px;border-top:1px solid #776c50;color:#e8d5aa}
 .era-preview[hidden]{display:none}.era-preview img{object-fit:contain;flex-shrink:0}
 .free-fields select{max-width:100%;min-width:0}.free-fields label{min-width:0}
+
+/* Visual consistency v62: compact command hierarchy, accessible details on demand. */
+#topbar .quick-actions{display:flex;gap:4px;flex-wrap:wrap}
+#topbar.compact .res-group .chip{padding:3px 6px}
+#topbar.compact .res-group .chip:hover .bi .l,#topbar.compact .res-group .chip:focus-within .bi .l{display:inline}
+#topbar.compact .res-group .chip:hover .say,#topbar.compact .res-group .chip:focus-within .say{position:static;width:auto;height:auto;clip-path:none;padding:0 3px}
+#topbar.compact.menu-open .menu-btns{max-height:70vh;overflow:auto;box-shadow:0 8px 24px #0006}
+#objectives:not(.coach){width:min(16rem,31vw);padding:8px 10px}
+#objectives h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#objectives h3 .bi .l{display:none}
+.objective-toggle{border:1px solid #756449;border-radius:4px;background:#302a20;color:#ead8a8;min-width:30px;min-height:28px;cursor:pointer}
+#objectives.collapsed .objective-toggle{transform:rotate(180deg)}
+.objective-toggle:focus-visible{outline:2px solid #f1d38b;outline-offset:2px}
+.objective-details{margin-top:6px;font-size:.8rem;color:#c5bda7}
+.objective-details summary{cursor:pointer;color:#d8bd7a;min-height:24px}
+.painted-lobby>.subtitle{max-width:70rem;line-height:1.55;color:#c8b98f}
+.art-loading{position:fixed;inset:0;z-index:9000;background:#181b17;display:grid;place-content:center;text-align:center;color:#e9d8ae;font:18px system-ui;padding:24px}
+.art-loading p{font-size:14px;color:#c6bfa8;max-width:36rem}
+@media(max-width:820px){#topbar .quick-actions{gap:2px}#topbar .quick-actions .btn{padding:4px}#objectives:not(.coach){width:min(16rem,44vw)}}
+
+#objectives:not(.coach) h3>.bi{display:flex;align-items:center;gap:6px}
+#topbar .chip:focus-visible{outline:2px solid #e8cb86;outline-offset:1px}
+/* Rodada 48: a capa lisa do capítulo 6 (src/ui/lobby.js, cover), até haver pintura própria. */
+.painted-cover.cover-plain{background-image:linear-gradient(160deg,#5b6650 0%,#3f4538 55%,#2b2d27 100%);background-color:#3f4538}
+
+
+/* Screen-space readability, independent of the world's camera zoom. */
+#topbar .btn,#topbar .chip{font-size:.9rem}
+#minimap{width:calc(152px * var(--ui-scale,1));height:calc(96px * var(--ui-scale,1))}
+#bottom.selection-empty{grid-template-columns:calc(164px * var(--ui-scale,1)) minmax(0,1fr);height:calc(112px * var(--ui-scale,1))}
+#bottom:not(.selection-empty){grid-template-columns:calc(164px * var(--ui-scale,1)) minmax(260px,1fr) minmax(370px,1.5fr);height:calc(180px * var(--ui-scale,1))}
+#bottom .sel-head>.art-thumb{width:calc(44px * var(--ui-scale,1));height:calc(44px * var(--ui-scale,1))}
+#bottom .sel-head{grid-template-columns:calc(44px * var(--ui-scale,1)) minmax(0,1fr)}
+#commands .cmd{min-height:calc(64px * var(--ui-scale,1))}
+#commands .cmd>.art-thumb{width:calc(40px * var(--ui-scale,1));height:calc(28px * var(--ui-scale,1))}
+@media(max-width:820px){#bottom:not(.selection-empty){grid-template-columns:120px minmax(0,1fr);height:min(270px,42vh)}#bottom.selection-empty{grid-template-columns:120px minmax(0,1fr)}#minimap{width:110px;height:75px}}
+/* Rodada 48: as sete campanhas e o cartão dos próximos capítulos em duas fileiras de quatro, para todos os
+   capítulos aparecerem sem rolar a tela num monitor comum; em telas estreitas a grade volta a 3, 2 ou 1 coluna. */
+@media(min-width:1080px){.campaign-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.painted-lobby .campaign-grid>.card>.painted-cover{height:104px;min-height:104px}.painted-lobby .campaign-grid>.card>h2{font-size:19px}}
+.painted-lobby .lobby-page>.card.next-chapters{border-style:dashed;background:#22241e}
+.next-chapters .mode-badge.planned{color:#d8cfb8;border-color:#8a8170}
+.next-chapters .next-list{margin:2px 0;padding-left:18px;font-size:13px;line-height:1.55;color:#ddd2b6}
+.cover-mark{position:absolute;inset:0;display:grid;place-content:center;gap:4px;text-align:center;color:#f0e3c0;font-family:Georgia,serif;text-shadow:0 2px 4px #0009}
+.cover-mark b{font-size:40px;line-height:1;font-weight:700}.cover-mark span{font-size:13px;letter-spacing:.08em;color:#d8cba6}

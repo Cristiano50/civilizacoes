@@ -1,5 +1,5 @@
 {
-  "palm": { "resource": "food", "amount": 150, "nameKey": "node.palm", "historyRef": "h.datePalm", "jp": { "nameKey": "node.palm.jp", "art": "fruit", "historyRef": "h.ashigaru" }, "ch3": { "nameKey": "node.palm.ml", "historyRef": "h.sahelFood" }, "ch5": { "nameKey": "node.palm.en", "art": "fruit", "historyRef": "h.englishFields" } },
+  "palm": { "resource": "food", "amount": 150, "nameKey": "node.palm", "historyRef": "h.datePalm", "ch6": { "nameKey": "node.palm.fr", "art": "fruit", "historyRef": "h.munitionettes" }, "jp": { "nameKey": "node.palm.jp", "art": "fruit", "historyRef": "h.ashigaru" }, "ch3": { "nameKey": "node.palm.ml", "historyRef": "h.sahelFood" }, "ch5": { "nameKey": "node.palm.en", "art": "fruit", "historyRef": "h.englishFields" } },
   "tree": { "resource": "wood", "amount": 120, "nameKey": "node.tree", "historyRef": "h.timber" },
   "clay": { "resource": "clay", "amount": 250, "nameKey": "node.clay", "historyRef": "h.mudbrick", "ch3": { "historyRef": "h.banco" } },
   "acacia": { "resource": "wood", "amount": 100, "nameKey": "node.acacia", "historyRef": "h.sahelFood" },

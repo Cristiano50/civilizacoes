@@ -1,0 +1,107 @@
+{
+  "version": 58,
+  "base": "ac34fbe74610527878577064962f211a96113f7f",
+  "changes": [
+    "Decode failures receive exponential cooldown from 5 to 60 seconds, cleared after successful decode",
+    "Usable variants are published progressively, preserving prepared siblings during recovery",
+    "Any available action-specific voice takes precedence over generic acknowledgement",
+    "Voice downloads capped at two; current commands promote queued prefetch work",
+    "Three derived tank and three derived cannon variations, retaining original recordings as fourth takes",
+    "Production-loader fault-injection panel covers corrupt files, interrupted bodies, partial variants and queued/partial voices"
+  ],
+  "assets": "Six adaptations of existing licensed sources; no additional field recordings. See CREDITS.txt and samples.json.",
+  "validation": {
+    "audioTests": 93,
+    "failures": 0,
+    "longSession": {
+      "seconds": 600,
+      "peak": 0.5952789783477783,
+      "rms": 0.0544333210535571,
+      "finite": true,
+      "maxVoices": 12,
+      "maxLayers": 2,
+      "maxRetiring": 2,
+      "remainingLayers": 0,
+      "remainingRetiring": 0,
+      "pauses": 10,
+      "nearWins": 180,
+      "silentChecks": 120,
+      "themes": [
+        "greatwar",
+        "worldwar",
+        "coldwar"
+      ],
+      "passed": true
+    },
+    "networkPanel": {
+      "reports": [
+        {
+          "mode": "invalid",
+          "events": [
+            "Antes do download: disparo de reserva.",
+            "Arquivo original inválido; 3 variantes válidas disponíveis.",
+            "Após o intervalo de proteção: quatro variantes disponíveis."
+          ],
+          "partial": 3,
+          "protected": true,
+          "recovered": true,
+          "attempts": 2,
+          "passed": true,
+          "peak": 0.3951362371444702
+        },
+        {
+          "mode": "interrupted",
+          "events": [
+            "Antes do download: disparo de reserva.",
+            "Duas transferências interrompidas; terceira tentativa recuperou a gravação."
+          ],
+          "attempts": 3,
+          "recovered": true,
+          "protected": true,
+          "passed": true,
+          "peak": 0.3951362371444702
+        },
+        {
+          "mode": "partial",
+          "events": [
+            "3 variantes já reproduzíveis; última transferência ainda pendente.",
+            "Última variante incorporada sem interromper as anteriores."
+          ],
+          "partial": 3,
+          "protected": true,
+          "recovered": true,
+          "passed": true,
+          "peak": 0.3951362371444702
+        },
+        {
+          "mode": "voices",
+          "events": [
+            "Máximo de 2 downloads simultâneos; ordem de reparo priorizada.",
+            "Reproduzindo fala específica disponível."
+          ],
+          "maxConcurrent": 2,
+          "nextRequested": "voice-pt-worker-repair-0.ogg",
+          "specific": true,
+          "protected": true,
+          "recovered": true,
+          "passed": true,
+          "peak": 0.3383864760398865
+        }
+      ],
+      "errors": []
+    },
+    "browserSmoke": {
+      "before": "running",
+      "hidden": "suspended",
+      "resumed": "running",
+      "frozen": true,
+      "era": 10,
+      "samples": 9,
+      "loops": 3,
+      "failures": [],
+      "errors": []
+    }
+  },
+  "scope": "Audio presentation and tests only; all other upstream work preserved",
+  "listening": "Automated render and browser validation; subjective listening available in audition panels"
+}

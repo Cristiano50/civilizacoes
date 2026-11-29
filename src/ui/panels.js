@@ -14,7 +14,7 @@ import { inChapter, getCost, decreeStatus, decreeGroupOpen, activeDecree, decree
 import { inTruce, truceLeft, incoming, outgoing, proposalStatus, predictAnswer, termsFor, messengerDelay, rivalOf, diplomacyOn, militaryPower } from '../core/diplomacy.js';
 import { relation, incomingMany, outgoingMany, manyProposalStatus, predictMany, embassyOf, MANY_KINDS } from '../core/relations.js';
 import { realPlayers } from '../core/teams.js';
-import { cityEntities, citiesHeld, empireNeed, tributeNow, hasEmpireVictory } from '../core/provinces.js';
+import { cityEntities, citiesHeld, empireNeed, tributeNow, hasEmpireVictory, frontCities } from '../core/provinces.js';
 import { nextChapterOf } from './menu.js';
 import { campaignParams } from '../core/campaign.js';
 import { missionResult } from '../core/progress.js';
@@ -474,6 +474,7 @@ export class Panels {
         el('p', { class: 'small', text: this.t('glo.layerNote') })),
       el('fieldset', {}, el('legend', { text: this.t('set.access') }),
         el('label', { class: 'opt' }, this.t('set.textScale') + ' ', scale, ' ', scaleVal),
+        el('label',{class:'opt'},el('input',{type:'checkbox',checked:s.autoUiScale!==false,onchange:e=>{s.autoUiScale=e.target.checked;apply();}}),a.i18n.primary==='en'?'Adapt interface to large screens':'Adaptar interface a telas grandes'),
         check('pronunciation', a.speech.available() ? 'set.pronunciation' : 'set.pronunciationNone'),
         check('pauseOnEvents', 'set.pauseOnEvents')),
       el('fieldset', {}, el('legend', { text: this.t('set.sound') }),
@@ -656,7 +657,7 @@ export class Panels {
     }).map(b=>cityCard(a,b,()=>{this.close();a.renderer.cam.centerOn(b.x+2,b.y+2);a.selection=new Set([b.id]);a.selectionChanged();}));
     this.frame('ui.cities',
       el('p', { text: this.t('cities.intro') }),
-      el('p', { class: 'small', text: this.t('ui.cityHeld', { n: citiesHeld(g, pid), need: pr.ids.length }) + (hasEmpireVictory(g) ? ' · ' + this.t('ui.empireNeed', { n: empireNeed(g), s: P.empire.hold }) : '') }),
+      el('p', { class: 'small', text: this.t(frontCities(g) ? 'ui.cityHeld.fr' : 'ui.cityHeld', { n: citiesHeld(g, pid), need: pr.ids.length }) + (hasEmpireVictory(g) ? ' · ' + this.t(frontCities(g) ? 'ui.empireNeed.fr' : 'ui.empireNeed', { n: empireNeed(g), s: P.empire.hold }) : '') }),
       tradePanel(a),el('ul', { class: 'kingdom-grid' }, ...list),
       el('button', { class: 'btn link', onclick: () => this.open('history', P.historyRef) }, '📜 ' + this.t('ui.learnMore')));
   }
@@ -684,4 +685,5 @@ export class Panels {
       el('div', { class: 'row' }, ...buttons));
   }
 }
+
 

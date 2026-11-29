@@ -63,6 +63,11 @@ export class Camera {
     this.y = p.y - this.h / 2 / this.zoom;
   }
 
+  resize(width,height) {
+    const centre=this.centerWorld();this.settle();
+    this.w=Math.max(1,width);this.h=Math.max(1,height);this.centerOn(centre.x,centre.y);
+  }
+
   centerWorld() {
     return this.toWorld(this.w / 2, this.h / 2);
   }

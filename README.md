@@ -3,7 +3,8 @@
 Jogo de estratégia histórica em tempo real, com pausa, todo em português. Você conduz uma
 cidade: coleta recursos, constrói, pesquisa, treina soldados e negocia com as cidades
 vizinhas. As campanhas começam na Suméria, por volta de 2450 a.C., e passam por Akkad, pelo
-Mali, pelo oceano Índico e pelo Japão até a Inglaterra das primeiras ferrovias.
+Mali, pelo oceano Índico, pelo Japão e pela Inglaterra das primeiras ferrovias até a Frente
+Ocidental, na França de 1914 a 1918.
 
 É um protótipo em avaliação.
 
@@ -37,7 +38,7 @@ ajudam muito. Mande para quem lhe passou o link.
 
 ## Versão
 
-Versão para avaliação de 21 de novembro de 2026: os mesmos arquivos do executável dessa
+Versão para avaliação de 29 de novembro de 2026: os mesmos arquivos do executável dessa
 versão para Windows.
 
 Licença MIT; veja [LICENSE](LICENSE).

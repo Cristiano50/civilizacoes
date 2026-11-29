@@ -1,5 +1,6 @@
 {
   "worker": {
+    "ch6": { "nameKey": "unit.worker.fr", "descKey": "unit.worker.fr.desc", "historyRef": "h.labourCorps" },
     "audioMaterial": "earth",
     "ch5": { "nameKey": "unit.worker.en", "descKey": "unit.worker.en.desc", "historyRef": "h.collieries", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "iron": 0.4, "farm": 0.6 } },
     "jp": { "nameKey": "unit.worker.jp", "descKey": "unit.worker.jp.desc", "historyRef": "h.ashigaru" },
@@ -46,6 +47,7 @@
     "historyRef": "h.standardUr"
   },
   "ladder": {
+    "ch6": { "off": true },
     "audioMaterial": "wood",
     "ch5": { "off": true },
     "nameKey": "unit.ladder",
@@ -129,6 +131,7 @@
     "historyRef": "h.slingers"
   },
   "horseman": {
+    "ch6": { "nameKey": "unit.horseman.fr", "descKey": "unit.horseman.fr.desc", "historyRef": "h.marne" },
     "audioMaterial": "earth",
     "nameKey": "unit.horseman", "descKey": "unit.horseman.desc", "class": "vehicle", "chapter": [3, 4],
     "ch4": { "off": true },
@@ -221,6 +224,7 @@
     "historyRef": "h.locomotion"
   },
   "rifleman": {
+    "ch6": { "nameKey": "unit.rifleman.fr", "descKey": "unit.rifleman.fr.desc", "historyRef": "h.lebel" },
     "audioMaterial": "earth",
     "nameKey": "unit.rifleman", "descKey": "unit.rifleman.desc", "class": "infantry", "off": true,
     "hp": 60, "armor": 0, "attack": 15, "range": 7, "cooldown": 3.0,
@@ -232,6 +236,7 @@
     "historyRef": "h.minie"
   },
   "cannon": {
+    "ch6": { "nameKey": "unit.cannon.fr", "descKey": "unit.cannon.fr.desc", "historyRef": "h.french75" },
     "audioMaterial": "metal",
     "nameKey": "unit.cannon", "descKey": "unit.cannon.desc", "class": "vehicle", "off": true, "art": "cannon",
     "hp": 110, "armor": 1, "attack": 24, "range": 9, "cooldown": 6.0,

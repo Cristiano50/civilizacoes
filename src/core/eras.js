@@ -92,6 +92,15 @@ export function erasOption(data, opts) {
   return { start, max: last };
 }
 
+// Missão com a era fixa (rodada 48; capítulo 6, a Frente Ocidental): scenario.eras = { start, max }. A partida usa as
+// regras das eras, sem o cartão da partida livre, com os blocos do capítulo por cima dos dados (core/state.js) e o
+// começo do próprio cenário: applyEraStart só põe a era de cada um e as técnicas das eras de antes (fixed).
+export function scenarioEras(scn) {
+  if (!scn || !scn.eras) return null;
+  const start = scn.eras.start, max = Math.max(start, scn.eras.max || start);
+  return { start, max, fixed: true };
+}
+
 // O começo numa era depois da 1 (chamado por createGame, depois das obras e soldados do cenário): todas as técnicas
 // das eras anteriores, menos as dos ramos que se excluem; os recursos, os trabalhadores, as obras e os soldados da era
 // (data/eras.json, start). Na era 1, só a marca da era. As obras ficam em volta do centro, a do cais junto à água,
@@ -110,8 +119,9 @@ export function applyEraStart(g, map) {
       p.techs[id] = true;
       for (const ef of g.data.techs[id].effects || []) if (ef.type === 'stage') p.stage = Math.max(p.stage, ef.value);
     }
-    for (const [r, v] of Object.entries(st.resources || {})) p.resources[r] = v;
+    if (!g.s.eras.fixed) for (const [r, v] of Object.entries(st.resources || {})) p.resources[r] = v;
   }
+  if (g.s.eras.fixed) return;   // missão com a era fixa (rodada 48): os recursos, as obras e os soldados são os do cenário
   // O quadro de cada cidade: os mesmos pontos, girados para ela. Cada lugar só serve se servir em todas as cidades ao
   // mesmo tempo (o recurso arredondado que fecha um ponto numa cidade o fecha para todas); só sem nenhum lugar comum a
   // obra procura o primeiro que sirva na própria cidade.
