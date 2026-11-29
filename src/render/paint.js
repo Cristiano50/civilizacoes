@@ -29,7 +29,7 @@ const regular = (ctx, x, y, r, n, rot = -Math.PI / 2, inner = 0) => {
 export function marker(ctx, x, y, shape, color, s = 5) {
   // Complex silhouettes need a little more area at tactical scale.
   if(['hexagon','pentagon','star','cross','hourglass','chevron'].includes(shape))s=Math.max(s,3.2);
-  ctx.save();if(s<=3){s*=.82;ctx.globalAlpha*=.82;}
+  ctx.save();if(s<=3){s*=.92;}
   const enamel=ctx.createLinearGradient(x-s,y-s,x+s,y+s);
   enamel.addColorStop(0,mix(color,'#e7dbc1',.24));enamel.addColorStop(.45,color);enamel.addColorStop(1,shade(color,.72));
   ctx.fillStyle = enamel;

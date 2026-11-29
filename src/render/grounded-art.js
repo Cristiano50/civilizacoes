@@ -34,7 +34,7 @@ export function paintGroundedNature(ctx,type,o){
  if(type==='tree'&&['industrial','nihon'].includes(o.theme)){
   const col=(o.theme==='nihon'?3:0)+((o.variant||0)%3+3)%3;
   contactShadow(ctx,9,2.8,.17);
-  const form=Math.floor(Math.abs(o.variant||0)/3)%3,w=[.94,1,.88][form],h=[1,.92,1.04][form];
+  const form=Math.floor(Math.abs(o.variant||0)/3)%3,w=[.86,1,.94][form],h=[.9,1,.97][form];
   return paintGrounded(ctx,'regional-trees',stage*6+col,54*w,72*h,3,o.theme,col);
  }
  const col=['clay','coalSeam','ironstone'].indexOf(type);

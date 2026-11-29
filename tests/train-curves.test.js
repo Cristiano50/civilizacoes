@@ -1,7 +1,7 @@
 import {loadTrainMaterials,trainMaterialRevision} from '../src/render/train-model.js';
 import {describe,it,assert} from './harness.js';
 import {trainPoses,TRAIN_CENTERS} from '../src/render/train.js';
-import {railCurve,RAIL_GAUGE} from '../src/render/rail-geometry.js';
+import {railCurve,RAIL_GAUGE,TRAIN_SCALE,RAIL_SLEEPER,RAIL_BED,RAIL_DECK} from '../src/render/rail-geometry.js';
 import {railPieces} from '../src/render/terrain.js';
 import {paintTrainPart,TRAIN_PART_BOX} from '../src/render/industrial.js';
 import {newGame,spawn} from './helpers.js';
@@ -22,7 +22,7 @@ describe('Trens articulados',()=>{
   const c=trainPoses(route[1],{path:route,idx:2})[0],curve=railPieces(map,12,10)[0].pts;
   assert.ok(Math.hypot(c.x-12.5,c.y-10.5)>.1);
   assert.ok(curve.some(p=>Math.hypot(c.x-p[0],c.y-p[1])<1e-7));
-  assert.ok(RAIL_GAUGE>.1&&RAIL_GAUGE<.14);
+  assert.ok(Math.abs(RAIL_GAUGE*32*Math.SQRT2-4.5*TRAIN_SCALE)<1e-9);assert.ok(RAIL_DECK>RAIL_BED&&RAIL_BED>RAIL_SLEEPER&&RAIL_SLEEPER>RAIL_GAUGE);
  });
  it('curva e contracurva mantêm orientação contínua nos dois sentidos',()=>{
   const route=[{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:2,y:1},{x:3,y:1},{x:4,y:1}];

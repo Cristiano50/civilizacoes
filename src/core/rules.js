@@ -200,6 +200,15 @@ export function inChapter(g, def) {
   return Array.isArray(def.chapter) ? def.chapter.includes(ch) : def.chapter === ch;
 }
 
+// Capítulo 7 (rodada 49): na corrida espacial, a carga ou a obra que pede uma técnica desligada na missão (techsOff)
+// some, em vez de aparecer travada: o foguete lunar não aparece na missão do Sputnik.
+export function offInMission(g, def) {
+  const scn = g.data.scenarios[g.s.scenarioId];
+  if (!scn || !scn.space || !def || !Array.isArray(def.requires)) return false;
+  const off = scn.techsOff || [];
+  return def.requires.some((r) => off.includes(r));
+}
+
 // Vida máxima de uma construção: a cidade sem muralha aguenta menos (core/provinces.js).
 export function maxHpOf(g, b) {
   const base = g.data.buildings[b.type].hp;
@@ -493,11 +502,13 @@ export function unitStatus(g, pid, type) {
   const p = g.s.players[pid];
   const reasons = [];
   if (!inChapter(g, def)) return { ok: false, hidden: true, reasons: [{ key: 'why.otherChapter' }] };
+  if (offInMission(g, def)) return { ok: false, hidden: true, reasons: [{ key: 'why.otherChapter' }] };   // capítulo 7: a carga de outra missão some
   const es = eraState(g, pid, def);   // partida com eras: a unidade velha não se treina mais; a da era seguinte fica travada
   if (es === 'off') return { ok: false, hidden: true, reasons: [{ key: 'why.otherEra' }] };
   if (es === 'next') reasons.push({ key: 'why.needEra', params: { n: def.era[0], era: 'era.' + def.era[0] } });
   for (const r of def.requires || []) if (!p.techs[r]) reasons.push({ key: 'why.needTech', params: { tech: g.data.techs[r].nameKey } });
   if (popUsed(g, pid) + def.pop > popCap(g, pid)) reasons.push({ key: 'why.needHouses' });
+  if (def.payload === 'moon' && p.space && p.space.voyage) reasons.push({ key: 'why.voyage' });   // capítulo 7: uma viagem à Lua por vez
   const cost = getCost(g, pid, 'unit', type);
   if (!canAfford(p, cost)) reasons.push({ key: 'why.needRes', params: { missing: missing(p, cost) } });
   return { ok: reasons.length === 0, reasons };
@@ -508,6 +519,7 @@ export function buildingStatus(g, pid, type) {
   if (type === 'monument' && !(g.data.scenarios[g.s.scenarioId].victory || []).includes('monument')) return { ok: false, hidden: true, reasons: [{ key: 'why.otherChapter' }] };
   if (!inChapter(g, def) || (def.needsNetwork && !g.s.network)) return { ok: false, hidden: true, reasons: [{ key: 'why.otherChapter' }] };   // o Porto de pirogas só serve com a rede
   if (def.factions && !def.factions.includes(g.s.players[pid].faction)) return { ok: false, hidden: true, reasons: [{ key: 'why.otherChapter' }] };   // capítulo 5: o canal não assenta trilhos
+  if (offInMission(g, def)) return { ok: false, hidden: true, reasons: [{ key: 'why.otherChapter' }] };   // capítulo 7: a estação terrena some na missão do Sputnik
   const es = eraState(g, pid, def);   // partida com eras: a obra de outra era some; a da seguinte fica travada
   if (es === 'off') return { ok: false, hidden: true, reasons: [{ key: 'why.otherEra' }] };
   const p = g.s.players[pid];

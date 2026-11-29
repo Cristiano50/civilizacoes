@@ -1340,5 +1340,174 @@
     "empire": { "need": 4, "after": 0, "only": [1], "key": "vic.empire.fr3" },
     "survive": { "player": 2, "seconds": 1530 },
     "victoryKeys": { "survive": "vic.survive.fr3" }
-  }
+  },
+  "sp_sputnik": {
+    "mode": "historical",
+    "titleKey": "scn.sp1.title",
+    "introKey": "scn.sp1.intro",
+    "factKey": "scn.sp1.fact",
+    "simKey": "scn.sp1.sim",
+    "outcomeKey": "scn.sp1.outcome",
+    "campaign": ["espaco", "m1"],
+    "seed": 1957,
+    "chapter": 7, "architecture": "faction", "climate": ["normal", "normal", "normal", "normal"],
+    "eras": { "start": 10, "max": 10 },
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["iron", "oil"],
+    "hideResources": ["copper", "coal", "uranium"],
+    "techsOff": ["spTransistor", "spStations", "spGeo", "spMolniya", "spHeavyRocket", "spLunarModule", "spDocking", "spAgc", "spAllUp"],
+    "map": {
+      "kind": "schematic", "size": 96, "noticeKey": "map.notice.sp", "noStartCanal": true, "steppeAt": 9, "woods": 10,
+      "starts": [[22, 24], [73, 71]],
+      "sea": { "depth": 18, "wobble": 2 },
+      "rivers": [
+        { "id": "syrDarya", "points": [[2, 48], [12, 40], [24, 36], [36, 32], [48, 22], [58, 8]], "halfWidth": 1.4, "jitter": 0.8, "fords": [0.15, 0.4, 0.65, 0.88] }
+      ],
+      "deposits": [
+        { "type": "ironstone", "x": 34, "y": 16, "count": 8 }, { "type": "oilWell", "x": 12, "y": 22, "count": 5 },
+        { "type": "ironstone", "x": 61, "y": 79, "count": 8 }, { "type": "oilWell", "x": 83, "y": 73, "count": 5 }
+      ],
+      "labels": [
+        { "key": "map.tyuratam", "kind": "land", "x": 20, "y": 14 },
+        { "key": "map.syrDarya", "kind": "water", "x": 30, "y": 34 },
+        { "key": "map.canaveral", "kind": "land", "x": 72, "y": 62 },
+        { "key": "map.atlantic", "kind": "water", "x": 88, "y": 90 }
+      ]
+    },
+    "players": [
+      { "controller": "human", "faction": "ussr", "ruler": "korolev", "siteKey": "fac.ussr.site.tyuratam" },
+      { "controller": "ai", "faction": "usa", "ruler": "vonbraun", "siteKey": "fac.usa.site.canaveral" }
+    ],
+    "start": {
+      "buildings": ["storehouse", "granary", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm"],
+      "resources": { "food": 300, "wood": 300, "clay": 250, "iron": 0, "oil": 0 },
+      "techs": [],
+      "workers": 12
+    },
+    "script": [
+      { "at": 6, "id": "opening", "notifyKey": "ev.sp1.opening.notify" },
+      { "at": 240, "id": "igy", "notifyKey": "ev.sp1.igy.notify" },
+      { "at": 480, "id": "icbm", "notifyKey": "ev.sp1.icbm.notify" }
+    ],
+    "victory": ["space"],
+    "space": { "goal": "orbit", "learn": 0.08, "max": 0.92, "padDamage": 0.3 },
+    "victoryKeys": { "space": "vic.space.sp1" }
+  },
+  "sp_comsat": {
+    "mode": "historical",
+    "titleKey": "scn.sp2.title",
+    "introKey": "scn.sp2.intro",
+    "factKey": "scn.sp2.fact",
+    "simKey": "scn.sp2.sim",
+    "outcomeKey": "scn.sp2.outcome",
+    "campaign": ["espaco", "m2"],
+    "seed": 1962,
+    "chapter": 7, "architecture": "faction", "climate": ["normal", "normal", "normal", "normal"],
+    "eras": { "start": 10, "max": 10 },
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["iron", "oil"],
+    "hideResources": ["copper", "coal", "uranium"],
+    "techsOff": ["spHeavyRocket", "spLunarModule", "spDocking", "spAgc", "spAllUp"],
+    "map": {
+      "kind": "schematic", "size": 96, "noticeKey": "map.notice.sp2", "noStartCanal": true, "steppeAt": 10, "woods": 12,
+      "starts": [[16, 84], [80, 12]],
+      "rivers": [
+        { "id": "atlantic", "points": [[0, 46], [12, 48], [26, 47], [40, 49]], "halfWidth": 7, "jitter": 1.2, "fords": [0.55] }
+      ],
+      "deposits": [
+        { "type": "ironstone", "x": 30, "y": 86, "count": 8 }, { "type": "oilWell", "x": 8, "y": 72, "count": 5 },
+        { "type": "ironstone", "x": 66, "y": 10, "count": 8 }, { "type": "oilWell", "x": 88, "y": 26, "count": 5 }
+      ],
+      "sites": [
+        { "type": "radar", "owner": 1, "x": 22, "y": 70 }, { "type": "radar", "owner": 1, "x": 22, "y": 25 },
+        { "type": "radar", "owner": 2, "x": 72, "y": 25 }, { "type": "radar", "owner": 2, "x": 72, "y": 70 }
+      ],
+      "labels": [
+        { "key": "map.andover", "kind": "land", "x": 24, "y": 76 },
+        { "key": "map.goonhilly", "kind": "land", "x": 24, "y": 20 },
+        { "key": "map.atlanticSea", "kind": "water", "x": 18, "y": 48 },
+        { "key": "map.moscow", "kind": "land", "x": 74, "y": 20 },
+        { "key": "map.vladivostok", "kind": "land", "x": 74, "y": 76 },
+        { "key": "map.siberia", "kind": "land", "x": 80, "y": 48 }
+      ]
+    },
+    "players": [
+      { "controller": "human", "faction": "usa", "ruler": "pierce", "siteKey": "fac.usa.site.andover" },
+      { "controller": "ai", "faction": "ussr", "ruler": "reshetnev", "siteKey": "fac.ussr.site.moscow" }
+    ],
+    "start": {
+      "buildings": ["storehouse", "granary", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm", "launchSite", "house", "farm"],
+      "resources": { "food": 400, "wood": 350, "clay": 300, "iron": 100, "oil": 100 },
+      "techs": ["spRocket", "spTelemetry", "spStaticFire", "spStations"],
+      "workers": 14
+    },
+    "script": [
+      { "at": 6, "id": "opening", "notifyKey": "ev.sp2.opening.notify" },
+      { "at": 300, "id": "windows", "notifyKey": "ev.sp2.windows.notify" }
+    ],
+    "victory": ["space"],
+    "space": {
+      "goal": "link", "link": { "seconds": 360, "minGap": 36 }, "learn": 0.08, "max": 0.92, "padDamage": 0.3,
+      "tracks": { "low": { "r": 30, "speed": 1.2, "y": 0.5 }, "geo": { "r": 32 }, "molniya": { "r": 40, "period": 120, "dwell": 0.75 } }
+    },
+    "victoryKeys": { "space": "vic.space.sp2" }
+  },
+  "sp_apollo": {
+    "mode": "historical",
+    "titleKey": "scn.sp3.title",
+    "introKey": "scn.sp3.intro",
+    "factKey": "scn.sp3.fact",
+    "simKey": "scn.sp3.sim",
+    "outcomeKey": "scn.sp3.outcome",
+    "campaign": ["espaco", "m3"],
+    "seed": 1969,
+    "chapter": 7, "architecture": "faction", "climate": ["normal", "normal", "normal", "normal"],
+    "eras": { "start": 10, "max": 10 },
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["iron", "oil"],
+    "hideResources": ["copper", "coal", "uranium"],
+    "techsOff": ["spGeo", "spMolniya"],
+    "map": {
+      "kind": "schematic", "size": 96, "noticeKey": "map.notice.sp3", "noStartCanal": true, "steppeAt": 9, "woods": 12,
+      "starts": [[20, 76], [76, 20]],
+      "sea": { "depth": 14, "wobble": 2 },
+      "rivers": [
+        { "id": "syrDarya", "points": [[56, 0], [64, 10], [74, 30], [86, 36], [95, 40]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.2, 0.5, 0.8] }
+      ],
+      "deposits": [
+        { "type": "ironstone", "x": 34, "y": 80, "count": 9 }, { "type": "oilWell", "x": 10, "y": 64, "count": 6 },
+        { "type": "ironstone", "x": 80, "y": 6, "count": 9 }, { "type": "oilWell", "x": 86, "y": 18, "count": 6 }
+      ],
+      "sites": [
+        { "type": "radar", "owner": 1, "x": 26, "y": 68 }, { "type": "radar", "owner": 2, "x": 68, "y": 26 }
+      ],
+      "labels": [
+        { "key": "map.kennedy", "kind": "land", "x": 18, "y": 86 },
+        { "key": "map.baikonur", "kind": "land", "x": 80, "y": 12 },
+        { "key": "map.syrDarya", "kind": "water", "x": 72, "y": 30 },
+        { "key": "map.atlantic", "kind": "water", "x": 88, "y": 90 }
+      ]
+    },
+    "players": [
+      { "controller": "human", "faction": "usa", "ruler": "webb", "siteKey": "fac.usa.site.kennedy" },
+      { "controller": "ai", "faction": "ussr", "ruler": "mishin", "siteKey": "fac.ussr.site.baikonur" }
+    ],
+    "start": {
+      "buildings": ["storehouse", "granary", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm", "launchSite", "house", "farm"],
+      "resources": { "food": 500, "wood": 400, "clay": 350, "iron": 200, "oil": 200 },
+      "techs": ["spRocket", "spTelemetry", "spStaticFire", "spGuidance", "spTransistor", "spStations"],
+      "workers": 16
+    },
+    "script": [
+      { "at": 6, "id": "opening", "notifyKey": "ev.sp3.opening.notify" },
+      { "at": 360, "id": "network", "notifyKey": "ev.sp3.network.notify" }
+    ],
+    "victory": ["space"],
+    "space": { "goal": "moon", "voyage": 120, "landing": 0.45, "contactLoss": 0.005, "day": 60, "sees": 0.1667, "learn": 0.08, "max": 0.92, "padDamage": 0.3 },
+    "victoryKeys": { "space": "vic.space.sp3" }
+  },
+  "free_sp": { "extends": "sp_sputnik", "menuKey": "menu.free.sp", "titleKey": "scn.freeSp.title", "introKey": "scn.freeSp.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null }
 }

@@ -1,4 +1,6 @@
-import {WORKER_SCALE} from './proportions.js';
+import {trainDamageLevel} from './train-model.js';
+import {TravelWear} from './travel-wear.js';
+import {WORKER_SCALE,personScale,vehicleScale} from './proportions.js';
 import {loadColdwarArt,loadSettlementArt,settlementMetrics,settlementAnchors,settlementCovers} from './coldwar-art.js';
 import {loadAviationArt,aviationReady} from './aviation-art.js';
 import {aircraftShadow,fuelIndicator} from './aviation-finish.js';
@@ -28,7 +30,7 @@ import {
   COLDWAR_AIR, COLDWAR_VEHICLES, COLDWAR_SHIPS, COLDWAR_WRECKS, COLDWAR_ALT, COLDWAR_SHADOW, COLDWAR_HEIGHT, COLD_AIR_BOX, COLD_VEHICLE_BOX,
   NAVY_BOX, ROTOR_FRAMES, HELI_DROP_MS, NAVY_SINK_MS, ATGM_BLAST_MS, SAM_BURST_MS, MISSILE_BLAST_MS, TORPEDO_BLAST_MS, LAUNCH_MS, LAUNCH_ROCKET,
   LAUNCH_TOP, PLANT_STEAM, PLANT_TOP, coldAirKey, paintColdAir, coldVehicleKey, paintColdVehicle, navyKey, paintNavy, paintNavySink,
-  paintAtgmShot, paintSamShot, paintMissileShot, paintTorpedoShot, paintRocketLaunch, paintSteamPlume, coldwarMuzzle,
+  paintAtgmShot, paintSamShot, paintMissileShot, paintTorpedoShot, paintRocketLaunch, paintRocketFailure, LAUNCH_FAIL_MS, paintSteamPlume, coldwarMuzzle,
 } from './coldwar.js';   // era 10 (rodada 44): o jato, os helicópteros, os veículos, a fragata, o submarino, as obras e os efeitos
 import { isVisibleTo } from '../core/systems.js';   // era 10: o submarino escondido (só leitura)
 import { hostile } from '../core/teams.js';
@@ -122,13 +124,13 @@ const hasDir = (type, o) => warReady(type)||modernReady(type)||regionalUnitReady
 function muzzleAt(cam, f) {
   const p = cam.toScreen(f.x, f.y), dx = (f.x1 ?? f.x) - f.x, dy = (f.y1 ?? f.y) - f.y, th = Math.atan2(dx + dy, dx - dy), z = cam.zoom;
   const anchors=[[20,-35],[13,-28],[0,-24],[-12,-29],[-20,-35],[-16,-39],[-5,-42],[15,-39]],dir=dirFromDelta(dx,dy),a=modernMuzzle(f.sourceType,dir)||coldwarMuzzle(f.sourceType,dir)||anchors[dir];   // era 10: a boca do canhão longo do carro de combate
-  return { x: p.x+a[0]*z, y:p.y+a[1]*z, cx:Math.cos(th),cy:Math.sin(th)*.5 };
+  return { x: p.x+a[0]*z*personScale(f.sourceType)*vehicleScale(f.sourceType), y:p.y+a[1]*z*personScale(f.sourceType)*vehicleScale(f.sourceType), cx:Math.cos(th),cy:Math.sin(th)*.5 };
 }
 // A altura do avião no ar (era 8, rodada 41; render/greatwar.js; era 9, rodada 43: render/aviation.js), pelo tipo da
 // unidade; 0 para quem anda no chão.
 const airAltOf = (g, type) => { const def = type && g.data.units[type]; return def && def.air ? AIR_ALT[def.art] || AVIATION_ALT[def.art] || COLDWAR_ALT[def.art] || 56 : 0; };   // era 10: o jato e os helicópteros
 const BOMB_BLAST_MS = 420;
-const EFFECT_MS = { atgm: 1100, sam: 1200, missile: 2800, torpedo: 1600, launch: LAUNCH_MS, navySink: NAVY_SINK_MS, rocket: 900, flak: 700, carrierSink: 3600, bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
+const EFFECT_MS = { atgm: 1100, sam: 1200, missile: 2800, torpedo: 1600, launch: LAUNCH_MS, launchFail: LAUNCH_FAIL_MS, navySink: NAVY_SINK_MS, rocket: 900, flak: 700, carrierSink: 3600, bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
 // Luz da estação sobre o terreno (core/seasons.js): véu leve — verão seco mais quente,
 // inverno e cheia mais frios. Só apresentação.
 const SEASON_TINT = { sowing: 'rgba(150,110,60,0.05)', winter: 'rgba(90,130,190,0.06)', flood: 'rgba(60,120,170,0.05)', summer: 'rgba(255,190,80,0.11)', ne: 'rgba(255,220,150,0.04)', pre: 'rgba(255,190,110,0.07)', sw: 'rgba(60,90,140,0.13)', post: 'rgba(120,170,120,0.05)', niRains: 'rgba(90,130,190,0.06)', niFlood: 'rgba(60,120,170,0.05)', niFall: 'rgba(150,140,70,0.05)', niDry: 'rgba(255,190,80,0.11)' };
@@ -185,9 +187,10 @@ export class Renderer {
     if (type === 'bomb') { f.fall = extra.duration || 900; f.duration = f.fall + BOMB_BLAST_MS; }   // era 8: a queda e depois a explosão
     if (type === 'rocket' || type === 'flak') { f.flight = extra.duration || 200; f.duration = f.flight + (type === 'flak' ? FLAK_BURST_MS : ROCKET_BLAST_MS + 3 * SALVO_GAP_MS); }   // era 9: o voo e depois o estouro
     if (COLD_AFTER[type] !== undefined) { f.flight = extra.duration || 200; f.duration = f.flight + COLD_AFTER[type]; }   // era 10: o míssil guiado, o terra-ar, o tático e o torpedo
-    if (type === 'launch') {   // era 10: o foguete da Base de lançamento; o mesmo lançamento chega uma vez só
-      if (this.effects.some((q) => q.type === 'launch' && q.id === extra.id && this.vt - q.t0 < LAUNCH_MS)) return;
-      f.owner = extra.owner ?? extra.player; f.duration = LAUNCH_MS;
+    if (type === 'launch' || type === 'launchFail') {   // era 10: o foguete da Base de lançamento; o mesmo lançamento chega uma vez só
+      const ms = type === 'launch' ? LAUNCH_MS : LAUNCH_FAIL_MS;   // capítulo 7 (rodada 49): o que falha explode no ar
+      if (this.effects.some((q) => (q.type === 'launch' || q.type === 'launchFail') && q.id === extra.id && this.vt - q.t0 < ms)) return;
+      f.owner = extra.owner ?? extra.player; f.duration = ms;
     }
     if(type==='dhowSink'||type==='ancientWreck'){const a=this.anim.get(extra.id);f.dir=a?.dir??extra.dir??2;f.x=a?.x??x;f.y=a?.y??y;}
     if(type==='ruin')f.wallMask=this.fortMasks?.get(extra.id)??0;
@@ -199,15 +202,23 @@ export class Renderer {
   // (core/systems.js, updateBuilding) não passa pelo desenho, porque main.js consome os eventos antes; aqui se vê o fim
   // do treino pelo relógio da órbita do dono (satUntil), só lendo, e a subida vai para a base dele. Se main.js passar o
   // evento a addEffect('launch', x, y, { id, player }), o mesmo lançamento não se repete.
+  // Capítulo 7 (rodada 49, core/space.js): o mesmo pelo número de lançamentos do programa espacial, que sobe a cada
+  // tentativa; o último diz se o foguete chegou ou explodiu.
   watchLaunches(g) {
     const s = g.s;
-    if (this.launchGame !== g) { this.launchGame = g; this.satSeen = new Map(); for (const p of s.players) if (p) this.satSeen.set(p.id, p.satUntil || 0); return; }
+    if (this.launchGame !== g) { this.launchGame = g; this.satSeen = new Map(); this.spaceSeen = new Map(); for (const p of s.players) if (p) { this.satSeen.set(p.id, p.satUntil || 0); this.spaceSeen.set(p.id, p.space ? p.space.launches : 0); } return; }
+    const pad = (pid, type) => { for (const e of s.entities.values()) if (e.kind === 'building' && e.owner === pid && e.type === 'launchSite' && e.complete) { const n = entitySize(e) / 2; this.addEffect(type, e.x + n, e.y + n, { id: e.id, owner: pid }); break; } };
     for (const p of s.players) {
       if (!p) continue;
+      if (p.space) {
+        const n = p.space.launches, was = this.spaceSeen.get(p.id) ?? n;
+        this.spaceSeen.set(p.id, n);
+        if (n > was) pad(p.id, p.space.last && !p.space.last.ok ? 'launchFail' : 'launch');
+      }
       const now = p.satUntil || 0, was = this.satSeen.get(p.id);
       this.satSeen.set(p.id, now);
       if (was === undefined || now <= was) continue;
-      for (const e of s.entities.values()) if (e.kind === 'building' && e.owner === p.id && e.type === 'launchSite' && e.complete) { const n = entitySize(e) / 2; this.addEffect('launch', e.x + n, e.y + n, { id: e.id, owner: p.id }); break; }
+      pad(p.id, 'launch');
     }
   }
 
@@ -322,6 +333,7 @@ export class Renderer {
       const target=s.entities.get(id)?.order?.target;
       if(target) this.orderTargets.add(target);
     }
+    (this.travelWear ||= new TravelWear()).draw(this.ctx,this.cam,this.dpr,g,list,view.pid,view.revealAll);
     this.buildingGround(list);
     for (const it of list) if (it.e && sel.has(it.e.id)) this.selectionRing(it.e, it.c);
     for (const it of list) if (it.e?.kind === 'building' && sel.has(it.e.id) && it.e.complete && g.data.buildings[it.e.type].airSight) this.radarRange(g.data.buildings[it.e.type].airSight, it.c.x, it.c.y, 1);   // era 9: o alcance do radar
@@ -807,7 +819,7 @@ export class Renderer {
       const sp = this.device(cam.toScreen(c.x, c.y));
       if(e.type==='radar'&&aviationReady('radar'))o.radarFrame=remembered?0:(Math.floor(this.vt/800)+e.id*5)%8;
       if (e.type === 'radar' && e.complete && !remembered&&!aviationReady('radar')) o.headless = true;   // era 9 (rodada 43): a antena gira à parte, por cima do mastro
-      if (e.type === 'launchSite' && e.complete && !remembered && this.effects.some((f) => f.type === 'launch' && f.id === e.id && this.vt - f.t0 < LAUNCH_MS)) o.noRocket = true;   // era 10: o foguete subiu (drawEffects)
+      if (e.type === 'launchSite' && e.complete && !remembered && this.effects.some((f) => (f.type === 'launch' || f.type === 'launchFail') && f.id === e.id && this.vt - f.t0 < f.duration)) o.noRocket = true;   // era 10: o foguete subiu (drawEffects); capítulo 7: ou explodiu
       this.blit(buildingKey(e, o), buildingBox(e.type, e.size), (x) => paintBuilding(x, e, o), sp, 1, remembered ? 0.65 : 1, xf);
       if (o.headless) {
         const s0 = cam.toScreen(c.x, c.y), spin = (Math.floor(this.vt / RADAR_SPIN_MS) + e.id * 5) % RADAR_FRAMES, ho = { dmg: o.dmg };
@@ -870,7 +882,7 @@ export class Renderer {
       const moving = !T.held && !T.waiting && this.vt - (an.movedAt ?? -1e9) < 450;
       const cargo = e.net ? e.net.cargo : T.cargo ? Object.keys(T.cargo)[0] || null : null;
       if (artKind === 'locomotive') {
-        const lo = { dir: an.dir, frame: Math.floor(an.dist / 0.3) % 4, color: st.color, cargo, held: !!T.held };
+        const lo = { dir: an.dir, frame: Math.floor(an.dist / 0.3) % 4, color: st.color, cargo, held: !!T.held, damage:trainDamageLevel(e.hp,g.data.units[e.type].hp) };
         const cars=trainPoses(c,T,an.dir);
         const ctx=this.ctx;ctx.save();ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.strokeStyle='#302820';ctx.lineWidth=1.2*cam.zoom;
         for(let i=1;i<cars.length;i++){
@@ -1604,7 +1616,7 @@ export class Renderer {
     if (e.kind === 'unit') {
       const p = this.cam.toScreen(c.x, c.y);
       const [rx,ry] = selectionFootprint(e.type);
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * z, ry * z, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * z, ry * z, 0, 0, Math.PI * 2); ctx.strokeStyle='#1e241c';ctx.lineWidth=3.8;ctx.stroke();ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.8;ctx.stroke();
     } else {
       const sz = entitySize(e);
       const pts = [[e.x, e.y], [e.x + sz, e.y], [e.x + sz, e.y + sz], [e.x, e.y + sz]].map(([x, y]) => this.cam.toScreen(x, y));
@@ -1634,7 +1646,8 @@ export class Renderer {
     if (e.kind === 'unit') { max = g.data.units[e.type].hp; const p = this.cam.toScreen(c.x, c.y), alt = airAltOf(g, e.type); top = { x: p.x, y: p.y - (alt ? alt + (AVIATION_HEIGHT[g.data.units[e.type].art] ?? COLDWAR_HEIGHT[g.data.units[e.type].art] ?? warHeight(e.type,this.anim.get(e.id)?.dir)/2)+8 : FLEET_SIZE[g.data.units[e.type].art]?fleetMastHeight(g.data.units[e.type].art,this.anim.get(e.id)?.dir):g.data.units[e.type].art==='dhow'?dhowMastHeight(this.anim.get(e.id)?.dir):e.type==='tank'?warHeight('tank',this.anim.get(e.id)?.dir)+8:selectionHeight(e.type,this.anim.get(e.id)?.poseCurrent)) * z }; }
     else if (e.kind === 'building') { max = e.city?maxHpOf(g,e):g.data.buildings[e.type].hp; const p = this.cam.toScreen(c.x, c.y); top = { x: p.x, y: p.y - (this.buildingTop(e,g) + 8) * z }; }
     else return;
-    const w = (e.kind === 'unit' ? Math.max(24,selectionFootprint(e.type)[0]) : 44) * z, h = 4;
+    const compact=this.crowded&&e.kind==='unit'&&!selected&&e.id!==this.hoverId&&e.hp/max>.3;
+    const w = (e.kind === 'unit' ? compact?12:Math.max(24,selectionFootprint(e.type)[0]) : 44) * z, h = compact?2:4;
     const f = Math.max(0, e.hp / max);
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(top.x - w / 2 - 1, top.y - 1, w + 2, h + 2);
     ctx.fillStyle = f > 0.6 ? '#4caf50' : f > 0.3 ? '#e0b030' : '#d84a3a';
@@ -1923,7 +1936,7 @@ export class Renderer {
         const sdef = g.data.units[f.sourceType] || {}, art = sdef.art || f.sourceType, d8 = dirFromDelta(x1 - f.x, y1 - f.y), th = d8 * Math.PI / 4, ct = Math.cos(th), st = Math.sin(th);
         // a boca, em px do desenho no zoom 1: a frente dos trilhos, a ponta dos canos antiaéreos ou a boca da bazuca no ombro
         // direito (no ombro esquerdo nas direções espelhadas da figura, figures.js drawnDir)
-        const mouth = art === 'rocketLauncher' ? [13, 0, 24] : art === 'aaGun' ? [13, 0, 31] : art === 'attackHelicopter' ? [5, (f.t0 | 0) % 2 ? 6.3 : -6.3, airAltOf(g, f.sourceType) - 2] : [10.6, d8 >= 3 && d8 <= 5 ? -4.4 : 4.4, 26.4];   // era 10: os casulos das asas do helicóptero, lá no alto
+        const mouth = art === 'rocketLauncher' ? [13, 0, 24] : art === 'aaGun' ? [13, 0, 31] : art === 'attackHelicopter' ? [5, (f.t0 | 0) % 2 ? 6.3 : -6.3, airAltOf(g, f.sourceType) - 2] : [10.6, d8 >= 3 && d8 <= 5 ? -4.4 : 4.4, 26.4].map(n=>n*personScale(f.sourceType));   // era 10: os casulos das asas do helicóptero, lá no alto
         const src = this.cam.toScreen(f.x, f.y), dst = this.cam.toScreen(x1, y1), ta = f.ta ?? (f.type === 'flak' ? 64 : 0);
         const a = { x: src.x + (mouth[0] * ct - mouth[1] * st) * z, y: src.y + ((mouth[0] * st + mouth[1] * ct) * 0.5 - mouth[2]) * z };
         const b = { x: dst.x, y: dst.y - (ta || (sdef.splash ? 2 : 9)) * z }, seed = Math.floor(f.t0) % 97;
@@ -1934,7 +1947,7 @@ export class Renderer {
         const x1 = f.x1 ?? f.x, y1 = f.y1 ?? f.y, m = g.s.map, me = view.pid != null ? g.s.players[view.pid] : null;
         if (!view.revealAll && me && !me.visible[Math.floor(y1) * m.w + Math.floor(x1)] && !me.visible[Math.floor(f.y) * m.w + Math.floor(f.x)]) continue;
         const sdef = g.data.units[f.sourceType] || {}, d8 = dirFromDelta(x1 - f.x, y1 - f.y), src = this.cam.toScreen(f.x, f.y), dst = this.cam.toScreen(x1, y1), seed = Math.floor(f.t0) % 97;
-        const mz = coldwarMuzzle(sdef.art || f.sourceType, d8) || [0, -14], a = { x: src.x + mz[0] * z, y: src.y + mz[1] * z };
+        const mz = coldwarMuzzle(sdef.art || f.sourceType, d8) || [0, -14], a = { x: src.x + mz[0] * z*personScale(f.sourceType), y: src.y + mz[1] * z*personScale(f.sourceType) };
         const b = { x: dst.x, y: dst.y - ((f.ta ?? 0) || (f.type === 'torpedo' ? 0 : f.type === 'missile' ? 2 : 9)) * z };
         if (f.type === 'atgm') paintAtgmShot(ctx, a, b, age, f.flight || 600, z, seed);
         else if (f.type === 'sam') paintSamShot(ctx, a, b, age, f.flight || 500, z, seed);
@@ -1943,6 +1956,9 @@ export class Renderer {
       } else if (f.type === 'launch') {   // era 10: o foguete do satélite sobe da Base de lançamento, só onde quem olha enxerga
         if (!view.revealAll && view.pid != null && !g.s.players[view.pid]?.visible[Math.floor(f.y) * g.s.map.w + Math.floor(f.x)]) continue;
         paintRocketLaunch(ctx, { x: p.x + LAUNCH_ROCKET.x * z, y: p.y + LAUNCH_ROCKET.y * z }, age, z, g.s.players[f.owner] ? this.ownerStyle(g, f.owner).color : '#8a7a55', f.id || 0);
+      } else if (f.type === 'launchFail') {   // capítulo 7 (rodada 49): o foguete que explode na subida
+        if (!view.revealAll && view.pid != null && !g.s.players[view.pid]?.visible[Math.floor(f.y) * g.s.map.w + Math.floor(f.x)]) continue;
+        paintRocketFailure(ctx, { x: p.x + LAUNCH_ROCKET.x * z, y: p.y + LAUNCH_ROCKET.y * z }, age, z, g.s.players[f.owner] ? this.ownerStyle(g, f.owner).color : '#8a7a55', f.id || 0);
       } else if (f.type === 'arrow' || f.type === 'stone' || f.type === 'cannon') {
         // flecha ou bala de barro em arco baixo, de quem atira até o alvo
         const target=g.s.entities.get(f.target);if(target){const c=center(target);f.x1=c.x;f.y1=c.y;}
@@ -1950,8 +1966,8 @@ export class Renderer {
         const k = Math.min(1, age / (f.duration || EFFECT_MS.arrow)), q = this.cam.toScreen(f.x1, f.y1);
         const mx=Math.floor(f.x+(f.x1-f.x)*k),my=Math.floor(f.y+(f.y1-f.y)*k);
         if(!view.revealAll&&view.pid!=null&&!g.s.players[view.pid].visible[my*g.s.map.w+mx])continue;
-        const ax = p.x + (q.x - p.x) * k, ay = p.y + (q.y - p.y) * k - (Math.sin(k * Math.PI) * 18 + 16) * z;
-        const bx = p.x + (q.x - p.x) * Math.max(0, k - 0.14), by = p.y + (q.y - p.y) * Math.max(0, k - 0.14) - (Math.sin(Math.max(0, k - 0.14) * Math.PI) * 18 + 16) * z;
+        const ax = p.x + (q.x - p.x) * k, ay = p.y + (q.y - p.y) * k - (Math.sin(k * Math.PI) * 18 + 16*personScale(f.sourceType)) * z;
+        const bx = p.x + (q.x - p.x) * Math.max(0, k - 0.14), by = p.y + (q.y - p.y) * Math.max(0, k - 0.14) - (Math.sin(Math.max(0, k - 0.14) * Math.PI) * 18 + 16*personScale(f.sourceType)) * z;
         if (f.type === 'cannon') {   // bola de ferro, com rastro de fumaça
           ctx.strokeStyle = 'rgba(210,205,195,.55)'; ctx.lineWidth = Math.max(1.4, 2.4 * z); ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay); ctx.stroke();

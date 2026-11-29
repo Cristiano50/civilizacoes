@@ -19,6 +19,7 @@ import { hostile, allied, teamOf, teamsOn, allAllied } from './teams.js';
 import { updateRelations, relation } from './relations.js';
 import { updateIndustry } from './mills.js';
 import { placeUranium } from './eras.js';
+import { spaceDef, resolveLaunch, readyToLaunch, updateSpace, spaceWinner, footprints } from './space.js';
 
 const REACH = 0.95;
 
@@ -640,7 +641,7 @@ function updateGather(g, u, o, def) {
     if (distTo(u.x, u.y, drop) <= REACH) {
       const amt = Math.floor(u.carry.amt * 100) / 100;
       p.resources[u.carry.res] += amt;
-      p.stats.gathered[u.carry.res] += amt;
+      p.stats.gathered[u.carry.res] = (p.stats.gathered[u.carry.res] || 0) + amt;   // capítulo 7 (rodada 49): o ferro colhido não estava na conta e virava NaN, que o salvamento lia como 0
       emit(g,{type:'resourceDelivered',id:u.id,owner:u.owner,res:u.carry.res,amount:amt,x:u.x,y:u.y,drop:drop.id});
       u.carry = null;
       u.path = null;
@@ -892,10 +893,16 @@ function updateBuilding(g, b) {
   if (b.queue.length) {
     const q = b.queue[0];
     q.remaining -= DT * (p.hungry ? HUNGER_PENALTY : 1) * (q.kind === 'unit' ? reactorMult(g, b, p) : 1);
-    if (q.remaining <= 0) {
+    // Capítulo 7 (rodada 49, core/space.js): a carga da corrida espacial sobe e pode falhar; a lunar espera a viagem anterior.
+    const payload = q.kind === 'unit' && g.data.units[q.type].payload && spaceDef(g);
+    if (q.remaining <= 0 && payload && !readyToLaunch(g, b.owner, q.type)) q.remaining = 0;
+    else if (q.remaining <= 0) {
       b.queue.shift();
       const orbit = q.kind === 'unit' && g.data.units[q.type].orbit;
-      if (orbit) {   // era 10 (rodada 44; ficha "O satélite"): o satélite não entra no mapa; dá ao dono a visão do mapa inteiro
+      if (payload) {
+        resolveLaunch(g, b, q.type);
+        p.stats.trained++;
+      } else if (orbit) {   // era 10 (rodada 44; ficha "O satélite"): o satélite não entra no mapa; dá ao dono a visão do mapa inteiro
         p.satUntil = Math.max(p.satUntil || 0, g.s.tick) + Math.round(orbit * 10);
         p.stats.trained++;
         emit(g, { type: 'notify', player: b.owner, key: 'msg.satellite', params: { s: orbit }, level: 'good' });
@@ -1253,6 +1260,21 @@ export function updateFog(g) {
       if (p && (p.satUntil || 0) > s.tick) { p.visible.fill(1); p.explored.fill(1); }
     }
   }
+  // Capítulo 7 (rodada 49, core/space.js): cada satélite da corrida espacial mostra só a área que cobre agora.
+  if (spaceDef(g)) {
+    for (let pid = 1; pid < s.players.length; pid++) {
+      const p = s.players[pid];
+      if (!p || p.neutral || !p.space) continue;
+      for (const c of footprints(g, pid)) {
+        const r2 = c.r * c.r, x0 = Math.max(0, Math.floor(c.x - c.r)), x1 = Math.min(w - 1, Math.ceil(c.x + c.r));
+        const y0 = Math.max(0, Math.floor(c.y - c.r)), y1 = Math.min(h - 1, Math.ceil(c.y + c.r));
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const dx = x + 0.5 - c.x, dy = y + 0.5 - c.y;
+          if (dx * dx + dy * dy <= r2) { const i = y * w + x; p.visible[i] = 1; p.explored[i] = 1; }
+        }
+      }
+    }
+  }
   // Era 9 (rodada 43; ficha "O radar"): a Estação de radar pronta revela o tile de cada avião de outro dono a até
   // `airSight` tiles dela, mesmo sob a névoa; o chão em volta continua escuro.
   if (s.eras && s.eras.max >= 9) {
@@ -1409,6 +1431,11 @@ function updateVictory(g) {
   if (!s.winner && cg && (g.data.scenarios[s.scenarioId].victory || []).includes('cargo') && alive.length) {
     const amt = alive.map((pid) => cargoOf(g, pid)), best = Math.max(...amt), lead = alive.filter((pid, k) => amt[k] === best);
     if (lead.length === 1 && (best >= cg.amount || (cg.limit && s.tick / 10 >= cg.limit))) { s.winner = lead[0]; s.victoryType = 'cargo'; }
+  }
+  // Capítulo 7 (rodada 49, core/space.js): quem chegou primeiro à meta da corrida espacial.
+  if (!s.winner && spaceDef(g) && (g.data.scenarios[s.scenarioId].victory || []).includes('space') && alive.length) {
+    const first = spaceWinner(g, alive);
+    if (first) { s.winner = first; s.victoryType = 'space'; }
   }
   if (s.winner) emit(g, { type: 'victory', player: s.winner, victoryType: s.victoryType });
 }
@@ -1573,6 +1600,7 @@ export function runSystems(g) {
   updateFuel(g);   // era 9 (rodada 43): o combustível dos aviões
   span(g, 'units', () => { for (const u of units) if (!u.dead) updateUnit(g, u); });
   span(g, 'separate', () => separate(g, units.filter((u) => !u.dead && !u.lean && !isCarrierClass(g.data.units[u.type].class) && !g.data.units[u.type].air)));   // barcos ficam na água; caravanas seguem o seu caminho; quem voa (era 8, rodada 41) não empurra nem é empurrado
+  if (s.tick % 5 === 0 && spaceDef(g)) updateSpace(g);   // capítulo 7 (rodada 49): transmissões, viagem à Lua e pouso
   span(g, 'fog', () => { if (s.tick % 5 === 0) updateFog(g); });
   span(g, 'upkeep', () => updateUpkeep(g));
   span(g, 'periodic', () => {

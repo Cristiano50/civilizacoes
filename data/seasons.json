@@ -100,5 +100,17 @@
     ],
     "historyRef": "h.verdun",
     "noteKey": "menu.seasonsNote.ch6", "noteIcon": "🌾"
+  },
+  "ch7": {
+    "about": "Capítulo 7 (rodada 49): sem bloco próprio, as missões da corrida espacial caíam no calendário do capítulo 1, com a cheia do rio fechando os vaus e alagando campos. Aqui as estações só mudam o rendimento das fazendas, como no capítulo 6, e não há cheia nem ano seco; o ano do jogo não serve de prazo, porque a corrida acaba quando alguém chega à meta.",
+    "climate": null,
+    "phases": [
+      { "id": "spSpring", "share": 0.25, "nameKey": "season.sp.spring", "descKey": "season.sp.spring.desc", "farmMult": 1.0 },
+      { "id": "spSummer", "share": 0.25, "nameKey": "season.sp.summer", "descKey": "season.sp.summer.desc", "farmMult": 1.2 },
+      { "id": "spAutumn", "share": 0.25, "nameKey": "season.sp.autumn", "descKey": "season.sp.autumn.desc", "farmMult": 1.05 },
+      { "id": "spWinter", "share": 0.25, "nameKey": "season.sp.winter", "descKey": "season.sp.winter.desc", "farmMult": 0.75 }
+    ],
+    "historyRef": "h.tyuratam",
+    "noteKey": "menu.seasonsNote.ch7", "noteIcon": "🌾"
   }
 }

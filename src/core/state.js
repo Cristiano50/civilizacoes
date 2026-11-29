@@ -12,7 +12,8 @@ import { setupNetwork } from './network.js';
 import { dataForChapter } from './chapters.js';
 import { hashString } from './rng.js';
 import { resolveConduct } from './conducts.js';
-import { dataForEras, erasOption, scenarioEras, applyEraStart, coalSeams } from './eras.js';
+import { dataForEras, erasOption, scenarioEras, applyEraStart, coalSeams, roomFor } from './eras.js';
+import { freshSpace } from './space.js';
 import { relationsOption, setupRelations } from './relations.js';
 import { civsOption } from './civs.js';
 
@@ -38,7 +39,10 @@ export function createGame(baseData, scenarioId, opts = {}) {
   const map = variant.rivers ? generateRegionMap(variant, seed) : variant.ring ? generateMapRing(variant, seed) : variant.players === 4 ? generateMap4(variant, seed) : generateMap(variant, seed);   // capítulo 2: região com vários rios e o mar; quatro jogadores: simetria de 90°; de 3 a 10 (rodada 33): o anel
   // Era 6 (rodada 38; core/eras.js): só a partida que pode chegar a ela tem os veios de carvão e a grade dos trilhos.
   const steam = !!eras && eras.max >= 6;
-  const coal = steam ? coalSeams(map, data) : [];
+  // Capítulo 7 (rodada 49): a corrida espacial não usa carvão nem urânio; o mapa fica com as jazidas do cenário e os poços
+  // de petróleo das eras.
+  const race = !!scn.space;
+  const coal = steam && !race ? coalSeams(map, data) : [];
   // Era 7 (rodada 40): os poços de petróleo, postos depois dos veios e fora deles, só na partida que pode chegar a ela.
   const oil = !!eras && eras.max >= 7 && data.eras.oil ? coalSeams(map, data, data.eras.oil, coal) : [];
   // Era 8 (rodada 41): na partida que pode chegar a ela, os mesmos poços com mais petróleo (data/eras.json, oil.amountByMax).
@@ -48,7 +52,7 @@ export function createGame(baseData, scenarioId, opts = {}) {
   // Era 10 (rodada 44): as minas de urânio, postas depois dos veios e dos poços e fora deles, na partida que começa nela;
   // na que só pode chegar a ela, quando a primeira cidade chega (core/eras.js, placeUranium).
   const atomStart = !!eras && !!data.eras.uranium && eras.start >= data.eras.uranium.era;
-  const uranium = atomStart ? coalSeams(map, data, data.eras.uranium, [...coal, ...oil]) : [];
+  const uranium = atomStart && !race ? coalSeams(map, data, data.eras.uranium, [...coal, ...oil]) : [];
   if (atomStart) eras.uranium = true;   // as minas já estão: placeUranium não as põe de novo
   const nodes = steam ? [...map.nodes, ...coal, ...oil, ...uranium] : map.nodes;
   const s = {
@@ -148,11 +152,29 @@ export function createGame(baseData, scenarioId, opts = {}) {
   applyScenarioStart(g, scn, map);
   if (eras) applyEraStart(g, map);   // a era de cada um e, depois da 1, o que a cidade já tem nela
   if (variant.works) placeWorks(g, variant.works);   // capítulo 6 (rodada 48): as linhas de trincheira e de arame que já existiam
+  if (variant.sites) placeSites(g, variant.sites);   // capítulo 7 (rodada 49): as estações terrenas que já existiam
+  if (scn.space) for (const p of s.players) if (p && !p.neutral) p.space = freshSpace();   // a corrida espacial (core/space.js)
   // Diplomacia entre várias cidades (rodada 36, core/relations.js): na partida livre do capítulo 1 com três cidades ou
   // mais, quando o cartão pede (opts.diplomacy 'free'); depois das obras do começo, para as embaixadas não tomarem o lugar delas.
   if (scn.mode === 'alternative' && scn.chapter === 1 && scn.map && scn.map.kind === 'procedural' && relationsOption(opts, scn.players.length)) setupRelations(g);
   setupNetwork(g, scn);   // capítulo 3: estradas e mercadores
   return g;
+}
+
+// Capítulo 7 (rodada 49): obras prontas em pontos do mapa (map.sites: { type, owner, x, y }), como a estação terrena do
+// outro lado do oceano. Se o ponto exato não cabe, a primeira vaga em anéis de até 6 tiles em volta dele.
+export function placeSites(g, sites) {
+  const m = g.s.map;
+  for (const st of sites) {
+    const def = g.data.buildings[st.type], size = def.size, water = !!def.needsWater;
+    let at = null;
+    for (let r = 0; r <= 6 && !at; r++) for (let dy = -r; dy <= r && !at; dy++) for (let dx = -r; dx <= r && !at; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = Math.round(st.x) + dx, y = Math.round(st.y) + dy;
+      if (roomFor(m, x, y, size, water)) at = { x, y };
+    }
+    if (at) addEntity(g, makeBuilding(g, st.type, st.owner, at.x, at.y, true));
+  }
 }
 
 function createPlayer(g, id, p, scn, opts = {}) {

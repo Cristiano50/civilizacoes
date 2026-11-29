@@ -818,5 +818,103 @@
         ]
       }
     ]
+  },
+  "espaco": {
+    "titleKey": "camp.sp.title",
+    "chapter": 7,
+    "textKey": "menu.spText",
+    "progressKey": "camp.progressNoteSp",
+    "transition": {
+      "titleKey": "camp.sp.tr.title",
+      "introKey": "camp.sp.tr.intro",
+      "rows": [
+        { "labelKey": "camp.in.tr.place", "fromKey": "camp.sp.tr.place.from", "toKey": "camp.sp.tr.place.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.sp.tr.calendar.from", "toKey": "camp.sp.tr.calendar.to" },
+        { "labelKey": "camp.in.tr.power", "fromKey": "camp.sp.tr.power.from", "toKey": "camp.sp.tr.power.to" },
+        { "labelKey": "camp.in.tr.trade", "fromKey": "camp.sp.tr.trade.from", "toKey": "camp.sp.tr.trade.to" },
+        { "labelKey": "camp.in.tr.sources", "fromKey": "camp.sp.tr.sources.from", "toKey": "camp.sp.tr.sources.to" }
+      ],
+      "playKey": "camp.sp.tr.play",
+      "refs": ["h.sputnik", "h.sputnikCrisis", "h.apollo11", "h.korolev"]
+    },
+    "followFaction": true,
+    "hintKey": "camp.sp.transitionHint",
+    "legacy": {
+      "about": "O que a missão seguinte herda da anterior, pela mesma potência (followFaction: a União Soviética começa a missão 1 e os Estados Unidos, as missões 2 e 3, e quem continua segue com o país que conduziu): técnicas com desconto e ferro e petróleo pelos objetivos opcionais cumpridos. Trocar de país corta a herança.",
+      "noteKey": "camp.sp.legacy.note", "historyRef": "h.sputnikCrisis",
+      "techsKey": "camp.sp.legacy.techs", "switchedKey": "camp.sp.legacy.switched", "knownKey": "ui.knownByLegacySp",
+      "bonuses": { "telemetry": { "iron": 60 }, "guidance": { "oil": 60 }, "orbit": { "iron": 80 }, "link60": { "oil": 80 } }
+    },
+    "epilogue": { "titleKey": "camp.sp.epilogue.title", "textKey": "camp.sp.epilogue.text", "refs": ["h.apollo11", "h.apolloCost", "h.n1", "h.computers"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "sp_sputnik",
+        "titleKey": "camp.sp.m1.title",
+        "perspectives": [1, 2],
+        "objectives": [
+          { "id": "rocket", "type": "research", "tech": "spRocket", "textKey": "obj.sp.rocket" },
+          { "id": "pad", "type": "buildCount", "building": "launchSite", "count": 1, "textKey": "obj.sp.pad" },
+          { "id": "win", "type": "victory", "textKey": "obj.sp.win1" },
+          { "id": "telemetry", "type": "research", "tech": "spTelemetry", "optional": true, "textKey": "obj.sp.telemetry" },
+          { "id": "guidance", "type": "research", "tech": "spGuidance", "optional": true, "textKey": "obj.sp.guidance" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.sp1.intro.title", "textKey": "ev.sp1.intro.text", "refs": ["h.sputnik", "h.tyuratam", "h.vanguard"] },
+          { "id": "r7", "kind": "historical", "trigger": { "type": "tech", "tech": "spRocket" }, "titleKey": "ev.sp1.r7.title", "textKey": "ev.sp1.r7.text", "refs": ["h.r7"] },
+          { "id": "chiefs", "kind": "context", "trigger": { "type": "time", "t": 300 }, "titleKey": "ev.sp1.chiefs.title", "textKey": "ev.sp1.chiefs.text", "refs": ["h.korolev", "h.vonbraun"] },
+          { "id": "fail", "kind": "context", "trigger": { "type": "space", "what": "fail" }, "titleKey": "ev.sp1.fail.title", "textKey": "ev.sp1.fail.text", "refs": ["h.vanguard", "h.r7"] },
+          { "id": "rival", "kind": "context", "trigger": { "type": "space", "what": "launch", "player": "rival" }, "titleKey": "ev.sp1.rival.title", "textKey": "ev.sp1.rival.text", "refs": ["h.sputnikCrisis"] },
+          { "id": "end", "kind": "historical", "trigger": { "type": "end" }, "titleKey": "ev.sp1.end.title", "textKey": "ev.sp1.end.text", "refs": ["h.laika", "h.explorer", "h.sputnikCrisis"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "sp_comsat",
+        "titleKey": "camp.sp.m2.title",
+        "perspectives": [1, 2],
+        "objectives": [
+          { "id": "transistor", "type": "research", "tech": "spTransistor", "textKey": "obj.sp.transistor" },
+          { "id": "orbit", "type": "spaceLaunch", "payload": "comsat", "count": 1, "textKey": "obj.sp.comsat" },
+          { "id": "win", "type": "victory", "textKey": "obj.sp.win2" },
+          { "id": "link60", "type": "spaceLink", "seconds": 60, "optional": true, "textKey": "obj.sp.link60" },
+          { "id": "stations", "type": "buildCount", "building": "radar", "count": 3, "optional": true, "textKey": "obj.sp.stations" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.sp2.intro.title", "textKey": "ev.sp2.intro.text", "refs": ["h.telstar", "h.molniya"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.sp2.prev.win", "refs": ["h.sputnik"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.sp2.prev.defeat", "refs": ["h.explorer"] },
+          { "id": "nedelin", "kind": "historical", "trigger": { "type": "time", "t": 150 }, "titleKey": "ev.sp2.nedelin.title", "textKey": "ev.sp2.nedelin.text", "refs": ["h.nedelin"] },
+          { "id": "geo", "kind": "historical", "trigger": { "type": "tech", "tech": "spGeo" }, "titleKey": "ev.sp2.geo.title", "textKey": "ev.sp2.geo.text", "refs": ["h.syncom"] },
+          { "id": "molniya", "kind": "historical", "trigger": { "type": "tech", "tech": "spMolniya" }, "titleKey": "ev.sp2.molniya.title", "textKey": "ev.sp2.molniya.text", "refs": ["h.molniya"] },
+          { "id": "live", "kind": "historical", "trigger": { "type": "space", "what": "link", "seconds": 1 }, "titleKey": "ev.sp2.live.title", "textKey": "ev.sp2.live.text", "refs": ["h.telstar"] },
+          { "id": "end", "kind": "context", "trigger": { "type": "end" }, "titleKey": "ev.sp2.end.title", "textKey": "ev.sp2.end.text", "refs": ["h.syncom", "h.molniya"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "sp_apollo",
+        "titleKey": "camp.sp.m3.title",
+        "perspectives": [1, 2],
+        "objectives": [
+          { "id": "heavy", "type": "research", "tech": "spHeavyRocket", "textKey": "obj.sp.heavy" },
+          { "id": "lm", "type": "research", "tech": "spLunarModule", "textKey": "obj.sp.lm" },
+          { "id": "network", "type": "buildCount", "building": "radar", "count": 3, "textKey": "obj.sp.network" },
+          { "id": "win", "type": "victory", "textKey": "obj.sp.win3" },
+          { "id": "agc", "type": "research", "tech": "spAgc", "optional": true, "textKey": "obj.sp.agc" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.sp3.intro.title", "textKey": "ev.sp3.intro.text", "refs": ["h.apollo11", "h.n1"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.sp3.prev.win", "refs": ["h.telstar"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.sp3.prev.defeat", "refs": ["h.molniya"] },
+          { "id": "fire", "kind": "historical", "trigger": { "type": "time", "t": 120 }, "titleKey": "ev.sp3.fire.title", "textKey": "ev.sp3.fire.text", "refs": ["h.apolloFire"] },
+          { "id": "network", "kind": "historical", "trigger": { "type": "objective", "id": "network" }, "titleKey": "ev.sp3.network.title", "textKey": "ev.sp3.network.text", "refs": ["h.dsn"] },
+          { "id": "agc", "kind": "historical", "trigger": { "type": "tech", "tech": "spAgc" }, "titleKey": "ev.sp3.agc.title", "textKey": "ev.sp3.agc.text", "refs": ["h.computers"] },
+          { "id": "luna", "kind": "historical", "trigger": { "type": "space", "what": "voyage", "player": "rival" }, "titleKey": "ev.sp3.luna.title", "textKey": "ev.sp3.luna.text", "refs": ["h.luna15"] },
+          { "id": "cost", "kind": "context", "trigger": { "type": "time", "t": 600 }, "titleKey": "ev.sp3.cost.title", "textKey": "ev.sp3.cost.text", "refs": ["h.apolloCost"] },
+          { "id": "end", "kind": "historical", "trigger": { "type": "end" }, "titleKey": "ev.sp3.end.title", "textKey": "ev.sp3.end.text", "refs": ["h.apollo11", "h.luna15"] }
+        ]
+      }
+    ]
   }
 }

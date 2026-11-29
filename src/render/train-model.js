@@ -2,6 +2,7 @@
 // Mesmas dimensões, bitola, centros e 64 orientações da rota articulada.
 import {mix,rgb,shade} from './paint.js';
 const textures=new Map();let loading=null,revision=0;
+export const trainDamageLevel=(hp,max)=>!Number.isFinite(hp)||!(max>0)?0:hp/max<=.30?2:hp/max<=.65?1:0;
 export const trainMaterialRevision=()=>revision;
 export function loadTrainMaterials(){
  if(loading)return loading;
@@ -13,17 +14,17 @@ export function loadTrainMaterials(){
     c.getContext('2d').drawImage(img,(i%2)*img.width/2,Math.floor(i/2)*img.height/2,img.width/2,img.height/2,0,0,256,256);textures.set(name,c);
    }
    revision++;resolve(true);
-  };img.src=new URL('../../art/painted/train-materials.png',import.meta.url).href;
+  };img.src=new URL('../../art/painted/train-materials-painted.png',import.meta.url).href;
  });
 }
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k);
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=a=>mul(a,1/(Math.hypot(...a)||1));
-const IRON='#434a49',DARK='#272b2b',STEEL='#9a9d91',BRASS='#b69b63',WOOD='#896345';
+const IRON='#434a49',DARK='#272b2b',STEEL='#9a9d91',BRASS='#c0a16a',WOOD='#916a47';
 function path(ctx,p){ctx.beginPath();p.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y));ctx.closePath();}
 
 class Model{
- constructor(dir){
+ constructor(dir,damage=0){this.damage=damage;
   const a=dir*Math.PI/4;this.ct=Math.cos(a);this.st=Math.sin(a);this.faces=[];
   this.view=norm([this.st,this.ct,.5]);
   this.light=norm([-.62*this.ct-.25*this.st,.62*this.st-.25*this.ct,.85]);
@@ -32,7 +33,7 @@ class Model{
  face(points,normal,color,material=null,options={}){
   if(dot(normal,this.view)<.001)return;
   const center=points.reduce((s,p)=>add(s,p),[0,0,0]).map(v=>v/points.length);
-  this.faces.push({points:points.map(p=>this.project(p)),depth:dot(center,this.view)+(options.bias||0),normal,color,material,options});
+  this.faces.push({points:points.map(p=>this.project(p)),depth:dot(center,this.view)+(options.bias||0),normal,color,material,options,center,world:points});
  }
  box(f0,f1,r0,r1,z0,z1,color,material='iron',options={}){
   this.face([[f0,r0,z0],[f0,r1,z0],[f0,r1,z1],[f0,r0,z1]],[-1,0,0],color,material,options);
@@ -84,21 +85,53 @@ class Model{
   this.faces.sort((a,b)=>a.depth-b.depth);
   for(const f of this.faces){
    const diffuse=Math.max(0,dot(f.normal,this.light)),facing=Math.max(0,dot(f.normal,this.view));
-   const spec=Math.pow(Math.max(0,dot(f.normal,norm(add(this.light,this.view)))),18)*(f.material==='brass'?.28:f.material==='wood'?.015:.13);
-   const light=.47+diffuse*.65+spec,base=rgb(f.color),fill=base.map(v=>Math.round(Math.min(255,v*light+spec*65)));
+   const spec=Math.pow(Math.max(0,dot(f.normal,norm(add(this.light,this.view)))),14)*(f.material==='brass'?.28:f.material==='wood'?.015:.13);
+   const occlusion=f.center[2]<5?.78:f.material==='soot'?.86:1;
+   const light=(.58+diffuse*.71+spec)*occlusion*(f.material==='brass'?1-this.damage*.10:1-this.damage*.06),base=rgb(f.color);
+   const warmth=[12,5,-6],fill=base.map((v,i)=>Math.round(Math.max(0,Math.min(255,v*light+spec*95+warmth[i]*diffuse))));
    ctx.fillStyle=`rgb(${fill.join(',')})`;path(ctx,f.points);ctx.fill();
+   // Broad reflected light on each face gives readable volume before fine texture.
+   if(f.material&&f.points.length>=3){
+    const ys=f.points.map(p=>p.y),lo=Math.min(...ys),hi=Math.max(...ys);
+    if(hi-lo>.3){const wash=ctx.createLinearGradient(0,lo,0,hi);
+     wash.addColorStop(0,'rgba(237,217,177,.18)');wash.addColorStop(.45,'rgba(128,143,134,.025)');wash.addColorStop(1,'rgba(18,25,26,.22)');
+     ctx.fillStyle=wash;path(ctx,f.points);ctx.fill();}
+   }
    // Subpixel seam cover prevents bright cracks between cylinder facets at 4K.
-   if(f.options.smooth){ctx.lineWidth=.16;ctx.strokeStyle=ctx.fillStyle;ctx.stroke();}
+   if(f.options.smooth){ctx.lineWidth=.16;ctx.strokeStyle=`rgb(${fill.join(',')})`;ctx.stroke();}
    const tex=textures.get(f.material);
    if(tex&&f.points.length===4){
     const [a,b,,d]=f.points,det=(b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x);
     if(Math.abs(det)>.3){
-     ctx.save();path(ctx,f.points);ctx.clip();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=f.material==='wood'?.72:.43;
-     ctx.transform((b.x-a.x)/256,(b.y-a.y)/256,(d.x-a.x)/256,(d.y-a.y)/256,a.x,a.y);ctx.drawImage(tex,0,0);ctx.restore();
+     ctx.save();path(ctx,f.points);ctx.clip();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=f.material==='wood'?.55:f.material==='brass'?.38:.58;
+     ctx.transform((b.x-a.x)/256,(b.y-a.y)/256,(d.x-a.x)/256,(d.y-a.y)/256,a.x,a.y);// Preserve texture density across thin cylinder strips.
+const edge=(a,b)=>Math.hypot(...sub(a,b)),sw=Math.min(256,Math.max(8,edge(f.world[0],f.world[1])*13)),sh=Math.min(256,Math.max(8,edge(f.world[0],f.world[3])*13));
+const sx=(Math.abs(f.center[0]*17+f.center[1]*9)%(257-sw)),sy=(Math.abs(f.center[2]*11+f.center[1]*7)%(257-sh));
+ctx.drawImage(tex,sx,sy,sw,sh,0,0,256,256);ctx.restore();
     }
    }
+   // Weathering is projected in model space, so it does not slide with the camera.
+   if(f.material && f.points.length===4){
+    const [a,b,,d]=f.points,area=Math.abs((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x));
+    if(area>3){ctx.save();path(ctx,f.points);ctx.clip();
+     for(let i=0;i<Math.min(20,Math.ceil(area/2));i++){
+      const u=((i*37+11)%101)/101,v=((i*61+23)%103)/103;
+      const x=a.x+(b.x-a.x)*u+(d.x-a.x)*v,y=a.y+(b.y-a.y)*u+(d.y-a.y)*v;
+      ctx.strokeStyle=i%3?'rgba(222,196,145,.16)':'rgba(39,29,20,.26)';ctx.lineWidth=.16;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(b.x-a.x)*.045,y+(b.y-a.y)*.045+.06);ctx.stroke();
+     }ctx.restore();}
+   }
+   if(this.damage&&f.points.length===4&&f.center[2]>5&&f.material&&Math.abs(Math.sin(f.center[0]*13.1+f.center[1]*17.7+f.center[2]*7.3)*43758.5453)%1>.68){
+    const [a,b,,d]=f.points;
+    ctx.save();path(ctx,f.points);ctx.clip();
+    const u=.25+(Math.abs(f.center[0])*7%5)*.08,v=.4;
+    const x=a.x+(b.x-a.x)*u+(d.x-a.x)*v,y=a.y+(b.y-a.y)*u+(d.y-a.y)*v;
+    const R=Math.min(4,Math.hypot(b.x-a.x,b.y-a.y)*.35);
+    if(R>.3){const soot=ctx.createRadialGradient(x,y,0,x,y,R);soot.addColorStop(0,'rgba(22,17,13,'+(.34+this.damage*.17)+')');soot.addColorStop(1,'rgba(31,22,15,0)');ctx.fillStyle=soot;ctx.fillRect(x-R,y-R,R*2,R*2);}
+    ctx.strokeStyle='rgba(183,167,132,.32)';ctx.lineWidth=.13;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(b.x-a.x)*.12,y+(b.y-a.y)*.12+.25);ctx.stroke();ctx.restore();
+   }
    if(!f.options.smooth){
-    ctx.strokeStyle=`rgba(19,24,22,${.24+.12*(1-facing)})`;ctx.lineWidth=.20;path(ctx,f.points);ctx.stroke();
+    ctx.strokeStyle=`rgba(19,24,22,${.15+.09*(1-facing)})`;ctx.lineWidth=.14;path(ctx,f.points);ctx.stroke();
     if(diffuse>.35&&f.points.length===4){const a=f.points[2],b=f.points[3];ctx.strokeStyle='rgba(230,213,173,.36)';ctx.lineWidth=.18;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
    }
   }
@@ -143,25 +176,30 @@ function locomotive(m,o,color,phase){
  for(let i=0;i<5;i++)m.box(-13.1+i*.85,-12.35+i*.85,-4.5,4.5,5.41,5.56,i%2?'#97714c':'#7d6047','wood');
  m.box(-9.6,-5.5,-3.9,3.9,5.2,13.6,color);
  m.tube([-5.5,0,10.4],[9,0,10.4],4.3,4.3,color,'iron',32,false);
- for(const f of [-5.4,-2.6,1.6,5.8,8.8]){
+ for(const f of [-5.4,-2.6,1.6,5.8,8.8]){if(o.damage===2&&f===1.6)continue;
   m.tube([f-.16,0,10.4],[f+.16,0,10.4],4.39,4.39,BRASS,'brass',32,false);
  }
  m.tube([-7.5,0,13.3],[-7.5,0,15.7],2.55,2.55,BRASS,'brass',24,false);m.dome(-7.5,0,15.7,2.55,1.6,BRASS);
  m.tube([1.6,0,14.4],[1.6,0,16.7],.85,.8,BRASS,'brass',16);m.dome(1.6,0,16.7,.8,.7,BRASS);
  m.tube([9,0,10.4],[12.2,0,10.4],4.55,4.55,DARK,'soot',32);
  m.tube([12.21,0,10.4],[12.47,0,10.4],3.45,3.45,IRON,'iron',24);
+ // Raised smokebox rim and recessed door separate metal layers at normal zoom.
+ m.tube([12.48,0,10.4],[12.58,0,10.4],2.9,2.9,'#242d2d','soot',32);
+ m.tube([12.59,0,10.4],[12.67,0,10.4],2.52,2.52,'#555e59','iron',32);
  m.rod([12.5,-.8,10.4],[12.5,.8,10.4],.18,STEEL);m.rod([12.51,0,9.8],[12.51,0,11],.14,STEEL);
  for(let i=0;i<12;i++){const a=i*Math.PI/6;m.rivet([12.5,Math.cos(a)*3.1,10.4+Math.sin(a)*3.1],'f');}
  m.tube([10.6,0,14.25],[10.6,0,25.6],1.05,1.55,DARK,'soot',24,false);
  m.tube([10.6,0,24.7],[10.6,0,26.6],1.65,1.85,'#94734f','brass',24,false);
  // Black recessed mouth instead of a flat gold cap.
  m.face(Array.from({length:24},(_,i)=>[10.6+Math.cos(i*Math.PI/12)*1.67,Math.sin(i*Math.PI/12)*1.67,26.5]),[0,0,1],'#101516',null,{smooth:true});
+ // Small boiler rivets follow the same 3D surface in every direction.
+ for(const side of [-1,1])for(const f of [-4,-1,2,5,8])m.tube([f,side*4.28,10.9],[f,side*4.43,10.9],.14,.14,STEEL,null,6);
  m.box(12.2,13.2,-4.7,4.7,3.2,5.5,'#8c4532','wood');
  for(const side of [-1,1]){
   m.tube([12.8,side*3.4,4.4],[14,side*3.4,4.4],.4,.4,IRON,'iron',12);
   m.tube([14,side*3.4,4.4],[14.25,side*3.4,4.4],.8,.8,DARK,'iron',12);
   // Handrail, feed pipe, cylinder, crosshead and animated connecting rod.
-  m.rod([-5.1,side*4.1,12.7],[8.6,side*4.1,12.7],.13,BRASS);
+  m.rod([-5.1,side*4.1,12.7],[8.6,side*4.1,12.7-(o.damage||0)*.7],.13,BRASS);
   for(const f of [-4,2,7.8])m.rod([f,side*3.8,12.5],[f,side*4.15,12.7],.13,IRON);
   m.rod([-7.8,side*4.0,7.3],[4.8,side*4.0,7.3],.22,'#a78353');
   m.tube([6.3,side*4.05,3.5],[9.6,side*4.05,3.5],.95,.95,IRON,'iron',16);
@@ -201,7 +239,8 @@ function coach(m,o,color,phase){
   for(const f of [-4.8,0,4.8]){
    m.box(f-1.88,f+1.88,r-.10,r+.10,7.7,11.7,'#9c8157','wood');
    m.box(f-1.57,f+1.57,r-.13,r+.13,8,11.4,'#33464a',null);
-   m.box(f-1.5,f+1.5,r-.145,r+.145,10.7,11.35,'#8a9d99',null);
+   if(o.damage!==2||f===0)m.box(f-1.5,f+1.5,r-.145,r+.145,10.7,11.35,'#8a9d99',null);
+   if(o.damage)m.rod([f-1.2,r+side*.2,8.2],[f+1,r+side*.2,11.1],.09,'#c1b79c');
    m.box(f-.1,f+.1,r-.17,r+.17,8,11.4,'#bb9f6e','wood');
    m.box(f-1.8,f+1.8,r-.1,r+.1,5.05,7.1,shade(color,.8),'wood');
    m.box(f-1.55,f+1.55,r-.15,r+.15,5.3,6.85,shade(color,1.15),'wood');
@@ -226,7 +265,9 @@ function wagon(m,o,phase){
  cargo(m,o,7.4,5.2);
  for(let j=0;j<3;j++){
   const z=4.6+j*1.35,col=j%2?'#96734e':'#806044';
-  m.box(-7.5,7.5,-4.35,-3.9,z,z+1.27,col,'wood');m.box(-7.5,7.5,3.9,4.35,z,z+1.27,col,'wood');
+  if(o.damage===2&&j===2){
+   for(const side of [-1,1]){m.box(-7.5,-2,side*4.1-.22,side*4.1+.22,z,z+1.27,col,'wood');m.box(2,7.5,side*4.1-.22,side*4.1+.22,z,z+1.27,col,'wood');}
+  }else {m.box(-7.5,7.5,-4.35,-3.9,z,z+1.27,col,'wood');m.box(-7.5,7.5,3.9,4.35,z,z+1.27,col,'wood');}
   m.box(-7.5,-7.1,-3.9,3.9,z,z+1.27,col,'wood');m.box(7.1,7.5,-3.9,3.9,z,z+1.27,col,'wood');
  }
  for(const side of [-1,1])for(const f of [-6.3,0,6.3]){
@@ -236,7 +277,7 @@ function wagon(m,o,phase){
 }
 
 export function paintDetailedTrainPart(ctx,o){
- const model=new Model(o.dir||0),phase=((o.frame||0)&3)*Math.PI/2;
+ const model=new Model(o.dir||0,o.damage||0),phase=((o.frame||0)&3)*Math.PI/2;
  const color=mix(o.color||'#587268','#34483d',.38);
  const half=[13.2,6.2,8.2,7.7][o.part];
  // Soft contact shadow, bounded to the track and the original part footprint.

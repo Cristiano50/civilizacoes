@@ -318,6 +318,42 @@
       "nameKey": "rul.marwitz", "titleKey": "rul.marwitz.title", "bioKey": "rul.marwitz.bio", "traitKey": "rul.marwitz.trait",
       "effects": [ { "type": "buildTimeMult", "building": "wire", "mult": 0.85 } ],
       "historyRef": "h.amiens"
+    },
+    "korolev": {
+      "faction": "ussr", "period": "1907–1966",
+      "nameKey": "rul.korolev", "titleKey": "rul.korolev.title", "bioKey": "rul.korolev.bio", "traitKey": "rul.korolev.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "satellite", "mult": 0.85 } ],
+      "historyRef": "h.korolev"
+    },
+    "vonbraun": {
+      "faction": "usa", "period": "1912–1977",
+      "nameKey": "rul.vonbraun", "titleKey": "rul.vonbraun.title", "bioKey": "rul.vonbraun.bio", "traitKey": "rul.vonbraun.trait",
+      "effects": [ { "type": "buildTimeMult", "building": "launchSite", "mult": 0.8 } ],
+      "historyRef": "h.vonbraun"
+    },
+    "pierce": {
+      "faction": "usa", "period": "1910–2002",
+      "nameKey": "rul.pierce", "titleKey": "rul.pierce.title", "bioKey": "rul.pierce.bio", "traitKey": "rul.pierce.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "comsat", "mult": 0.85 } ],
+      "historyRef": "h.pierce"
+    },
+    "reshetnev": {
+      "faction": "ussr", "period": "1924–1996",
+      "nameKey": "rul.reshetnev", "titleKey": "rul.reshetnev.title", "bioKey": "rul.reshetnev.bio", "traitKey": "rul.reshetnev.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "comsat", "mult": 0.85 } ],
+      "historyRef": "h.molniya"
+    },
+    "webb": {
+      "faction": "usa", "period": "1906–1992",
+      "nameKey": "rul.webb", "titleKey": "rul.webb.title", "bioKey": "rul.webb.bio", "traitKey": "rul.webb.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "moonRocket", "mult": 0.9 } ],
+      "historyRef": "h.webb"
+    },
+    "mishin": {
+      "faction": "ussr", "period": "1917–2001",
+      "nameKey": "rul.mishin", "titleKey": "rul.mishin.title", "bioKey": "rul.mishin.bio", "traitKey": "rul.mishin.trait",
+      "effects": [ { "type": "unitCostMult", "unit": "moonRocket", "mult": 0.9 } ],
+      "historyRef": "h.n1"
     }
   }
 }

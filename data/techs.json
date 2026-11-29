@@ -797,5 +797,122 @@
     "requires": { "techs": [] },
     "effects": [],
     "historyRef": "h.satellite"
+  },
+  "spRocket": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spRocket", "descKey": "tech.spRocket.desc",
+    "cost": { "wood": 150, "iron": 300, "oil": 200 }, "time": 150,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.r7",
+    "ch7": { "off": false }
+  },
+  "spTelemetry": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spTelemetry", "descKey": "tech.spTelemetry.desc",
+    "cost": { "wood": 150, "clay": 100, "iron": 120 }, "time": 90,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "reliability", "add": 0.1 } ],
+    "historyRef": "h.r7",
+    "ch7": { "off": false }
+  },
+  "spStaticFire": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spStaticFire", "descKey": "tech.spStaticFire.desc",
+    "cost": { "iron": 200, "oil": 200 }, "time": 100,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "reliability", "add": 0.1 } ],
+    "historyRef": "h.vanguard",
+    "ch7": { "off": false }
+  },
+  "spGuidance": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spGuidance", "descKey": "tech.spGuidance.desc",
+    "cost": { "wood": 100, "iron": 180, "oil": 100 }, "time": 100,
+    "requires": { "techs": ["spTelemetry"] },
+    "effects": [ { "type": "reliability", "add": 0.1 } ],
+    "historyRef": "h.explorer",
+    "ch7": { "off": false }
+  },
+  "spStations": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spStations", "descKey": "tech.spStations.desc",
+    "cost": { "wood": 120, "clay": 120, "iron": 100 }, "time": 80,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.telstar",
+    "ch7": { "off": false }
+  },
+  "spTransistor": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spTransistor", "descKey": "tech.spTransistor.desc",
+    "cost": { "wood": 150, "clay": 120, "iron": 200 }, "time": 120,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.telstar",
+    "ch7": { "off": false }
+  },
+  "spGeo": {
+    "off": true, "chapter": 7, "factions": ["usa"],
+    "nameKey": "tech.spGeo", "descKey": "tech.spGeo.desc",
+    "cost": { "iron": 300, "oil": 250 }, "time": 150,
+    "requires": { "techs": ["spTransistor"] },
+    "effects": [ { "type": "orbitKind", "value": "geo" } ],
+    "historyRef": "h.syncom",
+    "ch7": { "off": false }
+  },
+  "spMolniya": {
+    "off": true, "chapter": 7, "factions": ["ussr"],
+    "nameKey": "tech.spMolniya", "descKey": "tech.spMolniya.desc",
+    "cost": { "iron": 220, "oil": 180 }, "time": 110,
+    "requires": { "techs": ["spTransistor"] },
+    "effects": [ { "type": "orbitKind", "value": "molniya" } ],
+    "historyRef": "h.molniya",
+    "ch7": { "off": false }
+  },
+  "spHeavyRocket": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spHeavyRocket", "descKey": "tech.spHeavyRocket.desc",
+    "cost": { "iron": 500, "oil": 400 }, "time": 180,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.n1",
+    "ch7": { "off": false }
+  },
+  "spLunarModule": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spLunarModule", "descKey": "tech.spLunarModule.desc",
+    "cost": { "wood": 150, "iron": 400, "oil": 250 }, "time": 150,
+    "requires": { "techs": ["spHeavyRocket"] },
+    "effects": [],
+    "historyRef": "h.apollo11",
+    "ch7": { "off": false }
+  },
+  "spDocking": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spDocking", "descKey": "tech.spDocking.desc",
+    "cost": { "iron": 200, "oil": 150 }, "time": 100,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "landing", "add": 0.1 } ],
+    "historyRef": "h.apollo11",
+    "ch7": { "off": false }
+  },
+  "spAgc": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spAgc", "descKey": "tech.spAgc.desc",
+    "cost": { "wood": 150, "clay": 150, "iron": 200 }, "time": 120,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "landing", "add": 0.15 } ],
+    "historyRef": "h.computers",
+    "ch7": { "off": false }
+  },
+  "spAllUp": {
+    "off": true, "chapter": 7,
+    "nameKey": "tech.spAllUp", "descKey": "tech.spAllUp.desc",
+    "cost": { "iron": 250, "oil": 250 }, "time": 120,
+    "requires": { "techs": ["spHeavyRocket"] },
+    "effects": [ { "type": "reliability", "add": 0.15, "payload": "moon" } ],
+    "historyRef": "h.n1",
+    "ch7": { "off": false }
   }
 }

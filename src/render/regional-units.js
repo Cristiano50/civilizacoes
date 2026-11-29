@@ -1,3 +1,4 @@
+import {measureSupport,paintSpriteSupport} from './sprite-support.js';
 import {drawDyed} from './dye.js';
 import {bodyHeight} from './body-scale.js';
 import {shadow} from './paint.js';
@@ -80,7 +81,7 @@ function parse(img,cols) {
    if(!count)throw Error('Empty regional pose '+row+'/'+col+' '+sx+','+sy+'..'+ex+','+ey);
    const bounds=figureBounds(alpha,sx,sy,ex,ey);({l,t,r,b}=bounds);
    const c={sx,sy,sw:ex-sx,sh:ey-sy,l:l-sx,t:t-sy,r:r-sx,b:b-sy,cx:(col+.5)*w/cols,count};
-   c.body=bodyHeight(d,w,c);cells.push(c);if(col===0)heights.push(c.body);
+   c.support=measureSupport(d,w,c);c.body=bodyHeight(d,w,c);cells.push(c);if(col===0)heights.push(c.body);
   }
   anchors.push(Math.max(...cells.slice(row*cols,row*cols+Math.min(3,cols)).map(c=>c.sy+c.b+1)));
  }
@@ -120,10 +121,20 @@ export function regionalPoseTop(id,dir,height,width,foot=1){
 export function paintRegionalPose(ctx,id,o={},height=36,width=64,foot=1) {
  const s=sheets.get(id);if(!s)return false;
  const row=(o.dir|0)&7,col=o.column!=null?Math.max(0,Math.min(s.cols-1,o.column|0)):s.cols===4?((o.frame|0)&3):regionalColumn(o),c=s.cells[row*s.cols+col];
- const k=Math.min(height/s.body,width/s.span);
+ let k=Math.min(height/s.body,width/s.span),baseline=s.anchors[row],offset=0;
+ const base=id==='nihon-cavalry-motion'?sheets.get('nihon-cavalry'):null;
+ if(base){
+  const ref=base.cells[row*base.cols],baseK=Math.min(height/base.body,width/base.span);
+  const rowCells=s.cells.slice(row*s.cols,(row+1)*s.cols),bodies=rowCells.map(c=>c.body).sort((a,b)=>a-b);
+  k=Math.min(ref.body*baseK/bodies[Math.floor(bodies.length/2)],width/s.span);
+  const bottoms=rowCells.slice(0,4).map(c=>c.sy+c.b+1).sort((a,b)=>a-b);
+  baseline=bottoms[Math.floor(bottoms.length/2)];
+  offset=(ref.sy+ref.b+1-base.anchors[row])*baseK;
+ }
  const x=c.sx+c.l,y=c.sy+c.t,w=c.r-c.l+1,h=c.b-c.t+1;
+ if(/archer|spearman/.test(id))paintSpriteSupport(ctx,c,k,(x-c.cx)*k,foot+offset+(y-baseline)*k,o.anim==='die');
  // Constant family scale and row baseline preserve the position through attack and collapse.
- drawDyed(ctx,s.img,x,y,w,h,(x-c.cx)*k,foot+(y-s.anchors[row])*k,w*k,h*k,o.dye?{...o.dye,skin:undefined}:null,'blue');
+ drawDyed(ctx,s.img,x,y,w,h,(x-c.cx)*k,foot+offset+(y-baseline)*k,w*k,h*k,o.dye?{...o.dye,skin:undefined}:null,'blue');
  return true;
 }
 // Register each locomotion row to its existing idle art: fixed scale and grounded feet/hull.
@@ -141,9 +152,18 @@ export function paintRegionalCycle(ctx,id,o,height,width,foot=1){
  const x=c.sx+c.l,y=c.sy+c.t,w=c.r-c.l+1,h=c.b-c.t+1;
  drawDyed(ctx,s.img,x,y,w,h,center-w*k/2,bottom-h*k,w*k,h*k,o.dye?{...o.dye,skin:undefined}:null,'blue');return true;
 }
+export function regionalUnitMarkerY(type,o){
+ const id=regionalUnitId(type,o),motion=regionalMotionColumn(o),s=sheets.get(motion!=null?id+'-motion':id)||sheets.get(id);if(!s)return type==='horseman'?-67:-41;
+ const c=s.cells[((o.dir|0)&7)*s.cols+(motion!=null&&s===sheets.get(id+'-motion')?motion:regionalColumn(o))],k=Math.min((type==='horseman'?62:36)/s.body,(type==='horseman'?98:72)/s.span);
+ return Math.min(-20,1+(c.sy+(c.support?.top??c.t)-s.anchors[(o.dir|0)&7])*k-5);
+}
 export function paintRegionalUnit(ctx,type,o) {
  const id=regionalUnitId(type,o);if(!regionalReady(id))return false;
- const mounted=type==='horseman';shadow(ctx,0,1,mounted?22:7,mounted?5:2,.16);
+ const mounted=type==='horseman';
+ if(mounted){
+  const a=(o.dir||0)*Math.PI/4;
+  ctx.save();ctx.translate(0,1);ctx.scale(1,.42);ctx.rotate(a);shadow(ctx,0,0,o.anim==='die'?24:19,o.anim==='die'?10:7,.18);ctx.restore();
+ }
  if(mounted&&!o.hurt&&['walk','run'].includes(o.anim)&&paintRegionalCycle(ctx,id,{...o,frame:Math.floor((o.frame%12)/2)},62,98,1))return true;
  const column=regionalMotionColumn(o);
  if(!o.hurt&&o.anim!=='hurt'&&column!=null&&paintRegionalPose(ctx,id+'-motion',{...o,column},mounted?62:36,mounted?98:72,1))return true;

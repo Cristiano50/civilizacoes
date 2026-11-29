@@ -1,5 +1,6 @@
 import {coldwarArtRevision} from '../render/coldwar-art.js';
 import {coldwarStatus,statusStrip} from './coldwar-status.js';
+import { spaceLine, spaceRows } from './space-status.js';
 import {aviationRevision} from '../render/aviation-art.js';
 import {fuelIndicator} from '../render/aviation-finish.js';
 import {warRevision} from '../render/greatwar-art.js';
@@ -15,7 +16,7 @@ import {woodStage,woodStageKey} from '../render/woodcutting.js';
 import {productionActivity,productionMessage} from '../render/activity.js';
 import { floodRiskReach } from '../render/readability.js';
 import {cityCondition,governorKey} from './kingdom.js';
-import {artwork,commandArtwork,compactObjectives,setArtContext} from './visual.js';
+import {artwork,commandArtwork,compactObjectives,setArtContext,portraitRevision} from './visual.js';
 // HUD: barra superior, notificações, objetivos, painel de seleção e cartão de
 // comandos. Os botões geram comandos de jogo (os mesmos que o teclado e a IA usam).
 
@@ -204,7 +205,8 @@ export class Hud {
         const steamCoal = r === 'coal' && !!g.s.eras && g.s.eras.max >= 6;   // era 6 (rodada 38): o carvão dos veios
         const wellOil = r === 'oil' && !!g.s.eras && g.s.eras.max >= 7;   // era 7 (rodada 40): o petróleo dos poços
         const mineUranium = r === 'uranium' && !!g.s.eras && !!g.s.eras.uranium;   // era 10 (rodada 44): o urânio, com as minas no mapa
-        e.chip.style.display = steamCoal || wellOil || mineUranium || (g.data.scenarios[g.s.scenarioId].extraResources || []).includes(r) ? '' : 'none';
+        const hidden = (g.data.scenarios[g.s.scenarioId].hideResources || []).includes(r);   // capítulo 7 (rodada 49): sem carvão nem urânio na barra
+        e.chip.style.display = !hidden && (steamCoal || wellOil || mineUranium || (g.data.scenarios[g.s.scenarioId].extraResources || []).includes(r)) ? '' : 'none';
         e.chip.title = this.t(steamCoal ? 'ui.coalHint.era' : EXTRA_HINT[r]);
       }
     }
@@ -234,7 +236,9 @@ export class Hud {
     // Estação do ano (core/seasons.js): símbolo, nome, ano, o clima do ano quando já
     // anunciado (inverno em diante) e quanto falta para a próxima fase.
     const se = currentSeason(g);
-    this.citiesEl.hidden = !g.s.provinces;
+    const spaceText = spaceLine(g, a.pid, (k, p) => this.t(k, p));   // capítulo 7 (rodada 49): a corrida espacial, sua e do rival
+    this.citiesEl.hidden = !g.s.provinces && !spaceText;
+    if (spaceText) this.setText(this.citiesEl, spaceText);
     if (g.s.provinces) {
       const need = empireNeed(g), hold = g.data.provinces.empire.hold;
       let text = this.t(frontCities(g) ? 'ui.cityHeld.fr' : 'ui.cityHeld', { n: citiesHeld(g, a.pid), need: g.s.provinces.ids.length });   // capítulo 6 (rodada 48): vilas e fortes
@@ -309,7 +313,7 @@ export class Hud {
   signature() {
     const a = this.app, g = a.g, p = g.s.players[a.pid];
     setArtContext(g,a.pid);
-    const parts = [p.era,coldwarArtRevision(),aviationRevision(),warRevision(),this.submenu, a.placement && a.placement.type, a.mode, Object.keys(p.techs).join(), a.i18n.density, a.settings.pronunciation];
+    const parts = [p.era,portraitRevision(),coldwarArtRevision(),aviationRevision(),warRevision(),this.submenu, a.placement && a.placement.type, a.mode, Object.keys(p.techs).join(), a.i18n.density, a.settings.pronunciation];
     for (const id of a.selection) {
       const e = g.s.entities.get(id);
       if (!e) continue;
@@ -337,7 +341,7 @@ export class Hud {
     const sel = this.selected();
     this.selEl.classList.toggle('naval-selection',sel.length===1&&!!sel[0].ship);
     this.bottom.classList.toggle('selection-empty',!sel.length && !a.placement && !a.mode);
-    const key = JSON.stringify(Object.values(a.g.s.players).map(p=>p?.era))+':'+coldwarArtRevision()+':'+aviationRevision()+':'+warRevision()+':'+sel.map((e) => e.id).join(',');
+    const key = JSON.stringify(Object.values(a.g.s.players).map(p=>p?.era))+':'+portraitRevision()+':'+coldwarArtRevision()+':'+aviationRevision()+':'+warRevision()+':'+sel.map((e) => e.id).join(',');
     if (key !== this._selKey) { this._selKey = key; this.selEl.replaceChildren(); this._selBuilt = null; }
     if (!sel.length) {
       if (!this._selBuilt) { this.selEl.append(el('p', { class: 'hint', text: this.t('ui.noSelection') })); this._selBuilt = 'empty'; }
@@ -373,7 +377,7 @@ export class Hud {
         + (owner.ruler && g.data.rulers ? ' · ' + this.t(g.data.rulers.rulers[owner.ruler].nameKey) : '')
         + (e.owner === this.app.pid ? ' · ' + this.t('ui.you') : allied(this.app.g, e.owner, this.app.pid) ? ' · ' + this.t('ui.ally') : g.s.relations && !hostile(g, e.owner, this.app.pid) ? ' · ' + this.t('ui.atPeace') : '')
         + (e.type === 'embassy' && e.host && g.s.players[e.host] ? ' · ' + this.t('ui.embassyIn', { f: g.data.factions[g.s.players[e.host].faction].nameKey }) : '') }) : null);   // rodada 36: a paz e a cidade que hospeda a embaixada
-    head.prepend(artwork(e.type,owner?.faction || 'lagash',owner && this.app.g.data.factions[owner.faction]));
+    head.prepend(artwork(e.type,owner?.faction || 'lagash',owner && this.app.g.data.factions[owner.faction],e.kind==='unit'));
     const hp=el('progress',{class:'unit-health',max:1,value:1,'aria-label':this.t('ui.hp',{hp:Math.ceil(e.hp||0),max:def.hp||0})});
     if(e.hp!=null)head.append(hp);
     const body = el('div', { class: 'sel-body' });
@@ -461,6 +465,7 @@ export class Hud {
         rows.push(left > 0 ? this.t('ui.beerOn', { s: left }) : this.t('ui.beerOff', { n: def.beer.minFood }));
       }
       if (def.reactor && e.complete && e.owner) rows.push(this.t((g.s.players[e.owner].reactorUntil || 0) > g.s.tick ? 'ui.reactorOn' : 'ui.reactorOff'));   // era 10 (rodada 44): a Usina nuclear
+      rows.push(...spaceRows(g, e, a.pid, (k, p) => this.t(k, p)));   // capítulo 7 (rodada 49): confiabilidade, último lançamento, Lua à vista
       if (def.trains && def.trains.some((t) => g.data.units[t] && g.data.units[t].orbit) && e.owner) {   // era 10 (rodada 44): a Base de lançamento
         const left = Math.ceil(((g.s.players[e.owner].satUntil || 0) - g.s.tick) / 10);
         if (left > 0) rows.push(this.t('ui.satellite', { s: left }));
@@ -669,7 +674,7 @@ export class Hud {
       const st = techStatus(g, pid, tech);
       if (st.hidden) continue;   // técnica de outro capítulo
       cmds.push({ id: 'research:' + tech, key: 'cmd.research', params: { tech: t.nameKey }, labelKey: t.nameKey, edu: true, research: true, advancement: t.advancement, cost: getCost(g, pid, 'tech', tech), ok: st.ok && b.queue.length < 5, reasons: [...st.reasons, ...queueFull], descKey: t.descKey, historyRef: t.historyRef,
-        note: knownByLegacy(g, pid, tech) ? (((g.s.campaign && g.data.campaigns[g.s.campaign.campaignId].legacy) || {}).acrossFactions ? 'ui.knownByLegacySide' : 'ui.knownByLegacy') : knownByContact(g, pid, tech) ? 'ui.knownByContact' : (t.excludes || []).length ? { key: 'ui.excludes', params: { tech: t.excludes.map((x) => this.t(g.data.techs[x].nameKey)).join(', ') } } : null,
+        note: knownByLegacy(g, pid, tech) ? (((LR) => LR.knownKey || (LR.acrossFactions ? 'ui.knownByLegacySide' : 'ui.knownByLegacy'))((g.s.campaign && g.data.campaigns[g.s.campaign.campaignId].legacy) || {})) : knownByContact(g, pid, tech) ? 'ui.knownByContact' : (t.excludes || []).length ? { key: 'ui.excludes', params: { tech: t.excludes.map((x) => this.t(g.data.techs[x].nameKey)).join(', ') } } : null,
         run: () => { enqueue(g, { type: 'research', player: pid, buildingId: b.id, techId: tech }); a.eduAction('cmd.researchVerb'); } });
     }
     if (b.type === 'center') cmds.push({ id: 'decrees', key: 'cmd.decrees', edu: true, ok: true, descKey: 'cmd.decrees.desc', run: () => a.panels.open('decrees') });
@@ -714,6 +719,7 @@ export class Hud {
     const a = this.app;
     const cmds = this.commandList();
     this.cmds = cmds;
+    this.bottom.classList.toggle('few-commands',cmds.length>0&&cmds.length<=4);
     const kb = a.keybinds;
     const focus = this.focusId(cmds);
     const focusedIdx = [...this.cmdGrid.children].indexOf(document.activeElement);

@@ -1,3 +1,4 @@
+import {unitPortrait} from '../render/unit-portrait.js';
 import {modernSettlementEnabled,ownerArchitecture} from '../core/appearance.js';
 import {coldwarArtRevision,paintedColdwarThumbnail,settlementThumbnail} from '../render/coldwar-art.js';
 import {aviationRevision} from '../render/aviation-art.js';
@@ -20,6 +21,7 @@ import {warThumbnail} from '../render/greatwar.js';
 import {aviationThumbnail} from '../render/aviation.js';
 import {coldwarThumbnail} from '../render/coldwar.js';
 import {el} from './dom.js';
+export const portraitRevision=()=>[paintedRevision(),regionalRevision(),modernRevision()].join(':');
 let artStyle=null,artContext=null;
 export function setArtContext(g,owner){artContext={g,owner};}
 export function setArtStyle(style){artStyle=style||null;}
@@ -49,7 +51,8 @@ function victorianThumbnail(def){
   }
   return victorianThumbs.get(key);
 }
-export function artwork(type,faction='lagash',def=null) {
+export function artwork(type,faction='lagash',def=null,closePortrait=false) {
+  if(closePortrait){const url=unitPortrait(type,{arch:artStyle,faction:artStyle==='industrial'?'victorian':artStyle==='nihon'?'nihon':faction,color:def?.color||'#406e91',dye:def?.dye,shape:def?.marker||'square'},[paintedRevision(),regionalRevision(),modernRevision(),aviationRevision(),coldwarArtRevision()].join(':'));if(url)return el('img',{class:'art-thumb unit-portrait',alt:'',src:url});}
   const owner=artContext&&(artContext.g.s.players[artContext.owner]?.faction===faction?artContext.owner:Object.entries(artContext.g.s.players).find(([id,p])=>p?.faction===faction)?.[0]);
   const pid=owner??artContext?.owner;
   if(artContext&&modernSettlementEnabled(artContext.g,pid)){const url=settlementThumbnail(type,def?.architecture||ownerArchitecture(artContext.g,pid),def?.color,def?.marker,def?.dye);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}

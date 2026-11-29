@@ -131,6 +131,10 @@ function evalObjective(g, o, pid, atEnd) {
     case 'landings': return (p.stats.landings || 0) >= (o.count || 1) ? 'done' : 'active';
     // Capítulo 6 (rodada 48): soldados que desceram de um transporte (o caminhão da Voie Sacrée; core/navy.js, disembark).
     case 'landed': return (p.stats.landed || 0) >= (o.count || 1) ? 'done' : 'active';
+    // Capítulo 7 (rodada 49, core/space.js): cargas que chegaram, tempo de transmissão e o pouso na Lua.
+    case 'spaceLaunch': return ((p.space && p.space.okBy[o.payload]) || 0) >= (o.count || 1) ? 'done' : 'active';
+    case 'spaceLink': return ((p.space && p.space.link) || 0) >= o.seconds ? 'done' : 'active';
+    case 'spaceMoon': return p.space && p.space.landed ? 'done' : 'active';
     case 'tolls': return ((p.stats.tollGoods || {})[o.good] || 0) >= o.amount ? 'done' : 'active';
     case 'chain': return c.flags.chain || chainHeld(g, pid) ? 'done' : 'active';
     case 'cityHeldEnd': { const b = cityById(g, o.city); return p.defeated ? 'failed' : atEnd ? (b && b.owner === pid ? 'done' : 'failed') : 'active'; }
@@ -184,6 +188,17 @@ function triggerMet(g, tr, pid) {
     }
     case 'city': return !!(c.flags.cities && c.flags.cities[tr.action + ':' + (tr.city || 'any')]);   // capítulo 2: cidade tomada, perdida, em revolta, com governador, sem muralha
     case 'script': return !!(c.flags.script && c.flags.script[tr.id]);
+    case 'space': {   // capítulo 7 (rodada 49, core/space.js): lançamentos, falhas, transmissão e viagem, do jogador ou do rival
+      const sp = s.players[tr.player === 'rival' ? rivalOf(g, pid) : pid].space;
+      if (!sp) return false;
+      if (tr.what === 'launch') return sp.launches >= (tr.count || 1);
+      if (tr.what === 'fail') return sp.fails >= (tr.count || 1);
+      if (tr.what === 'ok') return (sp.okBy[tr.payload] || 0) >= (tr.count || 1);
+      if (tr.what === 'link') return sp.link >= (tr.seconds || 1);
+      if (tr.what === 'voyage') return sp.voyages >= 1;
+      if (tr.what === 'abort') return sp.aborts >= 1;
+      return false;
+    }
     case 'chapterPrev': return !!c.chapterPrev && s.tick / 10 >= (tr.t || 0);
     case 'end': return !!s.winner;
     case 'prev': {

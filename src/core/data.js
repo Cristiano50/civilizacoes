@@ -2,6 +2,7 @@
 
 import { chapterBlocks, REGIONS } from './chapters.js';
 import { CONDUCT_OPS } from './conducts.js';
+import { PAYLOADS, ORBIT_KINDS } from './constants.js';
 
 export const DATA_FILES = {
   units: 'data/units.json',
@@ -92,6 +93,10 @@ export function validateData(data, locale = null) {
       if (ef.type === 'era') need(data.eras && (data.eras.eras || []).some((e) => e.n === ef.value), `${what}: era desconhecida ${ef.value}`);
       if (ef.type === 'grantUnits') need(data.units[ef.unit] && ef.count >= 1, `${what}: unidades dadas inválidas`);
       if (ef.type === 'grantResource') need(RESOURCE_IDS.includes(ef.resource) && ef.amount > 0, `${what}: recurso dado inválido`);
+      // Capítulo 7 (rodada 49, core/space.js): confiabilidade dos lançamentos, chance do pouso e órbita dos satélites.
+      if (ef.type === 'reliability') need(ef.add > 0 && ef.add < 1 && (!ef.payload || PAYLOADS.includes(ef.payload)), `${what}: confiabilidade inválida`);
+      if (ef.type === 'landing') need(ef.add > 0 && ef.add < 1, `${what}: chance de pouso inválida`);
+      if (ef.type === 'orbitKind') need(ORBIT_KINDS.includes(ef.value) && ef.value !== 'low', `${what}: órbita desconhecida ${ef.value}`);
     }
   };
   for (const [id, b] of Object.entries(data.buildings)) {
@@ -142,6 +147,10 @@ export function validateData(data, locale = null) {
     costOk(u.cost, `unit ${id}`);
     for (const t of u.requires || []) need(data.techs[t], `unit ${id}: requisito desconhecido ${t}`);
     if (u.historyRef) need(data.history.entries[u.historyRef], `unit ${id}: referência histórica ausente ${u.historyRef}`);
+    // Capítulo 7 (rodada 49): a carga da corrida espacial tem tipo conhecido e confiabilidade entre 0 e 1, nela e nos blocos.
+    for (const v of [u, ...Object.values(u).filter((x) => x && typeof x === 'object' && x.payload)]) {
+      if (v.payload !== undefined) need(PAYLOADS.includes(v.payload) && (v.reliability === undefined || (v.reliability > 0 && v.reliability < 1)), `unit ${id}: carga espacial inválida`);
+    }
   }
   if (data.trade) {
     const td = data.trade;
@@ -357,13 +366,17 @@ export function validateData(data, locale = null) {
       costOk(b, `campaign ${id} legacy ${obj}`);
     }
     if (c.legacy && c.legacy.noteKey) keys.push(c.legacy.noteKey);
+    // Capítulo 7 (rodada 49): a herança pela mesma potência, com os textos do capítulo no lugar dos de cidade e lado.
+    if (c.legacy) keys.push(c.legacy.techsKey, c.legacy.switchedKey, c.legacy.knownKey);
+    keys.push(c.hintKey);
+    if (c.followFaction) need(c.legacy && !c.legacy.acrossFactions, `campaign ${id}: a herança pela mesma potência não segue o lado`);
     if (c.legacy && c.legacy.historyRef) need(data.history.entries[c.legacy.historyRef], `campaign ${id}: ficha da herança ausente ${c.legacy.historyRef}`);
     if (c.epilogue) {
       keys.push(c.epilogue.titleKey, c.epilogue.textKey);
       for (const r of c.epilogue.refs || []) need(data.history.entries[r], `campaign ${id}/epilogue: referência ausente ${r}`);
     }
     for (const m of c.missions) {
-      for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'prev' && ev.trigger.victoryType) need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain'].includes(ev.trigger.victoryType), `campaign ${id}/${ev.id}: vitória anterior desconhecida ${ev.trigger.victoryType}`);
+      for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'prev' && ev.trigger.victoryType) need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo', 'space'].includes(ev.trigger.victoryType), `campaign ${id}/${ev.id}: vitória anterior desconhecida ${ev.trigger.victoryType}`);
       need(data.scenarios[m.scenario], `campaign ${id}/${m.id}: cenário desconhecido ${m.scenario}`);
       for (const ev of m.events) for (const r of ev.refs || []) need(data.history.entries[r], `campaign ${id}/${ev.id}: referência ausente ${r}`);
       keys.push(m.titleKey, ...m.objectives.map((o) => o.textKey), ...m.events.flatMap((e) => [e.titleKey, e.textKey]));
@@ -377,6 +390,8 @@ export function validateData(data, locale = null) {
         if (o.decree) need(data.decrees && data.decrees.decrees[o.decree], `campaign ${id}/${o.id}: decreto desconhecido ${o.decree}`);
         if (o.type === 'tributeReceived') need(o.amount > 0, `campaign ${id}/${o.id}: tributo sem valor`);
         if (o.type === 'imported') need(RESOURCE_IDS.includes(o.res) && o.amount > 0, `campaign ${id}/${o.id}: importação sem recurso ou valor`);
+        if (o.type === 'spaceLaunch') need(PAYLOADS.includes(o.payload), `campaign ${id}/${o.id}: carga espacial desconhecida ${o.payload}`);
+        if (o.type === 'spaceLink') need(o.seconds > 0, `campaign ${id}/${o.id}: transmissão sem prazo`);
       }
       for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'trade' && ev.trigger.route) need(data.trade && data.trade.routes[ev.trigger.route], `campaign ${id}/${ev.id}: rota desconhecida ${ev.trigger.route}`);
       for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'season') need(data.seasons && seasonPhasesOf(data, data.scenarios[m.scenario]).some((p) => p.id === ev.trigger.phase) && data.scenarios[m.scenario] && data.scenarios[m.scenario].seasons !== false, `campaign ${id}/${ev.id}: estação desconhecida ou cenário sem estações ${ev.trigger.phase}`);
@@ -412,8 +427,21 @@ export function validateData(data, locale = null) {
     for (const k of Object.values(scn.victoryKeys || {})) keys.push(k + '.goal', k + '.done');
     if (scn.empire && scn.empire.key) keys.push(scn.empire.key + '.goal', scn.empire.key + '.done');
     if (scn.empire && scn.empire.only) need(scn.empire.only.every((pid) => pid >= 1 && pid <= scn.players.length), `scenario ${id}: domínio para jogador inexistente`);
+    // Capítulo 7 (rodada 49, core/space.js): a meta da corrida espacial, os prazos das órbitas e as obras prontas no mapa.
+    if (scn.space) {
+      const S = scn.space;
+      need(['orbit', 'link', 'moon'].includes(S.goal) && (scn.victory || []).includes('space') && scn.peace, `scenario ${id}: corrida espacial sem meta, sem a vitória 'space' ou sem paz`);
+      if (S.goal === 'link') need(S.link && S.link.seconds > 0 && S.link.minGap > 0, `scenario ${id}: transmissão sem prazo ou distância`);
+      if (S.goal === 'moon') need(S.voyage > 0 && S.landing > 0 && S.landing < 1, `scenario ${id}: viagem à Lua sem duração ou chance de pouso`);
+      for (const [k, t] of Object.entries(S.tracks || {})) need(ORBIT_KINDS.includes(k) && (t.r === undefined || t.r > 0), `scenario ${id}: órbita desconhecida ${k}`);
+      need(!S.station || data.buildings[S.station], `scenario ${id}: estação terrena desconhecida ${S.station}`);
+      keys.push('why.voyage', 'msg.space.fail', 'msg.space.rival.fail', 'msg.space.landed', 'msg.space.rival.landed', 'msg.space.abort', 'msg.space.rival.abort', 'msg.space.linkOn',
+        ...PAYLOADS.flatMap((k) => ['msg.space.ok.' + k, 'msg.space.rival.ok.' + k]), 'vic.space.short',
+        ...['launches', 'link', 'moon', 'voyage', 'noContact', 'rivalVoyage', 'rel', 'landing', 'lastOk', 'lastFail', 'contact', 'noMoon', 'netOn', 'netOff', 'sat', 'noSat'].map((k) => 'ui.space.' + k));   // ui/space-status.js
+    }
+    for (const st of (scn.map && scn.map.sites) || []) need(data.buildings[st.type] && [1, 2].includes(st.owner) && st.x >= 0 && st.y >= 0, `scenario ${id}: obra pronta inválida ${st.type}`);
     for (const v of scn.victory || []) {
-      need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo'].includes(v), `scenario ${id}: vitória desconhecida ${v}`);
+      need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo', 'space'].includes(v), `scenario ${id}: vitória desconhecida ${v}`);
       keys.push('vic.' + v + '.goal', 'vic.' + v + '.done');
       if (v === 'treaty') need(scn.map && scn.map.guedena, `scenario ${id}: vitória por tratado exige Gu'edena no mapa`);
     }

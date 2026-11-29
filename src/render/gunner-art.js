@@ -1,3 +1,4 @@
+import {measureSupport,paintSpriteSupport} from './sprite-support.js';
 import {drawDyed} from './dye.js';
 const sheets={},names=['idle','walk','attack','reload','melee','reaction'];let loading;
 export const GUNNER_BOX={x0:-34,y0:-56,x1:34,y1:16};
@@ -12,6 +13,7 @@ export function loadGunnerArt(){return loading||=Promise.all(names.map(name=>new
    for(let yy=0;yy<sh;yy++)for(let xx=0;xx<sw;xx++)if(pixels[((sy+yy)*c.width+sx+xx)*4+3]>40){l=Math.min(l,xx);r=Math.max(r,xx);t=Math.min(t,yy);b=Math.max(b,yy);}
    cells.push({sx,sy,sw,sh,l,t,r,b});
   }
+  for(const cell of cells)cell.support=measureSupport(pixels,c.width,cell);
   const standing=cells.filter((_,i)=>name!=='reaction'||i%4===0);
   const scale=37/Math.max(...standing.map(a=>a.b-a.t+1));
   sheets[name]={img,cells,scale};c.width=c.height=1;resolve(true);
@@ -25,12 +27,13 @@ export function gunnerCell(o){
  const col=o.anim==='die'?[1,1,2,2,3,3][Math.min(5,f)]:o.anim==='hurt'?0:o.anim==='walk'?Math.floor(f%12/3):['attack','reload','melee'].includes(o.anim)?Math.min(3,f):f%4;
  return {name,index:dir*4+col};
 }
+export function gunnerMarkerY(o){const {name,index}=gunnerCell(o),s=sheets[name];if(!s)return -42;const c=s.cells[index];return Math.min(-20,((c.support?.top??c.t)-c.b)*s.scale-5);}
 export function paintGunnerArt(ctx,o){
  const {name,index}=gunnerCell(o),s=sheets[name];if(!s)return false;
  const c=s.cells[index],k=s.scale;
  // Lesões e corpos mantêm a origem da célula; os pés das poses em pé ficam no mesmo chão.
  const bottom=o.anim==='die'?s.cells[index-index%4].b:c.b;
- if(o.anim!=='die'){ctx.fillStyle='rgba(35,29,23,.2)';ctx.beginPath();ctx.ellipse(0,0,5.4,1.8,0,0,Math.PI*2);ctx.fill();}
+ paintSpriteSupport(ctx,c,k,(c.l-c.sw/2)*k,(c.t-bottom)*k,o.anim==='die');
  const dye=o.dye?{h:o.dye.h,s:o.dye.s,v:o.dye.v}:null;
  drawDyed(ctx,s.img,c.sx,c.sy,c.sw,c.sh,-c.sw*k/2,-bottom*k,c.sw*k,c.sh*k,dye,'blue');
  return true;

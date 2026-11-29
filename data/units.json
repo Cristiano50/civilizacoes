@@ -1,5 +1,6 @@
 {
   "worker": {
+    "ch7": { "nameKey": "unit.worker.sp", "descKey": "unit.worker.sp.desc", "historyRef": "h.tyuratam", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "farm": 0.6, "iron": 0.4, "oil": 0.45 } },
     "ch6": { "nameKey": "unit.worker.fr", "descKey": "unit.worker.fr.desc", "historyRef": "h.labourCorps" },
     "audioMaterial": "earth",
     "ch5": { "nameKey": "unit.worker.en", "descKey": "unit.worker.en.desc", "historyRef": "h.collieries", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "iron": 0.4, "farm": 0.6 } },
@@ -525,6 +526,25 @@
     "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
     "pop": 0, "upkeep": 0, "cost": { "wood": 200, "clay": 150, "copper": 30 }, "trainTime": 50,
     "requires": ["spaceflight"],
-    "historyRef": "h.satellite"
+    "historyRef": "h.satellite",
+    "ch7": { "nameKey": "unit.satellite.sp", "descKey": "unit.satellite.sp.desc", "payload": "orbit", "reliability": 0.25, "requires": ["spRocket"], "cost": { "iron": 300, "oil": 250 }, "trainTime": 120, "historyRef": "h.sputnik" }
+  },
+  "comsat": {
+    "nameKey": "unit.comsat", "descKey": "unit.comsat.desc", "class": "orbit", "off": true, "chapter": 7, "art": "satellite",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "iron": 300, "oil": 250 }, "trainTime": 90,
+    "payload": "comsat", "reliability": 0.35,
+    "requires": ["spTransistor"],
+    "historyRef": "h.telstar",
+    "ch7": { "off": false }
+  },
+  "moonRocket": {
+    "nameKey": "unit.moonRocket", "descKey": "unit.moonRocket.desc", "class": "orbit", "off": true, "chapter": 7, "art": "rocket",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "iron": 700, "oil": 600 }, "trainTime": 150,
+    "payload": "moon", "reliability": 0.35,
+    "requires": ["spHeavyRocket", "spLunarModule"],
+    "historyRef": "h.apollo11",
+    "ch7": { "off": false }
   }
 }

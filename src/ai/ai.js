@@ -19,6 +19,7 @@ import {
 import { nearestNode, nearerMiddle, breachPoint, isVisibleTo } from '../core/systems.js';
 import { center, distTo } from '../core/state.js';
 import { industryTick } from './industry.js';
+import { spaceTick } from './space.js';
 import { eraCommands } from './era.js';
 import { isJapan, teppoRoute } from './powder.js';
 import { motorWave } from './combustion.js';
@@ -472,6 +473,7 @@ export function aiTick(g, pid) {
   const snap = snapshot(g, pid);
   if (!snap.home) return;
   const home = center(snap.home);
+  if (g.data.scenarios[s.scenarioId].space) return spaceTick(g, pid, d, M, snap, home, t);   // capítulo 7 (rodada 49): a corrida espacial (ai/space.js)
   if (g.data.scenarios[s.scenarioId].peace) return industryTick(g, pid, d, M, snap, home, t);   // capítulo 5: corrida entre companhias, sem exército (ai/industry.js)
   const res = p.resources;
   const cr = d.crafts || {};   // ofícios: quando erguer cada construção nova (ver DIFFICULTY)

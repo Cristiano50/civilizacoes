@@ -1,7 +1,8 @@
+import {paintTransportMaterial} from './train-model.js';
 import {loadDetailArt,detailRevision,detailReady,paintDetail} from './detail-art.js';
 import {sceneLight} from './grounded-art.js';
 import {loadLandscapeArt,landscapeRevision,landscapeReady,paintLandscape} from './landscape-art.js';
-import {railCurve,RAIL_GAUGE} from './rail-geometry.js';
+import {railCurve,RAIL_GAUGE,RAIL_SLEEPER,RAIL_BED,RAIL_DECK} from './rail-geometry.js';
 import {loadRockArt,rockRevision,paintRock} from './rock-art.js';
 // Terreno: o mapa é desenhado em pedaços (chunks) na escala exata da tela — zoom ×
 // densidade de pixels — e guardado; cada quadro só copia os pedaços visíveis, pixel a
@@ -302,7 +303,7 @@ function riverSurface(map) {
     let sum=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)sum+=original[index(x+i,y+j)]*weights[i+1]*weights[j+1];
     depths[index(x,y)]=sum/64;
   }
-  const palette=[[0,160,150,113],[.23,147,159,128],[.48,111,153,142],[.71,73,127,127],[1,47,99,109]];
+  const palette=[[0,148,135,99],[.23,131,147,111],[.48,97,142,130],[.71,53,112,118],[1,34,80,96]];
   for(let py=0;py<surface.height;py++) for(let px=0;px<surface.width;px++) {
     const u=(px+.5)/detail-.5+.10*Math.sin(py*.055)+.035*Math.sin(py*.19), v=(py+.5)/detail-.5+.10*Math.sin(px*.045)+.035*Math.sin(px*.17), x=Math.floor(u), y=Math.floor(v);
     const ease=t=>t*t*(3-2*t),fx=ease(u-x),fy=ease(v-y);
@@ -311,7 +312,7 @@ function riverSurface(map) {
     const raw=near*(1-fy)+far*fy;
     if(raw<.07) continue;
     const swell=Math.max(0,Math.min(1,(raw-.4)/.2))*(.025*Math.sin(u*.32+v*.18)+.018*Math.sin(v*.26-u*.12));
-    const d=clamp(raw+swell+.014*Math.sin(u*4+Math.sin(v*2))+.008*Math.cos(v*6+u),1);
+    const d=clamp(raw+swell+.024*Math.sin(u*2.2+Math.sin(v*.65))+.012*Math.cos(v*3.1+u*.6),1);
     const hi=palette.findIndex((stop,i)=>i>0 && stop[0]>=d);
     const lo=palette[hi-1], top=palette[hi], k=(d-lo[0])/(top[0]-lo[0]);
     const offset=(py*surface.width+px)*4;
@@ -607,7 +608,7 @@ function rockDetail(ctx, map, x, y) {
 // madeira e dois trilhos de ferro em cor neutra; o dono num fio de cor fino entre os trilhos; sobre a
 // água e o vau, um pontilhão de tábuas. Tudo determinista: os pedaços do chão se emendam sem costura.
 const RAIL_LINKS = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
-const GAUGE = RAIL_GAUGE, SLEEPER = 0.20, BED = 0.26, DECK = 0.35, SPACING = 0.142;
+const GAUGE = RAIL_GAUGE, SLEEPER = RAIL_SLEEPER, BED = RAIL_BED, DECK = RAIL_DECK, SPACING = 0.142;
 
 function railLinks(map, x, y) {
   const has = (i, j) => i >= 0 && j >= 0 && i < map.w && j < map.h && map.rail[j * map.w + i] > 0;
@@ -671,16 +672,30 @@ function paintRails(ctx, map, tiles, colors) {
     const L=Math.hypot(dx,dy),p=[r.x+.5+dx*.49,r.y+.5+dy*.49,dx/L,dy/L];
     const top=[at(p,-DECK-.04,-.09),at(p,DECK+.04,-.09),at(p,DECK+.04,.09),at(p,-DECK-.04,.09)];
     for(let j=0;j<4;j++){
-      const a=top[j],b=top[(j+1)%4];ctx.fillStyle=j%2?'#716858':'#958671';trace([a,b,{x:b.x,y:b.y+7},{x:a.x,y:a.y+7}]);ctx.closePath();ctx.fill();
+      const a=top[j],b=top[(j+1)%4],face=[a,b,{x:b.x,y:b.y+7},{x:a.x,y:a.y+7}];
+      const stone=ctx.createLinearGradient(a.x,a.y,a.x,a.y+7);stone.addColorStop(0,j%2?'#9a907a':'#b9a98b');stone.addColorStop(.65,j%2?'#746c58':'#92846b');stone.addColorStop(1,'#555a43');
+      ctx.fillStyle=stone;trace(face);ctx.closePath();ctx.fill();
+      ctx.save();trace(face);ctx.closePath();ctx.clip();ctx.strokeStyle='rgba(47,42,30,.4)';ctx.lineWidth=.4;
+      const count=Math.max(2,Math.round(Math.hypot(b.x-a.x,b.y-a.y)/4));
+      for(let row=0;row<3;row++)for(let n=0;n<count;n++){const t=(n+(row%2)*.5)/count,X=a.x+(b.x-a.x)*t,Y=a.y+(b.y-a.y)*t+row*2.5;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X,Y+2.5);ctx.stroke();}
+      ctx.restore();
       ctx.strokeStyle='rgba(39,35,28,.42)';ctx.lineWidth=.45;
       for(const h of [2.5,5]){ctx.beginPath();ctx.moveTo(a.x,a.y+h);ctx.lineTo(b.x,b.y+h);ctx.stroke();}
     }
     ctx.fillStyle='#b3a48b';trace(top);ctx.closePath();ctx.fill();
+    paintTransportMaterial(ctx,top,'iron');
+// Damp earth joins the masonry to the bank without covering the rails.
+for(let j=0;j<9;j++){const q=at(p,(j/8-.5)*(DECK*2+.12),.13+.05*rnd(r.x,r.y,810+j));ctx.fillStyle='rgba(79,77,48,.23)';ctx.beginPath();ctx.ellipse(q.x,q.y+4,.7+rnd(r.x,r.y,830+j),.5,0,0,Math.PI*2);ctx.fill();}
+    for(let j=0;j<3;j++){const a=top[j],b=top[j+1];ctx.strokeStyle='rgba(47,41,29,.35)';ctx.lineWidth=.4;for(let k=1;k<5;k++){const t=k/5;ctx.beginPath();ctx.moveTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);ctx.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+2.6);ctx.stroke();}}
+
   }
   // pontilhão de tábuas sobre a água e o vau, com as estacas
   for (const r of list) if (r.wet) for (const pc of r.pieces) {
     ctx.save();ctx.translate(2,5);ctx.fillStyle='rgba(22,36,29,.24)';trace(band(pc.pts,DECK+.03));ctx.closePath();ctx.fill();ctx.restore();
     ctx.fillStyle = '#78634b'; trace(band(pc.pts, DECK)); ctx.closePath(); ctx.fill();
+    marks(pc,p=>{const quad=[at(p,-DECK,-.07),at(p,DECK,-.07),at(p,DECK,.07),at(p,-DECK,.07)];
+ctx.fillStyle=tint('#816b4e',.83+.3*rnd(Math.floor(p[0]*37),Math.floor(p[1]*37),801));trace(quad);ctx.closePath();ctx.fill();paintTransportMaterial(ctx,quad,'wood');
+for(const side of [-DECK*.78,DECK*.78]){const q=at(p,side);ctx.fillStyle='rgba(29,31,27,.72)';ctx.beginPath();ctx.ellipse(q.x,q.y,.38,.23,0,0,Math.PI*2);ctx.fill();}});
     ctx.strokeStyle = 'rgba(38,26,16,0.55)'; ctx.lineWidth = 0.6;
     marks(pc, (p) => { const a = at(p, -DECK), b = at(p, DECK); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
     marks(pc,p=>{for(const off of [-.22,0,.22]){const a=at(p,off,-.04),b=at(p,off,.045);ctx.strokeStyle='rgba(220,191,139,.28)';ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}});
@@ -692,14 +707,14 @@ function paintRails(ctx, map, tiles, colors) {
   // Vigas laterais e contraventamento: o tabuleiro fica acima dos apoios.
   for(const r of list)if(r.wet)for(const pc of r.pieces)for(const side of [-DECK,DECK]){const a=at(pc.pts[0],side),b=at(pc.pts.at(-1),side);ctx.strokeStyle='#493b2b';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(a.x,a.y+2);ctx.lineTo(b.x,b.y+2);ctx.moveTo(a.x,a.y+7);ctx.lineTo(b.x,b.y+2);ctx.stroke();}
   // leito de brita
-  ctx.fillStyle = 'rgba(128,120,108,0.94)';
-  for (const r of list) if (!r.wet) for (const pc of r.pieces) { trace(band(pc.pts, BED)); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = 'rgba(119,112,93,0.80)';
+  for (const r of list) if (!r.wet) for (const pc of r.pieces) { trace(pc.pts.map(p=>at(p,-BED*(.88+.28*rnd(Math.floor(p[0]*17),Math.floor(p[1]*17),345)))).concat(pc.pts.map(p=>at(p,BED*(.88+.28*rnd(Math.floor(p[0]*17),Math.floor(p[1]*17),346)))).reverse())); ctx.closePath(); ctx.fill(); }
   // Brita com variação fina, calculada só quando o trecho entra no cache.
   for(const r of list)if(!r.wet)for(const pc of r.pieces)marks(pc,p=>{
-   for(let j=0;j<7;j++){const noise=Math.sin(p[0]*91+p[1]*47+j*19)*43758.5,t=noise-Math.floor(noise),q=at(p,(t-.5)*BED*1.9,(j-3)*.012);
-    ctx.fillStyle=j%2?'rgba(223,211,185,.32)':'rgba(49,43,35,.24)';ctx.beginPath();ctx.ellipse(q.x,q.y,.45+t*.45,.3,0,0,Math.PI*2);ctx.fill();}
+   for(let j=0;j<26;j++){const noise=Math.sin(p[0]*91+p[1]*47+j*19)*43758.5,t=noise-Math.floor(noise),q=at(p,(t-.5)*BED*2.65,((j%7)-3)*.018);
+    ctx.fillStyle=j%3===0?'rgba(211,197,164,.47)':j%3===1?'rgba(64,60,47,.34)':'rgba(151,142,115,.48)';ctx.beginPath();ctx.ellipse(q.x,q.y,.35+t*.55,.24+t*.18,0,0,Math.PI*2);ctx.fill();}
   });
-  ctx.strokeStyle = 'rgba(70,64,56,0.35)'; ctx.lineWidth = 0.5;
+  ctx.strokeStyle = 'rgba(70,64,56,0.10)'; ctx.lineWidth = 0.5;
   for (const r of list) if (!r.wet) for (const pc of r.pieces) for (const s of [-BED, BED]) { trace(pc.pts.map((p) => at(p, s))); ctx.stroke(); }
   // dormentes de madeira, espaçados por igual ao longo do trecho
   ctx.fillStyle = '#5b4431';
@@ -710,7 +725,7 @@ function paintRails(ctx, map, tiles, colors) {
     for(const off of [-GAUGE,GAUGE]){const q=at(p,off);ctx.fillStyle='#35342e';ctx.fillRect(q.x-.45,q.y-.3,.9,.6);}
   });
   // os dois trilhos de ferro, com o brilho em cima
-  for (const [col, w, lift] of [['#34322f', 1.15, 0], ['rgba(214,212,204,0.75)', 0.42, 0.4]]) {
+  for (const [col, w, lift] of [['#503e2c', 1.65, -.25], ['#34322f', 1.05, 0], ['rgba(214,212,204,0.75)', 0.42, 0.4]]) {
     ctx.strokeStyle = col; ctx.lineWidth = w;
     for (const r of list) for (const pc of r.pieces) for (const s of [-GAUGE, GAUGE]) { trace(pc.pts.map((p) => { const q = at(p, s); return { x: q.x, y: q.y - lift }; })); ctx.stroke(); }
   }
@@ -782,7 +797,8 @@ function shoreDetail(ctx, x, y, bits) {
     const points=[];
     for(let i=0;i<=8;i++){const t=i/8,bend=Math.sin(t*Math.PI)*(.08+.08*rnd(x,y,280+side+i));const px=p.x+(q.x-p.x)*t,py=p.y+(q.y-p.y)*t;points.push({x:px+(c.x-px)*bend,y:py+(c.y-py)*bend});}
     // Soft bank only: thin parallel outlines made every tile edge conspicuous.
-    for(const [width,color]of [[11,'rgba(148,130,90,.06)'],[5,'rgba(76,84,60,.05)']]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
+    for(let j=1;j<points.length-1;j++){const p=points[j],r=4+rnd(x,y,310+side+j)*4;
+ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);const mud=ctx.createRadialGradient(0,0,0,0,0,r);mud.addColorStop(0,'rgba(85,82,51,.13)');mud.addColorStop(1,'rgba(114,109,67,0)');ctx.fillStyle=mud;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();}
   }
   ctx.restore();
   for (const side of [N, E, S_, W]) {
@@ -910,20 +926,19 @@ function steppeDetail(ctx, x, y) {
 }
 
 function waterDetail(ctx, x, y, bits) {
-  if (bits & 16) {
+  if ((bits & 16) && rnd(x,y,148)>.38) {
     // Seixos submersos nas águas rasas.
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 2; k++) {
       const p = at(x, y, rnd(x, y, 151+k), rnd(x, y, 161+k));
       const r = 0.8 + 2.3 * rnd(x, y, 171+k);
-      ctx.fillStyle = 'rgba(49,76,64,.29)';
-      ctx.beginPath(); ctx.ellipse(p.x+0.5, p.y+0.5, r, r*.47, -.16, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = 'rgba(205,198,153,.42)';
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, r*.85, r*.36, -.16, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(82,104,82,.24)';ctx.beginPath();
+      for(let j=0;j<6;j++){const a=j*Math.PI/3,R=r*(.65+rnd(x,y,190+k*6+j)*.35),X=p.x+Math.cos(a)*R,Y=p.y+Math.sin(a)*R*.42;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(202,211,173,.19)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(p.x-r*.5,p.y-r*.18);ctx.lineTo(p.x+r*.25,p.y-r*.28);ctx.stroke();
     }
   }
   if (rnd(x, y, 2) < 0.22) {
     const p = at(x, y, rnd(x, y, 10), rnd(x, y, 11));
-    ctx.strokeStyle = 'rgba(215,235,225,0.20)'; ctx.lineWidth = .65;
+    ctx.strokeStyle = 'rgba(215,235,225,0.25)'; ctx.lineWidth = .65;
     const length=4+rnd(x,y,186)*6;
     ctx.beginPath(); ctx.moveTo(p.x-length,p.y);ctx.bezierCurveTo(p.x-length*.4,p.y-1.2,p.x+length*.3,p.y+1,p.x+length,p.y-.4);ctx.stroke();
   }

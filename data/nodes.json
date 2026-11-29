@@ -5,7 +5,7 @@
   "acacia": { "resource": "wood", "amount": 100, "nameKey": "node.acacia", "historyRef": "h.sahelFood" },
   "baobab": { "resource": "wood", "amount": 220, "nameKey": "node.baobab", "historyRef": "h.sahelFood" },
   "coalSeam": { "resource": "coal", "amount": 400, "nameKey": "node.coalSeam", "historyRef": "h.collieries" },
-  "ironstone": { "resource": "iron", "amount": 200, "nameKey": "node.ironstone", "historyRef": "h.wroughtRails" },
+  "ironstone": { "resource": "iron", "amount": 200, "ch7": { "amount": 300 }, "nameKey": "node.ironstone", "historyRef": "h.wroughtRails" },
   "oilWell": { "resource": "oil", "amount": 300, "nameKey": "node.oilWell", "historyRef": "h.oilPersia" },
   "uraniumMine": { "resource": "uranium", "amount": 200, "nameKey": "node.uraniumMine", "historyRef": "h.nuclearPower" }
 }

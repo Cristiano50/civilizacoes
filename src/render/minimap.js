@@ -3,6 +3,7 @@ import {tradeOverview} from './trade-readability.js';
 import {currentMission} from '../core/campaign.js';
 import { knownFords } from './readability.js';
 import { floodSoon } from '../core/seasons.js';
+import { drawSpaceMinimap } from './space-overlay.js';
 // Minimapa isométrico (mesma orientação da vista principal). Clique move a
 // câmera; botão direito envia ordem de movimento (via callback de entrada).
 // Coordenadas lógicas em px de tela; o canvas tem a resolução física da tela.
@@ -219,6 +220,7 @@ export class Minimap {
       else if(rel==='ally'){ctx.moveTo(p.x,p.y-3);ctx.lineTo(p.x+3,p.y);ctx.lineTo(p.x,p.y+3);ctx.lineTo(p.x-3,p.y);ctx.closePath();}
       else ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();ctx.stroke();
     }
+    drawSpaceMinimap(ctx, this, g, pid);   // capítulo 7 (rodada 49): satélites, transmissão e a faixa da Lua
     this.drawPings(ctx, now);
     // retângulo da câmera
     const pts = [cam.toWorld(0, 0), cam.toWorld(cam.w, 0), cam.toWorld(cam.w, cam.h), cam.toWorld(0, cam.h)].map((p) => this.toMini(p.x, p.y));

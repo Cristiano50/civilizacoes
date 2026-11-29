@@ -52,22 +52,30 @@ export class Menu {
       const faction = d.scenarios[m.scenario].players[perspective - 1].faction;
       this.intro(m.scenario, { difficulty: diff.value, perspective, legacy: legacyFor(d, progress, campId, m.id, faction), chapter: chapterLegacyFor(d, progress, campId, m.id) });
     };
+    // Capítulo 7 (rodada 49, campaigns[id].followFaction): a mesma potência de uma missão a outra, mesmo quando ela muda
+    // de posição no cenário; a sugestão e o Continuar seguem quem o jogador conduziu na missão anterior.
+    const follow = !!d.campaigns[campId].followFaction;
+    const suggestFor = (m, i) => {
+      // Derrota na missão anterior: a transição de perspectiva sugere a outra cidade.
+      const prev = i > 0 ? missionResult(progress, campId, missions[i - 1].id) : null;
+      const factions = d.scenarios[m.scenario].players.map((p) => p.faction);
+      const fell = prev && !prev.won ? factions.indexOf(prev.perspective) : -1;
+      const same = follow && prev ? factions.indexOf(prev.perspective) + 1 : 0;
+      const suggest = fell >= 0 ? 2 - fell : same && (m.perspectives || [1, 2]).includes(same) ? same : 1;   // caiu com a 1ª → sugere a 2ª, e vice-versa
+      return { fell, suggest };
+    };
     const missionList = el('ol', { class: 'missions' }, ...missions.map((m, i) => {
       const st = missionState(d, progress, campId, m.id), r = missionResult(progress, campId, m.id);
       const names = d.scenarios[m.scenario].players.map((p) => d.factions[p.faction].nameKey);
       const status = st === 'locked' ? this.t('camp.st.locked') : st === 'available' ? this.t('camp.st.available')
         : this.t(r.won ? 'camp.st.won' : 'camp.st.lost', { v: 'vic.' + r.victoryType + '.short', t: fmtTime(r.minutes * 60), f: 'fac.' + r.perspective });
-      // Derrota na missão anterior: a transição de perspectiva sugere a outra cidade.
-      const prev = i > 0 ? missionResult(progress, campId, missions[i - 1].id) : null;
-      const factions = d.scenarios[m.scenario].players.map((p) => p.faction);
-      const fell = prev && !prev.won ? factions.indexOf(prev.perspective) : -1;
-      const suggest = fell >= 0 ? 2 - fell : 1;   // caiu com a 1ª → sugere a 2ª, e vice-versa
+      const { fell, suggest } = suggestFor(m, i);
       const btns = st === 'locked' ? [] : (m.perspectives || [1, 2]).map((persp) =>
         el('button', { class: 'btn' + (persp === suggest ? ' primary' : ''), 'data-mission': m.id, 'data-perspective': String(persp), onclick: () => startMission(m, persp) },
           persp === 1 ? this.t(st === 'available' ? 'camp.play' : 'camp.replay') + ' — ' + this.t(names[0]) : this.t('camp.asFaction', { f: names[1] })));
       return el('li', { class: 'mission ' + st },
         el('div', { class: 'mission-head' }, el('b', { text: (i + 1) + '. ' + this.t(m.titleKey) }), el('span', { class: 'badge st-' + st, text: status })),
-        fell >= 0 ? el('p', { class: 'small', text: this.t('camp.transitionHint', { prev: names[fell], f: names[suggest - 1] }) }) : null,
+        fell >= 0 ? el('p', { class: 'small', text: this.t(d.campaigns[campId].hintKey || 'camp.transitionHint', { prev: names[fell], f: names[suggest - 1] }) }) : null,
         btns.length ? el('div', { class: 'row' }, ...btns) : null);
     }));
     const open = nextOpenMission(d, progress, campId), complete = campaignComplete(d, progress, campId);
@@ -76,7 +84,7 @@ export class Menu {
       clearCampaign(); a.campaign = loadCampaign(); this.main();
     } }, this.t('camp.reset'));
     const campRow = el('div', { class: 'row' },
-      open ? el('button', { class: 'btn primary', id: 'btn-camp-continue', onclick: () => startMission(open, 1) }, this.t('camp.continue', { m: this.t(open.titleKey) })) : null,
+      open ? el('button', { class: 'btn primary', id: 'btn-camp-continue', onclick: () => startMission(open, follow ? suggestFor(open, missions.indexOf(open)).suggest : 1) }, this.t('camp.continue', { m: this.t(open.titleKey) })) : null,
       complete ? el('button', { class: 'btn primary', id: 'btn-epilogue', onclick: () => a.panels.open('epilogue', campId) }, this.t('camp.epilogue')) : null,
       Object.keys(progress.missions || {}).length ? resetBtn : null);
     return { missions, missionList, campRow };
@@ -299,6 +307,12 @@ export class Menu {
           el('p', { text: this.t('menu.frText') }),
           el('p', { class: 'campaign-progress', text: doneOf('frente') }),
           el('button', { class: 'btn primary', id: 'btn-campaign-fr', onclick: () => showCampaign('frente') }, this.t('menu.openCampaign'))),
+        el('section', { class: 'card', id: 'card-espaco' },   // capítulo 7 (rodada 49): a corrida espacial
+          el('div', { class: 'mode-badge historical', text: this.t('mode.historical') + ' · ' + this.t('menu.chapterN', { n: 7 }) }),
+          el('h2', { text: this.t('camp.sp.title') }),
+          el('p', { text: this.t('menu.spText') }),
+          el('p', { class: 'campaign-progress', text: doneOf('espaco') }),
+          el('button', { class: 'btn primary', id: 'btn-campaign-sp', onclick: () => showCampaign('espaco') }, this.t('menu.openCampaign'))),
         card('card-free', 'scn.free.title', 'alternative', 'menu.freeText',
           el('div', {},
             el('div', {}, el('label', { class: 'opt' }, this.t('menu.freeChapter') + ' ', chapSel), el('label', { class: 'opt' }, this.t('menu.freeSide') + ' ', sideSel), el('label', { class: 'opt' }, this.t('menu.seed') + ' ', seed)),
@@ -377,9 +391,9 @@ export class Menu {
     const dch = dataForChapter(d, scn.chapter, scn.region);
     const legacySection = mission && L ? el('section', { class: 'fact fact-sim legacy', id: 'legacy' },
       el('h3', { text: this.t('camp.legacy.title') }),
-      L.prev.switched ? el('p', { text: this.t(bySide ? 'camp.legacy.switchedSide' : 'camp.legacy.switched', { f: fac.nameKey, prev: 'fac.' + L.prev.perspective }) }) : null,
+      L.prev.switched ? el('p', { text: this.t(LR.switchedKey || (bySide ? 'camp.legacy.switchedSide' : 'camp.legacy.switched'), { f: fac.nameKey, prev: 'fac.' + L.prev.perspective }) }) : null,
       L.prev.newHouse ? el('p', { text: this.t('camp.legacy.newHouse', { f: fac.nameKey, prev: 'fac.' + L.prev.perspective }) }) : null,
-      !L.prev.switched && L.techs.length ? el('p', { text: this.t(bySide ? 'camp.legacy.techsSide' : 'camp.legacy.techs', { list: L.techs.map((t) => this.t(dch.techs[t].nameKey)).join(', ') }) }) : null,
+      !L.prev.switched && L.techs.length ? el('p', { text: this.t(LR.techsKey || (bySide ? 'camp.legacy.techsSide' : 'camp.legacy.techs'), { list: L.techs.map((t) => this.t(dch.techs[t].nameKey)).join(', ') }) }) : null,
       !L.prev.switched && Object.keys(L.bonuses).length ? el('p', { text: this.t('camp.legacy.bonuses', { list: L.bonuses }) }) : null,
       !L.prev.switched && !L.techs.length && !Object.keys(L.bonuses).length ? el('p', { text: this.t('camp.legacy.none') }) : null,
       el('p', { class: 'small', text: this.t(LR.noteKey || 'camp.legacy.note') }),
@@ -537,18 +551,21 @@ export class Menu {
     const cur = camp.missions.find((m) => m.id === c.missionId), next = nextMission(d, campId, c.missionId);
     const me = a.pid, otherPid = me === 1 ? 2 : 1;
     const rivalName = d.factions[g.s.players[otherPid].faction].nameKey, myName = d.factions[g.s.players[me].faction].nameKey;
-    const go = (m, perspective0) => {
-      const perspective = (m.perspectives || [1, 2]).includes(perspective0) ? perspective0 : 1;   // missão só por um dos lados
+    // Com followFaction (capítulo 7), a próxima missão é da mesma potência, onde quer que ela esteja no cenário.
+    const go = (m, perspective0, faction0) => {
+      const allowed = m.perspectives || [1, 2];
+      const same = camp.followFaction && faction0 ? d.scenarios[m.scenario].players.findIndex((p) => p.faction === faction0) + 1 : 0;
+      const perspective = same && allowed.includes(same) ? same : allowed.includes(perspective0) ? perspective0 : 1;   // missão só por um dos lados
       const faction = d.scenarios[m.scenario].players[perspective - 1].faction;
       this.intro(m.scenario, { difficulty: g.s.difficulty, perspective, legacy: legacyFor(d, a.campaign, campId, m.id, faction), chapter: chapterLegacyFor(d, a.campaign, campId, m.id) });
     };
     const items = [el('h3', { text: this.t(camp.titleKey) }), el('p', { class: 'small', text: this.t('camp.recorded') })];
     if (next) {
       items.push(el('div', { class: 'row' },
-        el('button', { class: 'btn' + (r.won ? ' primary' : ''), id: 'btn-next-mission', onclick: () => go(next, me) }, this.t('camp.next', { m: this.t(next.titleKey) })),
-        !r.won && (next.perspectives || [1, 2]).includes(otherPid) ? el('button', { class: 'btn primary', id: 'btn-next-as', onclick: () => go(next, otherPid) }, this.t('camp.nextAs', { f: rivalName, m: this.t(next.titleKey) })) : null,
+        el('button', { class: 'btn' + (r.won ? ' primary' : ''), id: 'btn-next-mission', onclick: () => go(next, me, g.s.players[me].faction) }, this.t('camp.next', { m: this.t(next.titleKey) })),
+        !r.won && (next.perspectives || [1, 2]).includes(otherPid) ? el('button', { class: 'btn primary', id: 'btn-next-as', onclick: () => go(next, otherPid, g.s.players[otherPid].faction) }, this.t('camp.nextAs', { f: rivalName, m: this.t(next.titleKey) })) : null,
         el('button', { class: 'btn', onclick: () => go(cur, me) }, this.t('camp.again'))));
-      if (!r.won) items.push(el('p', { class: 'small', text: this.t('camp.transitionHint', { prev: myName, f: rivalName }) }));
+      if (!r.won) items.push(el('p', { class: 'small', text: this.t(camp.hintKey || 'camp.transitionHint', { prev: myName, f: rivalName }) }));
     } else {
       const ep = camp.epilogue;
       items.push(el('p', { text: this.t('camp.complete') }));

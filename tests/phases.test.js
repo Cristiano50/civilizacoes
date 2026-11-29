@@ -14,6 +14,7 @@ import {
 } from '../src/core/rules.js';
 import { validateData } from '../src/core/data.js';
 import { lockTipContent, researchPlace, LockTip } from '../src/ui/lock-tip.js';
+import { dataForChapter } from '../src/core/chapters.js';
 import { serialize, deserialize, stateHash } from '../src/core/save.js';
 
 function findSpot(g, pid, type, pred = null) {
@@ -44,7 +45,7 @@ async function ready() {
 describe('Fases: dados', () => {
   it('62 técnicas com 7 avanços (as fases e, desde a rodada 35, as eras; a 6 desde a rodada 38), 13 decretos em 6 grupos, 4 fichas novas; efeitos inválidos são apontados', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.techs).length, 96);   // a era 6 (rodada 38); a 7 (rodada 40); a 8 (rodada 41); a da era 9 e as nove dela (rodada 43); a da era 10 e as onze dela (rodada 44)
+    assert.equal(Object.keys(d.techs).length, 109);   // rodada 49: as 13 da corrida espacial (capítulo 7);   // a era 6 (rodada 38); a 7 (rodada 40); a 8 (rodada 41); a da era 9 e as nove dela (rodada 43); a da era 10 e as onze dela (rodada 44)
     assert.equal(Object.values(d.techs).filter((t) => t.advancement).length, 11);   // a pesquisa da era 6 (rodada 38), a da 7 (rodada 40), a da 8 (rodada 41), a da 9 (rodada 43) e a da 10 (rodada 44)
     assert.equal(Object.keys(d.decrees.decrees).length, 13);
     assert.equal(Object.keys(d.decrees.groups).length, 6);
@@ -193,7 +194,9 @@ describe('Balão do cadeado (ui/lock-tip.js)', () => {
     const asked = new Set();
     for (const x of [...Object.values(d.buildings), ...Object.values(d.units)]) for (const r of x.requires || []) asked.add(r);
     for (const x of Object.values(d.techs)) for (const r of (x.requires && x.requires.techs) || []) asked.add(r);
-    for (const id of asked) assert.ok(researchPlace(d, d.techs[id].nameKey), 'sem lugar de pesquisa: ' + id);
+    // Rodada 49: o que só existe num capítulo (desligado na base, ligado no bloco chN) se pesquisa no prédio daquele capítulo.
+    const placeOf = (id) => researchPlace(d, d.techs[id].nameKey) || [2, 3, 4, 5, 6, 7].some((ch) => researchPlace(dataForChapter(d, ch), d.techs[id].nameKey));
+    for (const id of asked) assert.ok(placeOf(id), 'sem lugar de pesquisa: ' + id);
   });
 
   it('fica com o botão refeito, acompanha os motivos e fecha quando libera ou o mouse sai', async () => {

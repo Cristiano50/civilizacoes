@@ -3,8 +3,9 @@
 Jogo de estratégia histórica em tempo real, com pausa, todo em português. Você conduz uma
 cidade: coleta recursos, constrói, pesquisa, treina soldados e negocia com as cidades
 vizinhas. As campanhas começam na Suméria, por volta de 2450 a.C., e passam por Akkad, pelo
-Mali, pelo oceano Índico, pelo Japão e pela Inglaterra das primeiras ferrovias até a Frente
-Ocidental, na França de 1914 a 1918.
+Mali, pelo oceano Índico, pelo Japão, pela Inglaterra das primeiras ferrovias e pela Frente
+Ocidental, na França de 1914 a 1918, até a corrida espacial entre a União Soviética e os
+Estados Unidos, de 1957 a 1969.
 
 É um protótipo em avaliação.
 

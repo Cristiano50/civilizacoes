@@ -1,6 +1,6 @@
 import {describe,it,assert} from './harness.js';
 import {loadModernArt,modernInfo,modernCell,paintModern,MODERN_LAYOUT} from '../src/render/modern-art.js';
-import {personBox} from '../src/render/figures.js';
+import {personBox,paintPerson} from '../src/render/figures.js';
 import {MOTOR_BOX,MOTOR_NODE_BOX,truckKey,armoredCarKey} from '../src/render/motor.js';
 import {CANNON_BOX,cannonKey} from '../src/render/cannon.js';
 import {buildingBox,buildingKey} from '../src/render/sprites.js';
@@ -84,7 +84,7 @@ describe('Artes industriais pintadas',()=>{
  it('pinturas permanecem dentro das caixas usadas pelo cache',async()=>{
   await loadModernArt();const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d',{willReadFrequently:true});
   for(const type of Object.keys(MODERN_LAYOUT).filter(id=>!id.includes('-')))for(let dir=0;dir<8;dir++)for(const state of ['idle','walk','attack','reload','hurt','die','damaged','loaded','deploy','ready']){
-   x.clearRect(0,0,400,400);x.save();x.translate(200,200);paintModern(x,type,{dir,anim:state,frame:5,dying:state==='die',dmg:state==='damaged',load:state==='loaded',complete:true,noMarker:true});x.restore();
+   x.clearRect(0,0,400,400);x.save();x.translate(200,200);(type==='rifleman'||type==='machineGun'?paintPerson:paintModern)(x,type,{dir,anim:state,frame:5,dying:state==='die',dmg:state==='damaged',load:state==='loaded',complete:true,noMarker:true});x.restore();
    const b=type==='oilWell'?MOTOR_NODE_BOX.oilWell:type==='embassy'?buildingBox(type,2):type==='cannon'?CANNON_BOX:['truck','armoredCar'].includes(type)?MOTOR_BOX:personBox(state,type);
    const p=x.getImageData(0,0,400,400).data;let outside=0;
    for(let yy=0;yy<400;yy++)for(let xx=0;xx<400;xx++)if(p[(yy*400+xx)*4+3]>100&&(xx<200+b.x0||xx>=200+b.x1||yy<200+b.y0||yy>=200+b.y1))outside++;

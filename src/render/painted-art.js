@@ -1,11 +1,12 @@
-import {HOUSE_SCALE} from './proportions.js';
+import {measureSupport,paintSpriteSupport} from './sprite-support.js';
+import {buildingScale} from './proportions.js';
 import {paintFoundation,paintEntranceWear} from './foundation.js';
 // Atlases pintados: seis estados por edifício e oito direções por ação.
 // Catálogo explícito: falha de arquivo mantém o desenho anterior disponível.
 import {drawDyed} from './dye.js';
 import {bodyHeight,bodyTarget} from './body-scale.js';
 export const BUILDING_ART={
- industrial:['station','center','mill','house','workshop','granary','storehouse','tablethouse','market','farm','city','city-colliery','city-port','quay'],
+ industrial:['barracks','station','center','mill','house','workshop','granary','storehouse','tablethouse','market','farm','city','city-colliery','city-port','quay'],
  nihon:['house','barracks','workshop','granary','storehouse','tablethouse','market','shrine','farm','city','saltpeterHouse','fishery','pasture','quay'],
  coast:['house','center','granary','storehouse','barracks','market','workshop','tablethouse','shrine','farm','city'],
  banco:['farm','center','house','granary','city','barracks','storehouse','market','mosque','tablethouse','workshop','shrine','quay'],
@@ -51,7 +52,13 @@ function load(id,cols,rows){
     const cell={sx,sy,sw,sh,l,t,r,b,red};cells.push(rows===8?unitBounds(data,c.width,c.height,cell):cell);
    }
    if(cells.some(c=>c.r<c.l)){c.width=c.height=1;resolve(false);return;}
+   if(rows===8)for(const cell of cells)cell.support=measureSupport(data,c.width,cell);
    if(rows===2)for(const cell of cells){
+    // Anchor on the lower foundation, not roof/scaffolding width.
+    let sumX=0,count=0;
+    for(let y=Math.floor(cell.b-(cell.b-cell.t)*.18);y<=cell.b;y++)for(let xx=cell.l;xx<=cell.r;xx++)if(data[((cell.sy+y)*c.width+cell.sx+xx)*4+3]>140){sumX+=xx;count++;}
+    const center=(cell.l+cell.r+1)/2;
+    cell.anchorX=count?Math.max(center-cell.sw*.035,Math.min(center+cell.sw*.035,sumX/count)):center;
     cell.coverage=new Uint8Array(64*64);
     for(let y=0;y<64;y++)for(let xx=0;xx<64;xx++){
      const px=cell.sx+cell.l+Math.floor((xx+.5)*(cell.r-cell.l+1)/64),py=cell.sy+cell.t+Math.floor((y+.5)*(cell.b-cell.t+1)/64);
@@ -105,7 +112,7 @@ export function paintedBuildingReady(type,arch,o={}){return sheets.has(paintedBu
 export function paintedBuildingCovers(type,size,o,x,y){
  const m=paintedBuildingMetrics(type,size,o);if(!m)return null;
  const {c,k,foot}=m,w=(c.r-c.l+1)*k,h=(c.b-c.t+1)*k;
- const u=(x+w/2)/w,v=(y-foot+h)/h;
+ const u=(x-(c.l-(c.anchorX??(c.l+c.r+1)/2))*k)/w,v=(y-foot+h)/h;
  if(u<0||u>=1||v<0||v>=1)return false;
  return !!c.coverage?.[Math.floor(v*64)*64+Math.floor(u*64)];
 }
@@ -114,16 +121,16 @@ export function paintedBuildingMetrics(type,size,o){
  const state=paintedStage(o.razed?{...o,complete:true,dmg:2}:o);
  const c=s.cells[state],foot=size*16*.94;
  const width=size*64*.94,maxHeight=size*16+(({center:40,house:18,granary:11,storehouse:18,tablethouse:22,barracks:16,market:14,workshop:15,shrine:13}[type]||16)+42)+foot-5;
- const k=(type==='house'?HOUSE_SCALE:1)*Math.min(width/Math.max(...s.cells.map(a=>a.r-a.l+1)),maxHeight/Math.max(...s.cells.map(a=>a.b-a.t+1)));
+ const k=buildingScale(type)*Math.min(width/Math.max(...s.cells.map(a=>a.r-a.l+1)),maxHeight/Math.max(...s.cells.map(a=>a.b-a.t+1)));
  return {s,c,k,foot,top:(c.b-c.t+1)*k-foot,state};
 }
 export function paintPaintedBuilding(ctx,b,o){
  const m=paintedBuildingMetrics(b.type,b.size,{...o,cityKind:b.city?.kind||o.cityKind});if(!m)return false;const {s,c,k,foot}=m;
  if(!['farm','pasture','fishery','quay'].includes(b.type)){
   paintFoundation(ctx,b.size,foot);
-  if(o.complete&&!o.ruin&&b.type!=='farm')paintEntranceWear(ctx,b.size,foot);
+  if(o.complete&&!o.ruin&&b.type!=='farm')paintEntranceWear(ctx,b.size,foot,o.arch,b.type);
  }
- const draw=cell=>drawDyed(ctx,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,-(cell.r-cell.l+1)*k/2,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
+ const draw=cell=>drawDyed(ctx,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,(cell.l-(cell.anchorX??(cell.l+cell.r+1)/2))*k,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
  if(b.type==='farm'&&o.complete&&o.salt>0){
   // A salinização continua legível, com transição gradual entre as pinturas.
   const level=Math.max(o.dmg||0,Math.min(2,o.salt*2)),lo=Math.floor(level),mix=level-lo;
@@ -136,7 +143,7 @@ export function paintedAnchors(type,size,arch,dmg=0,cityKind){
  if(['farm','pasture','fishery'].includes(type))return paintedBuildingReady(type,arch)?{}:null;
  const m=paintedBuildingMetrics(type,size,{arch,complete:true,dmg,cityKind});if(!m)return null;
  const w=(m.c.r-m.c.l+1)*m.k,h=(m.c.b-m.c.t+1)*m.k;
- const point=(x,y)=>({x:(x-.5)*w,y:m.foot-(1-y)*h});
+ const point=(x,y)=>({x:(m.c.l-(m.c.anchorX??(m.c.l+m.c.r+1)/2))*m.k+x*w,y:m.foot-(1-y)*h});
  const a={flag:{x:-w*.36,y:m.foot-3,h:13},fire:[point(.3,.7),point(.65,.65),point(.5,.4)]};
  if(arch==='industrial'&&type==='mill'&&!dmg)a.soot=[{...point(.25,.03),k:1.3}];
  if(arch==='industrial'&&type==='city'&&cityKind==='colliery'&&!dmg)a.soot=[{...point(.34,.08),k:1.2}];
@@ -153,11 +160,12 @@ export function paintedUnitCell(type,o){
  return {id,s,index:((o.dir|0)&7)*4+col};
 }
 export const paintedUnitReady=(type,o)=>!!paintedUnitCell(type,o);
+export function paintedUnitMarkerY(type,o){const v=paintedUnitCell(type,o);if(!v)return -41;const c=v.s.cells[v.index];return Math.min(-20,((c.support?.top??c.t)-c.b)*v.s.unitScale-5);}
 export function paintPaintedUnit(ctx,type,o){
  const cell=paintedUnitCell(type,o);if(!cell)return false;const {s,index}=cell,c=s.cells[index];
  const k=s.unitScale;
  const bottom=o.anim==='die'?s.cells[index-index%4].b:c.b;
- ctx.save();ctx.fillStyle='rgba(38,30,24,.17)';ctx.beginPath();ctx.ellipse(0,0,5,1.7,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ paintSpriteSupport(ctx,c,k,-(c.r-c.l+1)*k/2,(c.t-bottom)*k,o.anim==='die');
  const dye=o.dye?{h:o.dye.h,s:o.dye.s,v:o.dye.v}:null;
  const w=c.r-c.l+1,h=c.b-c.t+1;
  drawDyed(ctx,s.img,c.sx+c.l,c.sy+c.t,w,h,-w*k/2,(c.t-bottom)*k,w*k,h*k,dye,'blue');return true;

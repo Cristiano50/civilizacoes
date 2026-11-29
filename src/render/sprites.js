@@ -301,8 +301,9 @@ export function buildingBox(type, s) {
   if(type==='radar')return {...RADAR_BOX};   // era 9: o mastro alto com a antena
   if(type==='launchSite')return {...LAUNCH_BOX};   // era 10: a torre de serviço e o foguete de pé
   if(type==='nuclearPlant')return {...PLANT_BOX};   // era 10: a torre de arrefecimento
+  const margin=['storehouse','granary','tablethouse','workshop','barracks','shrine'].includes(type)?10:0;
   const h = (type==='embassy'?38:(WALL_H[type] || 16)) * (type === 'monument' ? 3 : type === 'center' || type === 'city' ? 2 : 1) + 42;
-  return { x0: -s * TW / 2 - 22, y0: -s * TH / 2 - h, x1: s * TW / 2 + 22 + s * 5, y1: s * TH / 2 + 12 + s * 2.5 };
+  return { x0: -s * TW / 2 - 22-margin, y0: -s * TH / 2 - h-margin, x1: s * TW / 2 + 22 + s * 5+margin, y1: s * TH / 2 + 12 + s * 2.5 };
 }
 
 // Altura (px de sprite) do topo da construção acima do centro do terreno.

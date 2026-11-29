@@ -4,10 +4,10 @@ import {paintAviationSprite,aviationRevision} from './aviation-art.js';
 import {paintedPlate} from './aviation-finish.js';
 import {paintWarUnit,warRevision} from './greatwar-art.js';
 import {paintModern,modernRevision} from './modern-art.js';
-import {paintPaintedUnit,paintedUnitReady} from './painted-art.js';
-import {paintRegionalUnit,regionalRevision} from './regional-units.js';
+import {paintPaintedUnit,paintedUnitReady,paintedUnitMarkerY} from './painted-art.js';
+import {paintRegionalUnit,regionalRevision,regionalUnitMarkerY} from './regional-units.js';
 import {finishFace} from './finish.js';
-import {paintGunnerArt,GUNNER_BOX} from './gunner-art.js';
+import {paintGunnerArt,GUNNER_BOX,gunnerMarkerY} from './gunner-art.js';
 import {drawExpansion,hasExpansion} from './expansion-art.js';
 // Figuras articuladas — pessoas, carro de guerra e animais — desenhadas a partir de um
 // esqueleto 3D projetado na vista isométrica 2:1, como nos jogos de referência (o Age of
@@ -192,24 +192,24 @@ function paintPersonOriginal(ctx, type, o) {
   const anim = o.anim || 'idle', fr = o.frame | 0, dir = o.dir | 0;
   const theta = dir * Math.PI / 4;
   if(paintRegionalUnit(ctx,type,o)){
-    if(anim!=='die')marker(ctx,0,type==='horseman'?(o.compact?-62:-67):(o.compact?-44:-48),o.shape,o.color,o.compact?2.2:3.2);
+    if(anim!=='die'&&!o.noMarker)marker(ctx,0,regionalUnitMarkerY(type,o),o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   if(paintPaintedUnit(ctx,type,o)){
-    if(anim!=='die')marker(ctx,0,o.compact?-44:-48,o.shape,o.color,o.compact?2.2:3.2);
+    if(anim!=='die'&&!o.noMarker)marker(ctx,0,paintedUnitMarkerY(type,o),o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   // Muro de escudos (formação em linha): o escudo erguido à frente do corpo, por cima da folha
   // de imagem; de costas para a câmera, o corpo o cobre (desenhado antes).
   if (type === 'horseman') {   // capítulo 3: cavalo e cavaleiro desenhados por código (render/sahel.js)
     drawHorseman(ctx, o);
-    if (anim !== 'die') marker(ctx, 0, o.compact ? -62 : -67, o.shape, o.color, o.compact ? 2.2 : 3.2);
+    if (anim !== 'die'&&!o.noMarker) marker(ctx, 0, o.compact ? -62 : -67, o.shape, o.color, o.compact ? 2.2 : 3.2);
     return;
   }
   // Arcabuzeiro (campanha do Japão): o corpo do trabalhador nas folhas de 8 direções, sem ferramenta,
   // e o arcabuz pintado por código; sem a folha, o desenho de reserva abaixo também leva a arma.
   if (type === 'arquebusier' && paintGunnerArt(ctx,o)) {
-    if(anim!=='die')marker(ctx,0,o.compact?-45:-49,o.shape,o.color,o.compact?2.2:3.2);
+    if(anim!=='die'&&!o.noMarker)marker(ctx,0,gunnerMarkerY(o),o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   const wall = o.faction!=='nihon' && !!o.line && type === 'spearman' && anim !== 'die';
@@ -219,15 +219,15 @@ function paintPersonOriginal(ctx, type, o) {
     const col=walking?1+Math.floor(fr/2)%6:anim==='walk'?1+Math.floor(fr/3)%2:anim==='attack'&&fr>=3&&fr<=4?3:0;
     shadow(ctx,0,1,6,2,.15);
     drawExpansion(ctx,walking?formationArt+'-walk':formationArt,dir*(walking?8:4)+col,42,38,1,o.dye,o.faction==='umma'?'red':null);
-    marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:3.2);
+    if(!o.noMarker)marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:3.2);
     return;
   }
   if (type === 'slinger' && slingerSheetReady(o) && drawSlinger(ctx, o)) {
-    if (anim !== 'die') marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 3.2);
+    if (anim !== 'die'&&!o.noMarker) marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 3.2);
     return;
   }
   if (o.faction!=='nihon' && type === 'archer' && archerSheetReady(o) && drawArcher(ctx, o)) {
-    if (anim !== 'die') marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 3.2);
+    if (anim !== 'die'&&!o.noMarker) marker(ctx, 0, o.compact ? -40 : -45, o.shape, o.color, o.compact ? 2.2 : 3.2);
     return;
   }
   if (o.faction==='lagash'||o.faction==='umma') {
@@ -236,7 +236,7 @@ function paintPersonOriginal(ctx, type, o) {
     if (behind) lineShield(ctx, o, theta);
     if (sheet && ((type==='worker' && drawVillager(ctx,o)) || (type==='spearman' && drawSpearman(ctx,o)) || (type==='archer' && drawArcher(ctx,o)))) {
       if (wall && !behind) lineShield(ctx, o, theta);
-      if(anim!=='die') marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:3.2);
+      if(anim!=='die'&&!o.noMarker) marker(ctx,0,o.compact?-40:-45,o.shape,o.color,o.compact?2.2:3.2);
       return;
     }
   }
@@ -290,7 +290,7 @@ function paintPersonOriginal(ctx, type, o) {
   const add = (d, fn) => parts.push({ d, fn });
 
   shadow(ctx, 0, 0.5, 8.5, 3.6,.13);
-  if(anim!=='die'){
+  if(anim!=='die'&&!o.noMarker){
     const support=legL.lift<=legR.lift?P(legL.sw*4.1,-2.8,0):P(legR.sw*4.1,2.8,0);
     shadow(ctx,support.x,support.y,2.9,1.15,.21);
   }

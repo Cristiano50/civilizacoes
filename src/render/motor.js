@@ -1,3 +1,4 @@
+import {vehicleScale} from './proportions.js';
 import {vehicleCondition} from './modern-continuity.js';
 import {paintModern,modernRevision} from './modern-art.js';
 // Era 7, da combustão (rodada 40; fichas "O carro blindado", "Os táxis do Marne" e "O petróleo da Pérsia"), desenhada
@@ -72,7 +73,7 @@ export function paintArmoredCar(ctx, o) {
   if(paintModern(ctx,'armoredCar',o))return;
   const F = frame3(o), { P } = F;
   ctx.save();
-  ctx.scale(SCALE, SCALE);
+  ctx.scale(SCALE*vehicleScale('armoredCar'), SCALE*vehicleScale('armoredCar'));
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   shadow(ctx, 0, 2, 19, 8, 0.24);
   const ws = [[6, 4.3], [-6, 4.3], [6, -4.3], [-6, -4.3]], R = 2.5, spin = o.frame | 0;
@@ -107,7 +108,7 @@ export function paintTruck(ctx, o) {
   if(paintModern(ctx,'truck',o))return;
   const F = frame3(o), { P } = F;
   ctx.save();
-  ctx.scale(SCALE, SCALE);
+  ctx.scale(SCALE*vehicleScale('truck'), SCALE*vehicleScale('truck'));
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   shadow(ctx, 0, 2, 20, 8, 0.22);
   const ws = [[6.8, 4.2], [-5.2, 4.4], [6.8, -4.2], [-5.2, -4.4]], R = 2.4, spin = o.frame | 0;

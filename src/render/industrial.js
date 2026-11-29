@@ -1375,8 +1375,8 @@ export function paintIndustrialNode(ctx, type, o) {
 }
 
 // Veículos independentes, centrados para acompanhar as curvas da rota.
-export const TRAIN_PART_BOX={x0:-27,y0:-42,x1:27,y1:22};
-export function trainPartKey(o){return 'train-part:'+trainMaterialRevision()+':'+o.part+':'+o.dir+':'+o.frame+':'+o.color+':'+(o.cargo||'-');}
+export const TRAIN_PART_BOX={x0:Math.floor(-22.5*TRAIN_SCALE),y0:Math.floor(-35*TRAIN_SCALE),x1:Math.ceil(22.5*TRAIN_SCALE),y1:Math.ceil(18.34*TRAIN_SCALE)};
+export function trainPartKey(o){return 'train-part:'+trainMaterialRevision()+':'+o.part+':'+o.dir+':'+o.frame+':'+o.color+':'+(o.cargo||'-')+':damage'+(o.damage||0);}
 export function paintTrainPart(ctx,o){
  ctx.save();ctx.scale(TRAIN_SCALE,TRAIN_SCALE);paintDetailedTrainPart(ctx,o);ctx.restore();
 }

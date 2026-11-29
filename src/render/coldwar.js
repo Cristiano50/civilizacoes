@@ -1221,6 +1221,38 @@ export function paintTorpedoShot(ctx, a, b, age, flight, z, seed = 0) {
 
 // O foguete subindo da Base de lançamento: acende na mesa (a fumaça se espalha pelo chão), sobe devagar e depois cada vez
 // mais depressa, com a chama longa e a coluna de fumaça da mesa até ele. base: a base do foguete na mesa (px de tela);
+// Capítulo 7 (rodada 49): o lançamento que falha. O foguete sobe como no lançamento e, aos 2,2 s, vira uma bola de fogo
+// que cresce e se apaga, com estilhaços que caem e uma nuvem escura que sobe devagar; o clarão chega à mesa.
+export const LAUNCH_FAIL_MS = 5200;
+export function paintRocketFailure(ctx, base, age, z, color, seed = 0) {
+  const boom = 2200;
+  if (age < boom) { paintRocketLaunch(ctx, base, age, z, color, seed); return; }
+  ctx.save();
+  const s = boom / 1000 - 0.8, y = base.y - (9 * s + 60 * s * s) * z, after = (age - boom) / 1000;
+  const k = Math.min(1, after / 0.9), fade = Math.max(0, Math.min(1, (LAUNCH_FAIL_MS - age) / 1800)), fire = Math.max(0, 1 - after / 1.4);
+  for (let i = 0; i < 10; i++) {   // a nuvem escura
+    const a = i / 10 * Math.PI * 2 + seed, r = (10 + k * 22) * z, cx = base.x + Math.cos(a) * r * 0.9, cy = y - Math.sin(a) * r * 0.5 - after * 6 * z, R = (12 + k * 10) * z;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    g.addColorStop(0, `rgba(70,64,58,${(0.55 * fade).toFixed(3)})`); g.addColorStop(1, 'rgba(70,64,58,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+  }
+  if (fire > 0) {   // a bola de fogo e o clarão na mesa
+    const fr = (8 + 34 * k) * z, g = ctx.createRadialGradient(base.x, y, 0, base.x, y, fr);
+    g.addColorStop(0, `rgba(255,250,220,${fire.toFixed(3)})`); g.addColorStop(0.4, `rgba(255,170,60,${(0.9 * fire).toFixed(3)})`); g.addColorStop(1, 'rgba(200,60,20,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(base.x, y, fr, 0, Math.PI * 2); ctx.fill();
+    const gl = ctx.createRadialGradient(base.x, base.y, 0, base.x, base.y, 30 * z);
+    gl.addColorStop(0, `rgba(255,190,110,${(0.5 * fire).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,140,60,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(base.x, base.y, 30 * z, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = `rgba(40,36,32,${fade.toFixed(3)})`;   // os estilhaços que caem
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 2.4 + seed) % (Math.PI * 2), sp = 14 + (i % 3) * 8, dy = (-Math.abs(Math.sin(a)) * sp * after + 30 * after * after) * z;
+    if (y + dy > base.y) continue;
+    ctx.fillRect(base.x + Math.cos(a) * sp * after * z, y + dy, 2 * z, 2 * z);
+  }
+  ctx.restore();
+}
+
 // age em ms; z: o zoom; color: a cor do dono (a faixa do foguete).
 export function paintRocketLaunch(ctx, base, age, z, color, seed = 0) {
   ctx.save();

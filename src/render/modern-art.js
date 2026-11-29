@@ -1,3 +1,4 @@
+import {personScale,vehicleScale} from './proportions.js';
 import {vehicleCondition,crewOffset,poseMarkerY} from './modern-continuity.js';
 import {paintVehicleContact,paintFootContact} from './contact-shadow.js';
 import {drawDyed} from './dye.js';
@@ -63,7 +64,7 @@ export function paintCannonCrew(ctx,o,behind){
  for(let j=0;j<2;j++){
   const {x:px,y:py}=crewOffset(dir,j,o.servicing&&!o.recoil,!!o.moving);
   if(behind!==(py<=0))continue;
-  const c=s.cells[dir*8+frame*2+j],w=c.r-c.l+1,h=c.b-c.t+1,k=s.scale;
+  const c=s.cells[dir*8+frame*2+j],w=c.r-c.l+1,h=c.b-c.t+1,k=s.scale*personScale('rifleman');
   ctx.save();ctx.translate(px,py);paintFootContact(ctx);
   drawDyed(ctx,s.img,c.sx+c.l,c.sy+c.t,w,h,-w*k/2,-h*k,w*k,h*k,o.dye||null,'blue');ctx.restore();
  }
@@ -83,6 +84,7 @@ export function paintModern(ctx,type,o={}){
  let k=s.scale;
  const intact=damaged?sheets.get(type+'-drive'):null,reference=damaged?s.cells[((o.dir||0)&7)*4]:null;
  if(intact&&reference){const ref=intact.cells[((o.dir||0)&7)*4];k=(ref.r-ref.l+1)*intact.scale/(reference.r-reference.l+1);}
+ k*=vehicleScale(type);
  const conditionAnchor=reference?reference.sx+(reference.l+reference.r)/2:0;
  const left=c=>reference?(c.sx+c.l-condition*s.img.width/4-conditionAnchor)*k:infantry&&action!=='reaction'&&o.anim!=='die'?(c.l-c.footX)*k:-(c.r-c.l+1)*k/2;
  const top=c=>reference?(c.sy+c.t-reference.sy-reference.b-1)*k:-(c.b-c.t+1)*k;
