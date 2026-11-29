@@ -1,12 +1,13 @@
 // Trem detalhado: geometria projetada e materiais pintados, guardados no cache de sprites.
 // Mesmas dimensões, bitola, centros e 64 orientações da rota articulada.
 import {mix,rgb,shade} from './paint.js';
+import {loadPaintedTrain,paintPaintedTrainBody,paintedTrainReady,paintedTrainRevision} from './train-painted.js';
 const textures=new Map();let loading=null,revision=0;
 export const trainDamageLevel=(hp,max)=>!Number.isFinite(hp)||!(max>0)?0:hp/max<=.30?2:hp/max<=.65?1:0;
-export const trainMaterialRevision=()=>revision;
+export const trainMaterialRevision=()=>revision+paintedTrainRevision();
 export function loadTrainMaterials(){
  if(loading)return loading;
- return loading=new Promise(resolve=>{
+ return loading=Promise.all([new Promise(resolve=>{
   const img=new Image();img.onerror=()=>{loading=null;resolve(false);};
   img.onload=()=>{
    for(const [i,name]of ['iron','wood','brass','soot'].entries()){
@@ -15,7 +16,7 @@ export function loadTrainMaterials(){
    }
    revision++;resolve(true);
   };img.src=new URL('../../art/painted/train-materials-painted.png',import.meta.url).href;
- });
+ }),loadPaintedTrain()]).then(results=>{if(results.some(v=>!v))loading=null;return results.every(Boolean);});
 }
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k);
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -60,7 +61,7 @@ class Model{
   }
  }
  wheel(f,r,R,phase){
-  const side=Math.sign(r),outer=r+side*.22,inner=r-side*.35,n=24;
+  const side=Math.sign(r),outer=r+side*.22,inner=r-side*.35,n=48;
   // Rim has depth and an open centre, rather than a flat filled disc.
   const pt=(a,rr,rad)=>[f+Math.cos(a)*rad,rr,R+Math.sin(a)*rad];
   for(let i=0;i<n;i++){
@@ -284,6 +285,29 @@ export function paintDetailedTrainPart(ctx,o){
  ctx.save();const p=model.project([-half,0,0]),q=model.project([half,0,0]),a=Math.atan2(q.y-p.y,q.x-p.x);
  ctx.translate((p.x+q.x)/2,(p.y+q.y)/2+.6);ctx.rotate(a);ctx.scale(Math.hypot(q.x-p.x,q.y-p.y)/2+1,3.2);
  const g=ctx.createRadialGradient(0,0,.15,0,0,1);g.addColorStop(0,'rgba(23,28,24,.32)');g.addColorStop(.65,'rgba(23,28,24,.17)');g.addColorStop(1,'rgba(23,28,24,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ if(!o.bodyOnly&&paintedTrainReady(o.part)){
+  const specs=[{half:12.6,wheels:[[8.2,3.3],[-.4,5.5],[-8.4,3.3]]},{half:6.2,wheels:[[-3.6,2.9],[3.6,2.9]]},{half:8.2,wheels:[[-5.4,3.1],[5.4,3.1]]},{half:7.7,wheels:[[-5.2,2.9],[5.2,2.9]]}][o.part];
+  chassis(model,specs.half,specs.wheels,phase);model.render(ctx);paintPaintedTrainBody(ctx,o);
+  const detail=new Model(o.dir||0,o.damage||0);
+  // Small enamel owner plate stays readable without tinting painted metal or wood.
+  for(const side of [-1,1])if(side*detail.ct>0){
+   const f=o.part===0?-7.9:0,z=o.part===0?9.5:o.part===2?6:6.6,r=side*4.55;
+   detail.tube([f,r,z],[f,r+side*.1,z],.72,.72,BRASS,'brass',16);
+   detail.tube([f,r+side*.12,z],[f,r+side*.17,z],.55,.55,o.color||'#426c91',null,16);
+  }
+  if(o.part===0){
+   for(const side of [-1,1])if(side*detail.ct>0){
+    const crank=[-.4+Math.cos(phase)*2.65,side*4.95,5.5+Math.sin(phase)*2.65],crosshead=[6.7+Math.cos(phase)*1.7,side*4.95,5.5];
+    detail.rod(crank,crosshead,.24,STEEL);detail.tube([crank[0],side*4.95,crank[2]],[crank[0],side*5.15,crank[2]],.42,.42,BRASS,'brass',12);
+   }
+  }
+  detail.render(ctx);
+  if(o.part===3){
+   const load=new Model(o.dir||0,o.damage||0);
+   ctx.save();path(ctx,[[-6.8,-3.5,8.3],[6.8,-3.5,8.3],[6.8,3.5,8.3],[-6.8,3.5,8.3]].map(p=>load.project(p)));ctx.clip();cargo(load,o,7.4,6.6);load.render(ctx);ctx.restore();
+  }
+  return;
+ }
  if(o.part===0)locomotive(model,o,color,phase);else if(o.part===1)tender(model,o,color,phase);else if(o.part===2)coach(model,o,color,phase);else wagon(model,o,phase);
  model.render(ctx);
 }

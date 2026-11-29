@@ -98,7 +98,7 @@ export function loadRegionalArt(ids=Object.keys(REGIONAL_ATLASES)) {
     if(allowed&&!allowed.has(id)){resolve(false);return;}
     try{sheets.set(id,parse(img,REGIONAL_ATLASES[id]));revision++;resolve(true);}catch(error){console.warn(id,error.message);resolve(false);}
    };
-   const version=id.endsWith('-cycle')?'v41':['siege-tower','reed-boat','industrial-cart','industrial-barge','trade-cargo'].includes(id)?'v39':id.endsWith('-motion')?'v38':'v37';
+   const version=/-archer(?:-motion)?$/.test(id)?'v60':id.endsWith('-cycle')?'v41':['siege-tower','reed-boat','industrial-cart','industrial-barge','trade-cargo'].includes(id)?'v39':id.endsWith('-motion')?'v38':'v37';
    img.src=new URL('../../art/painted/'+version+'-'+id+'.png',import.meta.url).href;
   });pending.set(id,promise);return promise;
  }));
@@ -118,23 +118,33 @@ export function regionalPoseTop(id,dir,height,width,foot=1){
  const row=(dir|0)&7,k=Math.min(height/s.body,width/s.span);
  return Math.min(...s.cells.slice(row*s.cols,row*s.cols+s.cols).map(c=>foot+(c.sy+c.t-s.anchors[row])*k));
 }
-export function paintRegionalPose(ctx,id,o={},height=36,width=64,foot=1) {
- const s=sheets.get(id);if(!s)return false;
+export function regionalPoseLayout(id,o={},height=36,width=64,foot=1) {
+ const s=sheets.get(id);if(!s)return null;
  const row=(o.dir|0)&7,col=o.column!=null?Math.max(0,Math.min(s.cols-1,o.column|0)):s.cols===4?((o.frame|0)&3):regionalColumn(o),c=s.cells[row*s.cols+col];
  let k=Math.min(height/s.body,width/s.span),baseline=s.anchors[row],offset=0;
- const base=id==='nihon-cavalry-motion'?sheets.get('nihon-cavalry'):null;
+ const base=id==='nihon-cavalry-motion'||id.endsWith('-archer-motion')?sheets.get(id.slice(0,-7)):null;
  if(base){
   const ref=base.cells[row*base.cols],baseK=Math.min(height/base.body,width/base.span);
-  const rowCells=s.cells.slice(row*s.cols,(row+1)*s.cols),bodies=rowCells.map(c=>c.body).sort((a,b)=>a-b);
+  const rowCells=s.cells.slice(row*s.cols,(row+1)*s.cols),bodies=rowCells.slice(0,4).map(c=>c.body).sort((a,b)=>a-b);
   k=Math.min(ref.body*baseK/bodies[Math.floor(bodies.length/2)],width/s.span);
   const bottoms=rowCells.slice(0,4).map(c=>c.sy+c.b+1).sort((a,b)=>a-b);
   baseline=bottoms[Math.floor(bottoms.length/2)];
   offset=(ref.sy+ref.b+1-base.anchors[row])*baseK;
  }
+ // Stationary archery recovery is grounded to idle, not to the longest walking stride.
+ if(id.includes('-archer')&&o.anim!=='die'&&!['walk','run'].includes(o.anim)){
+  const family=base||s,ref=family.cells[row*family.cols],baseK=Math.min(height/family.body,width/family.span);
+  baseline=c.sy+c.b+1;offset=(ref.sy+ref.b+1-family.anchors[row])*baseK;
+ }
  const x=c.sx+c.l,y=c.sy+c.t,w=c.r-c.l+1,h=c.b-c.t+1;
- if(/archer|spearman/.test(id))paintSpriteSupport(ctx,c,k,(x-c.cx)*k,foot+offset+(y-baseline)*k,o.anim==='die');
+ return {s,c,k,x,y,w,h,dx:(x-c.cx)*k,dy:foot+offset+(y-baseline)*k};
+}
+export function paintRegionalPose(ctx,id,o={},height=36,width=64,foot=1) {
+ const layout=regionalPoseLayout(id,o,height,width,foot);if(!layout)return false;
+ const {s,c,k,x,y,w,h,dx,dy}=layout;
+ if(/archer|spearman/.test(id))paintSpriteSupport(ctx,c,k,dx,dy,o.anim==='die');
  // Constant family scale and row baseline preserve the position through attack and collapse.
- drawDyed(ctx,s.img,x,y,w,h,(x-c.cx)*k,foot+offset+(y-baseline)*k,w*k,h*k,o.dye?{...o.dye,skin:undefined}:null,'blue');
+ drawDyed(ctx,s.img,x,y,w,h,dx,dy,w*k,h*k,o.dye?{...o.dye,skin:undefined}:null,'blue');
  return true;
 }
 // Register each locomotion row to its existing idle art: fixed scale and grounded feet/hull.
@@ -153,9 +163,10 @@ export function paintRegionalCycle(ctx,id,o,height,width,foot=1){
  drawDyed(ctx,s.img,x,y,w,h,center-w*k/2,bottom-h*k,w*k,h*k,o.dye?{...o.dye,skin:undefined}:null,'blue');return true;
 }
 export function regionalUnitMarkerY(type,o){
- const id=regionalUnitId(type,o),motion=regionalMotionColumn(o),s=sheets.get(motion!=null?id+'-motion':id)||sheets.get(id);if(!s)return type==='horseman'?-67:-41;
- const c=s.cells[((o.dir|0)&7)*s.cols+(motion!=null&&s===sheets.get(id+'-motion')?motion:regionalColumn(o))],k=Math.min((type==='horseman'?62:36)/s.body,(type==='horseman'?98:72)/s.span);
- return Math.min(-20,1+(c.sy+(c.support?.top??c.t)-s.anchors[(o.dir|0)&7])*k-5);
+ const id=regionalUnitId(type,o),motion=o.hurt||o.anim==='hurt'?null:regionalMotionColumn(o),useMotion=motion!=null&&sheets.has(id+'-motion');
+ const p=regionalPoseLayout(useMotion?id+'-motion':id,useMotion?{...o,column:motion}:o,type==='horseman'?62:36,type==='horseman'?98:72,1);
+ if(!p)return type==='horseman'?-67:-41;
+ return Math.min(-20,p.dy+((p.c.support?.top??p.c.t)-p.c.t)*p.k-5);
 }
 export function paintRegionalUnit(ctx,type,o) {
  const id=regionalUnitId(type,o);if(!regionalReady(id))return false;
