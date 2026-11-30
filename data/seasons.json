@@ -112,5 +112,17 @@
     ],
     "historyRef": "h.tyuratam",
     "noteKey": "menu.seasonsNote.ch7", "noteIcon": "🌾"
+  },
+  "ch8": {
+    "about": "Capítulo 8 (rodada 50): o ano de Taiwan e da Coreia. As chuvas de ameixa (meiyu, em Taiwan; jangma, na Coreia) e os tufões enchem os reservatórios; o inverno seco os esvazia. Metade da água de Taiwan vem dos tufões. As estações mudam o rendimento das fazendas e a água dos reservatórios (waterMult, core/chips.js); não há cheia que feche passagens. A seca de 2021, só de Taiwan, vem de um choque da missão, não do clima do ano.",
+    "climate": null,
+    "phases": [
+      { "id": "chSpring", "share": 0.25, "nameKey": "season.ch.spring", "descKey": "season.ch.spring.desc", "farmMult": 1.0, "waterMult": 0.9 },
+      { "id": "chPlum", "share": 0.25, "nameKey": "season.ch.plum", "descKey": "season.ch.plum.desc", "farmMult": 1.2, "waterMult": 1.4 },
+      { "id": "chTyphoon", "share": 0.25, "nameKey": "season.ch.typhoon", "descKey": "season.ch.typhoon.desc", "farmMult": 1.05, "waterMult": 1.2 },
+      { "id": "chWinter", "share": 0.25, "nameKey": "season.ch.winter", "descKey": "season.ch.winter.desc", "farmMult": 0.75, "waterMult": 0.5 }
+    ],
+    "historyRef": "h.drought2021",
+    "noteKey": "menu.seasonsNote.ch8", "noteIcon": "💧"
   }
 }

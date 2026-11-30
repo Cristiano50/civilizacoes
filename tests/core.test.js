@@ -1669,18 +1669,16 @@ describe('Relevo (rodada 31)', () => {
     return { all: m.starts.every((s) => seen[s.y * n + s.x]), seen };
   };
 
-  it('sem pedir relevo, o modo livre sai plano como antes, e com Plano também', async () => {
-    const d = await data();
-    for (const size of [72, 128]) {
-      const a = createGame(d, 'free_procedural', { seed: 11, size });
-      const b = createGame(d, 'free_procedural', { seed: 11, size, relief: 'flat' });
-      assert.ok(!a.s.map.hill && !a.s.map.passes, `${size}: sem camada de colinas`);
-      assert.ok(![...a.s.map.terrain].includes(TERRAIN.ROCK), `${size}: sem pedra`);
-      assert.deepEqual([...b.s.map.terrain], [...a.s.map.terrain]);
-      assert.deepEqual(nodesOf(b), nodesOf(a));
+  it('relevo é o padrão; Plano preserva a opção sem colinas', async () => {
+    const d=await data();
+    for(const size of [72,128]){
+      const a=createGame(d,'free_procedural',{seed:11,size});
+      const b=createGame(d,'free_procedural',{seed:11,size,relief:'flat'});
+      assert.ok(a.s.map.hill&&a.s.map.passes);
+      assert.ok(!b.s.map.hill&&!b.s.map.passes);
+      assert.ok(![...b.s.map.terrain].includes(TERRAIN.ROCK));
     }
-    const c = createGame(d, 'ak_sargon', { seed: 3, relief: 'hills' });
-    assert.ok(!c.s.map.hill, 'cenário sem relevo no modelo não ganha relevo');
+    assert.ok(createGame(d,'ak_sargon',{seed:3}).s.map.hill);
   });
 
   it('com relevo, os mapas de dois e de quatro saem simétricos, ligados, com passos livres e sem recurso na pedra', async () => {

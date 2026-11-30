@@ -1,6 +1,10 @@
 import {TRAIN_BODY_BOUNDS} from './train-body-bounds.js';
 const names=['locomotive','tender','coach','wagon'],sheets=new Map(),pending=new Map();
-let revision=0,scratch;
+let revision=0,scratch,damageSheet,damageLoad;
+export function loadTrainDamageArt(){
+ if(damageSheet)return Promise.resolve(true);if(damageLoad)return damageLoad;
+ return damageLoad=new Promise(resolve=>{const img=new Image();img.onerror=()=>{damageLoad=null;resolve(false);};img.onload=()=>{damageSheet=img;revision++;resolve(true);};img.src=new URL('../../art/painted/train-damage-decals.png',import.meta.url).href;});
+}
 export const paintedTrainRevision=()=>revision;
 export const paintedTrainReady=part=>sheets.has(part);
 export function paintedTrainInfo(){return [...sheets].map(([part,s])=>({part,frames:s.cells.length,bytes:s.img.width*s.img.height*4}));}
@@ -55,6 +59,31 @@ export function paintPaintedTrainBody(ctx,o){
   if(o.part===2){for(const side of [-1,1])if(side*Math.cos(a)>0)for(const f of [-4.8,4.8]){const p=project(f-1,side*4.5,8.7),q=project(f+1,side*4.5,11);x.strokeStyle='#141b1c';x.lineWidth=.32;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();}}
   if(o.part===3&&damage===2){
    x.globalCompositeOperation='destination-out';x.fillStyle='#000';for(const side of [-1,1])if(side*Math.cos(a)>0){const p=[[-2,side*4.2,9],[2,side*4.2,9],[1.3,side*4.2,7.3],[-1.4,side*4.2,7.5]].map(v=>project(...v));x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.fill();}
+  }
+  // Damage follows the local vehicle coordinates in every view. Openings expose
+  // dark interiors; torn edges remain on the near-facing side of the same body.
+  x.globalCompositeOperation='source-atop';
+  const polygon=(pts,fill)=>{x.fillStyle=fill;x.beginPath();pts.map(v=>project(...v)).forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill();};
+  const side=Math.cos(a)>=0?1:-1,r=side*4.25;
+  if(Math.abs(Math.cos(a))>.18){
+   const f=o.part===0?3:o.part===2?-4:0,z=o.part===0?11:o.part===2?9:7;
+   const radius=damage===2?2.3:1.05;
+   const pts=[[-1,-.3],[-.7,.8],[-.15,.55],[.5,1],[.85,.2],[1,-.75],[.15,-1],[-.6,-.65]].map(([u,v])=>[f+u*radius,r,z+v*radius]);
+   if(damageSheet){
+    const cell=[0,3,1,2][o.part],w=damageSheet.width/2,h=damageSheet.height/2,R=radius*1.6;
+    const p=project(f-R,r,z+R),q=project(f+R,r,z+R),d=project(f-R,r,z-R);
+    x.save();x.transform((q[0]-p[0])/w,(q[1]-p[1])/w,(d[0]-p[0])/h,(d[1]-p[1])/h,p[0],p[1]);x.drawImage(damageSheet,cell%2*w,Math.floor(cell/2)*h,w,h,0,0,w,h);x.restore();
+   }else polygon(pts,'#292824');
+   if(damage===2&&!damageSheet){
+    polygon([[f-.6,r,z-.6],[f+1.8,r,z-1],[f+1.1,r+.6*side,z-2.3],[f-.9,r+.4*side,z-1.8]],o.part===0?'#706858':'#806645');
+    for(let j=0;j<3;j++){const p=project(f-.7+j*.7,r,z-1),q=project(f-.7+j*.7,r,z+1);x.strokeStyle='#151b1b';x.lineWidth=.28;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();}
+   }
+  }
+  if(damage===2){
+   x.globalCompositeOperation='destination-out';
+   if(o.part===0)polygon([[9.2,-2,26.9],[12.6,-2,26.9],[12.6,2,26.9],[11.8,2,24.5],[10,1,25.4],[9.2,-2,24.8]],'#000');
+   else if(o.part===2)polygon([[-2,-2,15.8],[1.5,-2,15.8],[1.5,3,15.8],[.9,3,14],[.3,3,14.8],[-.4,2,14],[-1,2,14.5],[-2,-2,14.6]],'#000');
+   else polygon([[-1,-4.4,10.8],[1.6,-4.4,10.8],[1.6,4.4,10.8],[1,4.4,9.2],[.3,4,9.6],[-.7,3.5,9.1],[-1,-4.4,9.5]],'#000');
   }
  }
  x.globalCompositeOperation='source-over';x.globalAlpha=1;

@@ -121,6 +121,7 @@ export function toSaveObject(g) {
     ...(s.visit ? { visit: { ...s.visit } } : {}),   // Japão: o navio de fora ancorado (rules.visitFor)
     ...(s.eras ? { eras: { ...s.eras } } : {}),   // eras (rodada 35): a inicial e a última (core/eras.js); a de cada um vai no jogador
     ...(s.relations ? { relations: JSON.parse(JSON.stringify(s.relations)) } : {}),   // diplomacia entre várias cidades (rodada 36, core/relations.js)
+    ...(s.chips ? { chips: JSON.parse(JSON.stringify(s.chips)) } : {}),   // capítulo 8 (rodada 50, core/chips.js): a encomenda aberta, as entregues e os choques
     ...(s.civs ? { civs: true } : {}),   // civilizações (rodada 37, core/civs.js): a de cada um vai no jogador
   };
 }
@@ -184,6 +185,7 @@ export function deserialize(data, json) {
     ...(obj.visit ? { visit: { ...obj.visit } } : {}),
     ...(obj.eras ? { eras: { ...obj.eras } } : {}),
     ...(obj.relations ? { relations: obj.relations } : {}),
+    ...(obj.chips ? { chips: obj.chips } : {}),
     ...(obj.civs ? { civs: true } : {}),
   };
   for (const p of obj.players) {

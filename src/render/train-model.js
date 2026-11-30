@@ -1,7 +1,7 @@
 // Trem detalhado: geometria projetada e materiais pintados, guardados no cache de sprites.
 // Mesmas dimensões, bitola, centros e 64 orientações da rota articulada.
 import {mix,rgb,shade} from './paint.js';
-import {loadPaintedTrain,paintPaintedTrainBody,paintedTrainReady,paintedTrainRevision} from './train-painted.js';
+import {loadTrainDamageArt,loadPaintedTrain,paintPaintedTrainBody,paintedTrainReady,paintedTrainRevision} from './train-painted.js';
 const textures=new Map();let loading=null,revision=0;
 export const trainDamageLevel=(hp,max)=>!Number.isFinite(hp)||!(max>0)?0:hp/max<=.30?2:hp/max<=.65?1:0;
 export const trainMaterialRevision=()=>revision+paintedTrainRevision();
@@ -16,7 +16,16 @@ export function loadTrainMaterials(){
    }
    revision++;resolve(true);
   };img.src=new URL('../../art/painted/train-materials-painted.png',import.meta.url).href;
- }),loadPaintedTrain()]).then(results=>{if(results.some(v=>!v))loading=null;return results.every(Boolean);});
+ }),loadPaintedTrain(),loadRailDetails(),loadTrainDamageArt()]).then(results=>{if(results.some(v=>!v))loading=null;return results.every(Boolean);});
+}
+async function loadRailDetails(){
+ return new Promise(resolve=>{const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+  for(const [i,name]of ['wheel','coal','ballast','stone'].entries()){
+   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+   x.drawImage(img,i%2*img.width/2,Math.floor(i/2)*img.height/2,img.width/2,img.height/2,0,0,256,256);
+   if(name==='wheel'){const d=x.getImageData(0,0,256,256).data;let l=256,t=256,r=0,b=0;for(let y=0;y<256;y++)for(let xx=0;xx<256;xx++)if(d[(y*256+xx)*4+3]>100){l=Math.min(l,xx);t=Math.min(t,y);r=Math.max(r,xx);b=Math.max(b,y);}const crop=document.createElement('canvas');crop.width=crop.height=256;crop.getContext('2d').drawImage(c,l,t,r-l+1,b-t+1,0,0,256,256);const cx=crop.getContext('2d');cx.globalCompositeOperation='source-atop';cx.fillStyle='rgba(28,25,21,.22)';cx.fillRect(0,0,256,256);textures.set(name,crop);}else textures.set(name,c);
+  }revision++;resolve(true);
+ };img.src=new URL('../../art/painted/rail-detail-materials.png',import.meta.url).href;});
 }
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k);
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -70,11 +79,12 @@ class Model{
    this.face([pt(a,outer,R),pt(b,outer,R),pt(b,outer,R-.62),pt(a,outer,R-.62)],[0,side,0],IRON,'iron',{smooth:true});
    this.face([pt(b,inner,R-.62),pt(a,inner,R-.62),pt(a,outer,R-.62),pt(b,outer,R-.62)],[-Math.cos(c),0,-Math.sin(c)],DARK,null,{smooth:true});
   }
-  const count=R>4?10:7;
+  const count=textures.has('wheel')?0:R>4?10:7;
   for(let j=0;j<count;j++){
    const a=phase+j/count*Math.PI*2;
    this.rod([f+Math.cos(a)*.5,r,R+Math.sin(a)*.5],[f+Math.cos(a)*(R-.5),r,R+Math.sin(a)*(R-.5)],R>4?.28:.23,IRON);
   }
+  if(textures.has('wheel'))this.face([[f-R,outer+side*.04,2*R],[f+R,outer+side*.04,2*R],[f+R,outer+side*.04,0],[f-R,outer+side*.04,0]],[0,side,0],IRON,null,{wheel:true,phase,bias:.08});
   this.tube([f,inner,R],[f,outer+side*.24,R],R*.20,R*.20,IRON,'iron',12);
   this.tube([f,outer+side*.25,R],[f,outer+side*.32,R],.36,.36,BRASS,'brass',10);
  }
@@ -85,6 +95,7 @@ class Model{
  render(ctx){
   this.faces.sort((a,b)=>a.depth-b.depth);
   for(const f of this.faces){
+   if(f.options.wheel){const [a,b,,d]=f.points;ctx.save();ctx.transform((b.x-a.x)/256,(b.y-a.y)/256,(d.x-a.x)/256,(d.y-a.y)/256,a.x,a.y);ctx.translate(128,128);ctx.rotate(f.options.phase);ctx.drawImage(textures.get('wheel'),-128,-128);ctx.restore();continue;}
    const diffuse=Math.max(0,dot(f.normal,this.light)),facing=Math.max(0,dot(f.normal,this.view));
    const spec=Math.pow(Math.max(0,dot(f.normal,norm(add(this.light,this.view)))),14)*(f.material==='brass'?.28:f.material==='wood'?.015:.13);
    const occlusion=f.center[2]<5?.78:f.material==='soot'?.86:1;
@@ -304,7 +315,12 @@ export function paintDetailedTrainPart(ctx,o){
   detail.render(ctx);
   if(o.part===3){
    const load=new Model(o.dir||0,o.damage||0);
-   ctx.save();path(ctx,[[-6.8,-3.5,8.3],[6.8,-3.5,8.3],[6.8,3.5,8.3],[-6.8,3.5,8.3]].map(p=>load.project(p)));ctx.clip();cargo(load,o,7.4,6.6);load.render(ctx);ctx.restore();
+   ctx.save();path(ctx,[[-6.8,-3.5,8.3],[6.8,-3.5,8.3],[6.8,3.5,8.3],[-6.8,3.5,8.3]].map(p=>load.project(p)));ctx.clip();
+   if((!o.cargo||o.cargo==='coal')&&textures.has('coal')){
+    const q=[[-6.8,-3.5,8.3],[6.8,-3.5,8.3],[6.8,3.5,8.3],[-6.8,3.5,8.3]].map(p=>load.project(p));const [a,b,,d]=q;
+    ctx.transform((b.x-a.x)/256,(b.y-a.y)/256,(d.x-a.x)/256,(d.y-a.y)/256,a.x,a.y);ctx.drawImage(textures.get('coal'),0,0);
+    const shade=ctx.createLinearGradient(0,0,0,256);shade.addColorStop(0,'rgba(0,0,0,.36)');shade.addColorStop(.45,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,0,0,.30)');ctx.fillStyle=shade;ctx.fillRect(0,0,256,256);
+   }else{cargo(load,o,7.4,6.6);load.render(ctx);}ctx.restore();
   }
   return;
  }
@@ -315,6 +331,9 @@ export function paintDetailedTrainPart(ctx,o){
 export function paintTransportMaterial(ctx,points,material='iron'){
  const texture=textures.get(material);if(!texture||points.length!==4)return;
  const [a,b,,d]=points;if(Math.abs((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x))<.2)return;
- ctx.save();path(ctx,points);ctx.clip();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=material==='wood'?.65:.38;
- ctx.transform((b.x-a.x)/256,(b.y-a.y)/256,(d.x-a.x)/256,(d.y-a.y)/256,a.x,a.y);ctx.drawImage(texture,0,0);ctx.restore();
+ ctx.save();path(ctx,points);ctx.clip();ctx.globalCompositeOperation=['ballast','stone'].includes(material)?'source-over':'soft-light';ctx.globalAlpha=material==='ballast'?.52:material==='stone'?.7:material==='wood'?.82:.48;
+ const density=material==='stone'?9:material==='ballast'?18:10;
+ const sw=Math.max(8,Math.min(256,Math.hypot(b.x-a.x,b.y-a.y)*density)),sh=Math.max(8,Math.min(256,Math.hypot(d.x-a.x,d.y-a.y)*density));
+ const sx=Math.abs(a.x*13+a.y*7)%(257-sw),sy=Math.abs(a.x*3+a.y*11)%(257-sh);
+ ctx.transform((b.x-a.x)/256,(b.y-a.y)/256,(d.x-a.x)/256,(d.y-a.y)/256,a.x,a.y);ctx.drawImage(texture,sx,sy,sw,sh,0,0,256,256);ctx.restore();
 }

@@ -1,3 +1,6 @@
+import {paintLandscape,landscapeReady,landscapeRevision} from './landscape-art.js';
+import {paintConcreteApron} from './space-ground.js';
+import {chipSettlementEnabled} from '../core/appearance.js';
 import {contactShadow} from './detail-art.js';
 import {loadGroundedArt,groundedRevision,paintGrounded} from './grounded-art.js';
 import {rnd} from './terrain.js';
@@ -35,6 +38,16 @@ function closest(origin, targets) {
   return best;
 }
 
+export function terraceNeeded(map,b){
+ for(let y=b.y-1;y<=b.y+b.size;y++)for(let x=b.x-1;x<=b.x+b.size;x++)if(x>=0&&y>=0&&x<map.w&&y<map.h&&map.hill?.[y*map.w+x])return true;
+ return false;
+}
+function paintEarthTerrace(ctx,b){
+ const d=.18,corners=[[b.x-d,b.y-d],[b.x+b.size+d,b.y-d],[b.x+b.size+d,b.y+b.size+d],[b.x-d,b.y+b.size+d]].map(([x,y])=>iso(x,y));
+ ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='rgba(177,154,111,.24)';ctx.fill();
+ ctx.beginPath();ctx.moveTo(corners[1].x,corners[1].y);ctx.lineTo(corners[2].x,corners[2].y);ctx.lineTo(corners[3].x,corners[3].y);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(91,80,54,.24)';ctx.stroke();
+ if(landscapeReady('riverforms')){ctx.save();const p=corners[2];ctx.translate(p.x,p.y);ctx.globalAlpha=.48;paintLandscape(ctx,'riverforms',4,Math.min(112,b.size*36),20,4);ctx.restore();}
+}
 export class SettlementTrails {
   surfaceAt(map,x,y){
     const ix=Math.floor(x),iy=Math.floor(y),i=iy*map.w+ix,t=map.terrain[i];
@@ -60,7 +73,7 @@ export class SettlementTrails {
         if(isPassable(map,x+dx,y+dy)&&map.terrain[(y+dy)*map.w+x+dx]!==TERRAIN.FORD)fords.push({x:x+dx,y:y+dy});
       }
     }
-    this.edges=new Path2D();this.grit=new Path2D();this.routes=0;this.foot=new Path2D();this.cart=new Path2D();this.wheels=new Path2D();
+    this.grade=new Path2D();this.edges=new Path2D();this.grit=new Path2D();this.routes=0;this.foot=new Path2D();this.cart=new Path2D();this.wheels=new Path2D();
     if(g.s.network)this.roads(g,pid,reveal);
     for(const site of sites.slice(0,64)) {
       const local=sites.filter(p=>p.owner===site.owner && p!==site);
@@ -100,6 +113,7 @@ export class SettlementTrails {
           out.lineTo(q.at(-1).x,q.at(-1).y);
         };
         trace(road,0);
+        for(let i=1;i<section.length;i++){const a=section[i-1],b=section[i],at=p=>!!map.hill?.[Math.floor(p.y)*map.w+Math.floor(p.x)];if(at(a)!==at(b)){this.grade.moveTo(points[i-1].x,points[i-1].y);this.grade.lineTo(points[i].x,points[i].y);}}
         for(let i=0;i<points.length-1;i++) {
           const a=points[i],b=points[i+1];
           for(let j=0;j<5;j++) {
@@ -134,7 +148,8 @@ export class SettlementTrails {
     }
   }
   draw(ctx,cam,g,view,now,theme='') {
-    loadGroundedArt();if(this.theme!==theme){this.sig=null;this.nextCheck=0;}this.theme=theme;
+    // Capítulo 8 (rodada 51): os mesmos pátios de concreto do campus do capítulo 7.
+    loadGroundedArt();const space=g.s.scenarioId?.startsWith('sp_')===true||chipSettlementEnabled(g);if(this.space!==space){this.sig=null;this.nextCheck=0;this.space=space;}if(this.theme!==theme){this.sig=null;this.nextCheck=0;}this.theme=theme;
     const map=g.s.map;
     if(this.map!==map || now>=this.nextCheck || this.reveal!==view.revealAll||this.pid!==view.pid){
       this.nextCheck=now+900;
@@ -145,7 +160,7 @@ export class SettlementTrails {
     }
     // Cache apenas da área visível, até 8 MiB. Não redesenha centenas de curvas
     // enquanto a câmera está parada, nem reduz a resolução das unidades/interface.
-    const key=[this.theme,groundedRevision(),this.sig,this.pid,this.reveal,cam.x,cam.y,cam.zoom,cam.w,cam.h,cam.dpr].join(':');
+    const key=[this.theme,landscapeRevision(),groundedRevision(),this.sig,this.pid,this.reveal,cam.x,cam.y,cam.zoom,cam.w,cam.h,cam.dpr].join(':');
     if(this.layerKey!==key) {
       this.layer ||= document.createElement('canvas');
       const density=Math.min(cam.dpr||1,Math.sqrt(2097152/Math.max(1,cam.w*cam.h)));
@@ -159,13 +174,20 @@ export class SettlementTrails {
   paint(ctx,cam,map) {
     ctx.save();ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);
     ctx.lineCap='round';ctx.lineJoin='round';
+    if(this.space){
+      const paved=new Path2D();
+      for(const p of this.pavers||[]){const q=iso(p.x,p.y);paved.moveTo(q.x+11,q.y);paved.ellipse(q.x,q.y,11,5.5,0,0,Math.PI*2);}
+      ctx.save();clipDry(ctx,map,0,0,map.w-1,map.h-1);ctx.fillStyle='rgba(167,169,155,.48)';ctx.fill(paved);ctx.restore();
+    }
     // Join paved yards along the actual passable route, with land-only footprints.
     for(const p of this.pavers||[]){
+      if(this.space)continue;
       const q=iso(p.x,p.y);if(q.x<cam.x-80||q.y<cam.y-80||q.x>cam.x+cam.w/cam.zoom+80||q.y>cam.y+cam.h/cam.zoom+80)continue;
       ctx.save();clipDry(ctx,map,p.x-1,p.y-1,p.x+1,p.y+1);ctx.translate(q.x,q.y);ctx.globalAlpha=.38;
-      paintGrounded(ctx,'urban-ground',this.theme==='nihon'?4:0,25,12.5,5,this.theme);ctx.restore();
+      if(this.space)paintConcreteApron(ctx,.34,0);else paintGrounded(ctx,'urban-ground',this.theme==='nihon'?4:0,25,12.5,5,this.theme);ctx.restore();
     }
     for(const b of this.yards||[]){
+      if(!b.farm&&terraceNeeded(map,b)){ctx.save();clipDry(ctx,map,b.x-1,b.y-1,b.x+b.size,b.y+b.size);paintEarthTerrace(ctx,b);ctx.restore();}
       if(!b.farm&&['industrial','nihon'].includes(this.theme)){
         // Clip paving to dry cells; it cannot bridge rivers or obscure fords.
         ctx.save();ctx.beginPath();
@@ -175,8 +197,8 @@ export class SettlementTrails {
         }ctx.clip();
         const p=iso(b.x+b.size/2,b.y+b.size/2),variant=Math.floor(rnd(b.x,b.y,902)*4)+(this.theme==='nihon'?4:0);
         ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.72;
-        paintGrounded(ctx,'urban-ground',variant,(b.size+1.2)*64,(b.size+1.2)*32,(b.size+1.2)*16,this.theme);ctx.restore();
-        if(b.door){const d=iso((b.door.threshold.x+b.door.x+.5)/2,(b.door.threshold.y+b.door.y+.5)/2);ctx.save();ctx.translate(d.x,d.y);paintGrounded(ctx,'urban-ground',this.theme==='nihon'?7:2,60,30,15,this.theme);ctx.restore();}
+        if(this.space)paintConcreteApron(ctx,b.size+.24,variant);else paintGrounded(ctx,'urban-ground',variant,(b.size+1.2)*64,(b.size+1.2)*32,(b.size+1.2)*16,this.theme);ctx.restore();
+        if(b.door){const d=iso((b.door.threshold.x+b.door.x+.5)/2,(b.door.threshold.y+b.door.y+.5)/2);ctx.save();ctx.translate(d.x,d.y);if(this.space)paintConcreteApron(ctx,.65,2);else paintGrounded(ctx,'urban-ground',this.theme==='nihon'?7:2,60,30,15,this.theme);ctx.restore();}
         ctx.restore();
       }
       if(!b.farm){
@@ -207,6 +229,7 @@ export class SettlementTrails {
         }
       }
     }
+    ctx.save();clipDry(ctx,map,0,0,map.w-1,map.h-1);ctx.strokeStyle='rgba(182,159,112,.24)';ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke(this.grade);ctx.restore();
     ctx.fillStyle='rgba(166,140,98,.17)';ctx.fill(this.edges);
     ctx.strokeStyle='rgba(92,76,49,.22)';ctx.lineWidth=.7;ctx.stroke(this.grit);
     for(const [path,width,color] of [[this.cart,17,'rgba(159,133,92,.08)'],[this.cart,12,'rgba(159,133,92,.18)'],[this.cart,7,'rgba(169,149,115,.32)'],[this.foot,9,'rgba(184,153,106,.09)'],[this.foot,5,'rgba(166,146,110,.36)'],[this.wheels,.65,'rgba(78,69,49,.22)']]){

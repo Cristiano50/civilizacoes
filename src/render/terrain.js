@@ -1,4 +1,7 @@
-import {paintTransportMaterial} from './train-model.js';
+import {loadTerrainMaterials,terrainMaterialRevision,materialColor} from './terrain-materials.js';
+import {habitatPatch,bankKind,habitatClear} from './terrain-habitat.js';
+import {hillProfile,sampleSmoothDepth,bankMaterial} from './landform-detail.js';
+import {paintTransportMaterial,trainMaterialRevision} from './train-model.js';
 import {loadDetailArt,detailRevision,detailReady,paintDetail} from './detail-art.js';
 import {sceneLight} from './grounded-art.js';
 import {loadLandscapeArt,landscapeRevision,landscapeReady,paintLandscape} from './landscape-art.js';
@@ -64,8 +67,8 @@ export class Terrain {
     // (capítulo 5). Trilho novo só refaz os pedaços em volta dele (railChange); o resto, tudo de novo.
     // railColors: a cor de cada dono, por número de jogador, para o fio de cor entre os trilhos.
     if(map.hill||map.rim)loadRockArt();
-    loadLandscapeArt();loadDetailArt();
-    const v = map.version || 0, rc = (railColors ? railColors.join() : '') + ':' + theme + ':' + rockRevision()+':'+landscapeRevision()+':'+detailRevision();
+    loadLandscapeArt();loadDetailArt();loadTerrainMaterials();
+    const v = map.version || 0, rc = (railColors ? railColors.join() : '') + ':' + theme + ':' + rockRevision()+':'+landscapeRevision()+':'+detailRevision()+':'+trainMaterialRevision()+':'+terrainMaterialRevision();
     if (this.map === map && this.version === v && this.railKey === rc) return;
     this.frameKey = null;
     if (this.map === map && this.railKey === rc && this.railChange(map)) { this.version = v; return; }
@@ -277,9 +280,9 @@ function sameBytes(a, b) {
 }
 function riverSurface(map) {
   const cached = riverSurfaces.get(map);
-  if (cached && cached.version === (map.version || 0)) return cached.surface;
+  if (cached && cached.version === (map.version || 0)&&cached.art===terrainMaterialRevision()) return cached.surface;
   // trilho novo muda a versão do mapa sem mexer na água: a superfície continua valendo
-  if (cached && cached.flood === !!map.flood && sameBytes(cached.terrain, map.terrain)) { cached.version = map.version || 0; return cached.surface; }
+  if (cached && cached.art===terrainMaterialRevision() && cached.flood === !!map.flood && sameBytes(cached.terrain, map.terrain)) { cached.version = map.version || 0; return cached.surface; }
   const detail = 12, surface = document.createElement('canvas');
   surface.width = map.w * detail; surface.height = map.h * detail;
   const ctx = surface.getContext('2d'), pixels = ctx.createImageData(surface.width, surface.height);
@@ -298,28 +301,39 @@ function riverSurface(map) {
     depths[index(x,y)]=.37+distance*.21;
   }
   // Binomial filter rounds the coastline while retaining narrow channels and shallow fords.
-  const original=depths.slice(),weights=[1,6,1];
+  const original=depths.slice(),weights=[1,3,1];
   for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){
     let sum=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)sum+=original[index(x+i,y+j)]*weights[i+1]*weights[j+1];
-    depths[index(x,y)]=sum/64;
+    depths[index(x,y)]=sum/25;
   }
-  const palette=[[0,148,135,99],[.23,131,147,111],[.48,97,142,130],[.71,53,112,118],[1,34,80,96]];
+  const bankTypes=new Uint8Array(map.w*map.h);for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){const k=bankKind(map,x,y);bankTypes[y*map.w+x]=k==='bank'||k==='rock'?1:0;}
+  const palette=[[0,148,135,99],[.16,161,145,105],[.23,140,139,105],[.31,126,148,113],[.48,87,139,129],[.71,53,112,118],[1,34,80,96]];
   for(let py=0;py<surface.height;py++) for(let px=0;px<surface.width;px++) {
     const u=(px+.5)/detail-.5+.10*Math.sin(py*.055)+.035*Math.sin(py*.19), v=(py+.5)/detail-.5+.10*Math.sin(px*.045)+.035*Math.sin(px*.17), x=Math.floor(u), y=Math.floor(v);
-    const ease=t=>t*t*(3-2*t),fx=ease(u-x),fy=ease(v-y);
-    const near=depths[index(x,y)]*(1-fx)+depths[index(x+1,y)]*fx;
-    const far=depths[index(x,y+1)]*(1-fx)+depths[index(x+1,y+1)]*fx;
-    const raw=near*(1-fy)+far*fy;
+    const raw=sampleSmoothDepth(depths,map.w,map.h,u,v);
     if(raw<.07) continue;
     const swell=Math.max(0,Math.min(1,(raw-.4)/.2))*(.025*Math.sin(u*.32+v*.18)+.018*Math.sin(v*.26-u*.12));
-    const d=clamp(raw+swell+.024*Math.sin(u*2.2+Math.sin(v*.65))+.012*Math.cos(v*3.1+u*.6),1);
+    const shelf=Math.max(0,Math.sin(u*.19+v*.13)+Math.sin(v*.23-u*.17)-.9)*.065*Math.min(1,Math.max(0,(raw-.48)*4));
+    let steep=0;for(let by=0;by<=1;by++)for(let bx=0;bx<=1;bx++)steep+=bankTypes[index(x+bx,y+by)]*(bx?u-x:1-u+x)*(by?v-y:1-v+y);
+    const eroded=.55+.25*Math.sin(u*.41+Math.sin(v*.23))+.2*Math.cos(v*.36-u*.18);steep*=Math.max(.15,eroded);
+    // Compress the wet transition only at steep banks, preserving wide beaches and fords.
+    const shore=raw+steep*.12*Math.tanh((raw-.25)*12)*Math.max(0,1-Math.abs(raw-.25)/.3);
+    const d=clamp(shore+swell-shelf+.024*Math.sin(u*2.2+Math.sin(v*.65))+.012*Math.cos(v*3.1+u*.6),1);
     const hi=palette.findIndex((stop,i)=>i>0 && stop[0]>=d);
     const lo=palette[hi-1], top=palette[hi], k=(d-lo[0])/(top[0]-lo[0]);
+    const reflection=(Math.sin(u*.095+v*.14+Math.sin(v*.045))*.5+.5)*Math.max(0,(d-.48))*11;
     const offset=(py*surface.width+px)*4;
-    for(let c=0;c<3;c++) pixels.data[offset+c]=lo[c+1]+(top[c+1]-lo[c+1])*k;
-    pixels.data[offset+3]=255*clamp((d-.08)/.17,1);
+    const sediment=materialColor(3,u*.65,v*.65),soil=materialColor(1,u,v),bank=bankMaterial(u,v),edge=Math.max(0,1-Math.abs(d-.24)/.21),grain=1.4*Math.sin(u*29+v*17)+.9*Math.sin(v*43-u*13);
+    for(let c=0;c<3;c++){
+      let value=lo[c+1]+(top[c+1]-lo[c+1])*k+edge*bank[c]+grain*(d<.4?1:.22)+reflection;
+      const shoreMix=steep*Math.max(0,1-Math.abs(d-.25)/.13)*.52,bedMix=Math.max(0,1-Math.abs(d-.47)/.19)*.27;
+      value=value*(1-shoreMix)+((soil>>(16-c*8))&255)*shoreMix;
+      value=value*(1-bedMix)+((sediment>>(16-c*8))&255)*bedMix;
+      pixels.data[offset+c]=value;
+    }
+    pixels.data[offset+3]=255*clamp((d-.08)/.12,1);
   }
-  ctx.putImageData(pixels,0,0); riverSurfaces.set(map,{ version: map.version || 0, surface, flood: !!map.flood, terrain: map.terrain.slice() }); return surface;
+  ctx.putImageData(pixels,0,0); riverSurfaces.set(map,{ art:terrainMaterialRevision(),version: map.version || 0, surface, flood: !!map.flood, terrain: map.terrain.slice() }); return surface;
 }
 
 // A continuous damp-soil field hides the tile grid at wetland edges.
@@ -439,6 +453,8 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
   for (const { x, y, i } of tiles) {
     const t = map.terrain[i];
     if (t !== TERRAIN.DESERT && t !== TERRAIN.ROCK) grain(ctx, x, y, map, i);
+
+    if(t===TERRAIN.WATER)paintShallowBed(ctx,map,x,y,river);
     if (t === TERRAIN.ROCK) rockDetail(ctx, map, x, y);
     else if (t === TERRAIN.PLAIN) plainDetail(ctx, map, x, y, i);
     else if (t === TERRAIN.STEPPE) steppeDetail(ctx, x, y);
@@ -455,13 +471,20 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
         const g=ctx.createRadialGradient(a.x,a.y,1,b.x,b.y,28);
         g.addColorStop(0,'rgba(177,144,95,.67)');g.addColorStop(1,'rgba(171,142,97,0)');
         ctx.fillStyle=g;ctx.beginPath();ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,24,8,Math.atan2(b.y-a.y,b.x-a.x),0,Math.PI*2);ctx.fill();
+        ctx.save();ctx.clip(earth);ctx.fillStyle='rgba(130,117,87,.42)';
+        for(let k=0;k<10;k++){const f=rnd(x,y,1800+k),side=k%2?1:-1,px=a.x+(b.x-a.x)*f-dy*side*(4+rnd(x,y,1820+k)*4),py=a.y+(b.y-a.y)*f+dx*side*3;ctx.beginPath();ctx.ellipse(px,py,1.1,.55,0,0,Math.PI*2);ctx.fill();}ctx.restore();
 
-       } else if ((info[i]&15)&&rnd(x,y,380)>.56) {
-        shoreDetail(ctx,x,y,info[i]);
+       } else if ((info[i]&15)&&habitatClear(map,x,y)&&habitatPatch(x,y)>-.2) {
+        // Continuous bank colour is generated with the river, not separate floating strips.
         const anchor=shoreAnchor(map,x,y);
-        if(anchor&&landscapeReady('wetlands')&&rnd(x,y,771)>.55){
-          const p=P(anchor.x,anchor.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(anchor.angle);
-          paintLandscape(ctx,'wetlands',12+Math.floor(rnd(x,y,774)*4),TW*.85,18,5);ctx.restore();
+        if(anchor&&landscapeReady('wetlands')&&(bankKind(map,x,y)==='rock'&&rnd(x,y,771)>.65)){
+          const p=P((anchor.x+x+.5)/2,(anchor.y+y+.5)/2);ctx.save();ctx.clip(earth);ctx.translate(p.x,p.y);
+          const kind=bankKind(map,x,y),v=Math.floor(rnd(x,y,774)*4);
+          if(landscapeReady('coastforms')){
+            const wx=anchor.x-(x+.5),wy=anchor.y-(y+.5),dir=Math.abs(wx)>Math.abs(wy)?(wx>0?1:2):(wy>0?0:3),row=kind==='rock'?4:kind==='bank'?0:8;
+            ctx.globalAlpha=kind==='beach'?.58:.78;paintLandscape(ctx,'coastforms',row+dir,kind==='beach'?92:82,kind==='bank'?32:22,5);
+          }else if(kind==='rock'){ctx.globalAlpha=.8;paintRock(ctx,v,40,18);}
+          else {ctx.globalAlpha=.45;paintLandscape(ctx,'wetlands',8+v,56,17,2);}ctx.restore();
         }
       }
     }
@@ -480,11 +503,15 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
 const reliefSurfaces = new WeakMap();
 function reliefSurface(map) {
   const cached = reliefSurfaces.get(map);
-  if (cached) return cached;
-  const { w, h } = map, detail = 8;
+  if (cached?.art===terrainMaterialRevision()) return cached.surface;
+  const { w, h } = map, detail = 12;
   let H = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) H[i] = map.terrain[i] === TERRAIN.ROCK ? 1.1 : map.hill[i] ? 1 : 0;
-  for (let pass = 0; pass < 3; pass++) {
+  for (let i = 0; i < w * h; i++) H[i] = map.terrain[i] === TERRAIN.ROCK ? 2.1 : map.hill[i] ? 1.35 : 0;
+  // Interior depth varies the apparent crown height while the tactical mask stays binary.
+  const D=new Float32Array(w*h);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(map.hill[i])D[i]=1+Math.min(D[i-1],D[i-w]);}
+  for(let y=h-2;y>0;y--)for(let x=w-2;x>0;x--){const i=y*w+x;if(map.hill[i]){D[i]=Math.min(D[i],1+Math.min(D[i+1],D[i+w]));H[i]=hillProfile(D[i],x,y);}}
+  for (let pass = 0; pass < 2; pass++) {
     const out = new Float32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       let sum = 0, n = 0;
@@ -497,35 +524,41 @@ function reliefSurface(map) {
     }
     H = out;
   }
-  const sample = (u, v) => {
+  const slopeX=new Float32Array(w*h),slopeY=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;slopeX[i]=(H[y*w+Math.min(w-1,x+1)]-H[y*w+Math.max(0,x-1)])*1.9;slopeY[i]=(H[Math.min(h-1,y+1)*w+x]-H[Math.max(0,y-1)*w+x])*1.9;}
+  const sample = (field,u, v) => {
     const fx = Math.max(0, Math.min(w - 1.001, u - 0.5)), fy = Math.max(0, Math.min(h - 1.001, v - 0.5));
     const x = Math.floor(fx), y = Math.floor(fy), ax = fx - x, ay = fy - y, i = y * w + x;
     const smooth=t=>t*t*(3-2*t),sx=smooth(ax),sy=smooth(ay);
-    const top = H[i] * (1 - sx) + H[i + 1] * sx, bottom = H[i + w] * (1 - sx) + H[i + w + 1] * sx;
+    const top = field[i] * (1 - sx) + field[i + 1] * sx, bottom = field[i + w] * (1 - sx) + field[i + w + 1] * sx;
     return top * (1 - sy) + bottom * sy;
   };
-  const L = { x: -0.72, y: -0.38, z: 0.58 }, Ln = Math.hypot(L.x, L.y, L.z), S = 2.6;
+  const L = { x: -0.72, y: -0.38, z: 0.58 }, Ln = Math.hypot(L.x, L.y, L.z);
   const surface = document.createElement('canvas');
   surface.width = w * detail; surface.height = h * detail;
   const c2 = surface.getContext('2d'), img = c2.createImageData(surface.width, surface.height), px = img.data;
   for (let py = 0; py < surface.height; py++) for (let qx = 0; qx < surface.width; qx++) {
-    const u = (qx + 0.5) / detail, v = (py + 0.5) / detail, hh = sample(u, v);
+    const u = (qx + 0.5) / detail, v = (py + 0.5) / detail, hh = sample(H,u, v);
     if (hh < 0.02) continue;
-    const gx = (sample(u + 0.25, v) - sample(u - 0.25, v)) * 2 * S, gy = (sample(u, v + 0.25) - sample(u, v - 0.25)) * 2 * S;
+    const gx=sample(slopeX,u,v),gy=sample(slopeY,u,v);
     const shade = (-gx * L.x - gy * L.y + L.z) / (Math.hypot(gx, gy, 1) * Ln) - L.z / Ln;
-    // camada de baixo: o ocre do alto e o anel do pé; por cima, a luz ou a sombra da encosta
-    let r = 212, g = 190, b = 126, a = 0.26 * Math.min(1, hh);
-    // A continuous foot transition avoids a dark contour at a fixed height.
-    if (hh < 0.3) { r = 105; g = 88; b = 56; a = .055*Math.sin(Math.PI*Math.min(1,hh/.3)); }
-    const lit = shade > 0, sa = Math.min(lit ? 0.25 : 0.22, Math.abs(shade) * (lit ? .9 : .8));
-    const [sr, sg, sb] = lit ? [255, 248, 224] : [58, 52, 46];
-    const A = sa + a * (1 - sa);
-    if (A <= 0.004) continue;
-    const k = (py * surface.width + qx) * 4;
-    px[k] = (sr * sa + r * a * (1 - sa)) / A; px[k + 1] = (sg * sa + g * a * (1 - sa)) / A; px[k + 2] = (sb * sa + b * a * (1 - sa)) / A; px[k + 3] = 255 * A;
+    // One material surface explains crown, slope and foot. No detached contour strips.
+    const tile=map.terrain[Math.min(h-1,Math.floor(v))*w+Math.min(w-1,Math.floor(u))],arid=tile===TERRAIN.DESERT;
+    const slope=Math.min(1,Math.hypot(gx,gy)),cover=Math.min(1,hh/.48);
+    const erosion=(Math.sin(u*.63+Math.sin(v*.39)*1.3)+Math.cos(v*.51-u*.2))*.25+.5;
+    const exposure=Math.max(0,Math.min(.85,(slope-.12)*1.1))*(.35+erosion*.65);
+    const grass=materialColor(arid?1:0,u,v),soil=materialColor(1,u,v),rock=materialColor(2,u,v),rockMix=Math.max(0,Math.min(1,(erosion-.55)*2));
+    const light=Math.max(.58,Math.min(1.28,1+shade*.72+Math.min(1,hh/1.7)*.12));
+    const alpha=cover*(.78+exposure*.17),k=(py*surface.width+qx)*4;
+    for(let c=0;c<3;c++){
+      const shift=16-c*8,gc=((grass>>shift)&255)*.60+(arid?[210,190,145]:[224,228,156])[c]*.40;
+      const mineral=((soil>>shift)&255)*(1-rockMix)+((rock>>shift)&255)*rockMix,sc=mineral*.55+[151,148,117][c]*.45;
+      px[k+c]=(gc*(1-exposure)+sc*exposure)*light;
+    }
+    px[k+3]=255*alpha;
   }
   c2.putImageData(img, 0, 0);
-  reliefSurfaces.set(map, surface);
+  reliefSurfaces.set(map, {surface,art:terrainMaterialRevision()});
   return surface;
 }
 
@@ -546,14 +579,21 @@ function rockDetail(ctx, map, x, y) {
   }
   const isStone=(a,b)=>a>=0&&b>=0&&a<map.w&&b<map.h&&map.terrain[b*map.w+a]===TERRAIN.ROCK;
   const neighbours=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>isStone(x+a,y+b)).length;
-  const isPass=(map.passes||[]).some(p=>Math.hypot(p.x-x,p.y-y)<2.5);
+  const isPass=(map.passes||[]).some(p=>Math.hypot(p.x-x,p.y-y)<3.5);
+  // Every collision rock retains a visible face, including inside a connected ridge.
   const mass=neighbours>=3?1.12:neighbours<=1?.85:1;
   const jitter=isPass?0:.12,c=P(x+.5+(rnd(x,y,425)-.5)*jitter,y+.5+(rnd(x,y,426)-.5)*jitter);
   ctx.save();ctx.translate(c.x,c.y);
   // The same broad variation continues across nearby cells, then breaks at ridge ends.
-  const variant=Math.floor(rnd(x,y,424)*16);
+  const variant=Math.floor(rnd(Math.floor(x/3),Math.floor(y/3),424)*16);
   if(!isPass){ctx.fillStyle='rgba(133,113,76,.24)';for(let i=0;i<7;i++){const a=rnd(x,y,450+i)*Math.PI*2,r=TW*(.3+rnd(x,y,470+i)*.35);ctx.beginPath();ctx.ellipse(Math.cos(a)*r,Math.sin(a)*r*.42,1+rnd(x,y,490+i)*1.7,.7,0,0,Math.PI*2);ctx.fill();}}
-  const painted=paintRock(ctx,variant,TW*(isPass?1.08:1.25+rnd(x,y,427)*.4)*mass,(isPass?35:36+rnd(x,y,428)*15)*mass);
+  // A low painted bed covers every blocked cell; larger faces span several cells.
+  let painted=paintRock(ctx,variant,TW*1.15,22+neighbours*2);
+  if(landscapeReady('landforms')&&!isPass){
+    const anchor=(x+y)%3===0||neighbours<=1;
+    if(anchor){ctx.fillStyle='rgba(57,52,37,.15)';ctx.beginPath();ctx.ellipse(3,4,42,10,0,0,Math.PI*2);ctx.fill();}
+    if(anchor)painted=paintLandscape(ctx,'landforms',4+Math.floor(rnd(x,y,429)*4),TW*(2.1+rnd(x,y,427)*.35)*mass,(50+neighbours*7)*(.87+.19*Math.sin(x*.21+y*.31)),5)||painted;
+  }else if(isPass)painted=paintRock(ctx,variant,TW*1.08,35)||painted;
   ctx.restore();if(painted)return;
   const isRock = (xx, yy) => xx >= 0 && yy >= 0 && xx < map.w && yy < map.h && map.terrain[yy * map.w + xx] === TERRAIN.ROCK;
   const lift = RISE * (0.8 + 0.4 * rnd(x, y, 59));
@@ -670,11 +710,13 @@ function paintRails(ctx, map, tiles, colors) {
   for(const r of list)if(r.wet)for(const [dx,dy]of railLinks(map,r.x,r.y)){
     if(wetAt(r.x+dx,r.y+dy))continue;
     const L=Math.hypot(dx,dy),p=[r.x+.5+dx*.49,r.y+.5+dy*.49,dx/L,dy/L];
+    const foot=P(r.x+.5+dx*.82,r.y+.5+dy*.82);ctx.save();
+    const soil=ctx.createRadialGradient(foot.x,foot.y,2,foot.x,foot.y,20);soil.addColorStop(0,'rgba(82,75,53,.28)');soil.addColorStop(1,'rgba(82,75,53,0)');ctx.fillStyle=soil;ctx.beginPath();ctx.ellipse(foot.x,foot.y,20,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
     const top=[at(p,-DECK-.04,-.09),at(p,DECK+.04,-.09),at(p,DECK+.04,.09),at(p,-DECK-.04,.09)];
     for(let j=0;j<4;j++){
       const a=top[j],b=top[(j+1)%4],face=[a,b,{x:b.x,y:b.y+7},{x:a.x,y:a.y+7}];
       const stone=ctx.createLinearGradient(a.x,a.y,a.x,a.y+7);stone.addColorStop(0,j%2?'#9a907a':'#b9a98b');stone.addColorStop(.65,j%2?'#746c58':'#92846b');stone.addColorStop(1,'#555a43');
-      ctx.fillStyle=stone;trace(face);ctx.closePath();ctx.fill();
+      ctx.fillStyle=stone;trace(face);ctx.closePath();ctx.fill();paintTransportMaterial(ctx,face,'stone');
       ctx.save();trace(face);ctx.closePath();ctx.clip();ctx.strokeStyle='rgba(47,42,30,.4)';ctx.lineWidth=.4;
       const count=Math.max(2,Math.round(Math.hypot(b.x-a.x,b.y-a.y)/4));
       for(let row=0;row<3;row++)for(let n=0;n<count;n++){const t=(n+(row%2)*.5)/count,X=a.x+(b.x-a.x)*t,Y=a.y+(b.y-a.y)*t+row*2.5;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X,Y+2.5);ctx.stroke();}
@@ -683,7 +725,7 @@ function paintRails(ctx, map, tiles, colors) {
       for(const h of [2.5,5]){ctx.beginPath();ctx.moveTo(a.x,a.y+h);ctx.lineTo(b.x,b.y+h);ctx.stroke();}
     }
     ctx.fillStyle='#b3a48b';trace(top);ctx.closePath();ctx.fill();
-    paintTransportMaterial(ctx,top,'iron');
+    paintTransportMaterial(ctx,top,'stone');
 // Damp earth joins the masonry to the bank without covering the rails.
 for(let j=0;j<9;j++){const q=at(p,(j/8-.5)*(DECK*2+.12),.13+.05*rnd(r.x,r.y,810+j));ctx.fillStyle='rgba(79,77,48,.23)';ctx.beginPath();ctx.ellipse(q.x,q.y+4,.7+rnd(r.x,r.y,830+j),.5,0,0,Math.PI*2);ctx.fill();}
     for(let j=0;j<3;j++){const a=top[j],b=top[j+1];ctx.strokeStyle='rgba(47,41,29,.35)';ctx.lineWidth=.4;for(let k=1;k<5;k++){const t=k/5;ctx.beginPath();ctx.moveTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);ctx.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+2.6);ctx.stroke();}}
@@ -701,6 +743,14 @@ for(const side of [-DECK*.78,DECK*.78]){const q=at(p,side);ctx.fillStyle='rgba(2
     marks(pc,p=>{for(const off of [-.22,0,.22]){const a=at(p,off,-.04),b=at(p,off,.045);ctx.strokeStyle='rgba(220,191,139,.28)';ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}});
     ctx.strokeStyle = '#3f2c1c'; ctx.lineWidth = 1.2;
     for (const s of [-DECK, DECK]) { trace(pc.pts.map((p) => at(p, s))); ctx.stroke(); }
+    // Continuous side girders give the deck thickness; the open handrail stays outside gauge.
+    for(const side of [-DECK,DECK]){
+      const edge=pc.pts.map(p=>at(p,side)),face=edge.concat(edge.map(p=>({x:p.x,y:p.y+3.4})).reverse());
+      ctx.fillStyle=side<0?'#706452':'#493e32';trace(face);ctx.closePath();ctx.fill();paintTransportMaterial(ctx,face,'wood');
+      ctx.strokeStyle='rgba(204,183,145,.65)';ctx.lineWidth=.5;trace(edge);ctx.stroke();
+      ctx.strokeStyle='#5d584b';ctx.lineWidth=.9;trace(edge.map(p=>({x:p.x,y:p.y-4})));ctx.stroke();
+      for(const p of [pc.pts[0],pc.pts.at(-1)]){const q=at(p,side);ctx.beginPath();ctx.moveTo(q.x,q.y+1);ctx.lineTo(q.x,q.y-4.5);ctx.stroke();}
+    }
     const m = railAt(pc.pts, railLength(pc.pts) / 2);
     for (const s of [-DECK, DECK]) { const q = at(m, s); ctx.strokeStyle='#493b2b';ctx.lineWidth=2.5;ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y + 8); ctx.stroke();ctx.strokeStyle='#a68a64';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(q.x-.6,q.y);ctx.lineTo(q.x-.6,q.y+7);ctx.stroke(); }
   }
@@ -709,16 +759,22 @@ for(const side of [-DECK*.78,DECK*.78]){const q=at(p,side);ctx.fillStyle='rgba(2
   // leito de brita
   ctx.fillStyle = 'rgba(119,112,93,0.80)';
   for (const r of list) if (!r.wet) for (const pc of r.pieces) { trace(pc.pts.map(p=>at(p,-BED*(.88+.28*rnd(Math.floor(p[0]*17),Math.floor(p[1]*17),345)))).concat(pc.pts.map(p=>at(p,BED*(.88+.28*rnd(Math.floor(p[0]*17),Math.floor(p[1]*17),346)))).reverse())); ctx.closePath(); ctx.fill(); }
+  // Painted ballast follows the path band, including curves, without changing gauge.
+  for(const r of list)if(!r.wet)for(const pc of r.pieces){
+   ctx.save();trace(band(pc.pts,BED));ctx.closePath();ctx.clip();
+   for(let j=1;j<pc.pts.length;j++)paintTransportMaterial(ctx,[at(pc.pts[j-1],-BED),at(pc.pts[j],-BED),at(pc.pts[j],BED),at(pc.pts[j-1],BED)],'ballast');
+   ctx.restore();
+  }
   // Brita com variação fina, calculada só quando o trecho entra no cache.
   for(const r of list)if(!r.wet)for(const pc of r.pieces)marks(pc,p=>{
    for(let j=0;j<26;j++){const noise=Math.sin(p[0]*91+p[1]*47+j*19)*43758.5,t=noise-Math.floor(noise),q=at(p,(t-.5)*BED*2.65,((j%7)-3)*.018);
-    ctx.fillStyle=j%3===0?'rgba(211,197,164,.47)':j%3===1?'rgba(64,60,47,.34)':'rgba(151,142,115,.48)';ctx.beginPath();ctx.ellipse(q.x,q.y,.35+t*.55,.24+t*.18,0,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle=j%3===0?'rgba(211,197,164,.27)':j%3===1?'rgba(64,60,47,.24)':'rgba(151,142,115,.28)';const h=.25+t*.35;ctx.beginPath();ctx.moveTo(q.x-h,q.y);ctx.lineTo(q.x-.3*h,q.y-h*.6);ctx.lineTo(q.x+h,q.y-h*.2);ctx.lineTo(q.x+h*.5,q.y+h*.55);ctx.closePath();ctx.fill();}
   });
   ctx.strokeStyle = 'rgba(70,64,56,0.10)'; ctx.lineWidth = 0.5;
   for (const r of list) if (!r.wet) for (const pc of r.pieces) for (const s of [-BED, BED]) { trace(pc.pts.map((p) => at(p, s))); ctx.stroke(); }
   // dormentes de madeira, espaçados por igual ao longo do trecho
   ctx.fillStyle = '#5b4431';
-  for (const r of list) for (const pc of r.pieces) marks(pc, (p) => { trace([at(p, -SLEEPER, -0.026), at(p, SLEEPER, -0.026), at(p, SLEEPER, 0.026), at(p, -SLEEPER, 0.026)]); ctx.closePath(); ctx.fill(); });
+  for (const r of list) for (const pc of r.pieces) marks(pc, (p) => {const n=rnd(Math.floor(p[0]*71),Math.floor(p[1]*71),917),w=SLEEPER*(.96+n*.08),h=.028;const q=[at(p,-w,-h),at(p,w,-h),at(p,w,h),at(p,-w,h)];ctx.fillStyle=tint('#725b43',.88+n*.2);trace(q);ctx.closePath();ctx.fill();paintTransportMaterial(ctx,q,'wood');});
   // Grain, end wear and iron spikes follow every sleeper, including curved sections.
   for(const r of list)for(const pc of r.pieces)marks(pc,p=>{
     for(const off of [-SLEEPER*.7,SLEEPER*.7]){const a=at(p,off,-.016),b=at(p,off*.45,.005);ctx.strokeStyle='rgba(200,164,109,.36)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
@@ -781,7 +837,7 @@ function grain(ctx, x, y, map, i) {
   for (let k = 0; k < 3; k++) {
     const p = at(x, y, rnd(x, y, 50 + k), rnd(x, y, 54 + k));
     ctx.fillStyle = k === 1 ? light : dark;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 1.6, 0.8, 0, 0, Math.PI * 2); ctx.fill();
+    const r=.35+rnd(x,y,71+k)*.65;ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.25+rnd(x,y,81+k)*.35;ctx.beginPath();ctx.moveTo(p.x-r,p.y);ctx.quadraticCurveTo(p.x,p.y-.25,p.x+r,p.y-.12);ctx.stroke();
   }
 }
 
@@ -799,6 +855,12 @@ function shoreDetail(ctx, x, y, bits) {
     // Soft bank only: thin parallel outlines made every tile edge conspicuous.
     for(let j=1;j<points.length-1;j++){const p=points[j],r=4+rnd(x,y,310+side+j)*4;
 ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);const mud=ctx.createRadialGradient(0,0,0,0,0,r);mud.addColorStop(0,'rgba(85,82,51,.13)');mud.addColorStop(1,'rgba(114,109,67,0)');ctx.fillStyle=mud;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();}
+  }
+  for(const side of [N,E,S_,W])if(bits&side){
+   const corners=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],j=[N,E,S_,W].indexOf(side),a=corners[j],b=corners[(j+1)%4];
+   for(let k=0;k<7;k++){const t=(k+.3+rnd(x,y,1200+k+side)*.4)/7,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},r=.45+rnd(x,y,1220+k+side)*.7;
+    ctx.fillStyle=k%3?'rgba(100,91,66,.25)':'rgba(192,178,132,.32)';ctx.beginPath();ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x-r*.3,p.y-r*.5);ctx.lineTo(p.x+r,p.y);ctx.lineTo(p.x+r*.4,p.y+r*.35);ctx.closePath();ctx.fill();
+   }
   }
   ctx.restore();
   for (const side of [N, E, S_, W]) {
@@ -844,7 +906,7 @@ function pebble(ctx, p, r, color) {
 }
 
 function plainDetail(ctx, map, x, y, i) {
-  if(detailReady('details')){smallPaintedGround(ctx,x,y,map.dist[i]>6);return;}
+  if(detailReady('details')){if(habitatPatch(x,y)>.08&&habitatClear(map,x,y,1))smallPaintedGround(ctx,x,y,map.dist[i]>6);return;}
   const d = map.dist[i];
   const n = d <= 3 ? 3 + Math.floor(rnd(x, y, 2) * 3) : d <= 6 ? 1 + Math.floor(rnd(x, y, 2) * 2) : Math.floor(rnd(x, y, 2) * 1.6);
   for (let k = 0; k < n; k++) {
@@ -1033,6 +1095,18 @@ function landSurface(map){
  const x=c.getContext('2d'),pixels=x.createImageData(map.w,map.h);
  for(let y=0;y<map.h;y++)for(let xx=0;xx<map.w;xx++){
   const i=y*map.w+xx,t=map.terrain[i],color=t===TERRAIN.WATER||t===TERRAIN.FORD?COLORS.plain[0]:baseColor(map,i,xx,y),rgb=hex(color);
+  const patch=habitatPatch(xx,y),wet=Math.max(0,1-(map.dist?.[i]??9)/7);
+  if([TERRAIN.PLAIN,TERRAIN.STEPPE].includes(t)){rgb[0]+=patch*(-7-wet*5);rgb[1]+=patch*(3+wet*3);rgb[2]-=patch*3;}
   pixels.data.set([...rgb,255],i*4);
  }x.putImageData(pixels,0,0);landSurfaces.set(map,{canvas:c,version:map.version||0});return c;
+}
+
+// Small submerged groups stay inside water and away from ports and crossings.
+function paintShallowBed(ctx,map,x,y,waterClip){
+ if(!detailReady('details')||!habitatClear(map,x,y)||habitatPatch(x,y)<.15||rnd(x,y,1900)>.13)return;
+ const near=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>map.terrain[(y+b)*map.w+x+a]!==TERRAIN.WATER);
+ if(!near)return;const p=P(x+.5,y+.5);ctx.save();ctx.clip(waterClip);ctx.translate(p.x,p.y);ctx.globalAlpha=.30;
+ const kind=bankKind(map,x,y),v=Math.floor(rnd(x,y,1901)*4);ctx.globalAlpha=kind==='rock'?.48:.40;
+ paintDetail(ctx,'details',v,34,14,2,'saturate(.60)');
+ ctx.translate(10,3);ctx.globalAlpha*=.65;paintDetail(ctx,'details',(v+1)%4,16,7,1,'saturate(.55)');ctx.restore();
 }

@@ -12,6 +12,7 @@ import { applyLegacy } from './progress.js';
 import { announceIndex } from './seasons.js';
 import { citiesHeld, cityEntities, cityById, applyChapterLegacy } from './provinces.js';
 import { chainHeld } from './network.js';
+import { chipYield } from './chips.js';
 
 // opts.player: o jogador humano (2 na transição de perspectiva); opts.legacy: o que esta
 // missão herda da anterior (core/progress.js) — prev alimenta os eventos "da missão anterior".
@@ -135,6 +136,10 @@ function evalObjective(g, o, pid, atEnd) {
     case 'spaceLaunch': return ((p.space && p.space.okBy[o.payload]) || 0) >= (o.count || 1) ? 'done' : 'active';
     case 'spaceLink': return ((p.space && p.space.link) || 0) >= o.seconds ? 'done' : 'active';
     case 'spaceMoon': return p.space && p.space.landed ? 'done' : 'active';
+    // Capítulo 8 (rodada 50, core/chips.js): encomendas entregues, lotes feitos e o rendimento de um nó já produzido.
+    case 'chipsWins': return ((p.chips && p.chips.wins) || 0) >= (o.count || 1) ? 'done' : 'active';
+    case 'chipsLots': return ((p.chips && p.chips.lots) || 0) >= (o.count || 1) ? 'done' : 'active';
+    case 'chipsYield': return p.chips && (p.chips.byUnit[o.unit] || 0) > 0 && chipYield(g, pid, o.unit) >= o.min - 1e-9 ? 'done' : 'active';
     case 'tolls': return ((p.stats.tollGoods || {})[o.good] || 0) >= o.amount ? 'done' : 'active';
     case 'chain': return c.flags.chain || chainHeld(g, pid) ? 'done' : 'active';
     case 'cityHeldEnd': { const b = cityById(g, o.city); return p.defeated ? 'failed' : atEnd ? (b && b.owner === pid ? 'done' : 'failed') : 'active'; }
@@ -197,6 +202,16 @@ function triggerMet(g, tr, pid) {
       if (tr.what === 'link') return sp.link >= (tr.seconds || 1);
       if (tr.what === 'voyage') return sp.voyages >= 1;
       if (tr.what === 'abort') return sp.aborts >= 1;
+      return false;
+    }
+    case 'chips': {   // capítulo 8 (rodada 50, core/chips.js): lotes, lotes perdidos, encomendas e choques, do jogador ou do rival
+      if (tr.what === 'shock') return !!(s.chips && s.chips.shocks[tr.id]);
+      if (tr.what === 'contract') return !!(s.chips && s.chips.n + (s.chips.open ? 1 : 0) >= (tr.count || 1));   // abertas até agora
+      const ch = s.players[tr.player === 'rival' ? rivalOf(g, pid) : pid].chips;
+      if (!ch) return false;
+      if (tr.what === 'lot') return ch.lots >= (tr.count || 1);
+      if (tr.what === 'scrap') return ch.scraps >= (tr.count || 1);
+      if (tr.what === 'won') return ch.wins >= (tr.count || 1);
       return false;
     }
     case 'chapterPrev': return !!c.chapterPrev && s.tick / 10 >= (tr.t || 0);

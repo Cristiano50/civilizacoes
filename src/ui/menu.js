@@ -313,6 +313,12 @@ export class Menu {
           el('p', { text: this.t('menu.spText') }),
           el('p', { class: 'campaign-progress', text: doneOf('espaco') }),
           el('button', { class: 'btn primary', id: 'btn-campaign-sp', onclick: () => showCampaign('espaco') }, this.t('menu.openCampaign'))),
+        el('section', { class: 'card', id: 'card-chips' },   // capítulo 8 (rodada 50): a corrida dos chips
+          el('div', { class: 'mode-badge historical', text: this.t('mode.historical') + ' · ' + this.t('menu.chapterN', { n: 8 }) }),
+          el('h2', { text: this.t('camp.ch.title') }),
+          el('p', { text: this.t('menu.chText') }),
+          el('p', { class: 'campaign-progress', text: doneOf('chips') }),
+          el('button', { class: 'btn primary', id: 'btn-campaign-ch', onclick: () => showCampaign('chips') }, this.t('menu.openCampaign'))),
         card('card-free', 'scn.free.title', 'alternative', 'menu.freeText',
           el('div', {},
             el('div', {}, el('label', { class: 'opt' }, this.t('menu.freeChapter') + ' ', chapSel), el('label', { class: 'opt' }, this.t('menu.freeSide') + ' ', sideSel), el('label', { class: 'opt' }, this.t('menu.seed') + ' ', seed)),

@@ -86,10 +86,11 @@ export function loadPaintedArt(arch){
  const job=Promise.all(jobs);preloads.set(arch,job);return job;
 }
 
-export function setPaintedArchitectures(arches){
- const names=[...new Set(arches.filter(a=>BUILDING_ART[a]))].sort(),key=names.join(':');
+// extra: folhas de construção avulsas de outra arquitetura (capítulo 8: o arrozal 'nihon-farm'; core/appearance.js).
+export function setPaintedArchitectures(arches,extra=[]){
+ const names=[...new Set(arches.filter(a=>BUILDING_ART[a]))].sort(),key=names.join(':')+(extra.length?'+'+extra.join(':'):'');
  if(key===activeKey)return activeLoad;
- activeKey=key;allowed=new Set();
+ activeKey=key;allowed=new Set(extra);
  for(const arch of names){
   for(const type of BUILDING_ART[arch])allowed.add(arch+'-'+type);
   const faction=arch==='industrial'?'victorian':['nihon','coast','feitoria','banco'].includes(arch)?arch:null;
@@ -98,7 +99,7 @@ export function setPaintedArchitectures(arches){
  for(const id of sheets.keys())if(!allowed.has(id)){sheets.delete(id);revision++;}
  for(const id of pending.keys())if(!allowed.has(id))pending.delete(id);
  preloads.clear();thumbnails.clear();
- return activeLoad=Promise.all(names.map(loadPaintedArt));
+ return activeLoad=Promise.all([...names.map(loadPaintedArt),...extra.map(id=>load(id,3,2))]);
 }
 
 export const paintedStage=o=>!o.complete?(o.progress<.3?0:o.progress<.7?1:2):3+Math.min(2,Math.max(0,o.dmg||0));

@@ -20,6 +20,7 @@ import { updateRelations, relation } from './relations.js';
 import { updateIndustry } from './mills.js';
 import { placeUranium } from './eras.js';
 import { spaceDef, resolveLaunch, readyToLaunch, updateSpace, spaceWinner, footprints } from './space.js';
+import { chipsDef, resolveLot, fabHeld, updateChips, chipsWinner, waterMult } from './chips.js';
 
 const REACH = 0.95;
 
@@ -879,7 +880,8 @@ function updateBuilding(g, b) {
   if (!b.complete) return;
   const p = g.s.players[b.owner];
   const yields = g.data.buildings[b.type].yields;   // Japão: a casa do salitre rende devagar, sem trabalhador
-  if (yields && p) for (const [r, v] of Object.entries(yields)) p.resources[r] = (p.resources[r] || 0) + v * DT;
+  // Capítulo 8 (rodada 50, core/chips.js): o reservatório enche com as chuvas e os tufões e seca na estiagem.
+  if (yields && p) for (const [r, v] of Object.entries(yields)) p.resources[r] = (p.resources[r] || 0) + v * DT * (r === 'water' && chipsDef(g) ? waterMult(g, b.owner) : 1);
   if (g.data.buildings[b.type].farm) {
     if (g.data.buildings[b.type].work) return;   // palmeiral, curral e pesqueiro não salinizam (rules.farmYield)
     // Salinização: campo irrigado trabalhado sem pausa acumula sal (mais depressa no verão);
@@ -892,7 +894,10 @@ function updateBuilding(g, b) {
   }
   if (b.queue.length) {
     const q = b.queue[0];
-    q.remaining -= DT * (p.hungry ? HUNGER_PENALTY : 1) * (q.kind === 'unit' ? reactorMult(g, b, p) : 1);
+    // Capítulo 8 (rodada 50, core/chips.js): o lote da Fábrica de chips não anda com a sala limpa parada (lote perdido) nem
+    // com as fábricas do lado paradas por um terremoto.
+    const lot = q.kind === 'unit' && g.data.units[q.type].lot && chipsDef(g);
+    if (!(lot && fabHeld(g, b))) q.remaining -= DT * (p.hungry ? HUNGER_PENALTY : 1) * (q.kind === 'unit' ? reactorMult(g, b, p) : 1);
     // Capítulo 7 (rodada 49, core/space.js): a carga da corrida espacial sobe e pode falhar; a lunar espera a viagem anterior.
     const payload = q.kind === 'unit' && g.data.units[q.type].payload && spaceDef(g);
     if (q.remaining <= 0 && payload && !readyToLaunch(g, b.owner, q.type)) q.remaining = 0;
@@ -901,6 +906,9 @@ function updateBuilding(g, b) {
       const orbit = q.kind === 'unit' && g.data.units[q.type].orbit;
       if (payload) {
         resolveLaunch(g, b, q.type);
+        p.stats.trained++;
+      } else if (lot) {   // capítulo 8: o lote rende chips bons, vende e conta para a encomenda aberta
+        resolveLot(g, b, q.type);
         p.stats.trained++;
       } else if (orbit) {   // era 10 (rodada 44; ficha "O satélite"): o satélite não entra no mapa; dá ao dono a visão do mapa inteiro
         p.satUntil = Math.max(p.satUntil || 0, g.s.tick) + Math.round(orbit * 10);
@@ -1437,6 +1445,11 @@ function updateVictory(g) {
     const first = spaceWinner(g, alive);
     if (first) { s.winner = first; s.victoryType = 'space'; }
   }
+  // Capítulo 8 (rodada 50, core/chips.js): quem entregou primeiro as encomendas da meta.
+  if (!s.winner && chipsDef(g) && (g.data.scenarios[s.scenarioId].victory || []).includes('chips') && alive.length) {
+    const first = chipsWinner(g, alive);
+    if (first) { s.winner = first; s.victoryType = 'chips'; }
+  }
   if (s.winner) emit(g, { type: 'victory', player: s.winner, victoryType: s.victoryType });
 }
 
@@ -1601,6 +1614,7 @@ export function runSystems(g) {
   span(g, 'units', () => { for (const u of units) if (!u.dead) updateUnit(g, u); });
   span(g, 'separate', () => separate(g, units.filter((u) => !u.dead && !u.lean && !isCarrierClass(g.data.units[u.type].class) && !g.data.units[u.type].air)));   // barcos ficam na água; caravanas seguem o seu caminho; quem voa (era 8, rodada 41) não empurra nem é empurrado
   if (s.tick % 5 === 0 && spaceDef(g)) updateSpace(g);   // capítulo 7 (rodada 49): transmissões, viagem à Lua e pouso
+  if (s.tick % 5 === 0 && chipsDef(g)) updateChips(g);   // capítulo 8 (rodada 50): as encomendas e os choques
   span(g, 'fog', () => { if (s.tick % 5 === 0) updateFog(g); });
   span(g, 'upkeep', () => updateUpkeep(g));
   span(g, 'periodic', () => {

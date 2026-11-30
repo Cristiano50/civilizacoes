@@ -1,10 +1,13 @@
+import {chipsArtTop} from './chips-art.js';
+import {waterMult as reservoirWaterMult} from '../core/chips.js';
+import {waterMotion,drawShoreWaves,drawElevationCue} from './landform-detail.js';
 import {trainDamageLevel} from './train-model.js';
 import {TravelWear} from './travel-wear.js';
 import {WORKER_SCALE,personScale,vehicleScale} from './proportions.js';
 import {loadColdwarArt,loadSettlementArt,settlementMetrics,settlementAnchors,settlementCovers} from './coldwar-art.js';
 import {loadAviationArt,aviationReady} from './aviation-art.js';
 import {aircraftShadow,fuelIndicator} from './aviation-finish.js';
-import {ownerArchitecture,buildingMaterial,modernSettlementEnabled} from '../core/appearance.js';
+import {ownerArchitecture,buildingMaterial,modernSettlementEnabled,spaceSettlementEnabled,chipSettlementEnabled,chipPaintedSheets} from '../core/appearance.js';
 import {cannonCombatPose,weaponFlash} from '../core/weapon-pose.js';
 import {loadWarArt,warReady,warHeight,paintMaskBadge} from './greatwar-art.js';
 import {selectionFootprint,selectionHeight} from './selection-style.js';
@@ -130,7 +133,7 @@ function muzzleAt(cam, f) {
 // unidade; 0 para quem anda no chão.
 const airAltOf = (g, type) => { const def = type && g.data.units[type]; return def && def.air ? AIR_ALT[def.art] || AVIATION_ALT[def.art] || COLDWAR_ALT[def.art] || 56 : 0; };   // era 10: o jato e os helicópteros
 const BOMB_BLAST_MS = 420;
-const EFFECT_MS = { atgm: 1100, sam: 1200, missile: 2800, torpedo: 1600, launch: LAUNCH_MS, launchFail: LAUNCH_FAIL_MS, navySink: NAVY_SINK_MS, rocket: 900, flak: 700, carrierSink: 3600, bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
+const EFFECT_MS = { atgm: 1100, sam: 1200, missile: 2800, torpedo: 1600, launch: LAUNCH_MS, launchFail: LAUNCH_FAIL_MS, navySink: NAVY_SINK_MS, rocket: 900, flak: 700, carrierSink: 3600, bomb: 1300, gunshot: 160, gunsmoke: 700, transport:500, dhowSink:DHOW_SINK_MS, arrow: 300, stone: 300, cannon: 300, clayChips:460, harvest:500, repairDone:1000, constructionDone:1000, delivery:900, lotLost:1100, ping: 700, death: 700, dust: 520, chips: 600, hit: 260, flag: 1400, fish: 750, corpse: CORPSE_MS, ruin: RUBBLE_MS };
 // Luz da estação sobre o terreno (core/seasons.js): véu leve — verão seco mais quente,
 // inverno e cheia mais frios. Só apresentação.
 const SEASON_TINT = { sowing: 'rgba(150,110,60,0.05)', winter: 'rgba(90,130,190,0.06)', flood: 'rgba(60,120,170,0.05)', summer: 'rgba(255,190,80,0.11)', ne: 'rgba(255,220,150,0.04)', pre: 'rgba(255,190,110,0.07)', sw: 'rgba(60,90,140,0.13)', post: 'rgba(120,170,120,0.05)', niRains: 'rgba(90,130,190,0.06)', niFlood: 'rgba(60,120,170,0.05)', niFall: 'rgba(150,140,70,0.05)', niDry: 'rgba(255,190,80,0.11)' };
@@ -270,7 +273,7 @@ export class Renderer {
     if(Object.values(g.s.players).some(p=>p?.era>=10))loadColdwarArt();
     else if(Object.keys(g.s.players).some(id=>modernSettlementEnabled(g,id)))loadSettlementArt();
     loadModernArt(Math.max(1,...Object.values(g.s.players).filter(Boolean).map(p=>p.era||1)),Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.ownerStyle(g,Number(id)).arch));
-    setPaintedArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
+    setPaintedArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch),chipPaintedSheets(g));
     setRegionalArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
     this.terrain.setMap(m, this.railPalette(g), g.s.civs ? '' : this.ownerStyle(g,view.pid).arch||'');   // civilizações (rodada 37): o chão é o do mapa, não o da civilização de quem olha
     this.terrainPending = this.terrain.draw(ctx, cam, 4, this.settings.lightTerrain ? .75 : 1);
@@ -281,6 +284,7 @@ export class Renderer {
     this.environment.draw(ctx,cam,g,R,me,view.revealAll);
     if (g.s.map.guedena) this.drawGuedena(g, ctx, cam, view);
     this.waterFlow(g, R, me, view);
+    drawShoreWaves(ctx,cam,m,me.visible,view.revealAll,R,this.vt);
     this.updateFish(g, R, me, view);
     this.fordWarnings(g, R, me, view);
 
@@ -327,6 +331,7 @@ export class Renderer {
       this.hoverId=this.pick(g,view.pid,mouse.x,mouse.y,view)?.id;
       this.hoverAt=this.t;
     } else if (!mouse?.inside) this.hoverId=null;
+    if(!this.hoverId&&!view.placement)drawElevationCue(ctx,cam,m,me.visible,view.revealAll,mouse);
     this.crowded = list.reduce((n,it)=>n+(it.e?.kind==='unit'?1:0),0)>=60;
     this.orderTargets = new Set();
     for(const id of sel){
@@ -434,7 +439,7 @@ export class Renderer {
   // Água viva: cristas que correm rio abaixo e espuma que escorre pelas margens.
   waterFlow(g, R, me, view) {
     if (this.cam.zoom < 0.65) return;
-    const ctx = this.ctx, m = g.s.map, z = this.cam.zoom, vt = this.vt, info = this.terrain.info;
+    const ctx = this.ctx, m = g.s.map, z = this.cam.zoom, vt = this.vt, info = this.terrain.info, motion=waterMotion(m);
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(222,240,235,0.19)'; ctx.lineWidth = Math.max(.55, .65 * z);
     ctx.beginPath();
@@ -444,11 +449,13 @@ export class Renderer {
         const i = y * m.w + x;
         if (m.terrain[i] !== TERRAIN.WATER || (!me.visible[i] && !view.revealAll)) continue;
         if (info[i] & 15) shore++;
-        if (rnd(x, y, 2) > 0.5) continue;
+        if (rnd(x, y, 2) > (motion.broad[i]?.08:.28)) continue;
         const u = (vt / 2600 * (0.6 + rnd(x, y, 3) * 0.5) + rnd(x, y, 4)) % 1;
-        const p = this.cam.toScreen(x + u, y + 0.2 + rnd(x, y, 5) * 0.6);
-        const len = (4 + rnd(x, y, 6) * 5) * z * Math.sin(u * Math.PI);   // nasce e some sem saltos
-        ctx.moveTo(p.x - len, p.y); ctx.quadraticCurveTo(p.x, p.y - 1.6 * z, p.x + len, p.y);
+        const nx=motion.dx[i],ny=motion.dy[i];
+        const p = this.cam.toScreen(x+.5+(u-.5)*nx*.5,y+.5+(u-.5)*ny*.5);
+        const len = (motion.broad[i]?10+rnd(x,y,6)*9:5+rnd(x,y,6)*6) * z * Math.sin(u * Math.PI);   // nasce e some sem saltos
+        const a=Math.atan2((nx+ny)*.5,nx-ny),tx=Math.cos(a)*len,ty=Math.sin(a)*len;
+        ctx.moveTo(p.x-tx,p.y-ty);ctx.quadraticCurveTo(p.x-ty*.12,p.y+tx*.12,p.x+tx,p.y+ty);
       }
     }
     ctx.stroke();
@@ -656,7 +663,8 @@ export class Renderer {
     const scn = g.data.scenarios[g.s.scenarioId];
     // Civilizações (rodada 37; core/civs.js): cada dono com a arquitetura da facção dele; a da Suméria é a de sempre.
     const arch = ownerArchitecture(g,owner);
-    return { modernSettlement:modernSettlementEnabled(g,owner), faction:f.architecture==='nihon'?'nihon':f.artAs||p.faction, color: f.color, shape: f.marker, stage: p.stage, dye: scn.skin && !f.noSkin ? skinDye(p.faction, f.dye, scn.skin) : f.dye, arch };   // artAs: facções dos capítulos 2 e 3 usam as folhas de Lagash e Umma; scn.skin: tom das folhas no capítulo 3
+    const chips = chipSettlementEnabled(g);   // capítulo 8 (rodada 51): o campus do capítulo 7, com a cor do dono nos vidros
+    return { spaceSettlement:spaceSettlementEnabled(g)||chips, chipSettlement:chips, sign:chips&&f.sign||null, modernSettlement:modernSettlementEnabled(g,owner), faction:f.architecture==='nihon'?'nihon':f.artAs||p.faction, color: f.color, shape: f.marker, stage: p.stage, dye: scn.skin && !f.noSkin ? skinDye(p.faction, f.dye, scn.skin) : f.dye, arch };   // artAs: facções dos capítulos 2 e 3 usam as folhas de Lagash e Umma; scn.skin: tom das folhas no capítulo 3
   }
 
   // Estado de animação da unidade: direção (8), distância percorrida (escolhe o quadro
@@ -800,6 +808,11 @@ export class Renderer {
         young: e.type === 'orchard' && (orchardMaturity(g, e) ?? 1) < 1,   // palmeiras jovens (chave do sprite)
         dmg: e.complete ? (frac < 0.3 ? 2 : frac < 0.6 ? 1 : 0) : 0,
       };
+      if(e.type==='reservoir'){
+        if(this.reservoirGame!==g){this.reservoirGame=g;this.reservoirBands=new Map();}
+        if(!remembered){const m=reservoirWaterMult(g,e.owner);this.reservoirBands.set(e.id,m<.65?0:m<1?1:2);}
+        o.waterBand=this.reservoirBands.get(e.id)??2;
+      }
       if(['wall','gate'].includes(e.type)){
         if(this.fortGame!==g||this.fortPid!==view.pid){this.fortGame=g;this.fortPid=view.pid;this.fortMasks=new Map();}
         if(!remembered){o.wallMask=connectionMask(g,e,n=>view.revealAll||this.isVisible(g,g.s.players[view.pid],n));this.fortMasks.set(e.id,o.wallMask);}
@@ -1627,6 +1640,7 @@ export class Renderer {
 
   // Altura aproximada (px de sprite) do topo de uma construção acima do centro do terreno.
   buildingTop(e,g) {
+    if(g&&['fab','reservoir'].includes(e.type)){const t=chipsArtTop(e.type,e.size,{complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime});if(t!==null)return t;}
     if(g){const urban=settlementMetrics(e.type,e.size,{...this.ownerStyle(g,e.owner),complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime});if(urban)return urban.top;const m=paintedBuildingMetrics(e.type,e.size,{arch:this.ownerStyle(g,e.owner).arch,cityKind:e.city?.kind,razed:e.city?.razed,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime,dmg:e.hp/g.data.buildings[e.type].hp<.3?2:e.hp/g.data.buildings[e.type].hp<.6?1:0});if(m)return m.top;}
     if(g&&e.type==='center'&&this.ownerStyle(g,e.owner).arch==='nihon'&&residenceReady())return residenceTop({complete:e.complete,progress:e.progress/g.data.buildings.center.buildTime,dmg:e.hp/g.data.buildings.center.hp<.3?2:e.hp/g.data.buildings.center.hp<.6?1:0});
     if(g&&e.type==='quay'&&['coast','feitoria'].includes(this.ownerStyle(g,e.owner).arch))return quayArtTop({arch:this.ownerStyle(g,e.owner).arch,complete:e.complete,progress:e.progress/g.data.buildings[e.type].buildTime});
@@ -1843,6 +1857,10 @@ export class Renderer {
         const k=age/1000,s=f.size;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=f.type==='repairDone'?'#bfe3ad':'#f6dda0';ctx.lineWidth=2;
         const corners=[[f.x,f.y],[f.x+s,f.y],[f.x+s,f.y+s],[f.x,f.y+s]].map(([x,y])=>this.cam.toScreen(x,y));
         ctx.beginPath();corners.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();ctx.restore();
+      } else if(f.type==='lotLost'){   // capítulo 8 (rodada 50): o lote perdido, em vermelho, sobre a Fábrica de chips
+        const k=age/1100;ctx.save();ctx.globalAlpha=1-k;ctx.font='600 13px Segoe UI, sans-serif';ctx.textAlign='center';
+        const text='✕ '+this.i18n.t('ui.chips.lostTag');ctx.lineWidth=3;ctx.strokeStyle='#281818';ctx.fillStyle='#f2a090';
+        ctx.strokeText(text,p.x,p.y-48*z-k*18);ctx.fillText(text,p.x,p.y-48*z-k*18);ctx.restore();
       } else if(f.type==='delivery'){
         const k=age/900;ctx.save();ctx.globalAlpha=1-k;ctx.font='600 13px Segoe UI, sans-serif';ctx.textAlign='center';
         const text='+'+Math.round(f.amount*100)/100+' '+this.i18n.t('res.'+(f.res||'wood'));

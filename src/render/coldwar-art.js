@@ -9,6 +9,11 @@ const sheets=new Map(),pending=new Map(),requests=new Map();let revision=0;
 COLDWAR_ART['samBattery-parts']=[8,6,70];
 COLDWAR_ART['missileLauncher-damage']=[8,7,88];
 COLDWAR_ART.rocket=[1,1,122];
+COLDWAR_ART.comsat=[1,1,72];
+COLDWAR_ART['settlement-space']=[4,6,128];
+COLDWAR_ART['settlement-space-services']=[4,6,128];
+COLDWAR_ART.moonRocket=[1,1,122];
+COLDWAR_ART.moonRocketIcon=[1,1,72];
 COLDWAR_ART['atgm-transition']=[8,7,43];
 COLDWAR_ART['submarine-submerged']=[8,6,88];
 COLDWAR_ART['missileLauncher-se']=[4,4,73];
@@ -39,9 +44,38 @@ function settlementBounds(p,width,l,t,r,b){
   }if(!best||tail>best.count)best={count:tail,l:l+minX,r:l+maxX,t:t+minY,b:t+maxY};
  }return best;
 }
+// Rodada 51: nas duas folhas do campus (capítulos 7 e 8) as linhas se sobrepõem na altura e a faixa de 1/6 cortava a base
+// dos prédios (de 17 a 42 px da folha na linha das obras prontas). A célula vira uma imagem própria: o retângulo de antes
+// (l,t,r,b), mais o contorno do próprio prédio além dele (2 px de folga), sem os pedaços das linhas vizinhas.
+// Contorno de alfa > 100 (quatro vizinhos) a partir do índice i, dentro de [X0,X1]×[Y0,Y1] da coluna que começa em x0.
+function fillContour(p,width,w,x0,mark,i,X0,X1,Y0,Y1,stack){
+ let n=0,top=0,L=X1,R=X0,T=Y1,B=Y0;stack[top++]=i;mark[i]=1;
+ while(top){const k=stack[--top],xx=k%w+x0,yy=(k-k%w)/w;n++;if(xx<L)L=xx;if(xx>R)R=xx;if(yy<T)T=yy;if(yy>B)B=yy;
+  if(xx>X0&&!mark[k-1]&&p[(yy*width+xx-1)*4+3]>100){mark[k-1]=1;stack[top++]=k-1;}
+  if(xx<X1&&!mark[k+1]&&p[(yy*width+xx+1)*4+3]>100){mark[k+1]=1;stack[top++]=k+1;}
+  if(yy>Y0&&!mark[k-w]&&p[((yy-1)*width+xx)*4+3]>100){mark[k-w]=1;stack[top++]=k-w;}
+  if(yy<Y1&&!mark[k+w]&&p[((yy+1)*width+xx)*4+3]>100){mark[k+w]=1;stack[top++]=k+w;}}
+ return {n,L,R,T,B};
+}
+function isolateCell(p,width,height,l,t,r,b,x0,x1){
+ const w=x1-x0,N=w*height,seen=new Uint8Array(N),stack=new Int32Array(N);let best=null;
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){const i=y*w+x-x0;if(seen[i]||p[(y*width+x)*4+3]<=100)continue;const f=fillContour(p,width,w,x0,seen,i,l,r,t,b,stack);if(!best||f.n>best.n)best={n:f.n,seed:i};}
+ if(!best)return null;
+ const own=new Uint8Array(N);let {L,R,T,B}=fillContour(p,width,w,x0,own,best.seed,x0,x1-1,0,height-1,stack);
+ const pad=2;L=Math.max(x0,Math.min(L,l)-pad);R=Math.min(x1-1,Math.max(R,r)+pad);T=Math.max(0,Math.min(T,t)-pad);B=Math.min(height-1,Math.max(B,b)+pad);
+ const cw=R-L+1,ch=B-T+1,near=new Uint8Array(cw*ch),wide=new Uint8Array(cw*ch);
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(own[(y+T)*w+x+L-x0])for(let d=-pad;d<=pad;d++){const X=x+d;if(X>=0&&X<cw)wide[y*cw+X]=1;}
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(wide[y*cw+x])for(let d=-pad;d<=pad;d++){const Y=y+d;if(Y>=0&&Y<ch)near[Y*cw+x]=1;}
+ const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;const g=canvas.getContext('2d'),out=g.createImageData(cw,ch),mask=new Uint8Array(64*64);
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const Y=y+T,X=x+L;if(!(near[y*cw+x]||(Y>=t&&Y<=b&&X>=l&&X<=r)))continue;const s=(Y*width+X)*4,d=(y*cw+x)*4;out.data[d]=p[s];out.data[d+1]=p[s+1];out.data[d+2]=p[s+2];out.data[d+3]=p[s+3];}
+ g.putImageData(out,0,0);
+ for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++)mask[yy*64+xx]=out.data[((Math.min(ch-1,Math.floor((yy+.5)*ch/64)))*cw+Math.min(cw-1,Math.floor((xx+.5)*cw/64)))*4+3]>80?1:0;
+ const cell={x:0,y:0,w:cw,h:ch};Object.defineProperty(cell,'img',{value:canvas});Object.defineProperty(cell,'mask',{value:mask});return cell;
+}
 export const coldwarArtReady=id=>sheets.has(id);
 export const coldwarArtInfo=()=>Object.fromEntries([...sheets].map(([id,s])=>[id,{width:s.img.width,height:s.img.height,scale:s.scale,cells:s.cells}]));
 export function loadColdwarArt(ids=Object.keys(COLDWAR_ART)){
+ if(ids.includes('moonRocket')&&!ids.includes('moonRocketIcon'))ids=[...ids,'moonRocketIcon'];
  const requestKey=ids.join(',');if(requests.has(requestKey))return requests.get(requestKey);
  const batch=Promise.all(ids.map(id=>{
  if(pending.has(id))return pending.get(id);
@@ -59,14 +93,15 @@ export function loadColdwarArt(ids=Object.keys(COLDWAR_ART)){
      let l=cuts[col+1],r=-1,t=bands[row+1],b=-1;
      for(let yy=bands[row];yy<bands[row+1];yy++)for(let xx=cuts[col];xx<cuts[col+1];xx++)if(p[(yy*c.width+xx)*4+3]>100){l=Math.min(l,xx);r=Math.max(r,xx);t=Math.min(t,yy);b=Math.max(b,yy);}
      if(r<l||b<t)return resolve(false);
-     if(id==='settlement-storehouse'){const main=settlementBounds(p,c.width,l,t,r,b);if(main)({l,r,t,b}=main);}
+     if(id.startsWith('settlement-')){const main=settlementBounds(p,c.width,l,t,r,b);if(main)({l,r,t,b}=main);}
+     if(id.startsWith('settlement-space')){const own=isolateCell(p,c.width,c.height,l,t,r,b,cuts[col],cuts[col+1]);if(own){cells.push(own);continue;}}
      const cell={x:l,y:t,w:r-l+1,h:b-t+1};
      if(id.startsWith('settlement-')){const mask=new Uint8Array(64*64);for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++)mask[yy*64+xx]=p[((t+Math.min(cell.h-1,Math.floor((yy+.5)*cell.h/64)))*c.width+l+Math.min(cell.w-1,Math.floor((xx+.5)*cell.w/64)))*4+3]>80?1:0;Object.defineProperty(cell,'mask',{value:mask});}
      cells.push(cell);
     }
    }
    const refs=id==='launchSite'||id==='nuclearPlant'?cells.slice(2,4):cells.slice(0,cols);
-   const extent=Math.max(...refs.map(v=>id.startsWith('atgm')||id==='rocket'?v.h:v.w));
+   const extent=Math.max(...refs.map(v=>id.startsWith('atgm')||['rocket','moonRocket'].includes(id)?v.h:v.w));
    sheets.set(id,{img,cells,scale:target/extent,cols});revision++;c.width=c.height=1;resolve(true);
   }catch{resolve(false);}};img.src=new URL(['attackHelicopter','transportHelicopter'].includes(id)?'../../art/painted/v63/'+id+'.png':'../../art/coldwar/'+(sourceNames[id]||id)+'.png',import.meta.url).href;
  });pending.set(id,promise);return promise;}));requests.set(requestKey,batch);return batch;
@@ -77,7 +112,7 @@ export function coldwarCell(type,o={}){
  const d=(o.dir||0)&7,f=Math.max(0,o.frame|0),hurt=(o.integrity??1)<.7||o.dmg>0;
  if(type==='launchSite'||type==='nuclearPlant')return o.ruin?7:o.complete===false?((o.progress??0)<.4?0:1):o.noRocket?(o.dmg?6:3):o.dmg>=2?5:o.dmg?4:2;
  if(type==='uraniumMine')return ((o.frac??1)<.35?3:0)+(Math.abs(o.variant|0)%3);
- if(type==='satellite'||type==='rocket')return 0;
+ if(['satellite','rocket','comsat','moonRocket'].includes(type))return 0;
  let row=0;
  if(type==='atgm')row=o.anim==='die'?(f<2?6:7):o.anim==='hurt'||o.hurt?6:o.anim==='reload'?5:o.anim==='attack'?(f<2?3:4):o.anim==='ready'?3:o.anim==='walk'?1+(f&1):0;
  else if(type==='missileLauncher')row=o.dying?7:o.missile===false?(hurt?6:5):Math.min(4,Math.max(0,o.erect|0));
@@ -89,7 +124,7 @@ export function coldwarCell(type,o={}){
 }
 // Repainted directional companions preserve lighting and asymmetric equipment.
 const flipped={};
-function drawCell(ctx,s,c,k,dx,dy,o,flip=false){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(s===sheets.get('attackHelicopter')||s===sheets.get('transportHelicopter'))ctx.filter='contrast(1.05) saturate(.96)';if(flip)ctx.scale(-1,1);drawDyed(ctx,s.img,c.x,c.y,c.w,c.h,flip?-dx-c.w*k:dx,dy,c.w*k,c.h*k,o.dye,'blue');ctx.restore();}
+function drawCell(ctx,s,c,k,dx,dy,o,flip=false){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(s===sheets.get('attackHelicopter')||s===sheets.get('transportHelicopter'))ctx.filter='contrast(1.05) saturate(.96)';if(flip)ctx.scale(-1,1);drawDyed(ctx,c.img||s.img,c.x,c.y,c.w,c.h,flip?-dx-c.w*k:dx,dy,c.w*k,c.h*k,o.dye,'blue');ctx.restore();}
 function paintTank(ctx,o){
  const s=sheets.get('battleTank-parts');if(!s||o.dying)return false;
  const d=(o.dir||0)&7,a=(o.aim??d)&7,hurt=(o.integrity??1)<.7,row=hurt?1:0,h=s.cells[row*8+d],t=s.cells[(row+2)*8+a],k=s.scale;
@@ -156,9 +191,10 @@ const thumbs=new Map();
 export function paintedColdwarThumbnail(type,color,shape,dye){
  if(!sheets.has(type))return null;
  const key=[revision,type,color,shape,JSON.stringify(dye||null)].join(':');if(thumbs.has(key))return thumbs.get(key);
+ if(type==='moonRocket'&&sheets.has('moonRocketIcon')){const c=document.createElement('canvas');c.width=c.height=288;c.getContext('2d').drawImage(sheets.get('moonRocketIcon').img,19,19,250,250);const url=c.toDataURL();thumbs.set(key,url);return url;}
  const o={dir:1,aim:1,complete:true,integrity:1,frac:1,surface:true,noMarker:true,hideMarker:true,color,shape,dye:dye||colorDye(color)};
  if(!['battleTank','samBattery','attackHelicopter','transportHelicopter','launchSite','nuclearPlant'].includes(type)){
-  const choice=coldwarFrame(type,o),s=sheets.get(choice.id),c=s.cells[choice.index],k=Math.min(250/c.w,250/c.h),portrait=document.createElement('canvas');portrait.width=portrait.height=288;
+  const choice=coldwarFrame(type,o),s=sheets.get(choice.id),original=s.cells[choice.index],c=type==='moonRocket'?{...original,h:original.h*.42}:original,k=Math.min(250/c.w,250/c.h),portrait=document.createElement('canvas');portrait.width=portrait.height=288;
   drawCell(portrait.getContext('2d'),s,c,k,(288-c.w*k)/2,(288-c.h*k)/2,o);const url=portrait.toDataURL();thumbs.set(key,url);return url;
  }
  const temp=document.createElement('canvas');temp.width=temp.height=1200;const tx=temp.getContext('2d',{willReadFrequently:true});tx.translate(600,600);tx.scale(4,4);paintColdwarSprite(tx,type,o);
@@ -229,18 +265,27 @@ function paintIndustrialGround(ctx,type,o){
 }
 
 export const SETTLEMENT_TYPES=['quay','workshop','storehouse'];
-export const loadSettlementArt=()=>loadColdwarArt(SETTLEMENT_TYPES.map(t=>'settlement-'+t));
+export const loadSettlementArt=()=>loadColdwarArt([...SETTLEMENT_TYPES.map(t=>'settlement-'+t),'settlement-space','settlement-space-services']);
+export const SPACE_BUILDINGS={center:0,house:1,workshop:2,storehouse:3,barracks:0,market:1,embassy:2,tablethouse:3,granary:3};
+export const spaceSheet=type=>['barracks','market','embassy','tablethouse'].includes(type)?'settlement-space-services':'settlement-space';
 export const settlementColumn=arch=>arch==='nihon'?2:['industrial','feitoria'].includes(arch)?1:0;
+// Capítulo 8 (rodada 51): o mesmo campus; o celeiro vira o depósito baixo da folha de serviços (o quartel não existe no
+// capítulo), para não repetir o galpão do armazém ao lado.
+export const CHIP_BUILDINGS={granary:['settlement-space-services',0]};
+export const campusCell=(type,o={})=>o.chipSettlement&&CHIP_BUILDINGS[type]||(SPACE_BUILDINGS[type]!=null?[spaceSheet(type),SPACE_BUILDINGS[type]]:null);
+// Os vidros, as portas e as chapas azuis tomam o matiz do dono com o claro e o escuro da pintura (dye.js, base 'blue').
+export const campusDye=o=>{if(!o.chipSettlement)return null;const d=o.dye||colorDye(o.color);return d?{h:d.h,s:.35,v:.4}:null;};
 export function settlementMetrics(type,size,o={}){
- const s=o.modernSettlement&&sheets.get('settlement-'+type);if(!s)return null;
- const col=settlementColumn(o.arch),row=o.ruin?5:o.complete===false?(o.progress<.45?0:1):o.dmg>=2?4:o.dmg?3:2,c=s.cells[row*3+col],refs=s.cells.filter((_,i)=>i%3===col);
+ const cell=o.spaceSettlement?campusCell(type,o):null,space=!!cell&&sheets.has(cell[0]);
+ const s=space?sheets.get(cell[0]):o.modernSettlement&&sheets.get('settlement-'+type);if(!s)return null;
+ const cols=space?4:3,col=space?cell[1]:settlementColumn(o.arch),row=o.ruin?5:o.complete===false?(o.progress<.45?0:1):o.dmg>=2?4:o.dmg?3:2,c=s.cells[row*cols+col],refs=s.cells.filter((_,i)=>i%cols===col);
  const foot=size*16*.94,maxH=size*32+({storehouse:18,workshop:15,quay:16}[type]||16)+35;
  const k=Math.min(size*64*.94/Math.max(...refs.map(c=>c.w)),maxH/Math.max(...refs.map(c=>c.h)));
  return {s,c,k,foot,top:c.h*k-foot,row,col};
 }
 export function paintSettlement(ctx,b,o){
  const m=settlementMetrics(b.type,b.size,o);if(!m)return false;const {s,c,k,foot}=m;
- drawCell(ctx,s,c,k,-c.w*k/2,foot-c.h*k,{...o,dye:o.dye||colorDye(o.color)});
+ drawCell(ctx,s,c,k,-c.w*k/2,foot-c.h*k,{...o,dye:o.spaceSettlement&&campusCell(b.type,o)?campusDye(o):o.dye||colorDye(o.color)});
  if(!o.ruin&&!o.hideMarker)marker(ctx,0,foot-3,o.shape||'square',o.color||'#406e91',2.2);
  return true;
 }
@@ -254,8 +299,9 @@ export function settlementCovers(type,size,o,x,y){
  if(u<0||u>=1||v<0||v>=1)return false;
  return !!m.c.mask?.[Math.floor(v*64)*64+Math.floor(u*64)];
 }
-export function settlementThumbnail(type,arch,color,shape,dye){
- if(!sheets.has('settlement-'+type))return null;const key=['settlement',revision,type,arch,color,shape,JSON.stringify(dye)].join(':');if(thumbs.has(key))return thumbs.get(key);
- const c=document.createElement('canvas');c.width=c.height=800;const x=c.getContext('2d');x.translate(400,400);x.scale(4,4);paintSettlement(x,{type,size:2},{modernSettlement:true,arch,complete:true,hideMarker:true,color,shape,dye});
+export function settlementThumbnail(type,arch,color,shape,dye,spaceSettlement=false,chipSettlement=false){
+ const campus=spaceSettlement&&campusCell(type,{chipSettlement});
+ if(!(campus&&sheets.has(campus[0]))&&!sheets.has('settlement-'+type))return null;const key=['settlement',spaceSettlement,chipSettlement,revision,type,arch,color,shape,JSON.stringify(dye)].join(':');if(thumbs.has(key))return thumbs.get(key);
+ const c=document.createElement('canvas');c.width=c.height=800;const x=c.getContext('2d');x.translate(400,400);x.scale(4,4);paintSettlement(x,{type,size:2},{modernSettlement:true,spaceSettlement,chipSettlement,arch,complete:true,hideMarker:true,color,shape,dye});
  const url=fitPortrait(c).toDataURL();c.width=c.height=1;thumbs.set(key,url);return url;
 }

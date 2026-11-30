@@ -1,3 +1,4 @@
+import {chipsArtRevision} from './chips-art.js';
 import {coldwarArtRevision,paintSettlement} from './coldwar-art.js';
 import {aviationRevision} from './aviation-art.js';
 import {paintWarStructure,warRevision,warReady} from './greatwar-art.js';
@@ -39,6 +40,7 @@ import { drawScenery } from './scenery.js';
 import { surfacePattern } from './materials.js';
 import { iso, TW, TH } from './iso.js';
 import { shade, mix, marker, flag, shadow, poly, line, OUT } from './paint.js';
+import { paintChipsBuilding, paintChipsRubble, paintChipSign } from './chips.js';   // capítulo 8 (rodada 50): a Fábrica de chips e o Reservatório; rodada 51: o totem da sede
 
 export { shade, marker, flag } from './paint.js';
 export {
@@ -355,7 +357,7 @@ export function buildingAnchors(type, s) {
 export function buildingKey(b, o) {
   const painted=paintedBuildingReady(b.type,o.arch,{...o,cityKind:b.city?.kind});
   const pb = o.complete ? 'c' : b.type === 'canal' ? canalStage(o.progress) : Math.min(9, Math.floor(o.progress * 10));
-  return `b:${o.modernSettlement?1:0}:${coldwarArtRevision()}:${aviationRevision()}:${o.radarFrame||0}:${warRevision()}:${modernRevision()}:${o.ruin?1:0}:${painted?1:0}:${b.type}:${o.arch || ''}:${b.size}:${o.stage >= 2 ? 2 : 1}:${pb}:${o.color}:${o.shape}:${o.irrigated ? 1 : 0}:${o.tradeBlocked ? 1 : 0}:${o.dmg | 0}:${o.salt || 0}:${o.young ? 1 : 0}:${o.wallVariant||0}:${o.wallMask??-1}:${o.hideMarker?1:0}${o.razed?':r':''}:${o.cityVariant||0}${o.headless?':h':''}${o.noRocket?':nr':''}`;   // headless (era 9): o radar sem a antena, que gira à parte; noRocket (era 10): a base sem o foguete, que sobe
+  return `b:${chipsArtRevision()}:${o.waterBand??2}:${o.spaceSettlement?1:0}:${o.modernSettlement?1:0}:${coldwarArtRevision()}:${aviationRevision()}:${o.radarFrame||0}:${warRevision()}:${modernRevision()}:${o.ruin?1:0}:${painted?1:0}:${b.type}:${o.arch || ''}:${b.size}:${o.stage >= 2 ? 2 : 1}:${pb}:${o.color}:${o.shape}:${o.irrigated ? 1 : 0}:${o.tradeBlocked ? 1 : 0}:${o.dmg | 0}:${o.salt || 0}:${o.young ? 1 : 0}:${o.wallVariant||0}:${o.wallMask??-1}:${o.hideMarker?1:0}${o.razed?':r':''}:${o.cityVariant||0}${o.headless?':h':''}${o.noRocket?':nr':''}${o.chipSettlement?':k'+(b.type==='farm'&&paintedBuildingReady('farm','nihon')?2:1)+(o.sign||''):''}`;   // chipSettlement (capítulo 8): o vidro na cor do dono e o arrozal, que chega depois; headless (era 9): o radar sem a antena, que gira à parte; noRocket (era 10): a base sem o foguete, que sobe
 }
 
 // Palmeiral: lote de terra regada com quatro tamareiras (as imagens das tamareiras do mapa,
@@ -526,7 +528,7 @@ function drawSaltFarm(ctx,salt,width,height,foot) {
 
 // o: { color, shape, stage, complete, progress, irrigated, tradeBlocked, dmg, salt }
 export function paintBuilding(ctx, b, o) {
-  if(paintSettlement(ctx,b,o))return;
+  if(paintSettlement(ctx,b,o)){if(b.type==='center'&&o.chipSettlement)paintChipSign(ctx,b,o);return;}   // capítulo 8 (rodada 51): o totem na calçada da sede
   if(b.type==='embassy'&&modernReady('embassy-'+o.arch)&&paintModern(ctx,'embassy',o)){if(!o.hideMarker&&!o.ruin)marker(ctx,0,27,o.shape,o.color,3.2);return;}
   if(b.type==='embassy'&&paintedBuildingReady('tablethouse',o.arch)){
     paintPaintedBuilding(ctx,{...b,type:'tablethouse'},{...o,dmg:o.ruin?2:o.dmg});
@@ -543,6 +545,11 @@ export function paintBuilding(ctx, b, o) {
   const s = b.size;
   const prog = o.complete ? 1 : Math.max(0.08, o.progress);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // Capítulo 8 (rodada 51): o arrozal pintado no lugar do trigo da Inglaterra, em volta de Hsinchu e de Giheung.
+  if(b.type==='farm'&&o.chipSettlement&&paintPaintedBuilding(ctx,b,{...o,arch:'nihon'})){
+    if(!o.hideMarker)marker(ctx,0,s*TH*.48-4,o.shape,o.color,o.stage>=2?4.2:3.4);
+    return;
+  }
   if(paintPaintedBuilding(ctx,b,o)){
     if(!o.hideMarker)marker(ctx,0,s*TH*.48-4,o.shape,o.color,o.stage>=2?4.2:3.4);
     return;
@@ -554,6 +561,7 @@ export function paintBuilding(ctx, b, o) {
   if (paintAviationBuilding(ctx, b, o, prog)) return;
   // Era 10 (rodada 44; render/coldwar.js): a Base de lançamento e a Usina nuclear, as mesmas em toda arquitetura.
   if (paintColdWarBuilding(ctx, b, o, prog)) return;
+  if (paintChipsBuilding(ctx, b, o, prog)) return;   // capítulo 8 (rodada 50, render/chips.js)
   // Capítulo 3: construções de banco (render/sahel.js).
   // Capítulo 5: tijolo e ardósia da Inglaterra de 1825 a 1850 (render/industrial.js). O campo e o trilho
   // em obra dispensam o andaime; o trilho pronto é camada do mapa e não tem marcador.
@@ -737,7 +745,7 @@ function paintGate(ctx, b, o, col, prog) {
 // ------------------------------------------------------------- ruínas e barco
 
 export const RUBBLE_MS = 40000;          // a ruína fica 40 s e esmaece nos últimos 6 s
-export function rubbleKey(type, s, o) { return `r:${type}:${s}:${o.modernSettlement?1:0}:${o.arch||''}:${o.color||''}:${coldwarArtRevision()}:${warRevision()}:${aviationRevision()}:${o.stage >= 2 ? 2 : 1}:${o.wallMask??-1}`; }
+export function rubbleKey(type, s, o) { return `r:${type}:${s}:${o.spaceSettlement?1:0}${o.chipSettlement?'k':''}:${o.modernSettlement?1:0}:${o.arch||''}:${o.color||''}:${coldwarArtRevision()}:${warRevision()}:${aviationRevision()}:${o.stage >= 2 ? 2 : 1}:${o.wallMask??-1}`; }
 
 // Ruína de uma construção destruída: chão escurecido, tocos de parede irregulares,
 // tijolos espalhados e vigas caídas, dentro da mesma caixa da construção.
@@ -746,6 +754,7 @@ export function paintRubble(ctx, type, s, o) {
   if(paintWarStructure(ctx,{type,size:s},{...o,ruin:true,hideMarker:true}))return;
   if(paintAviationRubble(ctx,type,s,o))return;   // era 9: o mastro do radar caído
   if(paintColdWarRubble(ctx,type,s,o))return;   // era 10: a torre de serviço caída; a torre de arrefecimento partida
+  if(paintChipsRubble(ctx,type,s,o))return;   // capítulo 8: a estrutura da fábrica e o reservatório vazio
   if(type==='embassy'){
     if(modernReady('embassy-'+o.arch)&&paintModern(ctx,'embassy',{...o,ruin:true,noMarker:true}))return;
     if(paintedBuildingReady('tablethouse',o.arch)){paintPaintedBuilding(ctx,{type:'tablethouse',size:s},{...o,complete:true,dmg:2});return;}

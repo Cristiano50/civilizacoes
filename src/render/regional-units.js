@@ -5,6 +5,7 @@ import {shadow} from './paint.js';
 
 // Each row is a real direction: E, SE, S, SW, W, NW, N, NE. Never mirror weapons.
 export const REGIONAL_ATLASES = {
+ 'ancient-archer':8,'ancient-archer-motion':6,'ancient-archer-recovery':2,
  'reed-boat-cycle':8,'siege-tower-cycle':7,'nihon-cavalry-cycle':6,
  'nihon-archer':8, 'nihon-cavalry':8, 'banco-archer':8, 'banco-spearman':8,
  'coast-archer':8, 'feitoria-archer':8,
@@ -21,6 +22,7 @@ export const regionalMotionColumn=o=>o.anim==='walk'||o.anim==='run'?Math.floor(
 export function regionalUnitId(type,o={}) {
  const arch=o.arch||o.faction;
  if(type==='archer'&&['nihon','banco','coast','feitoria'].includes(arch))return arch+'-archer';
+ if(type==='archer'&&(!arch||['mudbrick','lagash','umma'].includes(arch)))return 'ancient-archer';
  if(type==='spearman'&&arch==='banco')return 'banco-spearman';
  if(type==='horseman'&&arch==='nihon')return 'nihon-cavalry';
  return null;
@@ -98,14 +100,15 @@ export function loadRegionalArt(ids=Object.keys(REGIONAL_ATLASES)) {
     if(allowed&&!allowed.has(id)){resolve(false);return;}
     try{sheets.set(id,parse(img,REGIONAL_ATLASES[id]));revision++;resolve(true);}catch(error){console.warn(id,error.message);resolve(false);}
    };
-   const version=/-archer(?:-motion)?$/.test(id)?'v60':id.endsWith('-cycle')?'v41':['siege-tower','reed-boat','industrial-cart','industrial-barge','trade-cargo'].includes(id)?'v39':id.endsWith('-motion')?'v38':'v37';
+   const version=id.startsWith('ancient-archer')?'v61':/-archer(?:-motion)?$/.test(id)?'v60':id.endsWith('-cycle')?'v41':['siege-tower','reed-boat','industrial-cart','industrial-barge','trade-cargo'].includes(id)?'v39':id.endsWith('-motion')?'v38':'v37';
    img.src=new URL('../../art/painted/'+version+'-'+id+'.png',import.meta.url).href;
   });pending.set(id,promise);return promise;
  }));
 }
 export function setRegionalArchitectures(arches) {
- const ancient=arches.some(a=>!a||a==='banco');
- const ids=Object.keys(REGIONAL_ATLASES).filter(id=>['trade-caravan','trade-cargo'].includes(id)||ancient&&['siege-tower','reed-boat','siege-tower-cycle','reed-boat-cycle'].includes(id)||arches.some(a=>id.startsWith(a+'-'))).sort();
+ const ancient=arches.some(a=>!a||['banco','mudbrick','lagash','umma'].includes(a));
+ const ancientArcher=arches.some(a=>!a||['mudbrick','lagash','umma'].includes(a));
+ const ids=Object.keys(REGIONAL_ATLASES).filter(id=>ancientArcher&&id.startsWith('ancient-archer')||['trade-caravan','trade-cargo'].includes(id)||ancient&&['siege-tower','reed-boat','siege-tower-cycle','reed-boat-cycle'].includes(id)||arches.some(a=>id.startsWith(a+'-'))).sort();
  const key=ids.join(':');if(key===activeKey)return activeLoad;
  activeKey=key;allowed=new Set(ids);
  for(const id of sheets.keys())if(!allowed.has(id)){sheets.delete(id);revision++;}
@@ -122,7 +125,7 @@ export function regionalPoseLayout(id,o={},height=36,width=64,foot=1) {
  const s=sheets.get(id);if(!s)return null;
  const row=(o.dir|0)&7,col=o.column!=null?Math.max(0,Math.min(s.cols-1,o.column|0)):s.cols===4?((o.frame|0)&3):regionalColumn(o),c=s.cells[row*s.cols+col];
  let k=Math.min(height/s.body,width/s.span),baseline=s.anchors[row],offset=0;
- const base=id==='nihon-cavalry-motion'||id.endsWith('-archer-motion')?sheets.get(id.slice(0,-7)):null;
+ const base=id==='nihon-cavalry-motion'||/-archer-(motion|recovery)$/.test(id)?sheets.get(id.replace(/-(motion|recovery)$/,'')):null;
  if(base){
   const ref=base.cells[row*base.cols],baseK=Math.min(height/base.body,width/base.span);
   const rowCells=s.cells.slice(row*s.cols,(row+1)*s.cols),bodies=rowCells.slice(0,4).map(c=>c.body).sort((a,b)=>a-b);
@@ -164,7 +167,8 @@ export function paintRegionalCycle(ctx,id,o,height,width,foot=1){
 }
 export function regionalUnitMarkerY(type,o){
  const id=regionalUnitId(type,o),motion=o.hurt||o.anim==='hurt'?null:regionalMotionColumn(o),useMotion=motion!=null&&sheets.has(id+'-motion');
- const p=regionalPoseLayout(useMotion?id+'-motion':id,useMotion?{...o,column:motion}:o,type==='horseman'?62:36,type==='horseman'?98:72,1);
+ const recovery=id==='ancient-archer'&&o.anim==='attack'&&motion>=4&&sheets.has(id+'-recovery');
+ const p=regionalPoseLayout(recovery?id+'-recovery':useMotion?id+'-motion':id,recovery?{...o,column:motion-4}:useMotion?{...o,column:motion}:o,type==='horseman'?62:36,type==='horseman'?98:72,1);
  if(!p)return type==='horseman'?-67:-41;
  return Math.min(-20,p.dy+((p.c.support?.top??p.c.t)-p.c.t)*p.k-5);
 }
@@ -177,6 +181,7 @@ export function paintRegionalUnit(ctx,type,o) {
  }
  if(mounted&&!o.hurt&&['walk','run'].includes(o.anim)&&paintRegionalCycle(ctx,id,{...o,frame:Math.floor((o.frame%12)/2)},62,98,1))return true;
  const column=regionalMotionColumn(o);
+ if(id==='ancient-archer'&&!o.hurt&&o.anim==='attack'&&column>=4&&paintRegionalPose(ctx,id+'-recovery',{...o,column:column-4},36,72,1))return true;
  if(!o.hurt&&o.anim!=='hurt'&&column!=null&&paintRegionalPose(ctx,id+'-motion',{...o,column},mounted?62:36,mounted?98:72,1))return true;
  return paintRegionalPose(ctx,id,o,mounted?62:36,mounted?98:72,1);
 }

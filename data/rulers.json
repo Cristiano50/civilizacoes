@@ -354,6 +354,36 @@
       "nameKey": "rul.mishin", "titleKey": "rul.mishin.title", "bioKey": "rul.mishin.bio", "traitKey": "rul.mishin.trait",
       "effects": [ { "type": "unitCostMult", "unit": "moonRocket", "mult": 0.9 } ],
       "historyRef": "h.n1"
+    },
+    "chang": {
+      "faction": "taiwan", "period": "1931–",
+      "nameKey": "rul.chang", "titleKey": "rul.chang.title", "bioKey": "rul.chang.bio", "traitKey": "rul.chang.trait",
+      "effects": [ { "type": "contractMult", "mult": 1.1 } ],
+      "historyRef": "h.mchang"
+    },
+    "leekunhee": {
+      "faction": "korea", "period": "1942–2020",
+      "nameKey": "rul.leekunhee", "titleKey": "rul.leekunhee.title", "bioKey": "rul.leekunhee.bio", "traitKey": "rul.leekunhee.trait",
+      "effects": [ { "type": "yield", "add": 0.05 } ],
+      "historyRef": "h.leekunhee"
+    },
+    "hwang": {
+      "faction": "korea", "period": "1953–",
+      "nameKey": "rul.hwang", "titleKey": "rul.hwang.title", "bioKey": "rul.hwang.bio", "traitKey": "rul.hwang.trait",
+      "effects": [ { "type": "researchTimeMult", "mult": 0.85 } ],
+      "historyRef": "h.hwang"
+    },
+    "wei": {
+      "faction": "taiwan", "period": "1953–",
+      "nameKey": "rul.wei", "titleKey": "rul.wei.title", "bioKey": "rul.wei.bio", "traitKey": "rul.wei.trait",
+      "effects": [ { "type": "yield", "add": 0.05, "unit": "chip5" }, { "type": "yield", "add": 0.05, "unit": "chip3" } ],
+      "historyRef": "h.ccwei"
+    },
+    "kimkinam": {
+      "faction": "korea", "period": "2017–2021 (chefe da divisão de semicondutores)",
+      "nameKey": "rul.kimkinam", "titleKey": "rul.kimkinam.title", "bioKey": "rul.kimkinam.bio", "traitKey": "rul.kimkinam.trait",
+      "effects": [ { "type": "researchTimeMult", "mult": 0.9 } ],
+      "historyRef": "h.kimkinam"
     }
   }
 }

@@ -6,6 +6,7 @@
 // Simplificação de jogabilidade: o mapa é simétrico por rotação de 180° para
 // que as duas cidades tenham condições equivalentes.
 
+import {reserveReliefRoutes} from './relief.js';
 import { TERRAIN } from './constants.js';
 import { createRng, nextFloat, nextInt, range } from './rng.js';
 
@@ -123,6 +124,7 @@ export function generateMap(template, seed) {
   // Recursos: gerados ao redor do primeiro jogador e no centro, depois espelhados. Nos passos do relevo não nasce
   // recurso: um bosque ali fecharia a passagem.
   const nodes = [];
+  if(relief)reserveReliefRoutes(terrain,w,h,starts,relief.reserve,2);
   const occupied = relief ? relief.reserve.slice() : new Uint8Array(w * h);
   const free = (x, y) => x >= 1 && y >= 1 && x < w - 1 && y < h - 1 && terrain[idx(x, y)] !== TERRAIN.WATER && terrain[idx(x, y)] !== TERRAIN.FORD && terrain[idx(x, y)] !== TERRAIN.ROCK && !occupied[idx(x, y)];
   const nearStart = (x, y, r) => starts.some((s) => Math.abs(s.x - x) <= r && Math.abs(s.y - y) <= r);
@@ -292,6 +294,7 @@ export function generateMap4(template, seed) {
 
   // Recursos em volta da primeira cidade e na ilha, cada um nas quatro rotações; nos passos do relevo, nenhum.
   const nodes = [];
+  if(relief)reserveReliefRoutes(terrain,w,h,starts,relief.reserve,4);
   const occupied = relief ? relief.reserve.slice() : new Uint8Array(w * h);
   const free = (x, y) => x >= 1 && y >= 1 && x < w - 1 && y < h - 1 && terrain[idx(x, y)] !== TERRAIN.WATER && terrain[idx(x, y)] !== TERRAIN.FORD && terrain[idx(x, y)] !== TERRAIN.ROCK && !occupied[idx(x, y)];
   const nearStart = (x, y, r) => starts.some((p) => Math.abs(p.x - x) <= r && Math.abs(p.y - y) <= r);

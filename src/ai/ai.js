@@ -20,6 +20,7 @@ import { nearestNode, nearerMiddle, breachPoint, isVisibleTo } from '../core/sys
 import { center, distTo } from '../core/state.js';
 import { industryTick } from './industry.js';
 import { spaceTick } from './space.js';
+import { chipsTick } from './chips.js';
 import { eraCommands } from './era.js';
 import { isJapan, teppoRoute } from './powder.js';
 import { motorWave } from './combustion.js';
@@ -446,7 +447,7 @@ export function underConstruction(snap, type) {
 
 // Era 8 (rodada 42, seção 3): a obra própria sem construtor e sem soldado rival a 8 tiles recebe de volta o trabalhador
 // mais perto. Uma por decisão; o pedido é o mesmo do jogador que clica na obra com o trabalhador (commands.js, gather).
-function resumeOrphan(g, pid, snap) {
+export function resumeOrphan(g, pid, snap) {
   const open = snap.buildings.filter((b) => !b.complete && !snap.workers.some((w) => w.order && w.order.type === 'build' && w.order.target === b.id));
   if (!open.length) return;
   const foes = [];
@@ -474,6 +475,7 @@ export function aiTick(g, pid) {
   if (!snap.home) return;
   const home = center(snap.home);
   if (g.data.scenarios[s.scenarioId].space) return spaceTick(g, pid, d, M, snap, home, t);   // capítulo 7 (rodada 49): a corrida espacial (ai/space.js)
+  if (g.data.scenarios[s.scenarioId].chips) return chipsTick(g, pid, d, M, snap, home, t);   // capítulo 8 (rodada 50): a corrida dos chips (ai/chips.js)
   if (g.data.scenarios[s.scenarioId].peace) return industryTick(g, pid, d, M, snap, home, t);   // capítulo 5: corrida entre companhias, sem exército (ai/industry.js)
   const res = p.resources;
   const cr = d.crafts || {};   // ofícios: quando erguer cada construção nova (ver DIFFICULTY)

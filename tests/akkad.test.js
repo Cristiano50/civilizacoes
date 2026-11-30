@@ -89,6 +89,24 @@ describe('Capítulo 2: mapa de região e partida', () => {
       for (const u of units(g, pid)) assert.equal(g.s.map.occ[Math.floor(u.y) * g.s.map.w + Math.floor(u.x)], 0, 'ninguém nasce em cima de uma obra');
     }
   });
+
+  // Rodada 51: desde a rodada 33 os campos ficam em map.walk e não em map.occ, e a largada de cidade formada
+  // (provinces.applyScenarioStart) punha os campos uns sobre os outros, e casas, bases e reservatórios sobre eles.
+  it('a largada de cidade formada não põe obra sobre obra, do capítulo 2 ao 8', async () => {
+    const d = await data();
+    const ids = Object.keys(d.scenarios).filter((id) => { const scn = d.scenarios[id]; return (scn.start && scn.start.buildings) || (scn.players || []).some((pl) => pl.buildings); });
+    assert.ok(ids.length >= 30 && ids.includes('ak_sargon') && ids.includes('ch_euv'), 'cenários com obras iniciais: ' + ids.length);
+    for (const id of ids) {
+      const g = await G(id, 3);
+      const bs = [...g.s.entities.values()].filter((e) => e.kind === 'building');
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+        const a = bs[i], b = bs[j];
+        assert.ok(!(a.x < b.x + b.size && b.x < a.x + a.size && a.y < b.y + b.size && b.y < a.y + a.size), `${id}: ${a.type} em ${a.x},${a.y} e ${b.type} em ${b.x},${b.y}`);
+      }
+      const farms = bs.filter((e) => g.data.buildings[e.type].walkable);
+      for (const f of farms) assert.equal(g.s.map.walk[f.y * g.s.map.w + f.x], f.id, `${id}: o chão do ${f.type} em ${f.x},${f.y} é dele`);
+    }
+  });
 });
 
 describe('Cidades submetidas (core/provinces.js)', () => {

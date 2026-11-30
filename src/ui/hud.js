@@ -1,6 +1,7 @@
 import {coldwarArtRevision} from '../render/coldwar-art.js';
 import {coldwarStatus,statusStrip} from './coldwar-status.js';
 import { spaceLine, spaceRows } from './space-status.js';
+import { chipsLine, chipsRows } from './chips-status.js';
 import {aviationRevision} from '../render/aviation-art.js';
 import {fuelIndicator} from '../render/aviation-finish.js';
 import {warRevision} from '../render/greatwar-art.js';
@@ -62,7 +63,7 @@ const SPEEDS = [0.5, 1, 2, 3];
 const SEASON_ICON = { sowing: '🌱', winter: '🌧', flood: '🌊', summer: '☀', ne: '⛵', pre: '🌤', sw: '⛈', post: '🌾', niRains: '🌧', niFlood: '🌊', niFall: '🌾', niDry: '☀' };   // símbolo da estação no relógio
 
 // Recursos que só existem em alguns capítulos: a ficha some fora deles e o título diz de onde vêm.
-const EXTRA_HINT = { salt: 'ui.saltHint', gold: 'ui.goldHint', pepper: 'ui.pepperHint', silver: 'ui.silverHint', saltpeter: 'ui.saltpeterHint', coal: 'ui.coalHint', iron: 'ui.ironHint', cotton: 'ui.cottonHint', yarn: 'ui.yarnHint', pounds: 'ui.poundsHint', oil: 'ui.oilHint', uranium: 'ui.uraniumHint' };
+const EXTRA_HINT = { water: 'ui.waterHint', capital: 'ui.capitalHint', salt: 'ui.saltHint', gold: 'ui.goldHint', pepper: 'ui.pepperHint', silver: 'ui.silverHint', saltpeter: 'ui.saltpeterHint', coal: 'ui.coalHint', iron: 'ui.ironHint', cotton: 'ui.cottonHint', yarn: 'ui.yarnHint', pounds: 'ui.poundsHint', oil: 'ui.oilHint', uranium: 'ui.uraniumHint' };
 
 export class Hud {
   constructor(app, root) {
@@ -214,7 +215,9 @@ export class Hud {
     this.popEl.querySelector('.val').textContent = `${popUsed(g, a.pid)}/${popCap(g, a.pid)}`;
     this.popEl.classList.toggle('full', popUsed(g, a.pid) >= popCap(g, a.pid));
     this.stageEl.hidden = g.data.scenarios[g.s.scenarioId].chapter === 5;   // capítulo 5: sem fases institucionais
-    if (g.s.eras) {   // partida com eras (rodada 35): a era e, na 1, a fase da cidade; o título diz a próxima pesquisa de era
+    const eraKey = g.data.scenarios[g.s.scenarioId].eraKey;   // capítulo 8 (rodada 51): o nome do tempo do capítulo, no lugar da era 10 que não muda
+    if (eraKey) { this.setText(this.stageEl, this.t(eraKey)); this.stageEl.title = this.t(eraKey + '.desc'); }
+    else if (g.s.eras) {   // partida com eras (rodada 35): a era e, na 1, a fase da cidade; o título diz a próxima pesquisa de era
       const n = eraOf(g, a.pid), next = nextEraTech(g, a.pid);
       this.setText(this.stageEl, n === 1 ? this.t('ui.eraStage', { n, era: 'era.1', stage: 'stage.' + p.stage }) : this.t('ui.era', { n, era: 'era.' + n }));
       this.stageEl.title = this.t('era.' + n + '.desc') + (next ? ' ' + this.t('why.needTech', { tech: g.data.techs[next].nameKey }) : '');
@@ -237,8 +240,9 @@ export class Hud {
     // anunciado (inverno em diante) e quanto falta para a próxima fase.
     const se = currentSeason(g);
     const spaceText = spaceLine(g, a.pid, (k, p) => this.t(k, p));   // capítulo 7 (rodada 49): a corrida espacial, sua e do rival
-    this.citiesEl.hidden = !g.s.provinces && !spaceText;
-    if (spaceText) this.setText(this.citiesEl, spaceText);
+    const chipsText = spaceText ? null : chipsLine(g, a.pid, (k, p) => this.t(k, p));   // capítulo 8 (rodada 50): as encomendas, suas e do rival
+    this.citiesEl.hidden = !g.s.provinces && !spaceText && !chipsText;
+    if (spaceText || chipsText) this.setText(this.citiesEl, spaceText || chipsText);
     if (g.s.provinces) {
       const need = empireNeed(g), hold = g.data.provinces.empire.hold;
       let text = this.t(frontCities(g) ? 'ui.cityHeld.fr' : 'ui.cityHeld', { n: citiesHeld(g, a.pid), need: g.s.provinces.ids.length });   // capítulo 6 (rodada 48): vilas e fortes
@@ -466,6 +470,7 @@ export class Hud {
       }
       if (def.reactor && e.complete && e.owner) rows.push(this.t((g.s.players[e.owner].reactorUntil || 0) > g.s.tick ? 'ui.reactorOn' : 'ui.reactorOff'));   // era 10 (rodada 44): a Usina nuclear
       rows.push(...spaceRows(g, e, a.pid, (k, p) => this.t(k, p)));   // capítulo 7 (rodada 49): confiabilidade, último lançamento, Lua à vista
+      rows.push(...chipsRows(g, e, a.pid, (k, p) => this.t(k, p)));   // capítulo 8 (rodada 50): rendimento, último lote, sala limpa, água
       if (def.trains && def.trains.some((t) => g.data.units[t] && g.data.units[t].orbit) && e.owner) {   // era 10 (rodada 44): a Base de lançamento
         const left = Math.ceil(((g.s.players[e.owner].satUntil || 0) - g.s.tick) / 10);
         if (left > 0) rows.push(this.t('ui.satellite', { s: left }));

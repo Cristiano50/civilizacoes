@@ -1,5 +1,5 @@
 import {unitPortrait} from '../render/unit-portrait.js';
-import {modernSettlementEnabled,ownerArchitecture} from '../core/appearance.js';
+import {modernSettlementEnabled,ownerArchitecture,spaceSettlementEnabled,chipSettlementEnabled} from '../core/appearance.js';
 import {coldwarArtRevision,paintedColdwarThumbnail,settlementThumbnail} from '../render/coldwar-art.js';
 import {aviationRevision} from '../render/aviation-art.js';
 import {commandIcon} from './command-icons.js';
@@ -20,6 +20,7 @@ import {paintArmoredCar,paintTruck} from '../render/motor.js';
 import {warThumbnail} from '../render/greatwar.js';
 import {aviationThumbnail} from '../render/aviation.js';
 import {coldwarThumbnail} from '../render/coldwar.js';
+import {chipsThumbnail} from '../render/chips.js';
 import {el} from './dom.js';
 export const portraitRevision=()=>[paintedRevision(),regionalRevision(),modernRevision()].join(':');
 let artStyle=null,artContext=null;
@@ -55,7 +56,9 @@ export function artwork(type,faction='lagash',def=null,closePortrait=false) {
   if(closePortrait){const url=unitPortrait(type,{arch:artStyle,faction:artStyle==='industrial'?'victorian':artStyle==='nihon'?'nihon':faction,color:def?.color||'#406e91',dye:def?.dye,shape:def?.marker||'square'},[paintedRevision(),regionalRevision(),modernRevision(),aviationRevision(),coldwarArtRevision()].join(':'));if(url)return el('img',{class:'art-thumb unit-portrait',alt:'',src:url});}
   const owner=artContext&&(artContext.g.s.players[artContext.owner]?.faction===faction?artContext.owner:Object.entries(artContext.g.s.players).find(([id,p])=>p?.faction===faction)?.[0]);
   const pid=owner??artContext?.owner;
-  if(artContext&&modernSettlementEnabled(artContext.g,pid)){const url=settlementThumbnail(type,def?.architecture||ownerArchitecture(artContext.g,pid),def?.color,def?.marker,def?.dye);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}
+  const chips=!!artContext&&chipSettlementEnabled(artContext.g);   // capítulo 8 (rodada 51): o campus com o vidro do dono e o arrozal
+  if(artContext&&modernSettlementEnabled(artContext.g,pid)){const url=settlementThumbnail(type,def?.architecture||ownerArchitecture(artContext.g,pid),def?.color,def?.marker,def?.dye,spaceSettlementEnabled(artContext.g)||chips,chips);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}
+  if(chips&&type==='farm'){const url=paintedThumbnail('farm','nihon');if(url)return el('img',{class:'art-thumb',alt:'',src:url});}
   const cold=paintedColdwarThumbnail(type,def?.color,def?.marker,def?.dye);if(cold)return el('img',{class:'art-thumb',alt:'',src:cold});
   if(type==='boat'&&!['industrial','coast','feitoria','nihon','banco'].includes(artStyle)&&regionalReady('reed-boat')){
     const key='reed:'+regionalRevision()+':'+(def?.color||'');
@@ -75,6 +78,7 @@ export function artwork(type,faction='lagash',def=null,closePortrait=false) {
   if(type==='arquebusier')return el('img',{class:'art-thumb',alt:'',src:gunnerThumbnail(faction,def)});
   if(['tank','gasMortar','fighter','airship','bomber','airfield','trench','wire'].includes(type)){const url=warThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // Era 8: miniaturas pintadas, com alternativa procedural durante o carregamento.
   if(['monoplane','heavyBomber','transportPlane','carrier','mediumTank','aaGun','rocketLauncher','radar'].includes(type)){const url=aviationThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // era 9 (rodada 43): desenhadas por código (render/aviation.js)
+  {const url=chipsThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // capítulo 8 (rodada 50): a fábrica, o reservatório e a lâmina do lote (render/chips.js)
   if(['jetFighter','attackHelicopter','transportHelicopter','battleTank','samBattery','missileLauncher','frigate','submarine','launchSite','nuclearPlant','uraniumMine','satellite'].includes(type)){const url=coldwarThumbnail(type,def?.color,def?.marker);if(url)return el('img',{class:'art-thumb',alt:'',src:url});}   // era 10 (rodada 44): desenhadas por código (render/coldwar.js)
   if(type==='rifleman'||type==='cannon'||type==='machineGun'||type==='armoredCar'||type==='truck'||type==='gasMortar'||type==='bazooka'||type==='atgm'){   // era 6 (rodada 38): o fuzileiro e o canhão; era 7 (rodada 40): a metralhadora, o carro blindado e o caminhão; era 9 (rodada 43): a bazuca; era 10 (rodada 44): o míssil anticarro; desenhados por código
     const key='steam:'+coldwarArtRevision()+':'+aviationRevision()+':'+modernRevision()+':'+type+':'+(def?.color||'');

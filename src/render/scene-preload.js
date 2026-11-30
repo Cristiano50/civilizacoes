@@ -1,3 +1,5 @@
+import {loadTerrainMaterials} from './terrain-materials.js';
+import {loadChipsArt} from './chips-art.js';
 import {loadColdwarArt,loadSettlementArt} from './coldwar-art.js';
 import {loadAviationArt} from './aviation-art.js';
 import {loadWarArt} from './greatwar-art.js';
@@ -9,7 +11,7 @@ import {loadGroundedArt} from './grounded-art.js';
 import {loadLandscapeArt} from './landscape-art.js';
 import {loadDetailArt} from './detail-art.js';
 import {loadRockArt} from './rock-art.js';
-import {modernSettlementEnabled} from '../core/appearance.js';
+import {modernSettlementEnabled,chipPaintedSheets} from '../core/appearance.js';
 
 // A failed or stalled download must never trap a player behind the loading screen.
 // This gate only controls presentation; it never pauses a multiplayer lockstep.
@@ -25,8 +27,8 @@ export function waitForArt(jobs,timeout=15000){
 }
 export function prepareSceneArt(g,arches){
  const era=Math.max(1,...g.s.players.filter(Boolean).map(p=>p.era||1));
- const jobs=[loadNatureArt(),loadGroundedArt(),loadLandscapeArt(),loadDetailArt(),
-  setPaintedArchitectures(arches),setRegionalArchitectures(arches),loadModernArt(era,arches)];
+ const jobs=[loadTerrainMaterials(),...(g.s.chips?[loadChipsArt()]:[]),loadNatureArt(),loadGroundedArt(),loadLandscapeArt(),loadDetailArt(),
+  setPaintedArchitectures(arches,chipPaintedSheets(g)),setRegionalArchitectures(arches),loadModernArt(era,arches)];
  if(g.s.map.hill||g.s.map.rim)jobs.push(loadRockArt());
  if(era>=8)jobs.push(loadWarArt());
  if(era>=9)jobs.push(loadAviationArt());

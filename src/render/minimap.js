@@ -26,7 +26,7 @@ const RGB = {
   [TERRAIN.MARSH]: [93, 122, 88], [TERRAIN.STEPPE]: [203, 183, 132], [TERRAIN.DESERT]: [226, 200, 150],
   [TERRAIN.ROCK]: [112, 100, 86],   // relevo (rodada 31): a crista de rocha
 };
-const HILL_RGB = [196, 176, 120];     // a colina puxa o chão para o ocre claro do alto
+const HILL_RGB = [177, 151, 102];     // a colina puxa o chão para o ocre claro do alto
 
 const hexRGB = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -138,7 +138,7 @@ export class Minimap {
     for (let i = 0; i < m.w * m.h; i++) {
       const ex = me.explored[i] || revealAll, vis = me.visible[i] || revealAll;
       let c = m.rail && m.rail[i] ? RAIL_RGB : RGB[m.flood && m.terrain[i] === TERRAIN.FORD ? TERRAIN.WATER : m.terrain[i]];   // na cheia o vau é água; capítulo 5: o trilho em cinza-escuro
-      if (m.hill && m.hill[i]) c = c.map((v, k) => v * 0.55 + HILL_RGB[k] * 0.45);
+      if (m.hill && m.hill[i]) {const x=i%m.w,y=Math.floor(i/m.w),edge=(x>0&&!m.hill[i-1])||(y>0&&!m.hill[i-m.w]);c=c.map((v,k)=>(v*.5+HILL_RGB[k]*.5)*(edge?1.1:.96));}
       const f = !ex ? 0 : vis ? 1 : 0.55;
       img.data[i * 4] = c[0] * f; img.data[i * 4 + 1] = c[1] * f; img.data[i * 4 + 2] = c[2] * f; img.data[i * 4 + 3] = 255;
     }

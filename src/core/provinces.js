@@ -503,7 +503,9 @@ function freeSpot(g, cx, cy, size, minR = 4) {
     for (let ty = y - 1; ty <= y + size; ty++) for (let tx = x - 1; tx <= x + size; tx++) {
       if (tx < 1 || ty < 1 || tx >= m.w - 1 || ty >= m.h - 1) return false;
       if (m.occ[ty * m.w + tx]) return false;
-      if (tx >= x && ty >= y && tx < x + size && ty < y + size && !TERRAIN_BUILDABLE[m.terrain[ty * m.w + tx]]) return false;
+      // Rodada 51: o chão de uma obra pisável também conta. Desde a rodada 33 os campos ficam em map.walk e não em
+      // map.occ, e a largada dos capítulos 2 a 8 punha os campos uns sobre os outros, e casas e bases sobre eles.
+      if (tx >= x && ty >= y && tx < x + size && ty < y + size && (!TERRAIN_BUILDABLE[m.terrain[ty * m.w + tx]] || (m.walk && m.walk[ty * m.w + tx]))) return false;
     }
     return true;
   };
@@ -546,7 +548,7 @@ function coastSpot(g, cx, cy, size) {
       let ok = x >= 1 && y >= 1 && x + size < m.w - 1 && y + size < m.h - 1, wet = false;
       for (let ty = y; ok && ty < y + size; ty++) for (let tx = x; ok && tx < x + size; tx++) {
         const i = ty * m.w + tx;
-        if (m.occ[i] || !TERRAIN_BUILDABLE[m.terrain[i]] || (m.road && m.road[i])) ok = false;
+        if (m.occ[i] || (m.walk && m.walk[i]) || !TERRAIN_BUILDABLE[m.terrain[i]] || (m.road && m.road[i])) ok = false;   // map.walk: os campos (rodada 51)
         if (!main) { if (m.dist[i] <= 1) wet = true; continue; }
         if (m.dist[i] <= 1) { if (touchesSea(m, tx, ty, main)) wet = true; else if (touchesPuddle(m, tx, ty, main)) ok = false; }
       }

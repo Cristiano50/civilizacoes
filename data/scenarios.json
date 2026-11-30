@@ -1509,5 +1509,190 @@
     "space": { "goal": "moon", "voyage": 120, "landing": 0.45, "contactLoss": 0.005, "day": 60, "sees": 0.1667, "learn": 0.08, "max": 0.92, "padDamage": 0.3 },
     "victoryKeys": { "space": "vic.space.sp3" }
   },
-  "free_sp": { "extends": "sp_sputnik", "menuKey": "menu.free.sp", "titleKey": "scn.freeSp.title", "introKey": "scn.freeSp.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null }
+  "free_sp": { "extends": "sp_sputnik", "menuKey": "menu.free.sp", "titleKey": "scn.freeSp.title", "introKey": "scn.freeSp.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null },
+  "ch_fundicao": {
+    "mode": "historical",
+    "titleKey": "scn.ch1.title",
+    "introKey": "scn.ch1.intro",
+    "factKey": "scn.ch1.fact",
+    "simKey": "scn.ch1.sim",
+    "outcomeKey": "scn.ch1.outcome",
+    "campaign": ["chips", "m1"],
+    "seed": 1987,
+    "chapter": 8, "architecture": "faction", "climate": ["normal", "normal", "normal", "normal"],
+    "eras": { "start": 10, "max": 10 },
+    "eraKey": "era.ch8",
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["water", "capital"],
+    "hideResources": ["copper", "coal", "uranium", "iron", "oil"],
+    "techsOff": ["nd180", "nd90", "nd45", "nd7", "cpEuv", "nd5", "nd3", "cpGaa", "nd2", "cpWafer300", "cpYieldTeam", "cpLocal", "cpRecycle", "cpPackaging"],
+    "map": {
+      "kind": "schematic", "size": 96, "noticeKey": "map.notice.ch1", "noStartCanal": true, "steppeAt": 11, "woods": 0, "deposits": [{ "type": "tree", "x": 42, "y": 80, "count": 12 }, { "type": "tree", "x": 53, "y": 15, "count": 12 }, { "type": "clay", "x": 36, "y": 70, "count": 6 }, { "type": "clay", "x": 59, "y": 25, "count": 6 }],
+      "starts": [[30, 82], [65, 13]],
+      "rivers": [
+        { "id": "eastChinaSea", "points": [[0, 23], [24, 35], [48, 48], [71, 60], [95, 72]], "halfWidth": 7, "jitter": 1.2, "fords": [] },
+        { "id": "touqian", "points": [[0, 62], [10, 68], [18, 74], [22, 84], [24, 95]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.3, 0.75] },
+        { "id": "gyeonggi", "points": [[95, 33], [85, 27], [77, 21], [73, 11], [71, 0]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.3, 0.75] }
+      ],
+      "labels": [
+        { "key": "map.hsinchu", "kind": "land", "x": 22, "y": 88 },
+        { "key": "map.giheung", "kind": "land", "x": 66, "y": 6 },
+        { "key": "map.eastChinaSea", "kind": "water", "x": 47, "y": 49 },
+        { "key": "map.touqian", "kind": "water", "x": 9, "y": 69 }
+      ]
+    },
+    "players": [
+      { "controller": "human", "faction": "taiwan", "ruler": "chang", "siteKey": "fac.taiwan.site.hsinchu" },
+      { "controller": "ai", "faction": "korea", "ruler": "leekunhee", "siteKey": "fac.korea.site.giheung" }
+    ],
+    "start": {
+      "buildings": ["storehouse", "granary", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm", "reservoir", "reservoir"],
+      "resources": { "food": 300, "wood": 400, "clay": 400, "water": 150, "capital": 600 },
+      "techs": ["nd1um"],
+      "workers": 12
+    },
+    "script": [
+      { "at": 6, "id": "opening", "notifyKey": "ev.ch1.opening.notify" }
+    ],
+    "victory": ["chips"],
+    "chips": {
+      "goal": 3, "learn": 0.8, "max": 0.92, "spread": 0.12, "scrap": 0.12, "clean": 20, "gap": 40,
+      "contracts": [
+        { "id": "pc", "at": 150, "unit": "chip1um", "chips": 150, "reward": 200, "clientKey": "ct.pc" },
+        { "id": "fabless", "at": 300, "unit": "chip1um", "chips": 250, "reward": 250, "clientKey": "ct.fabless" },
+        { "id": "console", "at": 450, "unit": "chip800", "chips": 250, "reward": 300, "clientKey": "ct.console" },
+        { "id": "laptop", "at": 600, "unit": "chip800", "chips": 350, "reward": 350, "clientKey": "ct.laptop" },
+        { "id": "mobile", "at": 750, "unit": "chip600", "chips": 350, "reward": 400, "clientKey": "ct.mobile" }
+      ]
+    },
+    "victoryKeys": { "chips": "vic.chips.ch1" }
+  },
+  "ch_crise": {
+    "mode": "historical",
+    "titleKey": "scn.ch2.title",
+    "introKey": "scn.ch2.intro",
+    "factKey": "scn.ch2.fact",
+    "simKey": "scn.ch2.sim",
+    "outcomeKey": "scn.ch2.outcome",
+    "campaign": ["chips", "m2"],
+    "seed": 1999,
+    "chapter": 8, "architecture": "faction", "climate": ["normal", "normal", "normal", "normal"],
+    "eras": { "start": 10, "max": 10 },
+    "eraKey": "era.ch8",
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["water", "capital"],
+    "hideResources": ["copper", "coal", "uranium", "iron", "oil"],
+    "techsOff": ["nd1um", "nd800", "nd600", "nd7", "cpEuv", "nd5", "nd3", "cpGaa", "nd2", "cpLocal", "cpRecycle", "cpPackaging"],
+    "map": {
+      "kind": "schematic", "size": 96, "noticeKey": "map.notice.ch2", "noStartCanal": true, "steppeAt": 11, "woods": 0, "deposits": [{ "type": "tree", "x": 40, "y": 78, "count": 12 }, { "type": "tree", "x": 55, "y": 17, "count": 12 }, { "type": "clay", "x": 34, "y": 68, "count": 6 }, { "type": "clay", "x": 61, "y": 27, "count": 6 }],
+      "starts": [[28, 80], [67, 15]],
+      "rivers": [
+        { "id": "eastChinaSea", "points": [[0, 23], [24, 35], [48, 48], [71, 60], [95, 72]], "halfWidth": 7, "jitter": 1.2, "fords": [] },
+        { "id": "touqian", "points": [[0, 62], [10, 68], [18, 74], [22, 84], [24, 95]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.3, 0.75] },
+        { "id": "gyeonggi", "points": [[95, 33], [85, 27], [77, 21], [73, 11], [71, 0]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.3, 0.75] }
+      ],
+      "labels": [
+        { "key": "map.hsinchu", "kind": "land", "x": 20, "y": 86 },
+        { "key": "map.giheung", "kind": "land", "x": 68, "y": 8 },
+        { "key": "map.eastChinaSea", "kind": "water", "x": 47, "y": 49 },
+        { "key": "map.touqian", "kind": "water", "x": 9, "y": 69 }
+      ]
+    },
+    "players": [
+      { "controller": "human", "faction": "taiwan", "ruler": "chang", "siteKey": "fac.taiwan.site.hsinchu" },
+      { "controller": "ai", "faction": "korea", "ruler": "hwang", "siteKey": "fac.korea.site.giheung" }
+    ],
+    "start": {
+      "buildings": ["storehouse", "granary", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm", "reservoir", "reservoir", "fab", "house", "farm"],
+      "resources": { "food": 400, "wood": 400, "clay": 400, "water": 200, "capital": 800 },
+      "techs": ["nd180", "cpSpc", "cpCleanroom", "cpWafer200"],
+      "workers": 14
+    },
+    "script": [
+      { "at": 6, "id": "opening", "notifyKey": "ev.ch2.opening.notify" }
+    ],
+    "victory": ["chips"],
+    "chips": {
+      "goal": 3, "learn": 0.8, "max": 0.92, "spread": 0.12, "scrap": 0.12, "clean": 20, "gap": 40,
+      "contracts": [
+        { "id": "phone", "at": 150, "unit": "chip180", "chips": 300, "reward": 250, "clientKey": "ct.phone" },
+        { "id": "camera", "at": 300, "unit": "chip180", "chips": 400, "reward": 300, "clientKey": "ct.camera" },
+        { "id": "music", "at": 450, "unit": "chip90", "chips": 400, "reward": 350, "clientKey": "ct.music" },
+        { "id": "notebook", "at": 600, "unit": "chip90", "chips": 500, "reward": 400, "clientKey": "ct.notebook" },
+        { "id": "smartphone", "at": 750, "unit": "chip45", "chips": 500, "reward": 450, "clientKey": "ct.smartphone" }
+      ],
+      "shocks": [
+        { "id": "jiji", "at": 200, "faction": "taiwan", "stop": 40, "price": { "mult": 2, "for": 60 }, "notifyKey": "ev.ch2.jiji.notify", "endKey": "ev.ch2.jiji.end" },
+        { "id": "crisis", "at": 560, "price": { "mult": 0.5, "for": 150 }, "notifyKey": "ev.ch2.crisis.notify", "endKey": "ev.ch2.crisis.end" }
+      ]
+    },
+    "victoryKeys": { "chips": "vic.chips.ch2" }
+  },
+  "ch_euv": {
+    "mode": "historical",
+    "titleKey": "scn.ch3.title",
+    "introKey": "scn.ch3.intro",
+    "factKey": "scn.ch3.fact",
+    "simKey": "scn.ch3.sim",
+    "outcomeKey": "scn.ch3.outcome",
+    "campaign": ["chips", "m3"],
+    "seed": 2019,
+    "chapter": 8, "architecture": "faction", "climate": ["normal", "normal", "normal", "normal"],
+    "eras": { "start": 10, "max": 10 },
+    "eraKey": "era.ch8",
+    "peace": true,
+    "reveal": true,
+    "extraResources": ["water", "capital"],
+    "hideResources": ["copper", "coal", "uranium", "iron", "oil"],
+    "techsOff": ["nd1um", "nd800", "nd600", "nd180", "nd90", "nd45"],
+    "map": {
+      "kind": "schematic", "size": 96, "noticeKey": "map.notice.ch3", "noStartCanal": true, "steppeAt": 11, "woods": 0, "deposits": [{ "type": "tree", "x": 44, "y": 82, "count": 12 }, { "type": "tree", "x": 51, "y": 13, "count": 12 }, { "type": "clay", "x": 38, "y": 72, "count": 6 }, { "type": "clay", "x": 57, "y": 23, "count": 6 }],
+      "starts": [[32, 84], [63, 11]],
+      "rivers": [
+        { "id": "eastChinaSea", "points": [[0, 23], [24, 35], [48, 48], [71, 60], [95, 72]], "halfWidth": 7, "jitter": 1.2, "fords": [] },
+        { "id": "touqian", "points": [[0, 62], [10, 68], [18, 74], [22, 84], [24, 95]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.3, 0.75] },
+        { "id": "gyeonggi", "points": [[95, 33], [85, 27], [77, 21], [73, 11], [71, 0]], "halfWidth": 1.3, "jitter": 0.8, "fords": [0.3, 0.75] }
+      ],
+      "labels": [
+        { "key": "map.hsinchu", "kind": "land", "x": 24, "y": 90 },
+        { "key": "map.pyeongtaek", "kind": "land", "x": 64, "y": 4 },
+        { "key": "map.eastChinaSea", "kind": "water", "x": 47, "y": 49 },
+        { "key": "map.touqian", "kind": "water", "x": 9, "y": 69 }
+      ]
+    },
+    "players": [
+      { "controller": "human", "faction": "taiwan", "ruler": "wei", "siteKey": "fac.taiwan.site.hsinchu" },
+      { "controller": "ai", "faction": "korea", "ruler": "kimkinam", "siteKey": "fac.korea.site.pyeongtaek" }
+    ],
+    "start": {
+      "buildings": ["storehouse", "granary", "workshop", "tablethouse", "market", "house", "house", "house", "house", "farm", "farm", "reservoir", "reservoir", "fab", "house", "farm", "reservoir"],
+      "resources": { "food": 500, "wood": 450, "clay": 450, "water": 250, "capital": 1000 },
+      "techs": ["nd7", "cpSpc", "cpCleanroom", "cpWafer200", "cpWafer300", "cpYieldTeam"],
+      "workers": 16
+    },
+    "script": [
+      { "at": 6, "id": "opening", "notifyKey": "ev.ch3.opening.notify" }
+    ],
+    "victory": ["chips"],
+    "chips": {
+      "goal": 3, "learn": 0.8, "max": 0.92, "spread": 0.12, "scrap": 0.12, "clean": 20, "gap": 40,
+      "contracts": [
+        { "id": "smartphone", "at": 120, "unit": "chip7", "chips": 400, "reward": 300, "clientKey": "ct.smartphone2" },
+        { "id": "cloud", "at": 270, "unit": "chip5", "chips": 500, "reward": 350, "clientKey": "ct.cloud" },
+        { "id": "car", "at": 420, "unit": "chip5", "chips": 600, "reward": 400, "clientKey": "ct.car" },
+        { "id": "ai", "at": 570, "unit": "chip3", "chips": 600, "reward": 450, "clientKey": "ct.ai" },
+        { "id": "ai2", "at": 720, "unit": "chip2", "chips": 600, "reward": 500, "clientKey": "ct.ai2" }
+      ],
+      "shocks": [
+        { "id": "japan", "at": 150, "faction": "korea", "cost": { "mult": 1.3, "res": "capital", "for": 90, "unless": "cpLocal" }, "notifyKey": "ev.ch3.japan.notify", "endKey": "ev.ch3.japan.end" },
+        { "id": "shortage", "at": 330, "price": { "mult": 1.4, "for": 180 }, "notifyKey": "ev.ch3.shortage.notify", "endKey": "ev.ch3.shortage.end" },
+        { "id": "drought", "at": 420, "faction": "taiwan", "water": { "mult": 0.3, "for": 150 }, "notifyKey": "ev.ch3.drought.notify", "endKey": "ev.ch3.drought.end" },
+        { "id": "hualien", "at": 780, "faction": "taiwan", "stop": 15, "notifyKey": "ev.ch3.hualien.notify", "endKey": "ev.ch3.hualien.end" }
+      ]
+    },
+    "victoryKeys": { "chips": "vic.chips.ch3" }
+  },
+  "free_ch": { "extends": "ch_fundicao", "menuKey": "menu.free.ch", "titleKey": "scn.freeCh.title", "introKey": "scn.freeCh.intro", "mode": "alternative", "simKey": "scn.freeMap.sim", "outcomeKey": "scn.free.outcome", "campaign": null, "seed": null, "climate": null, "script": null }
 }

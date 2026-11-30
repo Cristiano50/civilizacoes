@@ -75,7 +75,7 @@ describe('Recursos e vegetação pintados',()=>{
 describe('Paisagem pintada 41',()=>{
  it('wetlands and ridges have complete transparent cells within their drawing bounds',async()=>{
   assert.ok((await loadLandscapeArt()).every(Boolean));
-  assert.deepEqual(landscapeInfo().map(s=>s.cells).sort((a,b)=>a-b),[8,16]);
+  assert.deepEqual(landscapeInfo().map(s=>s.cells).sort((a,b)=>a-b),[8,8,8,12,12,16]);
   for(const info of landscapeInfo())for(let v=0;v<info.cells;v++){
    const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d');x.translate(100,150);
    assert.ok(paintLandscape(x,info.id,v,120,100,0));const d=x.getImageData(0,0,200,200).data;let ink=0,out=0;

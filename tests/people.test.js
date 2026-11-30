@@ -31,7 +31,7 @@ const NEW_FICHAS = ['h.sanga', 'h.household', 'h.merchants', 'h.captains', 'h.ba
 describe('Cargos: dados', () => {
   it('59 governantes (6 do capítulo 2, 6 do capítulo 3, 6 do Índico, 6 do Japão, 6 da Inglaterra, 6 da Frente Ocidental e 6 da corrida espacial), 12 cargos com um titular por cidade do capítulo 1, 22 pessoas e 14 fichas novas; dados inválidos são apontados', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.rulers.rulers).length, 59);   // rodada 48: Joffre, Kluck, Pétain, Falkenhayn, Rawlinson e Marwitz; rodada 49: Korolev, von Braun, Pierce, Reshetnev, Webb e Mishin
+    assert.equal(Object.keys(d.rulers.rulers).length, 64);   // rodada 48: Joffre, Kluck, Pétain, Falkenhayn, Rawlinson e Marwitz; rodada 49: Korolev, von Braun, Pierce, Reshetnev, Webb e Mishin; rodada 50: Morris Chang, Lee Kun-hee, Hwang Chang-gyu, C. C. Wei e Kim Ki-nam
     assert.equal(Object.values(d.rulers.rulers).filter((r) => r.faction === 'lagash').length, 9);
     assert.equal(Object.keys(d.people.posts).length, 12);
     assert.equal(Object.keys(d.people.people).length, 76);   // rodada 30: Amabarasi de Ur e onze titulares sem nome de Ur e de Uruk (anonymous); rodada 33: 36 titulares sem nome das seis cidades novas; rodada 37: seis sem nome de qualquer facção, para as civilizações

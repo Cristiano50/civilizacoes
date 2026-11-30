@@ -1,6 +1,7 @@
 {
   "center": {
     "ch7": { "nameKey": "bld.center.sp", "descKey": "bld.center.sp.desc", "historyRef": "h.korolev", "dropoff": ["food", "wood", "clay", "iron", "oil"] },
+    "ch8": { "nameKey": "bld.center.ch", "descKey": "bld.center.ch.desc", "historyRef": "h.hsinchu", "dropoff": ["food", "wood", "clay"], "yields": { "capital": 0.3 } },
     "ch6": { "nameKey": "bld.center.fr", "descKey": "bld.center.fr.desc", "historyRef": "h.marne" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -18,6 +19,7 @@
   "house": {
     "ch6": { "nameKey": "bld.house.fr", "descKey": "bld.house.fr.desc", "historyRef": "h.noria" },
     "ch7": { "nameKey": "bld.house.sp", "descKey": "bld.house.sp.desc", "historyRef": "h.tyuratam" },
+    "ch8": { "nameKey": "bld.house.ch", "descKey": "bld.house.ch.desc", "historyRef": "h.hsinchu" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.house.en", "descKey": "bld.house.en.desc", "historyRef": "h.ancoats" },
@@ -31,6 +33,7 @@
   },
   "granary": {
     "ch7": { "nameKey": "bld.granary.sp", "descKey": "bld.granary.sp.desc", "researches": [], "historyRef": "h.tyuratam" },
+    "ch8": { "nameKey": "bld.granary.ch", "descKey": "bld.granary.ch.desc", "researches": [], "historyRef": "h.hsinchu" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.granary.en", "descKey": "bld.granary.en.desc", "researches": [], "historyRef": "h.englishFields" },
@@ -45,6 +48,7 @@
   },
   "storehouse": {
     "ch7": { "nameKey": "bld.storehouse.sp", "descKey": "bld.storehouse.sp.desc", "historyRef": "h.tyuratam", "dropoff": ["wood", "clay", "iron", "oil"] },
+    "ch8": { "nameKey": "bld.storehouse.ch", "descKey": "bld.storehouse.ch.desc", "historyRef": "h.hsinchu", "dropoff": ["wood", "clay"] },
     "ch6": { "nameKey": "bld.storehouse.fr", "descKey": "bld.storehouse.fr.desc", "historyRef": "h.voieSacree" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -61,6 +65,7 @@
   "farm": {
     "ch6": { "nameKey": "bld.farm.fr", "descKey": "bld.farm.fr.desc", "work": { "kind": "field", "base": 1.0 }, "historyRef": "h.munitionettes" },
     "ch7": { "nameKey": "bld.farm.sp", "descKey": "bld.farm.sp.desc", "work": { "kind": "field", "base": 1.0 }, "historyRef": "h.tyuratam" },
+    "ch8": { "nameKey": "bld.farm.ch", "descKey": "bld.farm.ch.desc", "work": { "kind": "field", "base": 1.0 }, "historyRef": "h.hsinchu" },
     "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.farm.en", "descKey": "bld.farm.en.desc", "work": { "kind": "field", "base": 1.0 }, "historyRef": "h.englishFields" },
     "jp": { "nameKey": "bld.farm.jp", "descKey": "bld.farm.jp.desc", "historyRef": "h.ashigaru" },
@@ -75,6 +80,7 @@
   },
   "tablethouse": {
     "ch7": { "nameKey": "bld.tablethouse.sp", "descKey": "bld.tablethouse.sp.desc", "researches": ["spTelemetry", "spGuidance", "spStations", "spTransistor", "spGeo", "spMolniya", "spDocking", "spAgc"], "historyRef": "h.computers" },
+    "ch8": { "nameKey": "bld.tablethouse.ch", "descKey": "bld.tablethouse.ch.desc", "researches": ["nd1um", "nd800", "nd600", "nd180", "nd90", "nd45", "nd7", "nd5", "nd3", "cpGaa", "nd2"], "historyRef": "h.itri" },
     "ch6": { "nameKey": "bld.tablethouse.fr", "descKey": "bld.tablethouse.fr.desc", "historyRef": "h.marne" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -90,6 +96,7 @@
   },
   "barracks": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "historyRef": "h.lebel" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -105,6 +112,7 @@
   },
   "quay": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterial": "wood",
     "ch5": { "nameKey": "bld.quay.en", "descKey": "bld.quay.en.desc", "historyRef": "h.bridgewater", "trains": [], "researches": [], "factions": ["bridgewater", "mcconnel", "murray"], "trade": { "routes": ["cottonCanal", "cottonBuyCanal", "yarnCanal"] } },
@@ -121,6 +129,7 @@
   },
   "canal": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterial": "earth",
     "chapter": [1, 2],
@@ -132,6 +141,7 @@
   },
   "monument": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterial": "earth",
     "ch5": { "off": true },
@@ -167,6 +177,7 @@
   },
   "fishery": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterial": "earth",
     "ch5": { "off": true },
@@ -181,6 +192,7 @@
   },
   "brewery": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -194,6 +206,7 @@
   },
   "workshop": {
     "ch7": { "nameKey": "bld.workshop.sp", "descKey": "bld.workshop.sp.desc", "researches": ["spRocket", "spStaticFire", "spHeavyRocket", "spLunarModule", "spAllUp"], "trains": [], "historyRef": "h.r7" },
+    "ch8": { "nameKey": "bld.workshop.ch", "descKey": "bld.workshop.ch.desc", "researches": ["cpSpc", "cpCleanroom", "cpWafer200", "cpWafer300", "cpYieldTeam", "cpEuv", "cpLocal", "cpRecycle", "cpPackaging"], "trains": [], "historyRef": "h.fab" },
     "ch6": { "nameKey": "bld.workshop.fr", "descKey": "bld.workshop.fr.desc", "historyRef": "h.french75" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -210,6 +223,7 @@
   },
   "shrine": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
@@ -225,6 +239,7 @@
   "market": {
     "ch6": { "nameKey": "bld.market.fr", "descKey": "bld.market.fr.desc", "historyRef": "h.voieSacree" },
     "ch7": { "nameKey": "bld.market.sp", "descKey": "bld.market.sp.desc", "researches": [], "historyRef": "h.tyuratam" },
+    "ch8": { "nameKey": "bld.market.ch", "descKey": "bld.market.ch.desc", "researches": [], "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay", "capital"] }, "historyRef": "h.chipMarket" },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth","coast":"wood","feitoria":"stone"},
     "audioMaterial": "earth",
     "ch5": { "nameKey": "bld.market.en", "descKey": "bld.market.en.desc", "historyRef": "h.coalPrices", "researches": [], "trade": { "carrier": "caravan", "routes": ["coalCart", "ironCart", "cottonCart"] }, "market": { "lot": 100, "rate": 0.6, "swing": 0.1, "min": 0.5, "max": 2.0, "recover": 0.0025, "resources": ["food", "wood", "clay", "coal", "iron", "pounds"], "value": { "food": 1, "wood": 1, "clay": 1, "coal": 0.6, "iron": 2.5, "pounds": 1.5 } } },
@@ -242,6 +257,7 @@
   },
   "wall": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterials": {"nihon":"stone","industrial":"stone","mudbrick":"earth","sahel":"earth"},
     "audioMaterial": "earth",
@@ -257,6 +273,7 @@
   },
   "gate": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterials": {"nihon":"wood","industrial":"stone","mudbrick":"earth","sahel":"earth"},
     "audioMaterial": "earth",
@@ -284,6 +301,7 @@
   },
   "mosque": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterial": "stone",
     "nameKey": "bld.mosque", "descKey": "bld.mosque.desc", "chapter": 3,
@@ -292,6 +310,7 @@
   },
   "embassy": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "ch6": { "off": true },
     "audioMaterial": "stone",
     "chapter": [1],
@@ -311,6 +330,7 @@
   },
   "rail": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "wood",
     "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
     "nameKey": "bld.rail", "descKey": "bld.rail.desc",
@@ -321,6 +341,7 @@
   },
   "unrail": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "wood",
     "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
     "nameKey": "bld.unrail", "descKey": "bld.unrail.desc",
@@ -331,6 +352,7 @@
   },
   "station": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "stone",
     "chapter": 5, "factions": ["sdr", "clarence", "lmr", "mcconnel", "murray"],
     "nameKey": "bld.station", "descKey": "bld.station.desc",
@@ -353,6 +375,7 @@
   },
   "airfield": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "metal",
     "off": true,
     "nameKey": "bld.airfield", "descKey": "bld.airfield.desc",
@@ -365,6 +388,7 @@
   },
   "trench": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "earth",
     "off": true,
     "nameKey": "bld.trench", "descKey": "bld.trench.desc",
@@ -375,6 +399,7 @@
   },
   "wire": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "metal",
     "off": true,
     "nameKey": "bld.wire", "descKey": "bld.wire.desc",
@@ -385,6 +410,7 @@
   },
   "radar": {
     "ch7": { "nameKey": "bld.radar.sp", "descKey": "bld.radar.sp.desc", "requires": ["spStations"], "cost": { "wood": 100, "clay": 150, "iron": 120 }, "buildTime": 60, "historyRef": "h.telstar" },
+    "ch8": { "off": true },
     "audioMaterial": "metal",
     "off": true,
     "nameKey": "bld.radar", "descKey": "bld.radar.desc",
@@ -395,6 +421,7 @@
   },
   "launchSite": {
     "ch7": { "nameKey": "bld.launchSite.sp", "descKey": "bld.launchSite.sp.desc", "requires": ["spRocket"], "trains": ["satellite", "comsat", "moonRocket"], "cost": { "wood": 300, "clay": 400, "iron": 300 }, "buildTime": 150, "historyRef": "h.tyuratam" },
+    "ch8": { "off": true },
     "audioMaterial": "stone",
     "off": true,
     "nameKey": "bld.launchSite", "descKey": "bld.launchSite.desc",
@@ -406,6 +433,7 @@
   },
   "nuclearPlant": {
     "ch7": { "off": true },
+    "ch8": { "off": true },
     "audioMaterial": "stone",
     "off": true,
     "nameKey": "bld.nuclearPlant", "descKey": "bld.nuclearPlant.desc",
@@ -414,5 +442,25 @@
     "requires": ["nuclearPower"],
     "reactor": { "every": 10, "uranium": 1, "trainMult": 1.3, "buildings": ["workshop", "airfield", "quay"] },
     "historyRef": "h.nuclearPower"
+  },
+  "fab": {
+    "off": true, "chapter": 8,
+    "audioMaterial": "metal",
+    "nameKey": "bld.fab", "descKey": "bld.fab.desc",
+    "size": 3, "hp": 900, "armor": 3, "sight": 5,
+    "cost": { "wood": 200, "clay": 300, "capital": 250 }, "buildTime": 100, "maxCount": 3,
+    "trains": ["chip1um", "chip800", "chip600", "chip180", "chip90", "chip45", "chip7", "chip5", "chip3", "chip2"],
+    "historyRef": "h.fab",
+    "ch8": { "off": false }
+  },
+  "reservoir": {
+    "off": true, "chapter": 8,
+    "audioMaterial": "stone",
+    "nameKey": "bld.reservoir", "descKey": "bld.reservoir.desc",
+    "size": 2, "hp": 400, "armor": 1, "sight": 4,
+    "cost": { "wood": 60, "clay": 100 }, "buildTime": 40,
+    "yields": { "water": 0.6 },
+    "historyRef": "h.drought2021",
+    "ch8": { "off": false }
   }
 }

@@ -41,8 +41,8 @@ function goalOf(b) { return { x0: b.x - 1, y0: b.y - 1, x1: b.x + b.size, y1: b.
 describe('Muralhas e cerco: dados', () => {
   it('31 construções (a cidade do capítulo 2; muralha e portão; a Grande Mesquita; a casa do salitre; trilho, tirar trilho, estação e fiação; a embaixada), 59 técnicas (Trabalho de sapa, Torres de cerco), fichas da muralha e do cerco; dados inválidos são apontados', async () => {
     const d = await data();
-    assert.equal(Object.keys(d.buildings).length, 33);   // o Campo de aviação, a trincheira e o arame da era 8 (rodada 41); a Estação de radar (rodada 43); a Usina nuclear e a Base de lançamento (rodada 44)
-    assert.equal(Object.keys(d.techs).length, 109);   // rodada 49: as 13 da corrida espacial (capítulo 7);   // a era 6 (rodada 38); a 7, com mais quatro técnicas (rodada 40); a 8, com mais seis (rodada 41); a da era 9 e as nove dela (rodada 43); a da era 10 e as onze dela (rodada 44)
+    assert.equal(Object.keys(d.buildings).length, 35);   // a Fábrica de chips e o Reservatório (rodada 50); o Campo de aviação, a trincheira e o arame da era 8 (rodada 41); a Estação de radar (rodada 43); a Usina nuclear e a Base de lançamento (rodada 44)
+    assert.equal(Object.keys(d.techs).length, 129);   // rodada 50: as 20 da corrida dos chips (capítulo 8); rodada 49: as 13 da corrida espacial (capítulo 7);   // a era 6 (rodada 38); a 7, com mais quatro técnicas (rodada 40); a 8, com mais seis (rodada 41); a da era 9 e as nove dela (rodada 43); a da era 10 e as onze dela (rodada 44)
     assert.ok(d.buildings.wall.wall && d.buildings.gate.gate && d.buildings.gate.wall, 'muralha e portão marcados');
     assert.ok(d.buildings.barracks.researches.includes('sapping'), 'o quartel pesquisa a sapa');
     assert.equal(d.units.worker.bonus.wall, 3, 'sapadores');

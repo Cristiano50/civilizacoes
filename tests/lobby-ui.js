@@ -5,12 +5,12 @@ export async function runLobbyCheck(app){
  const q=s=>document.querySelector(s),click=s=>{const n=q(s);if(!n)throw Error(s);n.click();};
  const game=app.g,tab=app.lobbyTab;app.lobbyTab=0;app.menu.main();
  try{
-  check('Quatro modos, oito campanhas e os próximos capítulos',q('.lobby-tabs').children.length===4&&q('#lobby-campaigns').children.length===9&&q('#lobby-campaigns').lastElementChild.id==='card-next');
-  // Rodadas 48 e 49: a partir de 1280 px, as campanhas e os próximos capítulos ficam em duas fileiras, e os capítulos 6 e 7
-  // começam dentro da tela.
+  check('Quatro modos e nove campanhas, a última a do capítulo 8',q('.lobby-tabs').children.length===4&&q('#lobby-campaigns').children.length===9&&q('#lobby-campaigns').lastElementChild.id==='card-chips'&&!q('#card-next'));
+  // Rodadas 48 a 50: a partir de 1280 px, as nove campanhas ficam em duas fileiras, e os capítulos 6, 7 e 8 começam dentro
+  // da tela (desde a rodada 50 não há capítulo planejado, e o cartão dos próximos capítulos sai).
   const tops=new Set([...q('#lobby-campaigns').children].map(c=>Math.round(c.getBoundingClientRect().top)));
   if(innerWidth>=1280)check('Duas fileiras de cartões em tela larga',tops.size===2);
-  if(innerWidth>=1280&&innerHeight>=700)check('Capítulos 6 e 7 e próximos capítulos à vista sem rolar',['#card-frente','#card-espaco','#card-next'].every(s=>q(s).getBoundingClientRect().top<innerHeight-120));
+  if(innerWidth>=1280&&innerHeight>=700)check('Capítulos 6, 7 e 8 à vista sem rolar',['#card-frente','#card-espaco','#card-chips'].every(s=>q(s).getBoundingClientRect().top<innerHeight-120));
   q('#tab-campaigns').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
   check('Abas navegam pelo teclado',q('#tab-free').getAttribute('aria-selected')==='true'&&q('#lobby-campaigns').hidden);
   const seed=q('#seed');seed.value='470123';seed.dispatchEvent(new Event('input',{bubbles:true}));await wait(600);
@@ -21,7 +21,7 @@ export async function runLobbyCheck(app){
   check('Configuração mantém semente e perspectiva',captured?.opts.seed===470123&&captured.opts.perspective===2);
   check('Prévia não substitui a partida ativa',app.g===game);
   check('Ação da partida livre cabe na tela',q('#btn-free-review').getBoundingClientRect().bottom<=innerHeight&&q('#btn-free-review').getBoundingClientRect().top>=0);
-  for(const id of ['btn-campaign','btn-campaign-ak','btn-campaign-ml','btn-campaign-in','btn-campaign-jp','btn-campaign-en','btn-campaign-fr','btn-campaign-sp']){
+  for(const id of ['btn-campaign','btn-campaign-ak','btn-campaign-ml','btn-campaign-in','btn-campaign-jp','btn-campaign-en','btn-campaign-fr','btn-campaign-sp','btn-campaign-ch']){
    app.lobbyTab=0;app.menu.main();click('#'+id);
    check(id+': percurso e bloqueios preservados',q('.campaign-route').children.length===q('.missions').children.length&&![...document.querySelectorAll('.mission.locked')].some(m=>m.querySelector('[data-mission]')));
   }

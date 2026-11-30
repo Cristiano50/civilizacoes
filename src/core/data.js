@@ -1,6 +1,6 @@
 // Carrega e valida o conteúdo editável em /data. Nenhum dado de jogo fica no código.
 
-import { chapterBlocks, REGIONS } from './chapters.js';
+import { chapterBlocks, REGIONS, dataForChapter } from './chapters.js';
 import { CONDUCT_OPS } from './conducts.js';
 import { PAYLOADS, ORBIT_KINDS } from './constants.js';
 
@@ -61,7 +61,7 @@ export function resolveScenarios(data) {
 }
 
 // Verifica referências cruzadas. Retorna lista de mensagens (vazia = ok).
-const RESOURCE_IDS = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds', 'oil', 'uranium'];   // o petróleo, da era 7 (rodada 40); o urânio, da era 10 (rodada 44)
+const RESOURCE_IDS = ['food', 'wood', 'clay', 'copper', 'salt', 'gold', 'pepper', 'silver', 'saltpeter', 'coal', 'iron', 'cotton', 'yarn', 'pounds', 'oil', 'uranium', 'water', 'capital'];   // o petróleo, da era 7 (rodada 40); o urânio, da era 10 (rodada 44); a água e o capital, do capítulo 8 (rodada 50)
 
 // As fases do calendário de um cenário: as do bloco da região ou do capítulo, quando ele tem
 // fases; senão, as do capítulo 1 (o capítulo 3 só troca o aviso da abertura).
@@ -97,6 +97,10 @@ export function validateData(data, locale = null) {
       if (ef.type === 'reliability') need(ef.add > 0 && ef.add < 1 && (!ef.payload || PAYLOADS.includes(ef.payload)), `${what}: confiabilidade inválida`);
       if (ef.type === 'landing') need(ef.add > 0 && ef.add < 1, `${what}: chance de pouso inválida`);
       if (ef.type === 'orbitKind') need(ORBIT_KINDS.includes(ef.value) && ef.value !== 'low', `${what}: órbita desconhecida ${ef.value}`);
+      // Capítulo 8 (rodada 50, core/chips.js): rendimento inicial, aprendizado, perdas, chips por lâmina, preço, encomendas,
+      // prêmio e água do lote.
+      if (ef.type === 'yield') need(ef.add > 0 && ef.add < 1 && (!ef.unit || data.units[ef.unit]), `${what}: rendimento inválido`);
+      if (['learnMult', 'scrapMult', 'diesMult', 'chipPriceMult', 'contractMult', 'rewardMult', 'lotWaterMult'].includes(ef.type)) need(ef.mult > 0 && (!ef.unit || data.units[ef.unit]), `${what}: multiplicador dos chips inválido`);
     }
   };
   for (const [id, b] of Object.entries(data.buildings)) {
@@ -148,6 +152,10 @@ export function validateData(data, locale = null) {
     for (const t of u.requires || []) need(data.techs[t], `unit ${id}: requisito desconhecido ${t}`);
     if (u.historyRef) need(data.history.entries[u.historyRef], `unit ${id}: referência histórica ausente ${u.historyRef}`);
     // Capítulo 7 (rodada 49): a carga da corrida espacial tem tipo conhecido e confiabilidade entre 0 e 1, nela e nos blocos.
+    // Capítulo 8 (rodada 50): o lote da Fábrica de chips tem nó, degrau, chips por lâmina, rendimento e preço.
+    for (const v of [u, ...Object.values(u).filter((x) => x && typeof x === 'object' && x.lot)]) {
+      if (v.lot !== undefined) need(Number.isInteger(v.lot.tier) && v.lot.tier >= 1 && typeof v.lot.node === 'string' && v.lot.node && (v.dies ?? u.dies) > 0 && (v.yield ?? u.yield) > 0 && (v.yield ?? u.yield) < 1 && (v.price ?? u.price) > 0, `unit ${id}: lote de chips inválido`);
+    }
     for (const v of [u, ...Object.values(u).filter((x) => x && typeof x === 'object' && x.payload)]) {
       if (v.payload !== undefined) need(PAYLOADS.includes(v.payload) && (v.reliability === undefined || (v.reliability > 0 && v.reliability < 1)), `unit ${id}: carga espacial inválida`);
     }
@@ -376,7 +384,7 @@ export function validateData(data, locale = null) {
       for (const r of c.epilogue.refs || []) need(data.history.entries[r], `campaign ${id}/epilogue: referência ausente ${r}`);
     }
     for (const m of c.missions) {
-      for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'prev' && ev.trigger.victoryType) need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo', 'space'].includes(ev.trigger.victoryType), `campaign ${id}/${ev.id}: vitória anterior desconhecida ${ev.trigger.victoryType}`);
+      for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'prev' && ev.trigger.victoryType) need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo', 'space', 'chips'].includes(ev.trigger.victoryType), `campaign ${id}/${ev.id}: vitória anterior desconhecida ${ev.trigger.victoryType}`);
       need(data.scenarios[m.scenario], `campaign ${id}/${m.id}: cenário desconhecido ${m.scenario}`);
       for (const ev of m.events) for (const r of ev.refs || []) need(data.history.entries[r], `campaign ${id}/${ev.id}: referência ausente ${r}`);
       keys.push(m.titleKey, ...m.objectives.map((o) => o.textKey), ...m.events.flatMap((e) => [e.titleKey, e.textKey]));
@@ -392,6 +400,7 @@ export function validateData(data, locale = null) {
         if (o.type === 'imported') need(RESOURCE_IDS.includes(o.res) && o.amount > 0, `campaign ${id}/${o.id}: importação sem recurso ou valor`);
         if (o.type === 'spaceLaunch') need(PAYLOADS.includes(o.payload), `campaign ${id}/${o.id}: carga espacial desconhecida ${o.payload}`);
         if (o.type === 'spaceLink') need(o.seconds > 0, `campaign ${id}/${o.id}: transmissão sem prazo`);
+        if (o.type === 'chipsYield') need(data.units[o.unit] && (data.units[o.unit].lot || Object.values(data.units[o.unit]).some((x) => x && x.lot)) && o.min > 0 && o.min < 1, `campaign ${id}/${o.id}: rendimento pedido inválido`);
       }
       for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'trade' && ev.trigger.route) need(data.trade && data.trade.routes[ev.trigger.route], `campaign ${id}/${ev.id}: rota desconhecida ${ev.trigger.route}`);
       for (const ev of m.events) if (ev.trigger && ev.trigger.type === 'season') need(data.seasons && seasonPhasesOf(data, data.scenarios[m.scenario]).some((p) => p.id === ev.trigger.phase) && data.scenarios[m.scenario] && data.scenarios[m.scenario].seasons !== false, `campaign ${id}/${ev.id}: estação desconhecida ou cenário sem estações ${ev.trigger.phase}`);
@@ -413,6 +422,7 @@ export function validateData(data, locale = null) {
       if (camp) need(camp.missions.some((m) => m.id === scn.campaign[1] && m.scenario === id), `scenario ${id}: missão ${scn.campaign[1]} não aponta para este cenário`);
     }
     keys.push(scn.titleKey, scn.introKey, scn.factKey, scn.simKey, scn.outcomeKey, scn.map && scn.map.noticeKey);
+    if (scn.eraKey) keys.push(scn.eraKey, scn.eraKey + '.desc');   // capítulo 8 (rodada 51): o nome do tempo na barra de cima, no lugar da era 10
     // Capítulo 6 (rodada 48): a era fixa da missão (core/eras.js, scenarioEras), as linhas prontas de trincheira e arame
     // (provinces.placeWorks), os passos do roteiro que se repetem, a sede de cada lado e os textos próprios das vitórias.
     if (scn.eras) need(Number.isInteger(scn.eras.start) && scn.eras.start >= 1 && (!data.eras || scn.eras.start <= data.eras.max) && (scn.eras.max === undefined || (scn.eras.max >= scn.eras.start && (!data.eras || scn.eras.max <= data.eras.max))), `scenario ${id}: era fixa inválida`);
@@ -439,9 +449,25 @@ export function validateData(data, locale = null) {
         ...PAYLOADS.flatMap((k) => ['msg.space.ok.' + k, 'msg.space.rival.ok.' + k]), 'vic.space.short',
         ...['launches', 'link', 'moon', 'voyage', 'noContact', 'rivalVoyage', 'rel', 'landing', 'lastOk', 'lastFail', 'contact', 'noMoon', 'netOn', 'netOff', 'sat', 'noSat'].map((k) => 'ui.space.' + k));   // ui/space-status.js
     }
+    // Capítulo 8 (rodada 50, core/chips.js): a meta, as encomendas (lote mínimo, chips pedidos, cliente) e os choques.
+    if (scn.chips) {
+      const S = scn.chips, U = dataForChapter(data, scn.chapter, scn.region).units;
+      need(S.goal >= 1 && (scn.victory || []).includes('chips') && scn.peace && Array.isArray(S.contracts) && S.contracts.length >= S.goal, `scenario ${id}: corrida dos chips sem meta, sem a vitória 'chips', sem paz ou com encomendas de menos`);
+      for (const c of S.contracts) {
+        need(c.id && U[c.unit] && U[c.unit].lot && c.chips > 0 && c.at >= 0 && (!c.limit || c.limit > 0), `scenario ${id}: encomenda inválida ${c.id}`);
+        keys.push(c.clientKey);
+      }
+      for (const sh of S.shocks || []) {
+        need(sh.id && sh.at >= 0 && (!sh.faction || data.factions[sh.faction]) && ['stop', 'water', 'cost', 'price'].some((k) => sh[k]), `scenario ${id}: choque inválido ${sh.id}`);
+        need((!sh.water || sh.water.mult > 0) && (!sh.price || sh.price.mult > 0) && (!sh.cost || (sh.cost.mult > 0 && (!sh.cost.unless || data.techs[sh.cost.unless]))), `scenario ${id}: choque com valor inválido ${sh.id}`);
+        keys.push(sh.notifyKey, sh.endKey);
+      }
+      keys.push('msg.chips.open', 'msg.chips.won', 'msg.chips.rival.won', 'msg.chips.lapsed', 'msg.chips.scrap', 'vic.chips.short',
+        ...['open', 'next', 'wins', 'yield', 'lastOk', 'lastLost', 'clean', 'stop', 'price', 'water', 'share', 'left', 'lostTag'].map((k) => 'ui.chips.' + k));   // ui/chips-status.js
+    }
     for (const st of (scn.map && scn.map.sites) || []) need(data.buildings[st.type] && [1, 2].includes(st.owner) && st.x >= 0 && st.y >= 0, `scenario ${id}: obra pronta inválida ${st.type}`);
     for (const v of scn.victory || []) {
-      need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo', 'space'].includes(v), `scenario ${id}: vitória desconhecida ${v}`);
+      need(['conquest', 'monument', 'treaty', 'empire', 'survive', 'chain', 'cargo', 'space', 'chips'].includes(v), `scenario ${id}: vitória desconhecida ${v}`);
       keys.push('vic.' + v + '.goal', 'vic.' + v + '.done');
       if (v === 'treaty') need(scn.map && scn.map.guedena, `scenario ${id}: vitória por tratado exige Gu'edena no mapa`);
     }

@@ -479,6 +479,8 @@ class App {
       } else if(ev.type==='buildingCompleted'||ev.type==='buildingRepaired'){
         const selected=this.selection.has(ev.id)||this.selection.has(ev.worker)||[...this.selection].some(id=>g.s.entities.get(id)?.order?.target===ev.id);
         if(ev.owner===this.pid&&selected&&this.seen(ev.x,ev.y))this.renderer.addEffect(ev.type==='buildingRepaired'?'repairDone':'constructionDone',ev.x,ev.y,{size:ev.size});
+      } else if(ev.type==='lot'||ev.type==='lotLost'){   // capítulo 8 (rodada 50, core/chips.js): o capital do lote, ou o lote perdido, sobre a fábrica
+        if(ev.player===this.pid&&this.seen(ev.x,ev.y))this.renderer.addEffect(ev.type==='lot'?'delivery':'lotLost',ev.x,ev.y,ev.type==='lot'?{amount:ev.income,res:'capital'}:{});
       } else if(ev.type==='toll'){
         if(ev.player===this.pid&&this.seen(ev.x,ev.y))this.renderer.addEffect('delivery',ev.x,ev.y,{amount:ev.n,res:ev.good});   // pedágio de um mercador (core/network.js)
       } else if(ev.type==='resourceDelivered'){

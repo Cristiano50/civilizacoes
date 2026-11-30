@@ -5,6 +5,7 @@ import { RESOURCES, TERRAIN, TERRAIN_BUILDABLE, HUNGER_PENALTY, SALT_YIELD, GUED
 import { farmSeasonMult, farmWaterDist, droughtFoodPrice } from './seasons.js';
 import { hostile } from './teams.js';
 import { eraState } from './eras.js';
+import { lotCostMult } from './chips.js';
 
 // Quem domina Gu'edena (mais fazendas prontas na planície) colhe mais em todos os campos.
 const GUEDENA_EFFECT = { type: 'gatherMult', resource: 'farm', add: GUEDENA_BONUS };
@@ -38,7 +39,8 @@ export function getCost(g, pid, kind, type) {
   if (kind === 'decree') mult *= prodMult(g, pid, (ef) => ef.type === 'decreeCostMult' && (!ef.group || ef.group === def.group));   // com grupo (o sanga): só os decretos daquele grupo
   const out = {};
   // Um recurso só pode sair mais barato por tipo de coisa (Olaria: o barro das construções).
-  for (const r of RESOURCES) if (base[r]) out[r] = Math.round(base[r] * mult * prodMult(g, pid, (ef) => ef.type === 'costResMult' && ef.kind === kind && ef.resource === r));
+  // Capítulo 8 (rodada 50, core/chips.js): o lote encarece na restrição de materiais e gasta menos água com a reciclagem.
+  for (const r of RESOURCES) if (base[r]) out[r] = Math.round(base[r] * mult * prodMult(g, pid, (ef) => ef.type === 'costResMult' && ef.kind === kind && ef.resource === r) * (kind === 'unit' ? lotCostMult(g, pid, type, r) : 1));
   return out;
 }
 
@@ -204,7 +206,7 @@ export function inChapter(g, def) {
 // some, em vez de aparecer travada: o foguete lunar não aparece na missão do Sputnik.
 export function offInMission(g, def) {
   const scn = g.data.scenarios[g.s.scenarioId];
-  if (!scn || !scn.space || !def || !Array.isArray(def.requires)) return false;
+  if (!scn || !(scn.space || scn.chips) || !def || !Array.isArray(def.requires)) return false;   // capítulo 8 (rodada 50): o lote de outro nó some
   const off = scn.techsOff || [];
   return def.requires.some((r) => off.includes(r));
 }

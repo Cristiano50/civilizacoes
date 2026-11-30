@@ -5,6 +5,7 @@ import { SAVE_VERSION, GAIA, TERRAIN, RESOURCES, GATHERED } from './constants.js
 import { isPassable, nearestFreeTile } from './pathfinding.js';
 import { generateMap, generateMap4, scaledTemplate } from './map.js';
 import { generateMapRing } from './map-ring.js';
+import { enrichRelief } from './relief.js';
 import { generateRegionMap } from './map-region.js';
 import { teamPlan } from './teams.js';
 import { setupProvinces, applyScenarioStart, placeWorks } from './provinces.js';
@@ -14,6 +15,7 @@ import { hashString } from './rng.js';
 import { resolveConduct } from './conducts.js';
 import { dataForEras, erasOption, scenarioEras, applyEraStart, coalSeams, roomFor } from './eras.js';
 import { freshSpace } from './space.js';
+import { freshChips, freshMarket } from './chips.js';
 import { relationsOption, setupRelations } from './relations.js';
 import { civsOption } from './civs.js';
 
@@ -33,18 +35,19 @@ export function createGame(baseData, scenarioId, opts = {}) {
   const seed = (opts.seed ?? scn.seed ?? Math.floor(Math.random() * 1e9)) >>> 0;
   // Variante de mapa (modo livre): sobrepõe rio e pântanos ao modelo do cenário.
   let variant = opts.map && scn.mapVariants && scn.mapVariants[opts.map] ? { ...scn.map, ...scn.mapVariants[opts.map] } : scn.map;
-  if (variant.relief && opts.relief !== 'hills') variant = { ...variant, relief: null };   // relevo (rodada 31): só quando o cartão pede; sem ele, o mapa plano de antes
+  if (variant.relief && opts.relief !== 'hills') variant = { ...variant, relief: null };   // cristas com passos quando o cartão pede; colinas transitáveis são acrescentadas abaixo
   const size = Math.max(opts.size || 0, scn.map.minSize || 0);   // quatro jogadores (rodada 30): no mínimo o Grande
   if (size && scn.map.kind === 'procedural') variant = variant.ring ? { ...variant, size } : scaledTemplate(variant, size);   // modo livre: mapa médio, grande ou enorme (core/map.js); o anel desenha tudo a partir do tamanho
   const map = variant.rivers ? generateRegionMap(variant, seed) : variant.ring ? generateMapRing(variant, seed) : variant.players === 4 ? generateMap4(variant, seed) : generateMap(variant, seed);   // capítulo 2: região com vários rios e o mar; quatro jogadores: simetria de 90°; de 3 a 10 (rodada 33): o anel
+  if(opts.relief!=='flat')enrichRelief(map,seed,variant,scn.map.kind==='procedural');
   // Era 6 (rodada 38; core/eras.js): só a partida que pode chegar a ela tem os veios de carvão e a grade dos trilhos.
   const steam = !!eras && eras.max >= 6;
   // Capítulo 7 (rodada 49): a corrida espacial não usa carvão nem urânio; o mapa fica com as jazidas do cenário e os poços
   // de petróleo das eras.
-  const race = !!scn.space;
+  const race = !!scn.space || !!scn.chips;   // capítulo 8 (rodada 50): a corrida dos chips também fica sem carvão, urânio e petróleo
   const coal = steam && !race ? coalSeams(map, data) : [];
   // Era 7 (rodada 40): os poços de petróleo, postos depois dos veios e fora deles, só na partida que pode chegar a ela.
-  const oil = !!eras && eras.max >= 7 && data.eras.oil ? coalSeams(map, data, data.eras.oil, coal) : [];
+  const oil = !!eras && eras.max >= 7 && data.eras.oil && !scn.chips ? coalSeams(map, data, data.eras.oil, coal) : [];
   // Era 8 (rodada 41): na partida que pode chegar a ela, os mesmos poços com mais petróleo (data/eras.json, oil.amountByMax).
   const oilBy = (data.eras && data.eras.oil && data.eras.oil.amountByMax) || {};
   const oilAmount = eras ? Object.keys(oilBy).map(Number).filter((k) => k <= eras.max).sort((a, b) => b - a).map((k) => oilBy[k])[0] : undefined;
@@ -154,6 +157,7 @@ export function createGame(baseData, scenarioId, opts = {}) {
   if (variant.works) placeWorks(g, variant.works);   // capítulo 6 (rodada 48): as linhas de trincheira e de arame que já existiam
   if (variant.sites) placeSites(g, variant.sites);   // capítulo 7 (rodada 49): as estações terrenas que já existiam
   if (scn.space) for (const p of s.players) if (p && !p.neutral) p.space = freshSpace();   // a corrida espacial (core/space.js)
+  if (scn.chips) { for (const p of s.players) if (p && !p.neutral) p.chips = freshChips(); s.chips = freshMarket(); }   // capítulo 8 (rodada 50): a corrida dos chips (core/chips.js)
   // Diplomacia entre várias cidades (rodada 36, core/relations.js): na partida livre do capítulo 1 com três cidades ou
   // mais, quando o cartão pede (opts.diplomacy 'free'); depois das obras do começo, para as embaixadas não tomarem o lugar delas.
   if (scn.mode === 'alternative' && scn.chapter === 1 && scn.map && scn.map.kind === 'procedural' && relationsOption(opts, scn.players.length)) setupRelations(g);

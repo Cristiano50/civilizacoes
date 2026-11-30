@@ -914,5 +914,185 @@
     "effects": [ { "type": "reliability", "add": 0.15, "payload": "moon" } ],
     "historyRef": "h.n1",
     "ch7": { "off": false }
+  },
+  "nd1um": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd1um", "descKey": "tech.nd1um.desc",
+    "cost": { "capital": 100 }, "time": 30,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.nodes",
+    "ch8": { "off": false }
+  },
+  "nd800": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd800", "descKey": "tech.nd800.desc",
+    "cost": { "clay": 100, "capital": 350 }, "time": 100,
+    "requires": { "techs": ["nd1um"] },
+    "effects": [],
+    "historyRef": "h.tsmc",
+    "ch8": { "off": false }
+  },
+  "nd600": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd600", "descKey": "tech.nd600.desc",
+    "cost": { "clay": 150, "capital": 500 }, "time": 120,
+    "requires": { "techs": ["nd800"] },
+    "effects": [],
+    "historyRef": "h.samsungDram",
+    "ch8": { "off": false }
+  },
+  "nd180": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd180", "descKey": "tech.nd180.desc",
+    "cost": { "capital": 100 }, "time": 30,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.nodes",
+    "ch8": { "off": false }
+  },
+  "nd90": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd90", "descKey": "tech.nd90.desc",
+    "cost": { "clay": 120, "capital": 450 }, "time": 110,
+    "requires": { "techs": ["nd180"] },
+    "effects": [],
+    "historyRef": "h.hwang",
+    "ch8": { "off": false }
+  },
+  "nd45": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd45", "descKey": "tech.nd45.desc",
+    "cost": { "clay": 180, "capital": 650 }, "time": 130,
+    "requires": { "techs": ["nd90"] },
+    "effects": [],
+    "historyRef": "h.qimonda",
+    "ch8": { "off": false }
+  },
+  "nd7": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd7", "descKey": "tech.nd7.desc",
+    "cost": { "capital": 100 }, "time": 30,
+    "requires": { "techs": [] },
+    "effects": [],
+    "historyRef": "h.ccwei",
+    "ch8": { "off": false }
+  },
+  "cpEuv": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpEuv", "descKey": "tech.cpEuv.desc",
+    "cost": { "wood": 100, "capital": 500 }, "time": 120,
+    "requires": { "techs": ["nd7"] },
+    "effects": [],
+    "historyRef": "h.euv",
+    "ch8": { "off": false }
+  },
+  "nd5": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd5", "descKey": "tech.nd5.desc",
+    "cost": { "clay": 150, "capital": 600 }, "time": 120,
+    "requires": { "techs": ["nd7", "cpEuv"] },
+    "effects": [],
+    "historyRef": "h.euv",
+    "ch8": { "off": false }
+  },
+  "nd3": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd3", "descKey": "tech.nd3.desc",
+    "cost": { "clay": 200, "capital": 800 }, "time": 140,
+    "requires": { "techs": ["nd5"] },
+    "effects": [],
+    "historyRef": "h.gaa",
+    "ch8": { "off": false }
+  },
+  "cpGaa": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpGaa", "descKey": "tech.cpGaa.desc",
+    "cost": { "capital": 600 }, "time": 120,
+    "requires": { "techs": ["nd3"] },
+    "effects": [],
+    "historyRef": "h.gaa",
+    "ch8": { "off": false }
+  },
+  "nd2": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.nd2", "descKey": "tech.nd2.desc",
+    "cost": { "clay": 250, "capital": 1000 }, "time": 150,
+    "requires": { "techs": ["nd3", "cpGaa"] },
+    "effects": [],
+    "historyRef": "h.n2",
+    "ch8": { "off": false }
+  },
+  "cpSpc": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpSpc", "descKey": "tech.cpSpc.desc",
+    "cost": { "capital": 200 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "yield", "add": 0.05 } ],
+    "historyRef": "h.fab",
+    "ch8": { "off": false }
+  },
+  "cpCleanroom": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpCleanroom", "descKey": "tech.cpCleanroom.desc",
+    "cost": { "clay": 100, "capital": 200 }, "time": 60,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "scrapMult", "mult": 0.5 } ],
+    "historyRef": "h.fab",
+    "ch8": { "off": false }
+  },
+  "cpWafer200": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpWafer200", "descKey": "tech.cpWafer200.desc",
+    "cost": { "wood": 100, "capital": 400 }, "time": 90,
+    "requires": { "techs": ["nd800"] },
+    "effects": [ { "type": "diesMult", "mult": 1.4 } ],
+    "historyRef": "h.fab",
+    "ch8": { "off": false }
+  },
+  "cpWafer300": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpWafer300", "descKey": "tech.cpWafer300.desc",
+    "cost": { "wood": 120, "capital": 500 }, "time": 100,
+    "requires": { "techs": ["nd90"] },
+    "effects": [ { "type": "diesMult", "mult": 1.5 } ],
+    "historyRef": "h.fab",
+    "ch8": { "off": false }
+  },
+  "cpYieldTeam": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpYieldTeam", "descKey": "tech.cpYieldTeam.desc",
+    "cost": { "capital": 300 }, "time": 80,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "learnMult", "mult": 0.85 } ],
+    "historyRef": "h.nodes",
+    "ch8": { "off": false }
+  },
+  "cpLocal": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpLocal", "descKey": "tech.cpLocal.desc",
+    "cost": { "capital": 350 }, "time": 90,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "costResMult", "kind": "unit", "resource": "capital", "mult": 0.9 } ],
+    "historyRef": "h.japan2019",
+    "ch8": { "off": false }
+  },
+  "cpRecycle": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpRecycle", "descKey": "tech.cpRecycle.desc",
+    "cost": { "clay": 100, "capital": 300 }, "time": 80,
+    "requires": { "techs": [] },
+    "effects": [ { "type": "lotWaterMult", "mult": 0.5 } ],
+    "historyRef": "h.drought2021",
+    "ch8": { "off": false }
+  },
+  "cpPackaging": {
+    "off": true, "chapter": 8,
+    "nameKey": "tech.cpPackaging", "descKey": "tech.cpPackaging.desc",
+    "cost": { "capital": 500 }, "time": 100,
+    "requires": { "techs": ["nd3"] },
+    "effects": [ { "type": "chipPriceMult", "mult": 1.25, "tier": 3 }, { "type": "chipPriceMult", "mult": 1.25, "tier": 4 } ],
+    "historyRef": "h.hbm",
+    "ch8": { "off": false }
   }
 }

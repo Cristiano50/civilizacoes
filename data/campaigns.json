@@ -916,5 +916,110 @@
         ]
       }
     ]
+  },
+  "chips": {
+    "titleKey": "camp.ch.title",
+    "chapter": 8,
+    "textKey": "menu.chText",
+    "progressKey": "camp.progressNoteCh",
+    "transition": {
+      "titleKey": "camp.ch.tr.title",
+      "introKey": "camp.ch.tr.intro",
+      "rows": [
+        { "labelKey": "camp.in.tr.place", "fromKey": "camp.ch.tr.place.from", "toKey": "camp.ch.tr.place.to" },
+        { "labelKey": "camp.in.tr.calendar", "fromKey": "camp.ch.tr.calendar.from", "toKey": "camp.ch.tr.calendar.to" },
+        { "labelKey": "camp.in.tr.power", "fromKey": "camp.ch.tr.power.from", "toKey": "camp.ch.tr.power.to" },
+        { "labelKey": "camp.in.tr.trade", "fromKey": "camp.ch.tr.trade.from", "toKey": "camp.ch.tr.trade.to" },
+        { "labelKey": "camp.in.tr.sources", "fromKey": "camp.ch.tr.sources.from", "toKey": "camp.ch.tr.sources.to" }
+      ],
+      "playKey": "camp.ch.tr.play",
+      "refs": ["h.tsmc", "h.samsungDram", "h.nodes", "h.mchang"]
+    },
+    "followFaction": true,
+    "hintKey": "camp.ch.transitionHint",
+    "legacy": {
+      "about": "O que a missão seguinte herda da anterior, pelo mesmo país (followFaction: quem conduziu Taiwan continua com Taiwan, e quem conduziu a Coreia, com a Coreia): técnicas com desconto e capital e água pelos objetivos opcionais cumpridos. Trocar de país corta a herança, como no capítulo 7.",
+      "noteKey": "camp.ch.legacy.note", "historyRef": "h.chipMarket",
+      "techsKey": "camp.ch.legacy.techs", "switchedKey": "camp.ch.legacy.switched", "knownKey": "ui.knownByLegacyCh",
+      "bonuses": { "yield80": { "capital": 150 }, "wafer": { "water": 80 }, "lots20": { "capital": 200 }, "wafer300": { "water": 100 } }
+    },
+    "epilogue": { "titleKey": "camp.ch.epilogue.title", "textKey": "camp.ch.epilogue.text", "refs": ["h.chipMarket", "h.siliconShield", "h.chipsAct", "h.hbm"] },
+    "missions": [
+      {
+        "id": "m1",
+        "scenario": "ch_fundicao",
+        "titleKey": "camp.ch.m1.title",
+        "perspectives": [1, 2],
+        "objectives": [
+          { "id": "fab", "type": "buildCount", "building": "fab", "count": 1, "textKey": "obj.ch.fab" },
+          { "id": "node800", "type": "research", "tech": "nd800", "textKey": "obj.ch.nd800" },
+          { "id": "win", "type": "victory", "textKey": "obj.ch.win1" },
+          { "id": "yield80", "type": "chipsYield", "unit": "chip1um", "min": 0.8, "optional": true, "textKey": "obj.ch.yield80" },
+          { "id": "wafer", "type": "research", "tech": "cpWafer200", "optional": true, "textKey": "obj.ch.wafer" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ch1.intro.title", "textKey": "ev.ch1.intro.text", "refs": ["h.tsmc", "h.samsungDram", "h.itri"] },
+          { "id": "park", "kind": "context", "trigger": { "type": "time", "t": 90 }, "titleKey": "ev.ch1.park.title", "textKey": "ev.ch1.park.text", "refs": ["h.hsinchu", "h.mchang"] },
+          { "id": "fab", "kind": "historical", "trigger": { "type": "objective", "id": "fab" }, "titleKey": "ev.ch1.fab.title", "textKey": "ev.ch1.fab.text", "refs": ["h.fab"] },
+          { "id": "first", "kind": "context", "trigger": { "type": "chips", "what": "won" }, "titleKey": "ev.ch1.first.title", "textKey": "ev.ch1.first.text", "refs": ["h.tsmc", "h.mchang"] },
+          { "id": "rival", "kind": "context", "trigger": { "type": "chips", "what": "won", "player": "rival" }, "titleKey": "ev.ch1.rival.title", "textKey": "ev.ch1.rival.text", "refs": ["h.leekunhee"] },
+          { "id": "scrap", "kind": "context", "trigger": { "type": "chips", "what": "scrap" }, "titleKey": "ev.ch1.scrap.title", "textKey": "ev.ch1.scrap.text", "refs": ["h.fab", "h.nodes"] },
+          { "id": "rca", "kind": "historical", "trigger": { "type": "time", "t": 360 }, "titleKey": "ev.ch1.rca.title", "textKey": "ev.ch1.rca.text", "refs": ["h.rcaTaoyuan", "h.itri"] },
+          { "id": "dram", "kind": "historical", "trigger": { "type": "tech", "tech": "nd600" }, "titleKey": "ev.ch1.dram.title", "textKey": "ev.ch1.dram.text", "refs": ["h.samsungDram"] },
+          { "id": "end", "kind": "historical", "trigger": { "type": "end" }, "titleKey": "ev.ch1.end.title", "textKey": "ev.ch1.end.text", "refs": ["h.leekunhee", "h.tsmc"] }
+        ]
+      },
+      {
+        "id": "m2",
+        "scenario": "ch_crise",
+        "titleKey": "camp.ch.m2.title",
+        "perspectives": [1, 2],
+        "objectives": [
+          { "id": "node90", "type": "research", "tech": "nd90", "textKey": "obj.ch.nd90" },
+          { "id": "fabs", "type": "buildCount", "building": "fab", "count": 2, "textKey": "obj.ch.fabs2" },
+          { "id": "win", "type": "victory", "textKey": "obj.ch.win2" },
+          { "id": "lots20", "type": "chipsLots", "count": 20, "optional": true, "textKey": "obj.ch.lots20" },
+          { "id": "wafer300", "type": "research", "tech": "cpWafer300", "optional": true, "textKey": "obj.ch.wafer300" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ch2.intro.title", "textKey": "ev.ch2.intro.text", "refs": ["h.nodes", "h.hwang"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.ch2.prev.win", "refs": ["h.tsmc"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.ch2.prev.defeat", "refs": ["h.samsungDram"] },
+          { "id": "jiji", "kind": "historical", "trigger": { "type": "chips", "what": "shock", "id": "jiji" }, "titleKey": "ev.ch2.jiji.title", "textKey": "ev.ch2.jiji.text", "refs": ["h.jiji"] },
+          { "id": "hynix", "kind": "context", "trigger": { "type": "time", "t": 300 }, "titleKey": "ev.ch2.hynix.title", "textKey": "ev.ch2.hynix.text", "refs": ["h.hynix"] },
+          { "id": "sharps", "kind": "historical", "trigger": { "type": "time", "t": 420 }, "titleKey": "ev.ch2.sharps.title", "textKey": "ev.ch2.sharps.text", "refs": ["h.sharps"] },
+          { "id": "wafer", "kind": "historical", "trigger": { "type": "tech", "tech": "cpWafer300" }, "titleKey": "ev.ch2.wafer.title", "textKey": "ev.ch2.wafer.text", "refs": ["h.fab"] },
+          { "id": "crisis", "kind": "historical", "trigger": { "type": "chips", "what": "shock", "id": "crisis" }, "titleKey": "ev.ch2.crisis.title", "textKey": "ev.ch2.crisis.text", "refs": ["h.qimonda"] },
+          { "id": "end", "kind": "context", "trigger": { "type": "end" }, "titleKey": "ev.ch2.end.title", "textKey": "ev.ch2.end.text", "refs": ["h.qimonda", "h.mchang"] }
+        ]
+      },
+      {
+        "id": "m3",
+        "scenario": "ch_euv",
+        "titleKey": "camp.ch.m3.title",
+        "perspectives": [1, 2],
+        "objectives": [
+          { "id": "euv", "type": "research", "tech": "cpEuv", "textKey": "obj.ch.euv" },
+          { "id": "node3", "type": "research", "tech": "nd3", "textKey": "obj.ch.nd3" },
+          { "id": "win", "type": "victory", "textKey": "obj.ch.win3" },
+          { "id": "recycle", "type": "research", "tech": "cpRecycle", "optional": true, "textKey": "obj.ch.recycle" },
+          { "id": "node2", "type": "research", "tech": "nd2", "optional": true, "textKey": "obj.ch.nd2" }
+        ],
+        "events": [
+          { "id": "intro", "kind": "historical", "trigger": { "type": "time", "t": 4 }, "titleKey": "ev.ch3.intro.title", "textKey": "ev.ch3.intro.text", "refs": ["h.euv", "h.ccwei", "h.kimkinam"] },
+          { "id": "prev_win", "kind": "simulated", "trigger": { "type": "prev", "won": true, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.ch3.prev.win", "refs": ["h.hwang"] },
+          { "id": "prev_defeat", "kind": "simulated", "trigger": { "type": "prev", "won": false, "t": 10 }, "titleKey": "ev.prev.title", "textKey": "ev.ch3.prev.defeat", "refs": ["h.qimonda"] },
+          { "id": "japan", "kind": "historical", "trigger": { "type": "chips", "what": "shock", "id": "japan" }, "titleKey": "ev.ch3.japan.title", "textKey": "ev.ch3.japan.text", "refs": ["h.japan2019"] },
+          { "id": "euv", "kind": "historical", "trigger": { "type": "tech", "tech": "cpEuv" }, "titleKey": "ev.ch3.euv.title", "textKey": "ev.ch3.euv.text", "refs": ["h.euv"] },
+          { "id": "shortage", "kind": "historical", "trigger": { "type": "chips", "what": "shock", "id": "shortage" }, "titleKey": "ev.ch3.shortage.title", "textKey": "ev.ch3.shortage.text", "refs": ["h.shortage"] },
+          { "id": "drought", "kind": "historical", "trigger": { "type": "chips", "what": "shock", "id": "drought" }, "titleKey": "ev.ch3.drought.title", "textKey": "ev.ch3.drought.text", "refs": ["h.drought2021"] },
+          { "id": "gaa", "kind": "historical", "trigger": { "type": "tech", "tech": "nd3" }, "titleKey": "ev.ch3.gaa.title", "textKey": "ev.ch3.gaa.text", "refs": ["h.gaa"] },
+          { "id": "hbm", "kind": "context", "trigger": { "type": "time", "t": 600 }, "titleKey": "ev.ch3.hbm.title", "textKey": "ev.ch3.hbm.text", "refs": ["h.hbm"] },
+          { "id": "hualien", "kind": "historical", "trigger": { "type": "chips", "what": "shock", "id": "hualien" }, "titleKey": "ev.ch3.hualien.title", "textKey": "ev.ch3.hualien.text", "refs": ["h.hualien"] },
+          { "id": "shield", "kind": "context", "trigger": { "type": "time", "t": 840 }, "titleKey": "ev.ch3.shield.title", "textKey": "ev.ch3.shield.text", "refs": ["h.siliconShield", "h.chipsAct"] },
+          { "id": "end", "kind": "historical", "trigger": { "type": "end" }, "titleKey": "ev.ch3.end.title", "textKey": "ev.ch3.end.text", "refs": ["h.n2", "h.chipMarket"] }
+        ]
+      }
+    ]
   }
 }

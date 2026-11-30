@@ -1,6 +1,7 @@
 {
   "worker": {
     "ch7": { "nameKey": "unit.worker.sp", "descKey": "unit.worker.sp.desc", "historyRef": "h.tyuratam", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "farm": 0.6, "iron": 0.4, "oil": 0.45 } },
+    "ch8": { "nameKey": "unit.worker.ch", "descKey": "unit.worker.ch.desc", "historyRef": "h.hsinchu", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "farm": 0.6 } },
     "ch6": { "nameKey": "unit.worker.fr", "descKey": "unit.worker.fr.desc", "historyRef": "h.labourCorps" },
     "audioMaterial": "earth",
     "ch5": { "nameKey": "unit.worker.en", "descKey": "unit.worker.en.desc", "historyRef": "h.collieries", "gatherRate": { "food": 0.8, "wood": 0.6, "clay": 0.5, "coal": 0.55, "iron": 0.4, "farm": 0.6 } },
@@ -546,5 +547,95 @@
     "requires": ["spHeavyRocket", "spLunarModule"],
     "historyRef": "h.apollo11",
     "ch7": { "off": false }
+  },
+  "chip1um": {
+    "nameKey": "unit.chip1um", "descKey": "unit.chip1um.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 30, "water": 25 }, "trainTime": 30,
+    "lot": { "tier": 1, "node": "1 µm" }, "dies": 100, "yield": 0.55, "price": 1,
+    "requires": ["nd1um"],
+    "historyRef": "h.nodes",
+    "ch8": { "off": false }
+  },
+  "chip800": {
+    "nameKey": "unit.chip800", "descKey": "unit.chip800.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 45, "water": 30 }, "trainTime": 35,
+    "lot": { "tier": 2, "node": "800 nm" }, "dies": 100, "yield": 0.35, "price": 1.6,
+    "requires": ["nd800"],
+    "historyRef": "h.tsmc",
+    "ch8": { "off": false }
+  },
+  "chip600": {
+    "nameKey": "unit.chip600", "descKey": "unit.chip600.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 60, "water": 35 }, "trainTime": 40,
+    "lot": { "tier": 3, "node": "600 nm" }, "dies": 100, "yield": 0.3, "price": 2.4,
+    "requires": ["nd600"],
+    "historyRef": "h.samsungDram",
+    "ch8": { "off": false }
+  },
+  "chip180": {
+    "nameKey": "unit.chip180", "descKey": "unit.chip180.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 30, "water": 25 }, "trainTime": 30,
+    "lot": { "tier": 1, "node": "180 nm" }, "dies": 100, "yield": 0.55, "price": 1,
+    "requires": ["nd180"],
+    "historyRef": "h.nodes",
+    "ch8": { "off": false }
+  },
+  "chip90": {
+    "nameKey": "unit.chip90", "descKey": "unit.chip90.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 45, "water": 30 }, "trainTime": 35,
+    "lot": { "tier": 2, "node": "90 nm" }, "dies": 100, "yield": 0.35, "price": 1.6,
+    "requires": ["nd90"],
+    "historyRef": "h.hwang",
+    "ch8": { "off": false }
+  },
+  "chip45": {
+    "nameKey": "unit.chip45", "descKey": "unit.chip45.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 60, "water": 35 }, "trainTime": 40,
+    "lot": { "tier": 3, "node": "45 nm" }, "dies": 100, "yield": 0.3, "price": 2.4,
+    "requires": ["nd45"],
+    "historyRef": "h.qimonda",
+    "ch8": { "off": false }
+  },
+  "chip7": {
+    "nameKey": "unit.chip7", "descKey": "unit.chip7.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 30, "water": 25 }, "trainTime": 30,
+    "lot": { "tier": 1, "node": "7 nm" }, "dies": 100, "yield": 0.55, "price": 1,
+    "requires": ["nd7"],
+    "historyRef": "h.ccwei",
+    "ch8": { "off": false }
+  },
+  "chip5": {
+    "nameKey": "unit.chip5", "descKey": "unit.chip5.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 45, "water": 30 }, "trainTime": 35,
+    "lot": { "tier": 2, "node": "5 nm" }, "dies": 100, "yield": 0.35, "price": 1.6,
+    "requires": ["nd5"],
+    "historyRef": "h.euv",
+    "ch8": { "off": false }
+  },
+  "chip3": {
+    "nameKey": "unit.chip3", "descKey": "unit.chip3.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 60, "water": 35 }, "trainTime": 40,
+    "lot": { "tier": 3, "node": "3 nm" }, "dies": 100, "yield": 0.3, "price": 2.4,
+    "requires": ["nd3"],
+    "historyRef": "h.gaa",
+    "ch8": { "off": false }
+  },
+  "chip2": {
+    "nameKey": "unit.chip2", "descKey": "unit.chip2.desc", "class": "orbit", "off": true, "chapter": 8, "art": "wafer",
+    "hp": 1, "armor": 0, "attack": 0, "range": 0, "cooldown": 1, "speed": 0, "sight": 0,
+    "pop": 0, "upkeep": 0, "cost": { "capital": 80, "water": 40 }, "trainTime": 45,
+    "lot": { "tier": 4, "node": "2 nm" }, "dies": 100, "yield": 0.25, "price": 3.4,
+    "requires": ["nd2"],
+    "historyRef": "h.n2",
+    "ch8": { "off": false }
   }
 }
