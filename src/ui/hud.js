@@ -157,6 +157,15 @@ export class Hud {
     this.fpsEl = el('div', { id: 'fps', hidden: true });
 
     this.root.append(this.top, this.feed, this.objectives, this.mapNotice, this.bottom, this.fpsEl);
+    this.noticeObserver?.disconnect();
+    this.noticeObserver=new ResizeObserver(()=>{
+      if(!this.root.isConnected)return;
+      const panels=[this.bottom,this.selEl,this.cmdWrap,this.miniWrap];
+      const tops=panels.map(p=>p.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0).map(r=>r.top);
+      const bottom=this.root.getBoundingClientRect().bottom;
+      if(tops.length)this.mapNotice.style.bottom=Math.max(0,bottom-Math.min(...tops)+8)+'px';
+    });
+    for(const p of [this.root,this.bottom,this.selEl,this.cmdWrap,this.miniWrap])this.noticeObserver.observe(p);
     this.lockTip = new LockTip(this.root, a);
   }
 

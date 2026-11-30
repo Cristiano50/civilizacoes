@@ -40,7 +40,7 @@ ajudam muito. Mande para quem lhe passou o link.
 
 ## Versão
 
-Versão para avaliação de 29 de novembro de 2026: os mesmos arquivos do executável dessa
+Versão para avaliação de 30 de novembro de 2026: os mesmos arquivos do executável dessa
 versão para Windows.
 
 Licença MIT; veja [LICENSE](LICENSE).

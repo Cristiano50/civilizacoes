@@ -1,9 +1,10 @@
+import {retryArt} from './art-retry.js';
 import {measureSupport,paintSpriteSupport} from './sprite-support.js';
 import {drawDyed} from './dye.js';
 const sheets={},names=['idle','walk','attack','reload','melee','reaction'];let loading;
 export const GUNNER_BOX={x0:-34,y0:-56,x1:34,y1:16};
 export function loadGunnerArt(){return loading||=Promise.all(names.map(name=>new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
   const pixels=x.getImageData(0,0,c.width,c.height).data,cells=[];

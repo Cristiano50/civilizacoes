@@ -1,3 +1,5 @@
+import {demandSheets} from './art-demand.js';
+import {retryArt} from './art-retry.js';
 import {atlasRows,atlasColumns} from './modern-cycle.js';
 import {drawDyed} from './dye.js';
 import {marker,shadow} from './paint.js';
@@ -5,7 +7,7 @@ import {marker,shadow} from './paint.js';
 // Original painted assets. Source columns are registered to screen headings E..NE.
 // Presentation only: no game state, visibility, attack timing or resource mutation.
 export const COLDWAR_ART={battleTank:[8,6,86], 'battleTank-parts':[8,4,68], atgm:[8,8,43], 'atgm-reload':[8,4,31], samBattery:[8,6,78],missileLauncher:[8,8,88],jetFighter:[8,6,74],attackHelicopter:[8,6,96],transportHelicopter:[8,6,100],frigate:[8,6,112],submarine:[8,6,88],launchSite:[4,2,190],nuclearPlant:[4,2,190],uraniumMine:[3,2,65],satellite:[1,1,72]};
-const sheets=new Map(),pending=new Map(),requests=new Map();let revision=0;
+const sheets=demandSheets(COLDWAR_ART,ids=>loadColdwarArt(ids)),pending=new Map(),requests=new Map();let revision=0;
 COLDWAR_ART['samBattery-parts']=[8,6,70];
 COLDWAR_ART['missileLauncher-damage']=[8,7,88];
 COLDWAR_ART.rocket=[1,1,122];
@@ -81,7 +83,7 @@ export function loadColdwarArt(ids=Object.keys(COLDWAR_ART)){
  if(pending.has(id))return pending.get(id);
  const [cols,rows,target]=COLDWAR_ART[id];
  const promise=new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{try{
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{try{
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
    const p=x.getImageData(0,0,c.width,c.height).data;
    const registered=id==='missileLauncher-se'?[0,258,551,805,1086].map(v=>Math.round(v*c.height/1086)):id==='settlement-workshop'?[0,158,333,519,706,898,1024].map(v=>Math.round(v*c.height/1024)):id==='settlement-storehouse'?[0,216,450,694,925,1165,1376].map(v=>Math.round(v*c.height/1376)):null;
@@ -102,7 +104,7 @@ export function loadColdwarArt(ids=Object.keys(COLDWAR_ART)){
    }
    const refs=id==='launchSite'||id==='nuclearPlant'?cells.slice(2,4):cells.slice(0,cols);
    const extent=Math.max(...refs.map(v=>id.startsWith('atgm')||['rocket','moonRocket'].includes(id)?v.h:v.w));
-   sheets.set(id,{img,cells,scale:target/extent,cols});revision++;c.width=c.height=1;resolve(true);
+   sheets.set(id,{img,cells,scale:target/extent,cols,heli:id==='attackHelicopter'||id==='transportHelicopter'});revision++;c.width=c.height=1;resolve(true);
   }catch{resolve(false);}};img.src=new URL(['attackHelicopter','transportHelicopter'].includes(id)?'../../art/painted/v63/'+id+'.png':'../../art/coldwar/'+(sourceNames[id]||id)+'.png',import.meta.url).href;
  });pending.set(id,promise);return promise;}));requests.set(requestKey,batch);return batch;
 }
@@ -124,7 +126,7 @@ export function coldwarCell(type,o={}){
 }
 // Repainted directional companions preserve lighting and asymmetric equipment.
 const flipped={};
-function drawCell(ctx,s,c,k,dx,dy,o,flip=false){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(s===sheets.get('attackHelicopter')||s===sheets.get('transportHelicopter'))ctx.filter='contrast(1.05) saturate(.96)';if(flip)ctx.scale(-1,1);drawDyed(ctx,c.img||s.img,c.x,c.y,c.w,c.h,flip?-dx-c.w*k:dx,dy,c.w*k,c.h*k,o.dye,'blue');ctx.restore();}
+function drawCell(ctx,s,c,k,dx,dy,o,flip=false){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(s.heli)ctx.filter='contrast(1.05) saturate(.96)';if(flip)ctx.scale(-1,1);drawDyed(ctx,c.img||s.img,c.x,c.y,c.w,c.h,flip?-dx-c.w*k:dx,dy,c.w*k,c.h*k,o.dye,'blue');ctx.restore();}
 function paintTank(ctx,o){
  const s=sheets.get('battleTank-parts');if(!s||o.dying)return false;
  const d=(o.dir||0)&7,a=(o.aim??d)&7,hurt=(o.integrity??1)<.7,row=hurt?1:0,h=s.cells[row*8+d],t=s.cells[(row+2)*8+a],k=s.scale;
@@ -277,7 +279,7 @@ export const campusCell=(type,o={})=>o.chipSettlement&&CHIP_BUILDINGS[type]||(SP
 export const campusDye=o=>{if(!o.chipSettlement)return null;const d=o.dye||colorDye(o.color);return d?{h:d.h,s:.35,v:.4}:null;};
 export function settlementMetrics(type,size,o={}){
  const cell=o.spaceSettlement?campusCell(type,o):null,space=!!cell&&sheets.has(cell[0]);
- const s=space?sheets.get(cell[0]):o.modernSettlement&&sheets.get('settlement-'+type);if(!s)return null;
+ const s=space?sheets.get(cell[0]):!cell&&o.modernSettlement&&sheets.get('settlement-'+type);if(!s)return null;
  const cols=space?4:3,col=space?cell[1]:settlementColumn(o.arch),row=o.ruin?5:o.complete===false?(o.progress<.45?0:1):o.dmg>=2?4:o.dmg?3:2,c=s.cells[row*cols+col],refs=s.cells.filter((_,i)=>i%cols===col);
  const foot=size*16*.94,maxH=size*32+({storehouse:18,workshop:15,quay:16}[type]||16)+35;
  const k=Math.min(size*64*.94/Math.max(...refs.map(c=>c.w)),maxH/Math.max(...refs.map(c=>c.h)));
@@ -301,7 +303,7 @@ export function settlementCovers(type,size,o,x,y){
 }
 export function settlementThumbnail(type,arch,color,shape,dye,spaceSettlement=false,chipSettlement=false){
  const campus=spaceSettlement&&campusCell(type,{chipSettlement});
- if(!(campus&&sheets.has(campus[0]))&&!sheets.has('settlement-'+type))return null;const key=['settlement',spaceSettlement,chipSettlement,revision,type,arch,color,shape,JSON.stringify(dye)].join(':');if(thumbs.has(key))return thumbs.get(key);
+ if(campus?!sheets.has(campus[0]):!sheets.has('settlement-'+type))return null;const key=['settlement',spaceSettlement,chipSettlement,revision,type,arch,color,shape,JSON.stringify(dye)].join(':');if(thumbs.has(key))return thumbs.get(key);
  const c=document.createElement('canvas');c.width=c.height=800;const x=c.getContext('2d');x.translate(400,400);x.scale(4,4);paintSettlement(x,{type,size:2},{modernSettlement:true,spaceSettlement,chipSettlement,arch,complete:true,hideMarker:true,color,shape,dye});
  const url=fitPortrait(c).toDataURL();c.width=c.height=1;thumbs.set(key,url);return url;
 }

@@ -1,10 +1,11 @@
+import {retryArt} from './art-retry.js';
 let atlas,loading;
 export const RESIDENCE_ANCHORS={flag:{x:-48,y:15,h:25},fire:[{x:-20,y:-49},{x:24,y:-30},{x:-20,y:4}]};
 export function residenceStage(o){return !o.complete?(o.progress<.3?0:o.progress<.7?1:2):3+Math.min(2,Math.max(0,o.dmg||0));}
 export const residenceReady=()=>!!atlas;
 export const residenceArtInfo=()=>atlas?{cells:atlas.cells,scale:atlas.scale}:null;
 export function loadResidenceArt(){return loading||=new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
   const pixels=x.getImageData(0,0,c.width,c.height).data,cells=[];
   for(let row=0;row<2;row++)for(let col=0;col<3;col++){

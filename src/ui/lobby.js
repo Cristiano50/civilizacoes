@@ -80,7 +80,7 @@ function setupFree(card,a,box){
    for(const e of g.s.entities.values())if(e.kind==='building'&&e.type==='center'){const p=m.toMini(e.x+1.5,e.y+1.5);x.beginPath();x.arc(p.x,p.y,e.owner===side?11:7,0,Math.PI*2);x.fillStyle=e.owner===side?'#f2d28b':'#526d75';x.fill();x.strokeStyle='#17201f';x.lineWidth=3;x.stroke();x.fillStyle='#141e20';x.textAlign='center';x.font='bold 12px sans-serif';x.fillText(String(e.owner),p.x,p.y+4);}
    identity.textContent=(card.querySelector('#free-civ')?.textContent||'')+' · '+(card.querySelector('#free-side option:checked')?.textContent||'');
    const modern=Number(value('free-era'))>=10;eraPreview.hidden=!modern;
-   if(modern){eraText.textContent=tr(a,'Era 10 · Átomo e Mísseis — aviação, blindados e energia','Era 10 · Atom and Missiles — aviation, armor and energy');import('../render/coldwar-art.js').then(async m=>{await m.loadColdwarArt();if(card.isConnected)eraIcon.src=m.paintedColdwarThumbnail('battleTank')||'';});}
+   if(modern){eraText.textContent=tr(a,'Era 10 · Átomo e Mísseis — aviação, blindados e energia','Era 10 · Atom and Missiles — aviation, armor and energy');import('../render/coldwar-art.js').then(async m=>{await m.loadColdwarArt(['battleTank','battleTank-parts','tread-painted']);if(card.isConnected)eraIcon.src=m.paintedColdwarThumbnail('battleTank')||'';});}   // rodada 53: só as três folhas do ícone, não as 33 da era 10
    caption.textContent=tr(a,'Prévia do terreno inicial','Initial terrain preview')+' · '+g.s.map.w+' × '+g.s.map.h+' · '+tr(a,'semente ','seed ')+sd;
   }catch(e){caption.textContent=tr(a,'Prévia indisponível para esta combinação.','Preview unavailable for these settings.');}
  },180);}

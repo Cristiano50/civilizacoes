@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 // Painted relief is visual only; collision and pass widths remain in the terrain map.
 let sheet,pending,revision=0;
 export const rockRevision=()=>revision;
@@ -5,7 +6,7 @@ export const rockInfo=()=>sheet?{cells:sheet.cells,width:sheet.img.width,height:
 export function loadRockArt(){
  if(pending)return pending;
  return pending=new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
    const d=x.getImageData(0,0,c.width,c.height).data,cells=[];

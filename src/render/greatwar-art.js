@@ -1,3 +1,5 @@
+import {demandSheets} from './art-demand.js';
+import {retryArt} from './art-retry.js';
 import {atlasRows,atlasColumns} from './modern-cycle.js';
 import {drawDyed} from './dye.js';
 import {marker,shadow} from './paint.js';
@@ -5,14 +7,15 @@ import {iso} from './iso.js';
 
 // Painted atlases are loaded only when era 8 is present. All state here is presentation-only.
 export const WAR_LAYOUT={tank:[4,8,94],'tank-drive':[4,8,94],'gasMortar-reaction':[4,8,43],fighter:[4,8,66],bomber:[4,8,100],airship:[4,8,118],gasMortar:[8,8,43],airfield:[3,2,178],'trench-kit':[4,2,32],'wire-kit':[4,2,32]};
-const sheets=new Map();let request=null,revision=0;
+const sheets=demandSheets(WAR_LAYOUT,ids=>loadWarArt(ids)),jobs=new Map();let request=null,revision=0;
 export const warRevision=()=>revision;
 export const warReady=id=>sheets.has(id);
 export const warInfo=()=>Object.fromEntries([...sheets].map(([id,s])=>[id,{width:s.img.width,height:s.img.height,cells:s.cells,scale:s.scale,cornerAlpha:s.cornerAlpha}]));
-export function loadWarArt(){
- if(request)return request;
- request=Promise.all(Object.entries(WAR_LAYOUT).map(([id,[cols,rows,target]])=>new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+// Rodada 53: ids escolhe as folhas (src/render/era-art.js, só as que a partida pode mostrar); sem ids, todas, como antes.
+export function loadWarArt(ids){
+ if(!ids&&request)return request;
+ const batch=Promise.all((ids||Object.keys(WAR_LAYOUT)).filter(id=>WAR_LAYOUT[id]).map(id=>jobs.get(id)||jobs.set(id,new Promise(resolve=>{const [cols,rows,target]=WAR_LAYOUT[id];
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
    try{
     const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
     const data=x.getImageData(0,0,c.width,c.height).data,bands=atlasRows(data,c.width,c.height,rows)||Array.from({length:rows+1},(_,i)=>Math.round(i*c.height/rows)),cells=[];
@@ -30,7 +33,7 @@ export function loadWarArt(){
     sheets.set(id,{img,cells,cols,scale:target/extent,cornerAlpha:[data[3],data[(c.width-1)*4+3],data[(c.width*c.height-1)*4+3]]});revision++;c.width=c.height=1;resolve(true);
    }catch{resolve(false);}
   };img.src=new URL('../../art/greatwar/'+id+'.png',import.meta.url).href;
- })));return request;
+ })).get(id)));if(!ids)request=batch;return batch;
 }
 const tankProjection=dir=>({aspect:1-.28*Math.sin((dir&7)*Math.PI/4)**2,base:6+Math.abs(Math.sin((dir&7)*Math.PI/4))*12});
 export function warHeight(type,dir=0){const s=sheets.get(type),c=s?.cells[(dir&7)*(s?.cols||4)];if(!c)return type==='tank'?54:44;const h=(c.b-c.t+1)*s.scale,p=tankProjection(dir);return type==='tank'?h*p.aspect-p.base:h;}

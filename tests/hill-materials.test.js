@@ -2,8 +2,8 @@ import {describe,it,assert} from './harness.js';
 import {loadTerrainMaterials,terrainMaterialInfo,terrainMaterialRevision,materialColor} from '../src/render/terrain-materials.js';
 import {hillProfile} from '../src/render/landform-detail.js';
 describe('Continuous painted terrain materials',()=>{
- it('four diffuse materials load within a 256 KiB sampling budget',async()=>{
-  assert.ok(await loadTerrainMaterials());const info=terrainMaterialInfo();assert.ok(info.ready);assert.equal(info.materials,4);assert.equal(info.bytes,262144);
+ it('four diffuse materials load within a 1 MiB sampling budget',async()=>{
+  assert.ok(await loadTerrainMaterials());const info=terrainMaterialInfo();assert.ok(info.ready);assert.equal(info.materials,4);assert.equal(info.bytes,1048576);
   const rev=terrainMaterialRevision();await loadTerrainMaterials();assert.equal(terrainMaterialRevision(),rev);
  });
  it('material sampling is deterministic and smooth across mirrored boundaries',async()=>{

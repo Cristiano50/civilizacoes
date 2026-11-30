@@ -1,10 +1,11 @@
+import {retryArt} from './art-retry.js';
 import {drawDyed} from './dye.js';
 const atlases=new Map();
 const defs={buildings:[4,3],cavalry:[8,8],transports:[4,8],trees:[2,2],siege:[4,2],'slinger-walk':[4,8],'slinger-attack':[4,8],'slinger-die':[4,8]};
 export const MALI_BUILDINGS=['center','house','granary','city','barracks','storehouse','market','mosque','tablethouse','workshop','shrine','quay'];
 let loading;
 export function loadMaliArt(){return loading||=(Promise.all(Object.entries(defs).map(([name,[cols,rows]])=>new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data,cells=[];
   // O desenho pode ter pequenos deslocamentos de linha. Recorta no espaço vazio,
   // sem alterar o PNG nem pegar pés ou armas da direção vizinha.

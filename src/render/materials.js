@@ -26,7 +26,7 @@ export function surfacePattern(ctx, material) {
     const broad = noise(x/scale,y/scale,soil?256:64,water?8:soil?128:32,soil?1024:256);
     const fine = noise(x/scale,y/scale,water?32:8,water?2:4,soil?1024:256);
     const d = (broad-.5)*(soil?.55:.85) + (fine-.5)*(soil?.38:.55) + (hash(x,y)-.5)*(water ? .12 : soil?.22:.40);
-    const col = sand ? (d > 0 ? [255,240,205] : [170,128,80]) : d > 0 ? (water ? [189,228,209] : [245,222,158]) : (water ? [16,53,60] : [53,45,26]);
+    const col = material==='stone' ? (d>0?[228,225,210]:[77,80,72]) : sand ? (d > 0 ? [255,240,205] : [170,128,80]) : d > 0 ? (water ? [189,228,209] : [245,222,158]) : (water ? [16,53,60] : [53,45,26]);
     const i = (y*size+x)*4;
     img.data[i]=col[0]; img.data[i+1]=col[1]; img.data[i+2]=col[2];
     img.data[i+3]=sand ? Math.min(64,Math.abs(d)*70) : Math.min(150,Math.abs(d)*(soil?135:clay ? 165 : 170));

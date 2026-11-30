@@ -1,11 +1,11 @@
-import {personScale,scaledPersonBox} from './proportions.js';
+import {personScale,personWidth,scaledPersonBox} from './proportions.js';
 import {paintColdwarSprite,coldwarArtRevision} from './coldwar-art.js';
 import {paintAviationSprite,aviationRevision} from './aviation-art.js';
 import {paintedPlate} from './aviation-finish.js';
 import {paintWarUnit,warRevision} from './greatwar-art.js';
 import {paintModern,modernRevision} from './modern-art.js';
 import {paintPaintedUnit,paintedUnitReady,paintedUnitMarkerY} from './painted-art.js';
-import {paintRegionalUnit,regionalRevision,regionalUnitMarkerY} from './regional-units.js';
+import {paintRegionalUnit,regionalUnitReady,regionalRevision,regionalUnitMarkerY} from './regional-units.js';
 import {finishFace} from './finish.js';
 import {paintGunnerArt,GUNNER_BOX,gunnerMarkerY} from './gunner-art.js';
 import {drawExpansion,hasExpansion} from './expansion-art.js';
@@ -138,7 +138,7 @@ const ANIM_CODE = { idle: 'i', look: 'l', walk: 'm', work: 'k', attack: 'a', die
 
 // o: { color, shape, bronze, dir (0–7, desenhadas 0,1,2,6,7), anim, frame, carry, tool }
 export function personKey(type, o) {
-  return `u:${coldwarArtRevision()}:${aviationRevision()}:${warRevision()}:${modernRevision()}:${regionalRevision()}:${paintedUnitReady(type,o)?1:0}:${o.hurt?1:0}:${o.arch||""}:${o.faction || ""}:${type}:${o.compact ? 1 : 0}${o.line ? "L" : ""}:${o.color}:${o.shape}:${o.bronze ? 1 : 0}:${o.dir | 0}:${ANIM_CODE[o.anim] || "i"}${o.frame | 0}:${o.carry || ""}:${o.tool || ""}`;
+  return `u:${coldwarArtRevision()}:${aviationRevision()}:${warRevision()}:${modernRevision()}:${regionalRevision()}:${paintedUnitReady(type,o)?1:0}:${o.hurt?1:0}:${o.arch||""}:${o.faction || ""}:${type}:${o.quietBadge?1:0}:${o.noMarker?1:0}:${o.compact ? 1 : 0}${o.line ? "L" : ""}:${o.color}:${o.shape}:${o.bronze ? 1 : 0}:${o.dir | 0}:${ANIM_CODE[o.anim] || "i"}${o.frame | 0}:${o.carry || ""}:${o.tool || ""}`;
 }
 
 // Investida da lança: avanço (dx), inclinação do tronco e passo à frente.
@@ -181,7 +181,12 @@ const CAMO = { skin: '#d2a07c', skinD: '#ac7a5a', hair: '#3b2a1c', shirt: '#6f73
 const CAMO_SPOTS = ['#3d4732', '#5e4a33', '#2a2a24', '#3d4732'];
 
 export function paintPerson(ctx,type,o){
- const k=personScale(type);ctx.save();ctx.scale(k,k);
+ // Ground rings retain team identity; suppress duplicate overhead badges on friendly idle workers.
+ if(type==='worker'&&o.quietBadge)o={...o,noMarker:true};
+ const k=personScale(type),w=personWidth(type);ctx.save();ctx.scale(k*w,k);
+ const painted=paintedUnitReady(type,o)||regionalUnitReady(type,o)||(type==='worker'&&villagerSheetReady(o))||(type==='archer'&&archerSheetReady(o))||(type==='spearman'&&spearmanSheetReady(o));
+ // Filter bitmap artwork only; the geometric loading fallback has many tiny draw calls.
+ if(w>1&&painted){ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+(type==='worker'?'contrast(1.12) saturate(1.03)':'contrast(1.08) saturate(1.04)');}
  try{return paintPersonOriginal(ctx,type,o);}finally{ctx.restore();}
 }
 function paintPersonOriginal(ctx, type, o) {

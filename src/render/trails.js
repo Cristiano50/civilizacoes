@@ -1,3 +1,5 @@
+import {surfacePattern} from './materials.js';
+import {elevatedIso} from './elevation.js';
 import {paintLandscape,landscapeReady,landscapeRevision} from './landscape-art.js';
 import {paintConcreteApron} from './space-ground.js';
 import {chipSettlementEnabled} from '../core/appearance.js';
@@ -23,6 +25,7 @@ export function entrance(map,b,theme=''){
  }
 }
 function clipDry(ctx,map,x0,y0,x1,y1){
+ const iso=(x,y)=>elevatedIso(map,x,y);
  ctx.beginPath();for(let y=Math.max(0,Math.floor(y0));y<=Math.min(map.h-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(map.w-1,Math.floor(x1));x++){
   if(![TERRAIN.PLAIN,TERRAIN.STEPPE,TERRAIN.DESERT].includes(map.terrain[y*map.w+x]))continue;
   const a=iso(x,y),b=iso(x+1,y),c=iso(x+1,y+1),d=iso(x,y+1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();
@@ -42,7 +45,8 @@ export function terraceNeeded(map,b){
  for(let y=b.y-1;y<=b.y+b.size;y++)for(let x=b.x-1;x<=b.x+b.size;x++)if(x>=0&&y>=0&&x<map.w&&y<map.h&&map.hill?.[y*map.w+x])return true;
  return false;
 }
-function paintEarthTerrace(ctx,b){
+function paintEarthTerrace(ctx,b,map){
+ const iso=(x,y)=>elevatedIso(map,x,y);
  const d=.18,corners=[[b.x-d,b.y-d],[b.x+b.size+d,b.y-d],[b.x+b.size+d,b.y+b.size+d],[b.x-d,b.y+b.size+d]].map(([x,y])=>iso(x,y));
  ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='rgba(177,154,111,.24)';ctx.fill();
  ctx.beginPath();ctx.moveTo(corners[1].x,corners[1].y);ctx.lineTo(corners[2].x,corners[2].y);ctx.lineTo(corners[3].x,corners[3].y);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(91,80,54,.24)';ctx.stroke();
@@ -58,6 +62,7 @@ export class SettlementTrails {
     return this.pavers?.some(p=>Math.abs(p.x-x)<.3&&Math.abs(p.y-y)<.3)?'stone':null;
   }
   rebuild(g, pid, reveal) {
+    const iso=(x,y)=>elevatedIso(g.s.map,x,y);
     this.layerKey=null;this.yards=[];this.pavers=[];
     const map=g.s.map, sites=[], fords=[];
     for(const b of g.s.entities.values()) {
@@ -135,6 +140,7 @@ export class SettlementTrails {
   }
   // Capítulo 3: as estradas das caravanas (core/network.js), quando as duas pontas já foram vistas.
   roads(g,pid,reveal) {
+    const iso=(x,y)=>elevatedIso(g.s.map,x,y);
     const map=g.s.map,seen=g.s.players[pid].seen;
     for(const l of g.s.network.links){
       if(l.kind==='river'||l.kind==='sea')continue;
@@ -172,12 +178,17 @@ export class SettlementTrails {
     ctx.drawImage(this.layer,0,0,cam.w,cam.h);
   }
   paint(ctx,cam,map) {
+    const iso=(x,y)=>elevatedIso(map,x,y);
     ctx.save();ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);
     ctx.lineCap='round';ctx.lineJoin='round';
     if(this.space){
-      const paved=new Path2D();
-      for(const p of this.pavers||[]){const q=iso(p.x,p.y);paved.moveTo(q.x+11,q.y);paved.ellipse(q.x,q.y,11,5.5,0,0,Math.PI*2);}
-      ctx.save();clipDry(ctx,map,0,0,map.w-1,map.h-1);ctx.fillStyle='rgba(167,169,155,.48)';ctx.fill(paved);ctx.restore();
+      ctx.save();clipDry(ctx,map,0,0,map.w-1,map.h-1);
+      for(const route of [this.cart,this.foot]){
+        ctx.lineCap='butt';ctx.lineJoin='round';ctx.strokeStyle='rgba(77,78,66,.35)';ctx.lineWidth=13;ctx.stroke(route);
+        ctx.strokeStyle='rgba(166,165,151,.85)';ctx.lineWidth=11;ctx.stroke(route);
+        ctx.save();ctx.globalAlpha=.19;ctx.strokeStyle=surfacePattern(ctx,'stone');ctx.lineWidth=10;ctx.stroke(route);ctx.restore();
+        ctx.setLineDash([.45,19]);ctx.strokeStyle='rgba(75,78,70,.16)';ctx.lineWidth=10;ctx.stroke(route);ctx.setLineDash([]);
+      }ctx.restore();
     }
     // Join paved yards along the actual passable route, with land-only footprints.
     for(const p of this.pavers||[]){
@@ -187,7 +198,7 @@ export class SettlementTrails {
       if(this.space)paintConcreteApron(ctx,.34,0);else paintGrounded(ctx,'urban-ground',this.theme==='nihon'?4:0,25,12.5,5,this.theme);ctx.restore();
     }
     for(const b of this.yards||[]){
-      if(!b.farm&&terraceNeeded(map,b)){ctx.save();clipDry(ctx,map,b.x-1,b.y-1,b.x+b.size,b.y+b.size);paintEarthTerrace(ctx,b);ctx.restore();}
+      if(!b.farm&&terraceNeeded(map,b)){ctx.save();clipDry(ctx,map,b.x-1,b.y-1,b.x+b.size,b.y+b.size);paintEarthTerrace(ctx,b,map);ctx.restore();}
       if(!b.farm&&['industrial','nihon'].includes(this.theme)){
         // Clip paving to dry cells; it cannot bridge rivers or obscure fords.
         ctx.save();ctx.beginPath();
@@ -197,8 +208,8 @@ export class SettlementTrails {
         }ctx.clip();
         const p=iso(b.x+b.size/2,b.y+b.size/2),variant=Math.floor(rnd(b.x,b.y,902)*4)+(this.theme==='nihon'?4:0);
         ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=.72;
-        if(this.space)paintConcreteApron(ctx,b.size+.24,variant);else paintGrounded(ctx,'urban-ground',variant,(b.size+1.2)*64,(b.size+1.2)*32,(b.size+1.2)*16,this.theme);ctx.restore();
-        if(b.door){const d=iso((b.door.threshold.x+b.door.x+.5)/2,(b.door.threshold.y+b.door.y+.5)/2);ctx.save();ctx.translate(d.x,d.y);if(this.space)paintConcreteApron(ctx,.65,2);else paintGrounded(ctx,'urban-ground',this.theme==='nihon'?7:2,60,30,15,this.theme);ctx.restore();}
+        if(this.space)paintConcreteApron(ctx,b.size+.02,variant);else paintGrounded(ctx,'urban-ground',variant,(b.size+1.2)*64,(b.size+1.2)*32,(b.size+1.2)*16,this.theme);ctx.restore();
+        if(b.door){const d=iso((b.door.threshold.x+b.door.x+.5)/2,(b.door.threshold.y+b.door.y+.5)/2);ctx.save();ctx.translate(d.x,d.y);if(this.space)paintConcreteApron(ctx,.44,2);else paintGrounded(ctx,'urban-ground',this.theme==='nihon'?7:2,60,30,15,this.theme);ctx.restore();}
         ctx.restore();
       }
       if(!b.farm){
@@ -213,14 +224,15 @@ export class SettlementTrails {
         if(xx>0&&yy>0&&xx<b.size-1&&yy<b.size-1)continue;
         const p=iso(gx+.5,gy+.5),seed=rnd(gx,gy,401);
         ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);
-        const r=13+seed*9,g=ctx.createRadialGradient(0,0,2,0,0,r);
-        g.addColorStop(0,b.farm?'rgba(107,89,48,.22)':'rgba(155,123,78,.29)');g.addColorStop(1,'rgba(155,123,78,0)');
+        const r=18+seed*11,g=ctx.createRadialGradient(0,0,2,0,0,r);
+        g.addColorStop(0,b.farm?'rgba(107,89,48,.28)':'rgba(155,123,78,.25)');g.addColorStop(.45,b.farm?'rgba(107,89,48,.13)':'rgba(155,123,78,.11)');g.addColorStop(1,'rgba(155,123,78,0)');
         ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.restore();
         // Small contact debris follows dry ground only, including the land side of a quay.
-        if(seed>.55){ctx.fillStyle=b.shore?'rgba(93,82,61,.24)':'rgba(116,99,69,.18)';
+        if(seed>.38){ctx.fillStyle=b.shore?'rgba(93,82,61,.24)':'rgba(116,99,69,.18)';
           for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(p.x+(rnd(gx,gy,j+410)-.5)*22,p.y+(rnd(gx,gy,j+420)-.5)*10,1.3+j*.35,.6+j*.1,0,0,Math.PI*2);ctx.fill();}}
       }
-      if(b.door&&!b.farm){
+      // Farms also have a worn entrance where the actual worker route reaches them.
+      if(b.door){
         const {x,y}=b.door,t=map.terrain[y*map.w+x];
         if([TERRAIN.PLAIN,TERRAIN.STEPPE,TERRAIN.DESERT].includes(t)){
           const p=iso(x+.5,y+.5);ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);

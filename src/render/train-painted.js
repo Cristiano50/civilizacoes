@@ -1,9 +1,10 @@
+import {retryArt} from './art-retry.js';
 import {TRAIN_BODY_BOUNDS} from './train-body-bounds.js';
 const names=['locomotive','tender','coach','wagon'],sheets=new Map(),pending=new Map();
 let revision=0,scratch,damageSheet,damageLoad;
 export function loadTrainDamageArt(){
  if(damageSheet)return Promise.resolve(true);if(damageLoad)return damageLoad;
- return damageLoad=new Promise(resolve=>{const img=new Image();img.onerror=()=>{damageLoad=null;resolve(false);};img.onload=()=>{damageSheet=img;revision++;resolve(true);};img.src=new URL('../../art/painted/train-damage-decals.png',import.meta.url).href;});
+ return damageLoad=new Promise(resolve=>{const img=new Image();img.onerror=retryArt(img,missing=>{if(!missing)damageLoad=null;resolve(false);});img.onload=()=>{damageSheet=img;revision++;resolve(true);};img.src=new URL('../../art/painted/train-damage-decals.png',import.meta.url).href;});
 }
 export const paintedTrainRevision=()=>revision;
 export const paintedTrainReady=part=>sheets.has(part);
@@ -11,7 +12,7 @@ export function paintedTrainInfo(){return [...sheets].map(([part,s])=>({part,fra
 export function loadPaintedTrain(){return Promise.all(names.map((name,part)=>{
  if(sheets.has(part))return true;if(pending.has(part))return pending.get(part);
  const p=new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>{pending.delete(part);resolve(false);};
+  const img=new Image();img.onerror=retryArt(img,missing=>{if(!missing)pending.delete(part);resolve(false);});
   img.onload=()=>{try{
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
    const d=x.getImageData(0,0,c.width,c.height).data,cells=[];

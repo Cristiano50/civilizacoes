@@ -1,5 +1,5 @@
 import {interfaceScale} from './ui/display-scale.js';
-import {prepareSceneArt} from './render/scene-preload.js';
+import {prepareSceneArt,artProgress} from './render/scene-preload.js';
 import {UnitResponses} from './audio/responses.js';
 import {musicTheme} from './audio/music.js';
 import {shotCue, impactCue, wreckCue, impactMaterial, CombatAudio, repairCue} from './audio/combat.js';
@@ -258,12 +258,29 @@ class App {
 
   preparePresentation(g) {
     this.artOverlay?.remove();this.artLoading=!this.net;
+    // Rodada 53: atrás da tela de carregamento o mapa só volta a ser desenhado quando o chão está pronto (cada folha nova
+    // refazia o chão e as construções, uns 13 s da largada do capítulo 8); no fim, quadros ainda cobertos terminam o
+    // chão e os desenhos da tela antes de abrir (warmScene).
+    this.artHold=!this.net;
     const arches=Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.renderer.ownerStyle(g,Number(id)).arch);
     const english=this.i18n.primary==='en';
     const overlay=el('div',{class:'art-loading',role:'status','aria-live':'polite'},el('strong',{text:english?'Preparing your world…':'Preparando seu mundo…'}),el('p',{text:english?'Loading terrain, buildings and units.':'Carregando terreno, construções e unidades.'}));
     if(!this.net){this.artOverlay=overlay;document.body.append(overlay);}
-    const release=()=>{overlay.remove();if(this.g===g){this.artLoading=false;this.acc=0;}};
-    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches)).catch(()=>({ready:false,timedOut:false})).then(status=>{
+    const release=()=>{clearInterval(watch);overlay.remove();if(this.g===g){this.artLoading=false;this.artHold=false;this.acc=0;}};
+    // Rodada 53: a tela conta as imagens que já chegaram e, depois de 15 s, deixa seguir com gráficos temporários enquanto
+    // o resto termina de chegar (antes, aos 15 s aparecia o aviso de artes indisponíveis, mesmo com tudo a caminho).
+    const from=artProgress(),t0=performance.now(),note=overlay.querySelector('p');let offered=false;
+    const watch=this.net?0:setInterval(()=>{
+      if(this.g!==g||!overlay.isConnected){clearInterval(watch);return;}
+      const n=Math.max(0,artProgress()-from);
+      note.textContent=(english?'Loading terrain, buildings and units: ':'Carregando terreno, construções e unidades: ')+n+(english?' images ready.':' imagens prontas.');
+      if(!offered&&performance.now()-t0>15000){offered=true;overlay.append(el('button',{class:'btn primary',onclick:release,text:english?'Continue with temporary graphics':'Continuar com gráficos temporários'}));}
+    },500);
+    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches,{onScene:()=>{if(this.g===g)this.artHold=false;}})).catch(()=>({ready:false,timedOut:false})).then(status=>{
+      if(this.g===g)this.artHold=false;
+      return this.g!==g||this.net?status:this.warmScene(g).then(()=>status);
+    }).then(status=>{
+      clearInterval(watch);
       if(this.g!==g){overlay.remove();return status;}
       this.artStatus=status;
       if(status.ready||this.net)release();
@@ -272,6 +289,20 @@ class App {
         overlay.querySelector('button').focus();
       }
       return status;
+    });
+  }
+
+  // Rodada 53: ainda atrás da tela de carregamento, os quadros que terminam o chão visível e os desenhos novos das
+  // construções e unidades na tela (no máximo 8 s), para a partida abrir sem pedaços faltando.
+  warmScene(g) {
+    const from=this.drawCount||0,t0=performance.now();
+    return new Promise(resolve=>{
+      const check=()=>{
+        const r=this.renderer,s=r.sprites;
+        if(this.g!==g||performance.now()-t0>8000||((this.drawCount||0)>from+1&&!r.terrainPending&&s.frameRenders<s.maxPerFrame))return resolve();
+        setTimeout(check,50);
+      };
+      check();
     });
   }
 
@@ -417,8 +448,11 @@ class App {
       if (running) this.watchEnemies(g);
       this.listen();
       for (const id of [...this.selection]) { const e = g.s.entities.get(id); if (!e || e.aboard) this.selection.delete(id); }
-      this.renderer.draw(g, this.view());
-      this.minimap.draw(g, this.pid, this.renderer.cam, !!this.revealAll);
+      if (!this.artHold) {   // rodada 53: atrás da tela de carregamento, nada é desenhado até o chão ficar pronto
+        this.renderer.draw(g, this.view());
+        this.drawCount = (this.drawCount || 0) + 1;
+        this.minimap.draw(g, this.pid, this.renderer.cam, !!this.revealAll);
+      }
       if (!this._hudT || now - this._hudT > 150) { this.hud.update(); this._hudT = now; }
     }
   }

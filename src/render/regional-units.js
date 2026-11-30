@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {measureSupport,paintSpriteSupport} from './sprite-support.js';
 import {drawDyed} from './dye.js';
 import {bodyHeight} from './body-scale.js';
@@ -95,7 +96,7 @@ export function loadRegionalArt(ids=Object.keys(REGIONAL_ATLASES)) {
  return Promise.all(ids.filter(id=>REGIONAL_ATLASES[id]).map(id=>{
   if(sheets.has(id))return true;if(pending.has(id))return pending.get(id);
   const promise=new Promise(resolve=>{
-   const img=new Image();img.onerror=()=>resolve(false);
+   const img=new Image();img.onerror=retryArt(img,()=>resolve(false));
    img.onload=()=>{
     if(allowed&&!allowed.has(id)){resolve(false);return;}
     try{sheets.set(id,parse(img,REGIONAL_ATLASES[id]));revision++;resolve(true);}catch(error){console.warn(id,error.message);resolve(false);}

@@ -1,10 +1,11 @@
+import {retryArt} from './art-retry.js';
 // Original painted states. A common pixel scale keeps foundations stable across damage.
 let sheet,pending,revision=0;
 export const chipsArtRevision=()=>revision;
 export const chipsArtInfo=()=>sheet?{cells:sheet.cells,bytes:sheet.img.width*sheet.img.height*4}:null;
 export function loadChipsArt(){
  return pending ||= new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>{pending=null;resolve(false);};img.onload=()=>{
+  const img=new Image();img.onerror=retryArt(img,missing=>{if(!missing)pending=null;resolve(false);});img.onload=()=>{
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data,cells=[];
    for(let row=0;row<3;row++)for(let col=0;col<4;col++){

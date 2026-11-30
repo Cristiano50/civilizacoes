@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {measureSupport} from './sprite-support.js';
 import {loadDetailArt,detailRevision,detailReady,paintDetail,contactShadow} from './detail-art.js';
 import {sceneLight} from './grounded-art.js';
@@ -12,7 +13,7 @@ export const natureInfo=()=>Object.fromEntries([...sheets].map(([id,s])=>[id,{ce
 export function loadNatureArt(){
  loadDetailArt();loadGroundedArt();if(pending)return pending;
  return pending=Promise.all(NATURE_ART.map(id=>new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data,cells=[];
    const rows=(id.endsWith('-varied')||id.endsWith('-canopy'))?atlasRows(d,c.width,c.height,4):null;
    for(let row=0;row<4;row++)for(let col=0;col<3;col++){
@@ -33,6 +34,9 @@ export function natureKind(type,theme=''){
 export function paintNature(ctx,type,o={}){
  const variant=Math.abs(o.variant|0),seed=(variant*73+19)%101;
  ctx.save();ctx.translate((seed%5-2)*.55,(Math.floor(seed/5)%5-2)*.22);
+ // Stable per-resource proportions; depletion stages keep exactly the same scale.
+ const wide=.88+(seed%7)*.02,tall=.90+(Math.floor(seed/7)%6)*.02;
+ ctx.scale(wide,tall);
  try{return paintNatureAnchored(ctx,type,o);}finally{ctx.restore();}
 }
 function paintNatureAnchored(ctx,type,o={}){
@@ -54,16 +58,21 @@ function paintNatureAnchored(ctx,type,o={}){
   const w=c.r-c.l+1,h=c.b-c.t+1;ctx.drawImage(s.img,c.sx+c.l,c.sy+c.t,w,h,-w*k/2,5-h*k,w*k,h*k);ctx.restore();return true;
  }
  const resource=['clay','coalSeam','ironstone'].indexOf(type);
- if(resource>=0&&detailReady('extraction')){
+ if(resource>=0&&Math.abs(o.variant||0)%9<6&&detailReady('extraction')){
   contactShadow(ctx,resource===0?16:18,4,.13);
   return paintDetail(ctx,'extraction',stage*6+resource*2+(Math.abs(o.variant||0)%2),(resource===0?46:51)*[.9,1,.96][v],(resource===0?24:31)*[1,.91,.96][v],5,sceneLight(o.theme).filter);
  }
- if(type==='tree'&&['industrial','nihon'].includes(o.theme)&&Math.abs(o.variant||0)%9>=6&&sheets.has('temperate-canopy')){
+ if(type==='tree'&&!['coast','feitoria'].includes(o.theme)&&Math.abs(o.variant||0)%9>=6&&sheets.has('temperate-canopy')){
   const s=sheets.get('temperate-canopy'),c=s.cells[stage*3+v],column=s.cells.filter((_,i)=>i%3===v);
   const k=Math.min(52/Math.max(...column.map(c=>c.r-c.l+1)),70/Math.max(...column.map(c=>c.b-c.t+1))),w=c.r-c.l+1,h=c.b-c.t+1;
   contactShadow(ctx,9,2.8,.17);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=sceneLight(o.theme).filter+' brightness('+[1.02,.98,1][v]+') saturate(.84)';ctx.drawImage(s.img,c.sx+c.l,c.sy+c.t,w,h,(c.l-(c.support?.center??(c.l+c.r)/2))*k,3-h*k,w*k,h*k);ctx.restore();return true;
  }
- if(paintGroundedNature(ctx,type,o))return true;
+ // Alternate whole painted silhouettes, not only scaled copies. The same atlas
+ // column is retained during depletion, and no silhouette is mirrored.
+ const alternative=Math.abs(o.variant||0)%9>=3&&Math.abs(o.variant||0)%9<6;
+ const treeAtlas=natureKind(type,o.theme);
+ const useExtra=type==='tree'&&alternative&&sheets.has(treeAtlas+'-extra');
+ if(!useExtra&&paintGroundedNature(ctx,type,o))return true;
  const id=natureKind(type,o.theme),extra=['temperate','tropical','clay'].includes(id)&&((o.variant||0)%6+6)%6>=3,s=sheets.get(extra?id+'-extra':id)||sheets.get(id);if(!s)return false;
  const variant=((o.variant||0)%3+3)%3,row=Math.min(3,Math.max(0,Math.floor((1-Math.max(0,Math.min(1,o.frac??1)))*4)));
  const c=s.cells[row*3+variant],rock=id==='coalSeam'||id==='ironstone',width=id==='clay'?39:rock?49:54,height=id==='clay'?22:id==='palm'?65:rock?30:72;

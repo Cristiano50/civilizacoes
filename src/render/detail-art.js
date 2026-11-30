@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {atlasRows,atlasColumns} from './modern-cycle.js';
 // Painted accents: original alpha, fixed cell crops and stable scale between harvest stages.
 const sheets=new Map();let pending,revision=0;
@@ -6,7 +7,7 @@ export const detailReady=id=>sheets.has(id);
 export const detailInfo=()=>[...sheets].map(([id,s])=>({id,cells:s.cells,bytes:s.img.width*s.img.height*4}));
 export function loadDetailArt(){
  return pending ||= Promise.all([['details',4],['food',6],['extraction',6]].map(([id,cols])=>new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data,cells=[];
    const bands=id==='details'?null:atlasRows(d,c.width,c.height,4);

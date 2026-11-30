@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 // Trem detalhado: geometria projetada e materiais pintados, guardados no cache de sprites.
 // Mesmas dimensões, bitola, centros e 64 orientações da rota articulada.
 import {mix,rgb,shade} from './paint.js';
@@ -8,7 +9,7 @@ export const trainMaterialRevision=()=>revision+paintedTrainRevision();
 export function loadTrainMaterials(){
  if(loading)return loading;
  return loading=Promise.all([new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>{loading=null;resolve(false);};
+  const img=new Image();img.onerror=retryArt(img,missing=>{if(!missing)loading=null;resolve(false);});
   img.onload=()=>{
    for(const [i,name]of ['iron','wood','brass','soot'].entries()){
     const c=document.createElement('canvas');c.width=c.height=256;
@@ -19,7 +20,7 @@ export function loadTrainMaterials(){
  }),loadPaintedTrain(),loadRailDetails(),loadTrainDamageArt()]).then(results=>{if(results.some(v=>!v))loading=null;return results.every(Boolean);});
 }
 async function loadRailDetails(){
- return new Promise(resolve=>{const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ return new Promise(resolve=>{const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   for(const [i,name]of ['wheel','coal','ballast','stone'].entries()){
    const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
    x.drawImage(img,i%2*img.width/2,Math.floor(i/2)*img.height/2,img.width/2,img.height/2,0,0,256,256);

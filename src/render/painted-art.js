@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {measureSupport,paintSpriteSupport} from './sprite-support.js';
 import {buildingScale} from './proportions.js';
 import {paintFoundation,paintEntranceWear} from './foundation.js';
@@ -41,7 +42,7 @@ export function unitBounds(data,width,height,cell){
 function load(id,cols,rows){
  if(pending.has(id))return pending.get(id);
  const promise=new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>{pending.delete(id);resolve(false);};img.onload=()=>{
+  const img=new Image();img.onerror=retryArt(img,missing=>{if(!missing)pending.delete(id);resolve(false);});img.onload=()=>{
    if(allowed&&!allowed.has(id)){pending.delete(id);resolve(false);return;}
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
    const data=x.getImageData(0,0,c.width,c.height).data,cells=[];
@@ -131,13 +132,15 @@ export function paintPaintedBuilding(ctx,b,o){
   paintFoundation(ctx,b.size,foot);
   if(o.complete&&!o.ruin&&b.type!=='farm')paintEntranceWear(ctx,b.size,foot,o.arch,b.type);
  }
+ ctx.save();
+ if(b.type==='farm'&&o.complete&&!o.salt&&!o.dmg){const tone=[1,.96,1.03][o.farmTone||0];ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+'brightness('+tone+') saturate('+[1,.94,1.04][o.farmTone||0]+')';}
  const draw=cell=>drawDyed(ctx,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,(cell.l-(cell.anchorX??(cell.l+cell.r+1)/2))*k,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
  if(b.type==='farm'&&o.complete&&o.salt>0){
   // A salinização continua legível, com transição gradual entre as pinturas.
   const level=Math.max(o.dmg||0,Math.min(2,o.salt*2)),lo=Math.floor(level),mix=level-lo;
   draw(s.cells[3+lo]);if(mix){ctx.save();ctx.globalAlpha*=mix;draw(s.cells[4+lo]);ctx.restore();}
  }else draw(c);
- return true;
+ ctx.restore();return true;
 }
 // Pontos relativos à pintura, não às antigas fachadas geométricas.
 export function paintedAnchors(type,size,arch,dmg=0,cityKind){

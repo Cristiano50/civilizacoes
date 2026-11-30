@@ -11,6 +11,7 @@ import {
 import {personBox,personKey,paintPerson} from '../src/render/figures.js';
 import {buildingBox,buildingKey,paintBuilding,rubbleKey,paintRubble,buildingAnchors} from '../src/render/sprites.js';
 import {Renderer} from '../src/render/renderer.js';
+import {aviationReady} from '../src/render/aviation-art.js';
 import {selectionFootprint} from '../src/render/selection-style.js';
 import {artwork} from '../src/ui/visual.js';
 import {data,spawn,place} from './helpers.js';
@@ -125,6 +126,9 @@ describe('Era 9: artes da aviação desenhadas por código',()=>{
     u.rocketLauncher.order={type:'attack',target:foe.tank.id};u.rocketLauncher.atkT=g.s.tick;u.aaGun.order={type:'attack',target:foe.plane.id};u.aaGun.atkT=g.s.tick;u.mediumTank.order={type:'attack',target:foe.tank.id};
     (g.s.projectiles||=[]).push({attacker:{id:u.rocketLauncher.id,owner:1,type:'rocketLauncher',x:u.rocketLauncher.x,y:u.rocketLauncher.y},target:foe.tank.id,owner:2,damage:1,release:g.s.tick,impact:g.s.tick+8,launched:true,effect:'rocket',x1:foe.tank.x,y1:foe.tank.y});
     const before=stateHash(g),R=offscreen(960,640);R.cam.centerOn(hx+3,hy+3);
+    // Rodada 53: a folha do radar pode já ter chegado (a miniatura do teste anterior a pede, src/render/art-demand.js);
+    // sem ela, a antena gira à parte; com ela, a antena vem da folha.
+    const painted=aviationReady('radar');
     const view=(running)=>({pid:1,revealAll:true,selection:new Set([radar.id,u.transportPlane.id,u.carrier.id]),placement:null,drag:null,prev:new Map(),alpha:0,running,dt:running?.1:0,marker:null});
     R.draw(g,view(false));
     R.addEffect('rocket',u.bazooka.x,u.bazooka.y,{sourceType:'bazooka',duration:200,x1:foe.tank.x,y1:foe.tank.y,target:foe.tank.id,shotId:'b:1'});
@@ -140,9 +144,9 @@ describe('Era 9: artes da aviação desenhadas por código',()=>{
     for(let i=0;i<14;i++){R.draw(g,view(true));salvos.push(R.effects.filter(f=>f.type==='rocket'&&f.shotId===shot).length);}
     assert.equal(Math.max(...salvos),1,'a salva reconstituída não se repete a cada quadro: '+salvos.join(','));
     const keys=[...R.sprites.cache.keys()];
-    for(const prefix of ['av:monoplane','av:heavyBomber','av:transportPlane','av9:mediumTank','av9:aaGun','av9:rocketLauncher','carrier:','radarHead:'])assert.ok(keys.some(k=>k.startsWith(prefix)),'desenhou '+prefix);
+    for(const prefix of ['av:monoplane','av:heavyBomber','av:transportPlane','av9:mediumTank','av9:aaGun','av9:rocketLauncher','carrier:',...(painted?[]:['radarHead:'])])assert.ok(keys.some(k=>k.startsWith(prefix)),'desenhou '+prefix);
     assert.ok(keys.some(k=>k.includes(':bazooka:')),'desenhou a bazuca');
-    assert.ok(keys.some(k=>k.startsWith('b:')&&k.includes(':radar:')&&k.includes(':h@')),'o radar pronto sem a antena, que gira à parte');
+    assert.ok(keys.some(k=>k.startsWith('b:')&&k.includes(':radar:')&&(painted||k.includes(':h@'))),painted?'o radar pintado, com a antena da folha':'o radar pronto sem a antena, que gira à parte');
     assert.equal(stateHash(g),before,'desenhar não muda a partida');
     removeEntity(g,u.carrier);const after=stateHash(g);
     R.draw(g,view(true));

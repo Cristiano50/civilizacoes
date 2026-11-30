@@ -1,3 +1,5 @@
+import {demandSheets} from './art-demand.js';
+import {retryArt} from './art-retry.js';
 import {personScale,vehicleScale} from './proportions.js';
 import {vehicleCondition,crewOffset,poseMarkerY} from './modern-continuity.js';
 import {paintVehicleContact,paintFootContact} from './contact-shadow.js';
@@ -15,16 +17,21 @@ Object.assign(NEW_LAYOUT,{'armoredCar-drive':[4,8,94],'truck-drive':[4,8,103],'c
 for(const arch of ['industrial','nihon','coast','banco','feitoria'])NEW_LAYOUT['embassy-'+arch]=[3,2,116];
 Object.assign(NEW_LAYOUT,{'truck-condition':[4,8,103],'armoredCar-condition':[4,8,94],'machineGun-deploy':[4,8,39],'cannon-crew-walk':[8,8,36]});
 Object.assign(MODERN_LAYOUT,NEW_LAYOUT);
-const sheets=new Map(),requests=new Map(),groups=new Map();let revision=0;
+const sheets=demandSheets(MODERN_LAYOUT,ids=>loadModernSheets(ids)),requests=new Map(),groups=new Map();let revision=0;
 export const modernReady=type=>sheets.has(type);
 export const modernRevision=()=>revision;
 export const modernInfo=()=>Object.fromEntries([...sheets].map(([id,s])=>[id,{width:s.img.width,height:s.img.height,cells:s.cells,scale:s.scale,bands:s.bands,cornerAlpha:s.cornerAlpha}]));
 export function loadModernArt(era=7,arches=null){
  const level=era>=7?7:era>=6?6:1;const group=level+':'+(arches?[...new Set(arches)].sort().join(','):'all');if(groups.has(group))return groups.get(group);
- const promise=Promise.all(Object.entries(MODERN_LAYOUT).filter(([id])=>id.startsWith('embassy-')?(!arches||arches.includes(id.slice(8))):level===7||id==='embassy'||level===6&&(id.startsWith('rifleman')||id.startsWith('cannon'))).map(([id,[cols,rows,target]])=>{
+ const promise=loadModernSheets(Object.keys(MODERN_LAYOUT).filter(id=>id.startsWith('embassy-')?(!arches||arches.includes(id.slice(8))):level===7||id==='embassy'||level===6&&(id.startsWith('rifleman')||id.startsWith('cannon'))));groups.set(group,promise);return promise;
+}
+// Rodada 53: as folhas uma a uma, cada uma pedida uma vez (src/render/era-art.js escolhe só as que a partida pode mostrar).
+export function loadModernSheets(ids){
+ return Promise.all(ids.filter(id=>MODERN_LAYOUT[id]).map(id=>{
  if(requests.has(id))return requests.get(id);
+ const [cols,rows,target]=MODERN_LAYOUT[id];
  const job=new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
   const data=ctx.getImageData(0,0,img.width,img.height).data,cells=[];
@@ -46,7 +53,7 @@ export function loadModernArt(era=7,arches=null){
   sheets.set(id,{img,cells,cols,scale:target/extent,bands,cornerAlpha});revision++;canvas.width=canvas.height=1;resolve(true);
  };img.src=new URL('../../art/modern/'+id+'.png',import.meta.url).href;
  });requests.set(id,job);return job;
- }));groups.set(group,promise);return promise;
+ }));
 }
 
 export function modernCell(type,o={}){

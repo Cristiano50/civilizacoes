@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import { drawDyed } from './dye.js';
 
 // Atlases próprios da expansão. Recorte calculado uma vez; nenhuma leitura de pixels por quadro.
@@ -9,7 +10,7 @@ export function hasExpansion(type) { return atlases.has(type); }
 export async function loadExpansionArt() {
   await Promise.all([...expansionBuildings,'corner-tower','gate-directions','caravan','formation','formation-umma','caravan-walk','formation-walk','formation-umma-walk'].map(type => new Promise(resolve => {
     const img = new Image();
-    img.onerror = () => resolve();
+    img.onerror = retryArt(img, () => resolve());
     img.onload = () => {
       const unit = type.startsWith('caravan')||type.startsWith('formation');
       const cols = type.endsWith('-walk')?8:type==='wall'||unit ? 4 : 2;

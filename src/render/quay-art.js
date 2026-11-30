@@ -1,6 +1,7 @@
+import {retryArt} from './art-retry.js';
 let atlas,loading;
 export function loadQuayArt(){return loading||=new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const data=x.getImageData(0,0,c.width,c.height).data,cells=[];
   for(let row=0;row<2;row++)for(let col=0;col<4;col++){
    const sx=Math.round(col*c.width/4),sy=Math.round(row*c.height/2),sw=Math.round((col+1)*c.width/4)-sx,sh=Math.round((row+1)*c.height/2)-sy;let l=sx+sw,t=sy+sh,r=sx,b=sy;

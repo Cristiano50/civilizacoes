@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {contactShadow} from './detail-art.js';
 // Regional painted ground, extraction stages and trees. Original alpha is retained.
 const sheets=new Map();let pending,revision=0;
@@ -6,7 +7,7 @@ export const groundedInfo=()=>[...sheets].map(([id,s])=>({id,cells:s.cells,bytes
 export const sceneLight=theme=>theme==='industrial'?{soil:'rgba(58,82,63,.17)',filter:'saturate(.86) brightness(.96)',shadow:'rgba(32,39,32,.18)'}:theme==='nihon'?{soil:'rgba(61,94,65,.10)',filter:'saturate(.92) brightness(.98)',shadow:'rgba(35,39,29,.18)'}:{soil:null,filter:'none',shadow:'rgba(35,34,24,.18)'};
 export function loadGroundedArt(){
  return pending ||= Promise.all([['urban-ground',4,2],['extraction',3,4],['regional-trees',6,4]].map(([id,cols,rows])=>new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
    const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,img.width,img.height).data,cells=[];
    // Hand-authored gutters reflect the uneven spacing of the painted tree sheet.

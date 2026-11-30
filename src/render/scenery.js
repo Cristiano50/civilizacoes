@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {loadExpansionArt} from './expansion-art.js';
 import {loadNatureArt} from './nature-art.js';
 const images = new Map();
@@ -8,7 +9,7 @@ export async function loadScenery() {
   await Promise.all(types.map(type => new Promise(resolve => {
     const img = new Image();
     img.onload = () => { images.set(type, img); resolve(); };
-    img.onerror = () => resolve();
+    img.onerror = retryArt(img, () => resolve());
     img.src = new URL(type==='house'?'../../art/painted/proportions/mudbrick-house.png':'../../art/cenario/' + type + '.png', import.meta.url);
   })));
 }

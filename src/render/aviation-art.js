@@ -1,3 +1,5 @@
+import {demandSheets} from './art-demand.js';
+import {retryArt} from './art-retry.js';
 import {atlasRows,atlasColumns} from './modern-cycle.js';
 import {drawDyed} from './dye.js';
 import {marker,shadow} from './paint.js';
@@ -5,14 +7,15 @@ import {marker,shadow} from './paint.js';
 // Painted originals: columns are screen E, SE, S, SW, W, NW, N, NE.
 // All animation state is presentation-only. Missing files keep the native fallback.
 export const AVIATION_ART={'mediumTank-parts':[4,76],'bazooka-cycle':[6,43],'rocketLauncher-damage':[2,78],mediumTank:[6,76],aaGun:[6,62],rocketLauncher:[6,78],bazooka:[8,43],monoplane:[6,53],heavyBomber:[6,100],transportPlane:[6,84],carrier:[6,146],radar:[6,142]};
-const sheets=new Map();let pending=null,revision=0;
+const sheets=demandSheets(AVIATION_ART,ids=>loadAviationArt(ids)),jobs=new Map();let pending=null,revision=0;
 export const aviationRevision=()=>revision;
 export const aviationReady=id=>sheets.has(id);
 export const aviationInfo=()=>Object.fromEntries([...sheets].map(([id,s])=>[id,{width:s.img.width,height:s.img.height,scale:s.scale,cells:s.cells}]));
-export function loadAviationArt(){
- if(pending)return pending;
- pending=Promise.all(Object.entries(AVIATION_ART).map(([id,[rows,target]])=>new Promise(resolve=>{
-  const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{try{
+// Rodada 53: ids escolhe as folhas (src/render/era-art.js, só as que a partida pode mostrar); sem ids, todas, como antes.
+export function loadAviationArt(ids){
+ if(!ids&&pending)return pending;
+ const batch=Promise.all((ids||Object.keys(AVIATION_ART)).filter(id=>AVIATION_ART[id]).map(id=>jobs.get(id)||jobs.set(id,new Promise(resolve=>{const [rows,target]=AVIATION_ART[id];
+  const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{try{
    const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
    const pixels=ctx.getImageData(0,0,img.width,img.height).data;
    const bands=atlasRows(pixels,img.width,img.height,rows)||Array.from({length:rows+1},(_,i)=>Math.round(i*img.height/rows)),cells=[];
@@ -28,7 +31,7 @@ export function loadAviationArt(){
    const refs=cells.slice(id==='radar'?16:0,id==='radar'?24:8),extent=Math.max(...refs.map(c=>id.startsWith('bazooka')?c.h:c.w));
    sheets.set(id,{img,cells,scale:target/extent});revision++;canvas.width=canvas.height=1;resolve(true);
   }catch{resolve(false);}};img.src=new URL(id==='radar'?'../../art/painted/v63/radar.png':'../../art/aviation/'+id+'.png',import.meta.url).href;
- })));return pending;
+ })).get(id)));if(!ids)pending=batch;return batch;
 }
 export function aviationRow(type,o={}){
  if(type==='radar')return o.ruin?5:!o.complete?((o.progress??0)<.4?0:1):o.dmg>=2?4:o.dmg?3:2;

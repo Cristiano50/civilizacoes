@@ -1,7 +1,8 @@
+import {retryArt} from './art-retry.js';
 import {drawDyed} from './dye.js';
 const atlases={};let loading;
 export function loadDhowArt(){return loading||=Promise.all(['dhow','dhow-actions'].map(name=>new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
   const rows=8,cols=4,cells=[];
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){

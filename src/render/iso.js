@@ -1,3 +1,4 @@
+import {elevatedIso,elevatedUnIso} from './elevation.js';
 // Projeção isométrica 2:1 e câmera. Coordenadas do mundo em tiles (contínuas);
 // o tile (x, y) ocupa [x, x+1] × [y, y+1]. Um tile mede TW × TH px de tela com zoom 1.
 
@@ -48,17 +49,17 @@ export class Camera {
   get animating() { return this.anim !== null; }
 
   toScreen(wx, wy) {
-    const p = iso(wx, wy);
+    const p = elevatedIso(this.map,wx,wy);
     return { x: (p.x - this.x) * this.zoom, y: (p.y - this.y) * this.zoom };
   }
 
   toWorld(sx, sy) {
-    return unIso(sx / this.zoom + this.x, sy / this.zoom + this.y);
+    return elevatedUnIso(this.map,sx / this.zoom + this.x, sy / this.zoom + this.y);
   }
 
   centerOn(wx, wy) {
     this.settle();
-    const p = iso(wx, wy);
+    const p = elevatedIso(this.map,wx,wy);
     this.x = p.x - this.w / 2 / this.zoom;
     this.y = p.y - this.h / 2 / this.zoom;
   }
@@ -77,7 +78,7 @@ export class Camera {
     this.anim = null;
     const before = this.toWorld(sx, sy);
     this.zoom = this.level = nearestZoom(z);
-    const p = iso(before.x, before.y);
+    const p = elevatedIso(this.map,before.x,before.y);
     this.x = p.x - sx / this.zoom;
     this.y = p.y - sy / this.zoom;
   }
@@ -88,7 +89,7 @@ export class Camera {
     const i = ZOOM_LEVELS.indexOf(this.level);
     const j = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i + (dir > 0 ? 1 : -1)));
     if (j === i) return false;
-    const anchor = this.toWorld(sx, sy), a = iso(anchor.x, anchor.y);
+    const anchor = this.toWorld(sx, sy), a = elevatedIso(this.map,anchor.x,anchor.y);
     this.level = ZOOM_LEVELS[j];
     if (!animate) { this.anim = null; this.zoom = this.level; this.x = a.x - sx / this.zoom; this.y = a.y - sy / this.zoom; return true; }
     this.anim = { z0: this.zoom, z1: this.level, ax: a.x, ay: a.y, sx, sy, t0: null };

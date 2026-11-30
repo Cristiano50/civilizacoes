@@ -1,8 +1,9 @@
+import {retryArt} from './art-retry.js';
 import {drawDyed} from './dye.js';
 export const FLEET_SIZE={prau:[58,55],nau:[83,86],junk:[88,84]};
 const atlases={};let loading;
 export function loadFleetArt(){return loading||=Promise.all(Object.keys(FLEET_SIZE).map(kind=>new Promise(resolve=>{
- const img=new Image();img.onerror=()=>resolve(false);img.onload=()=>{
+ const img=new Image();img.onerror=retryArt(img,()=>resolve(false));img.onload=()=>{
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,c.width,c.height).data,cells=[];
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
    // A terceira fileira do prau começa 1% antes da divisão nominal: preservar os mastros.

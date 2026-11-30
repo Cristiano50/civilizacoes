@@ -1,18 +1,21 @@
+import {labelRect} from './visual-finish.js';
+import {elevationAt} from './elevation.js';
 import {chipsArtTop} from './chips-art.js';
 import {waterMult as reservoirWaterMult} from '../core/chips.js';
 import {waterMotion,drawShoreWaves,drawElevationCue} from './landform-detail.js';
 import {trainDamageLevel} from './train-model.js';
 import {TravelWear} from './travel-wear.js';
 import {WORKER_SCALE,personScale,vehicleScale} from './proportions.js';
-import {loadColdwarArt,loadSettlementArt,settlementMetrics,settlementAnchors,settlementCovers} from './coldwar-art.js';
-import {loadAviationArt,aviationReady} from './aviation-art.js';
+import {settlementMetrics,settlementAnchors,settlementCovers} from './coldwar-art.js';
+import {loadEraArt} from './era-art.js';
+import {aviationReady} from './aviation-art.js';
 import {aircraftShadow,fuelIndicator} from './aviation-finish.js';
 import {ownerArchitecture,buildingMaterial,modernSettlementEnabled,spaceSettlementEnabled,chipSettlementEnabled,chipPaintedSheets} from '../core/appearance.js';
 import {cannonCombatPose,weaponFlash} from '../core/weapon-pose.js';
-import {loadWarArt,warReady,warHeight,paintMaskBadge} from './greatwar-art.js';
+import {warReady,warHeight,paintMaskBadge} from './greatwar-art.js';
 import {selectionFootprint,selectionHeight} from './selection-style.js';
 import {machinePosture,smokeOpacity} from './modern-continuity.js';
-import {modernReady,modernRevision,loadModernArt} from './modern-art.js';
+import {modernReady,modernRevision} from './modern-art.js';
 import {modernCombatPose,vehicleTurn,modernMuzzle} from './modern-cycle.js';
 import {setPaintedArchitectures,paintedUnitReady,paintedBuildingReady,paintedBuildingMetrics,paintedBuildingCovers,paintedAnchors} from './painted-art.js';
 import {setRegionalArchitectures,regionalUnitReady,regionalReady} from './regional-units.js';
@@ -251,6 +254,7 @@ export class Renderer {
   draw(g, view) {
     const ctx = this.ctx;
     const cam = this.cam;
+    cam.map=g.s.map;
     if (this.dpr !== this.density()) this.resize();
     this.t = performance.now();
     cam.update(this.t);
@@ -268,13 +272,11 @@ export class Renderer {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#16130f';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    if(Object.values(g.s.players).some(p=>p?.era>=8))loadWarArt();
-    if(Object.values(g.s.players).some(p=>p?.era>=9))loadAviationArt();
-    if(Object.values(g.s.players).some(p=>p?.era>=10))loadColdwarArt();
-    else if(Object.keys(g.s.players).some(id=>modernSettlementEnabled(g,id)))loadSettlementArt();
-    loadModernArt(Math.max(1,...Object.values(g.s.players).filter(Boolean).map(p=>p.era||1)),Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.ownerStyle(g,Number(id)).arch));
+    // Rodada 53: só as folhas das eras 6 a 10 que a partida pode mostrar (era-art.js); antes, todas as da era mais alta.
+    loadEraArt(g,Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.ownerStyle(g,Number(id)).arch));
     setPaintedArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch),chipPaintedSheets(g));
     setRegionalArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
+    cam.map=m;
     this.terrain.setMap(m, this.railPalette(g), g.s.civs ? '' : this.ownerStyle(g,view.pid).arch||'');   // civilizações (rodada 37): o chão é o do mapa, não o da civilização de quem olha
     this.terrainPending = this.terrain.draw(ctx, cam, 4, this.settings.lightTerrain ? .75 : 1);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -340,6 +342,17 @@ export class Renderer {
     }
     (this.travelWear ||= new TravelWear()).draw(this.ctx,this.cam,this.dpr,g,list,view.pid,view.revealAll);
     this.buildingGround(list);
+    ctx.save();ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+    for(const it of list){const e=it.e;
+     if(e?.kind!=='unit'||e.dead||(e.type!=='worker'&&g.data.units[e.type]?.class!=='infantry')||(this.crowded&&!sel.has(e.id)&&e.id!==this.hoverId))continue;
+     const p=cam.toScreen(it.c.x,it.c.y),color=g.s.players[e.owner]?.color||g.data.factions[g.s.players[e.owner]?.faction]?.color;
+     if(!color)continue;
+     const focused=sel.has(e.id)||e.id===this.hoverId;
+     ctx.globalAlpha=focused?1:.38;
+     if(focused){const shape=g.data.factions[g.s.players[e.owner]?.faction]?.marker||'circle';marker(ctx,p.x,p.y+7,shape,color,3.1);}
+     ctx.beginPath();ctx.ellipse(p.x,p.y+2,Math.max(4,6*cam.zoom),Math.max(2,2.5*cam.zoom),0,0,Math.PI);
+     ctx.strokeStyle='#24271f';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+    }ctx.restore();
     for (const it of list) if (it.e && sel.has(it.e.id)) this.selectionRing(it.e, it.c);
     for (const it of list) if (it.e?.kind === 'building' && sel.has(it.e.id) && it.e.complete && g.data.buildings[it.e.type].airSight) this.radarRange(g.data.buildings[it.e.type].airSight, it.c.x, it.c.y, 1);   // era 9: o alcance do radar
     // Era 9 (rodada 43): o porta-aviões visto há pouco que sumiu das entidades afundou; o desenho dele desce na água.
@@ -441,7 +454,7 @@ export class Renderer {
     if (this.cam.zoom < 0.65) return;
     const ctx = this.ctx, m = g.s.map, z = this.cam.zoom, vt = this.vt, info = this.terrain.info, motion=waterMotion(m);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(222,240,235,0.19)'; ctx.lineWidth = Math.max(.55, .65 * z);
+    ctx.strokeStyle = 'rgba(222,240,235,0.13)'; ctx.lineWidth = Math.max(.55, .65 * z);
     ctx.beginPath();
     let shore = 0;
     for (let y = R.y0; y <= R.y1; y++) {
@@ -449,11 +462,11 @@ export class Renderer {
         const i = y * m.w + x;
         if (m.terrain[i] !== TERRAIN.WATER || (!me.visible[i] && !view.revealAll)) continue;
         if (info[i] & 15) shore++;
-        if (rnd(x, y, 2) > (motion.broad[i]?.08:.28)) continue;
+        if (rnd(x, y, 2) > (motion.broad[i]?.025:.14)) continue;
         const u = (vt / 2600 * (0.6 + rnd(x, y, 3) * 0.5) + rnd(x, y, 4)) % 1;
         const nx=motion.dx[i],ny=motion.dy[i];
         const p = this.cam.toScreen(x+.5+(u-.5)*nx*.5,y+.5+(u-.5)*ny*.5);
-        const len = (motion.broad[i]?10+rnd(x,y,6)*9:5+rnd(x,y,6)*6) * z * Math.sin(u * Math.PI);   // nasce e some sem saltos
+        const len = (motion.broad[i]?13+rnd(x,y,6)*12:7+rnd(x,y,6)*8) * z * Math.sin(u * Math.PI);   // nasce e some sem saltos
         const a=Math.atan2((nx+ny)*.5,nx-ny),tx=Math.cos(a)*len,ty=Math.sin(a)*len;
         ctx.moveTo(p.x-tx,p.y-ty);ctx.quadraticCurveTo(p.x-ty*.12,p.y+tx*.12,p.x+tx,p.y+ty);
       }
@@ -598,6 +611,20 @@ export class Renderer {
       const e=it.e;
       if(!e||e.kind!=='building'||['farm','canal','quay','trench','wire','airfield'].includes(e.type))continue;
       const p=this.cam.toScreen(it.c.x,it.c.y),w=(e.size*24+10)*z,h=(e.size*12+5)*z;
+      const level=elevationAt(this.cam.map,it.c.x,it.c.y);
+      if(level>2){
+        const corners=[[e.x,e.y],[e.x+e.size,e.y],[e.x+e.size,e.y+e.size],[e.x,e.y+e.size]];
+        const top=corners.map(([x,y])=>({x:((x-y)*32-this.cam.x)*z,y:((x+y)*16-level-this.cam.y)*z}));
+        const ground=corners.map(([x,y])=>this.cam.toScreen(x,y));
+        for(const [a,b] of [[1,2],[2,3]]){
+          if(Math.max(ground[a].y-top[a].y,ground[b].y-top[b].y)<1)continue;
+          ctx.fillStyle=a===1?'#807356':'#9c8964';ctx.beginPath();ctx.moveTo(top[a].x,top[a].y);ctx.lineTo(top[b].x,top[b].y);ctx.lineTo(ground[b].x,Math.max(top[b].y,ground[b].y)+2*z);ctx.lineTo(ground[a].x,Math.max(top[a].y,ground[a].y)+2*z);ctx.closePath();ctx.fill();
+          ctx.save();ctx.clip();ctx.strokeStyle='rgba(58,49,35,.27)';ctx.lineWidth=.65;
+          const rise=Math.max(ground[a].y-top[a].y,ground[b].y-top[b].y);
+          for(let d=4*z;d<rise;d+=4*z){ctx.beginPath();ctx.moveTo(top[a].x,top[a].y+d);ctx.lineTo(top[b].x,top[b].y+d);ctx.stroke();}
+          ctx.restore();ctx.strokeStyle='rgba(221,202,157,.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(top[a].x,top[a].y);ctx.lineTo(top[b].x,top[b].y);ctx.stroke();
+        }
+      }
       ctx.save();ctx.translate(p.x,p.y+2*z);ctx.scale(1,h/w);
       const grad=ctx.createRadialGradient(0,0,w*.45,0,0,w);
       grad.addColorStop(0,'rgba(81,59,33,.26)');grad.addColorStop(.78,'rgba(156,118,63,.23)');grad.addColorStop(1,'rgba(156,118,63,0)');
@@ -803,6 +830,7 @@ export class Renderer {
       const frac = e.hp / (e.city?maxHpOf(g,e):def.hp);
       const o = {
         ...st, hideMarker: (!settlementMetrics(e.type,e.size,st)&&!!paintedAnchors(e.type,e.size,st.arch,0,e.city?.kind)?.flag || (e.type==='wall'||def.line)&&(e.owner===view.pid||(e.x+e.y)%4!==0)) && !view.selection?.has(e.id) && this.hoverId!==e.id, complete: e.complete, progress: e.progress / def.buildTime,
+        farmTone:e.type==='farm'?Math.abs(Math.floor(e.x)*3+Math.floor(e.y)*7)%3:0,
         irrigated: e.type === 'farm' && hasIrrigation(g, e.owner), tradeBlocked: !!((e.tradeBlocked || e.aground) && e.route),
         salt: e.type === 'farm' ? Math.round(Math.max(0,Math.min(1,e.salt || 0)) * 8) / 8 : 0,   // nove níveis visuais com cache limitado
         young: e.type === 'orchard' && (orchardMaturity(g, e) ?? 1) < 1,   // palmeiras jovens (chave do sprite)
@@ -1177,7 +1205,7 @@ export class Renderer {
     const sp = this.device(sp0);
     const carry = !combat && anim!=='attack' && anim!=='work' && e.carry && e.carry.amt > 0.5 ? e.carry.res : null;
     const compact = e.id!==this.hoverId && !this.settings.fullMarkers && !view.selection.has(e.id) && !this.orderTargets?.has(e.id);
-    const fo = { ...st, compact, hurt:e.type==='horseman'&&this.vt-(an.damageStart??-1e9)<240, line: e.stance === 'line', bronze: !!p.techs.bronze, anim, frame, carry, tool: anim==='attack'?null:anim === 'work' || !carry ? this.toolFor(e, target) : null };
+    const fo = { ...st, compact, quietBadge:e.type==='worker'&&compact&&e.owner===view.pid&&!['attack','hurt'].includes(anim), hurt:e.type==='horseman'&&this.vt-(an.damageStart??-1e9)<240, line: e.stance === 'line', bronze: !!p.techs.bronze, anim, frame, carry, tool: anim==='attack'?null:anim === 'work' || !carry ? this.toolFor(e, target) : null };
     // Folha de 8 direções: direção real, sem espelho. Senão, as cinco desenhadas e o espelho.
     const dd = e.type === 'horseman' || (fo.line && hasExpansion(fo.faction==='umma'?'formation-umma':'formation') && anim!=='die') || hasDir(e.type, fo) || e.type==='wagon'&&hasDirectional(e.type,{...fo,anim:'idle'}) ? { d: an.dir, face: 1 } : drawnDir(an.dir);
     fo.dir = dd.d;
@@ -1629,7 +1657,7 @@ export class Renderer {
     if (e.kind === 'unit') {
       const p = this.cam.toScreen(c.x, c.y);
       const [rx,ry] = selectionFootprint(e.type);
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * z, ry * z, 0, 0, Math.PI * 2); ctx.strokeStyle='#1e241c';ctx.lineWidth=3.8;ctx.stroke();ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.8;ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, Math.max(8,rx * z), Math.max(4,ry * z), 0, 0, Math.PI * 2); ctx.strokeStyle='#1e241c';ctx.lineWidth=3.8;ctx.stroke();ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.8;ctx.stroke();
     } else {
       const sz = entitySize(e);
       const pts = [[e.x, e.y], [e.x + sz, e.y], [e.x + sz, e.y + sz], [e.x, e.y + sz]].map(([x, y]) => this.cam.toScreen(x, y));
@@ -1698,6 +1726,12 @@ export class Renderer {
 
   labels(g, me, view) {
     const ctx = this.ctx, m = g.s.map, i18n = this.i18n;
+    const occupied=[];
+    if(view.pointer?.inside&&this.hoverId){const e=g.s.entities.get(this.hoverId);if(e){const c=e.kind==='unit'?this.pos(e,view):center(e),p=this.cam.toScreen(c.x,c.y);occupied.push({x:p.x-30,y:p.y-58,w:60,h:70});}}
+    for(const id of view.selection||[]){const e=g.s.entities.get(id);if(e?.kind==='unit'){
+      const c=this.pos(e,view),p=this.cam.toScreen(c.x,c.y),w=Math.max(22,selectionFootprint(e.type)[0]*this.cam.zoom+4),h=selectionHeight(e.type,this.anim.get(e.id)?.poseCurrent)*this.cam.zoom+10;
+      occupied.push({x:p.x-w,y:p.y-h,w:w*2,h:h+12});
+    }}
     const size = Math.round(12 * (this.settings.textScale || 1));
     ctx.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -1705,10 +1739,16 @@ export class Renderer {
       const i = Math.floor(y) * m.w + Math.floor(x);
       if (!me.explored[i] && !view.revealAll) return;
       const p = this.cam.toScreen(x, y);
+      const mouse=view.mouse||view.pointer;
+      const near=mouse?.inside&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<100;
+      if(this.cam.zoom<1.25&&!near)sub=null;
+      if(p.y<84||p.y>this.cam.h-120||p.x<20||p.x>this.cam.w-20)return;
       const w = Math.max(ctx.measureText(text).width, sub ? ctx.measureText(sub).width * 0.85 : 0) + 12;
       const hh = sub ? size * 2.4 : size * 1.5;
-      ctx.fillStyle = 'rgba(25,20,14,0.72)';
-      ctx.fillRect(p.x - w / 2, p.y - hh / 2, w, hh);
+      const rect=labelRect(p,w,hh,{w:this.cam.w,top:84,bottom:this.cam.h-120},occupied);if(!rect)return;
+      occupied.push(rect);p.x=rect.x+w/2;p.y=rect.y+hh/2;
+      ctx.fillStyle = 'rgba(25,20,14,0.76)';
+      ctx.beginPath();ctx.roundRect(rect.x,rect.y,w,hh,3);ctx.fill();
       ctx.fillStyle = '#f6ecd4';
       ctx.fillText(text, p.x, p.y + (sub ? -size * 0.25 : size * 0.35));
       if (sub) {

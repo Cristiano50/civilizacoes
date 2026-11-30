@@ -1,10 +1,13 @@
+import {slopeAccent} from './visual-finish.js';
+import {elevationField} from './elevation.js';
+import {projectGround} from './elevation.js';
 import {loadTerrainMaterials,terrainMaterialRevision,materialColor} from './terrain-materials.js';
 import {habitatPatch,bankKind,habitatClear} from './terrain-habitat.js';
-import {hillProfile,sampleSmoothDepth,bankMaterial} from './landform-detail.js';
+import {sampleSmoothDepth,bankMaterial} from './landform-detail.js';
 import {paintTransportMaterial,trainMaterialRevision} from './train-model.js';
 import {loadDetailArt,detailRevision,detailReady,paintDetail} from './detail-art.js';
 import {sceneLight} from './grounded-art.js';
-import {loadLandscapeArt,landscapeRevision,landscapeReady,paintLandscape} from './landscape-art.js';
+import {loadLandscapeArt,landscapeRevision,landscapeReady,paintLandscape,paintLandscapeWash} from './landscape-art.js';
 import {railCurve,RAIL_GAUGE,RAIL_SLEEPER,RAIL_BED,RAIL_DECK} from './rail-geometry.js';
 import {loadRockArt,rockRevision,paintRock} from './rock-art.js';
 // Terreno: o mapa é desenhado em pedaços (chunks) na escala exata da tela — zoom ×
@@ -196,9 +199,11 @@ export class Terrain {
     const CW = CHUNK_PX / S, CH = CHUNK_PX / 2 / S;
     const c = document.createElement('canvas');
     c.width = CHUNK_PX; c.height = CHUNK_PX / 2;
-    const ctx = c.getContext('2d');
+    const target=c.getContext('2d'),source=document.createElement('canvas');source.width=c.width;source.height=c.height+Math.ceil(40*S);
+    const ctx = source.getContext('2d');
     ctx.setTransform(S, 0, 0, S, -i * CHUNK_PX, -j * CHUNK_PX / 2);
     paintArea(ctx, this.map, this.info, i * CW - MARGIN, j * CH - MARGIN, (i + 1) * CW + MARGIN, (j + 1) * CH + MARGIN, this.railColors,this.theme);
+    projectGround(target,source,this.map,S,i*CW,j*CH);source.width=source.height=1;
     this.renders++;
     return c;
   }
@@ -283,7 +288,7 @@ function riverSurface(map) {
   if (cached && cached.version === (map.version || 0)&&cached.art===terrainMaterialRevision()) return cached.surface;
   // trilho novo muda a versão do mapa sem mexer na água: a superfície continua valendo
   if (cached && cached.art===terrainMaterialRevision() && cached.flood === !!map.flood && sameBytes(cached.terrain, map.terrain)) { cached.version = map.version || 0; return cached.surface; }
-  const detail = 12, surface = document.createElement('canvas');
+  const detail = 16, surface = document.createElement('canvas');
   surface.width = map.w * detail; surface.height = map.h * detail;
   const ctx = surface.getContext('2d'), pixels = ctx.createImageData(surface.width, surface.height);
   const depths = new Float32Array(map.w * map.h);
@@ -307,7 +312,7 @@ function riverSurface(map) {
     depths[index(x,y)]=sum/25;
   }
   const bankTypes=new Uint8Array(map.w*map.h);for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){const k=bankKind(map,x,y);bankTypes[y*map.w+x]=k==='bank'||k==='rock'?1:0;}
-  const palette=[[0,148,135,99],[.16,161,145,105],[.23,140,139,105],[.31,126,148,113],[.48,87,139,129],[.71,53,112,118],[1,34,80,96]];
+  const palette=[[0,148,135,99],[.16,161,145,105],[.23,143,136,105],[.31,113,132,112],[.48,87,139,129],[.71,53,112,118],[1,34,80,96]];
   for(let py=0;py<surface.height;py++) for(let px=0;px<surface.width;px++) {
     const u=(px+.5)/detail-.5+.10*Math.sin(py*.055)+.035*Math.sin(py*.19), v=(py+.5)/detail-.5+.10*Math.sin(px*.045)+.035*Math.sin(px*.17), x=Math.floor(u), y=Math.floor(v);
     const raw=sampleSmoothDepth(depths,map.w,map.h,u,v);
@@ -317,19 +322,25 @@ function riverSurface(map) {
     let steep=0;for(let by=0;by<=1;by++)for(let bx=0;bx<=1;bx++)steep+=bankTypes[index(x+bx,y+by)]*(bx?u-x:1-u+x)*(by?v-y:1-v+y);
     const eroded=.55+.25*Math.sin(u*.41+Math.sin(v*.23))+.2*Math.cos(v*.36-u*.18);steep*=Math.max(.15,eroded);
     // Compress the wet transition only at steep banks, preserving wide beaches and fords.
-    const shore=raw+steep*.12*Math.tanh((raw-.25)*12)*Math.max(0,1-Math.abs(raw-.25)/.3);
+    const shore=raw+steep*.21*Math.tanh((raw-.25)*12)*Math.max(0,1-Math.abs(raw-.25)/.3);
     const d=clamp(shore+swell-shelf+.024*Math.sin(u*2.2+Math.sin(v*.65))+.012*Math.cos(v*3.1+u*.6),1);
     const hi=palette.findIndex((stop,i)=>i>0 && stop[0]>=d);
     const lo=palette[hi-1], top=palette[hi], k=(d-lo[0])/(top[0]-lo[0]);
-    const reflection=(Math.sin(u*.095+v*.14+Math.sin(v*.045))*.5+.5)*Math.max(0,(d-.48))*11;
+    // Sample the depth gradient so surface streaks follow the local shore, not a global diagonal.
+    const dx=sampleSmoothDepth(depths,map.w,map.h,u+.3,v)-sampleSmoothDepth(depths,map.w,map.h,u-.3,v),dy=sampleSmoothDepth(depths,map.w,map.h,u,v+.3)-sampleSmoothDepth(depths,map.w,map.h,u,v-.3);
+    const ripple=Math.pow(Math.max(0,Math.sin(raw*64+Math.sin(u*.31+v*.23)*1.8)),12)*Math.min(1,Math.hypot(dx,dy)*9);
+    const reflection=(Math.sin(u*.095+v*.14+Math.sin(v*.045))*.5+.5)*Math.max(0,(d-.48))*11+ripple*4*Math.max(0,1-Math.abs(d-.6)/.24);
     const offset=(py*surface.width+px)*4;
+    const sandbar=Math.max(0,1-Math.abs(d-.43)/.13)*Math.pow(Math.max(0,Math.sin(u*.49+v*.31+Math.sin(v*.2))),3);
     const sediment=materialColor(3,u*.65,v*.65),soil=materialColor(1,u,v),bank=bankMaterial(u,v),edge=Math.max(0,1-Math.abs(d-.24)/.21),grain=1.4*Math.sin(u*29+v*17)+.9*Math.sin(v*43-u*13);
     for(let c=0;c<3;c++){
       let value=lo[c+1]+(top[c+1]-lo[c+1])*k+edge*bank[c]+grain*(d<.4?1:.22)+reflection;
-      const shoreMix=steep*Math.max(0,1-Math.abs(d-.25)/.13)*.52,bedMix=Math.max(0,1-Math.abs(d-.47)/.19)*.27;
+      const continuousBank=Math.max(0,1-Math.abs(d-.24)/.16),bankVariation=.5+.5*Math.sin(u*.17+v*.11+Math.sin(v*.13));
+      const shoreMix=continuousBank*(.23+steep*.34+bankVariation*.20),bedMix=Math.max(0,1-Math.abs(d-.47)/.19)*.48;
       value=value*(1-shoreMix)+((soil>>(16-c*8))&255)*shoreMix;
       value=value*(1-bedMix)+((sediment>>(16-c*8))&255)*bedMix;
-      pixels.data[offset+c]=value;
+      value=value*(1-sandbar*.20)+[155,155,119][c]*sandbar*.20;
+      pixels.data[offset+c]=value*(1-steep*.10*Math.exp(-Math.pow((d-.37)/.065,2)));
     }
     pixels.data[offset+3]=255*clamp((d-.08)/.12,1);
   }
@@ -449,9 +460,23 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
     wash.addColorStop(0,rnd(x,y,1704)>.5?'rgba(111,122,64,.12)':'rgba(198,166,108,.13)');wash.addColorStop(1,'rgba(145,132,85,0)');
     ctx.fillStyle=wash;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
   }ctx.restore();
+  // Painted ground accents are sparse and avoid building footprints and banks.
+  ctx.save();ctx.clip(earth);
+  for(const {x,y,i} of tiles){
+   if(!habitatClear(map,x,y)||map.dist[i]<3||rnd(x,y,1901)>.12)continue;
+   if(map.terrain[i]!==TERRAIN.PLAIN&&map.terrain[i]!==TERRAIN.STEPPE)continue;
+   const p=P(x+.5,y+.5);ctx.save();ctx.translate(p.x,p.y);
+   if(landscapeReady('wetlands')){ctx.globalAlpha=.32;paintLandscape(ctx,'wetlands',8+Math.floor(rnd(x,y,1902)*4),32,13,3);}
+   ctx.restore();
+  }ctx.restore();
   // detalhes
   for (const { x, y, i } of tiles) {
     const t = map.terrain[i];
+    const accent=slopeAccent(map,x,y);
+    if(accent&&landscapeReady('coastforms')){
+      const p=P(accent.x,accent.y);ctx.save();ctx.clip(earth);ctx.translate(p.x,p.y);ctx.globalAlpha=.86;
+      paintLandscapeWash(ctx,'coastforms',accent.variant,accent.width,accent.height);ctx.restore();
+    }
     if (t !== TERRAIN.DESERT && t !== TERRAIN.ROCK) grain(ctx, x, y, map, i);
 
     if(t===TERRAIN.WATER)paintShallowBed(ctx,map,x,y,river);
@@ -477,12 +502,12 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
        } else if ((info[i]&15)&&habitatClear(map,x,y)&&habitatPatch(x,y)>-.2) {
         // Continuous bank colour is generated with the river, not separate floating strips.
         const anchor=shoreAnchor(map,x,y);
-        if(anchor&&landscapeReady('wetlands')&&(bankKind(map,x,y)==='rock'&&rnd(x,y,771)>.65)){
+        if(anchor&&landscapeReady('wetlands')&&(bankKind(map,x,y)!=='beach'&&rnd(x,y,771)>.64&&rnd(x-1,y,771)<=.64&&rnd(x,y-1,771)<=.64)){
           const p=P((anchor.x+x+.5)/2,(anchor.y+y+.5)/2);ctx.save();ctx.clip(earth);ctx.translate(p.x,p.y);
           const kind=bankKind(map,x,y),v=Math.floor(rnd(x,y,774)*4);
           if(landscapeReady('coastforms')){
             const wx=anchor.x-(x+.5),wy=anchor.y-(y+.5),dir=Math.abs(wx)>Math.abs(wy)?(wx>0?1:2):(wy>0?0:3),row=kind==='rock'?4:kind==='bank'?0:8;
-            ctx.globalAlpha=kind==='beach'?.58:.78;paintLandscape(ctx,'coastforms',row+dir,kind==='beach'?92:82,kind==='bank'?32:22,5);
+            ctx.globalAlpha=kind==='beach'?.58:.78;paintLandscapeWash(ctx,'coastforms',row+dir,kind==='beach'?72:66,kind==='bank'?24:20);
           }else if(kind==='rock'){ctx.globalAlpha=.8;paintRock(ctx,v,40,18);}
           else {ctx.globalAlpha=.45;paintLandscape(ctx,'wetlands',8+v,56,17,2);}ctx.restore();
         }
@@ -496,34 +521,15 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
 
 // ------------------------------------------------------------- relevo (rodada 31)
 
-// Altura de cada tile (colina 1, crista 1,7), alisada duas vezes; a luz vem do alto à esquerda da tela, que no mundo
-// é o oeste e um pouco do norte. A encosta virada para a luz clareia, a oposta escurece, o alto ganha um ocre seco e o
-// pé da colina um anel escuro leve. Calculado uma vez por mapa (as colinas e a pedra não mudam na partida) e copiado
-// em cada pedaço com a mesma transformação da água: os pedaços se emendam sem costura.
+// Lighting uses the shared visual height field, with material exposure on slopes.
+// Cache invalidates with both the terrain version (flood/canal) and painted materials.
 const reliefSurfaces = new WeakMap();
 function reliefSurface(map) {
   const cached = reliefSurfaces.get(map);
-  if (cached?.art===terrainMaterialRevision()) return cached.surface;
-  const { w, h } = map, detail = 12;
-  let H = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) H[i] = map.terrain[i] === TERRAIN.ROCK ? 2.1 : map.hill[i] ? 1.35 : 0;
-  // Interior depth varies the apparent crown height while the tactical mask stays binary.
-  const D=new Float32Array(w*h);
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(map.hill[i])D[i]=1+Math.min(D[i-1],D[i-w]);}
-  for(let y=h-2;y>0;y--)for(let x=w-2;x>0;x--){const i=y*w+x;if(map.hill[i]){D[i]=Math.min(D[i],1+Math.min(D[i+1],D[i+w]));H[i]=hillProfile(D[i],x,y);}}
-  for (let pass = 0; pass < 2; pass++) {
-    const out = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let sum = 0, n = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const xx = x + dx, yy = y + dy;
-        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-        sum += H[yy * w + xx]; n++;
-      }
-      out[y * w + x] = sum / n;
-    }
-    H = out;
-  }
+  if (cached?.art===terrainMaterialRevision()&&cached.version===(map.version||0)) return cached.surface;
+  const { w, h } = map, detail = 18;
+  // Lighting follows the same height used by the mesh, entities and cursor.
+  const heights=elevationField(map),H=Float32Array.from(heights||new Float32Array(w*h),v=>v/16);
   const slopeX=new Float32Array(w*h),slopeY=new Float32Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;slopeX[i]=(H[y*w+Math.min(w-1,x+1)]-H[y*w+Math.max(0,x-1)])*1.9;slopeY[i]=(H[Math.min(h-1,y+1)*w+x]-H[Math.max(0,y-1)*w+x])*1.9;}
   const sample = (field,u, v) => {
@@ -544,21 +550,22 @@ function reliefSurface(map) {
     const shade = (-gx * L.x - gy * L.y + L.z) / (Math.hypot(gx, gy, 1) * Ln) - L.z / Ln;
     // One material surface explains crown, slope and foot. No detached contour strips.
     const tile=map.terrain[Math.min(h-1,Math.floor(v))*w+Math.min(w-1,Math.floor(u))],arid=tile===TERRAIN.DESERT;
-    const slope=Math.min(1,Math.hypot(gx,gy)),cover=Math.min(1,hh/.48);
+    const slope=Math.min(1,Math.hypot(gx,gy)),cover=Math.min(1,hh/.36);
     const erosion=(Math.sin(u*.63+Math.sin(v*.39)*1.3)+Math.cos(v*.51-u*.2))*.25+.5;
-    const exposure=Math.max(0,Math.min(.85,(slope-.12)*1.1))*(.35+erosion*.65);
-    const grass=materialColor(arid?1:0,u,v),soil=materialColor(1,u,v),rock=materialColor(2,u,v),rockMix=Math.max(0,Math.min(1,(erosion-.55)*2));
-    const light=Math.max(.58,Math.min(1.28,1+shade*.72+Math.min(1,hh/1.7)*.12));
+    const exposure=Math.max(0,Math.min(.85,(slope-.12)*1.95))*(.35+erosion*.65);
+    const grass=materialColor(arid?1:0,u,v),soil=materialColor(1,u,v),rock=materialColor(2,u,v),rockMix=Math.max(0,Math.min(1,(erosion-.43)*2.1));
+    const strata=Math.pow(Math.max(0,Math.sin(u*2.4+v*1.35+Math.sin(v*.6))),5)*exposure;
+    const light=Math.max(.58,Math.min(1.28,1+shade*.62+Math.min(1,hh/1.7)*.06));
     const alpha=cover*(.78+exposure*.17),k=(py*surface.width+qx)*4;
     for(let c=0;c<3;c++){
-      const shift=16-c*8,gc=((grass>>shift)&255)*.60+(arid?[210,190,145]:[224,228,156])[c]*.40;
-      const mineral=((soil>>shift)&255)*(1-rockMix)+((rock>>shift)&255)*rockMix,sc=mineral*.55+[151,148,117][c]*.45;
-      px[k+c]=(gc*(1-exposure)+sc*exposure)*light;
+      const shift=16-c*8,gc=((grass>>shift)&255)*.78+(arid?[210,190,145]:[192,206,141])[c]*.22;
+      const mineral=((soil>>shift)&255)*(1-rockMix)+((rock>>shift)&255)*rockMix,sc=mineral*.82+[151,148,117][c]*.18;
+      px[k+c]=(gc*(1-exposure)+sc*exposure)*light*(1-strata*.07);
     }
     px[k+3]=255*alpha;
   }
   c2.putImageData(img, 0, 0);
-  reliefSurfaces.set(map, {surface,art:terrainMaterialRevision()});
+  reliefSurfaces.set(map, {surface,art:terrainMaterialRevision(),version:map.version||0});
   return surface;
 }
 
@@ -998,7 +1005,7 @@ function waterDetail(ctx, x, y, bits) {
       ctx.strokeStyle='rgba(202,211,173,.19)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(p.x-r*.5,p.y-r*.18);ctx.lineTo(p.x+r*.25,p.y-r*.28);ctx.stroke();
     }
   }
-  if (rnd(x, y, 2) < 0.22) {
+  if ((bits & 16) && rnd(x, y, 2) < 0.10) {
     const p = at(x, y, rnd(x, y, 10), rnd(x, y, 11));
     ctx.strokeStyle = 'rgba(215,235,225,0.25)'; ctx.lineWidth = .65;
     const length=4+rnd(x,y,186)*6;

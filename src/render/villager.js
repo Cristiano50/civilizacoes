@@ -1,3 +1,4 @@
+import {retryArt} from './art-retry.js';
 import {loadResidenceArt} from './residence-art.js';
 import {loadGunnerArt} from './gunner-art.js';
 import {loadQuayArt} from './quay-art.js';
@@ -88,7 +89,7 @@ export async function loadUnitArt() {
   await Promise.all([loadResidenceArt(),loadGunnerArt(),loadMaliArt(),loadDhowArt(),loadFleetArt(),loadQuayArt()]);
   await Promise.all(Object.entries(art).map(async ([name,path])=>{
     const image=new Image();
-    const loaded=new Promise(resolve=>{image.onload=()=>resolve(true);image.onerror=()=>resolve(false)});
+    const loaded=new Promise(resolve=>{image.onload=()=>resolve(true);image.onerror=retryArt(image,()=>resolve(false))});
     image.src=new URL('../../art/'+path+'.png',import.meta.url).href;
     if(image.naturalWidth || await loaded) sheets[name]=image;
   }));
