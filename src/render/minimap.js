@@ -130,7 +130,7 @@ export class Minimap {
     return { x: (a + b) / 2, y: (b - a) / 2 };
   }
 
-  rebuild(g, pid, revealAll) {
+  rebuild(g, pid, revealAll, paintedPreview = false) {
     const m = g.s.map, me = g.s.players[pid];
     this.buf.width = m.w; this.buf.height = m.h;
     const bctx = this.buf.getContext('2d');
@@ -138,6 +138,16 @@ export class Minimap {
     for (let i = 0; i < m.w * m.h; i++) {
       const ex = me.explored[i] || revealAll, vis = me.visible[i] || revealAll;
       let c = m.rail && m.rail[i] ? RAIL_RGB : RGB[m.flood && m.terrain[i] === TERRAIN.FORD ? TERRAIN.WATER : m.terrain[i]];   // na cheia o vau é água; capítulo 5: o trilho em cinza-escuro
+      if(paintedPreview && !m.rail?.[i] && [TERRAIN.PLAIN,TERRAIN.STEPPE,TERRAIN.DESERT].includes(m.terrain[i])){
+        const x=i%m.w,y=Math.floor(i/m.w),sum=[0,0,0];let total=0;
+        for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+          const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=m.w||yy>=m.h)continue;
+          const t=m.terrain[yy*m.w+xx];if(![TERRAIN.PLAIN,TERRAIN.STEPPE,TERRAIN.DESERT].includes(t))continue;
+          const weight=1/(1+dx*dx+dy*dy);total+=weight;for(let k=0;k<3;k++)sum[k]+=RGB[t][k]*weight;
+        }
+        c=sum.map(v=>v/total);const pigment=Math.sin(x*.4+Math.sin(y*.3))*3+Math.cos(y*.6-x*.2)*2;
+        c=c.map((v,k)=>v*.80+[159,153,111][k]*.20+pigment);
+      }
       if (m.hill && m.hill[i]) {const x=i%m.w,y=Math.floor(i/m.w),edge=(x>0&&!m.hill[i-1])||(y>0&&!m.hill[i-m.w]);c=c.map((v,k)=>(v*.5+HILL_RGB[k]*.5)*(edge?1.1:.96));}
       const f = !ex ? 0 : vis ? 1 : 0.55;
       img.data[i * 4] = c[0] * f; img.data[i * 4 + 1] = c[1] * f; img.data[i * 4 + 2] = c[2] * f; img.data[i * 4 + 3] = 255;

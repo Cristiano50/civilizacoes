@@ -185,7 +185,7 @@ export class Menu {
     const syncCiv = () => {
       if (!d.civilizations) { civRow.hidden = true; return; }
       const mine = myCiv || ownCiv();
-      civBtn.textContent = '🌍 ' + this.t(civDefs(d)[mine].nameKey) + ' · ' + this.t('civ.button');
+      civBtn.classList.add('bronze-globe');civBtn.textContent = this.t(civDefs(d)[mine].nameKey) + ' · ' + this.t('civ.button');
       rulerRow.hidden = civMode();
       civNote.textContent = civMode() ? this.t('civ.noRulers') : '';
     };

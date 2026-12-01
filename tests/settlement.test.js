@@ -1,3 +1,4 @@
+import {loadTerrainMaterials} from '../src/render/terrain-materials.js';
 import {Sound} from '../src/audio/sound.js';
 import {describe,it,assert} from './harness.js';
 import {newGame,place,spawn} from './helpers.js';
@@ -25,7 +26,7 @@ describe('Vida e clareza do assentamento',()=>{
     const own=place(g,'house',1,20,20);place(g,'house',2,30,30);
     t.rebuild(g,1,false);assert.equal(t.yards.length,1);assert.equal(t.yards[0].x,own.x);
     const c=document.createElement('canvas');c.width=640;c.height=480;g.s.map.terrain.fill(1);
-    const ctx=c.getContext('2d'),hash=stateHash(g);await loadGroundedArt();
+    const ctx=c.getContext('2d'),hash=stateHash(g);await loadGroundedArt();await loadTerrainMaterials();
     for(const theme of ['', 'nihon', 'industrial']){t.theme=theme;t.paint(ctx,{zoom:1,x:-320,y:400},g.s.map);}
     assert.ok(!ctx.getImageData(0,0,640,480).data.some((v,i)=>i%4===3&&v));assert.equal(stateHash(g),hash);
   });

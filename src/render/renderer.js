@@ -1,3 +1,4 @@
+import {softFogAlpha} from './soft-fog.js';
 import {labelRect} from './visual-finish.js';
 import {elevationAt} from './elevation.js';
 import {chipsArtTop} from './chips-art.js';
@@ -94,6 +95,7 @@ import {
 } from './figures.js';
 import { drawScenery } from './scenery.js';
 import { hasDirectional } from './villager.js';
+import { legacyArtRevision } from './legacy-art.js';
 
 // Soldado subindo por escada ou torre: está sobre um tile de muralha marcado para o dono.
 // Capítulo 5: lado da margem onde o cavalo puxa a barcaça (1 à direita, −1 à esquerda, 0 sem margem
@@ -255,6 +257,9 @@ export class Renderer {
     const ctx = this.ctx;
     const cam = this.cam;
     cam.map=g.s.map;
+    // Rodada 58: as folhas que a abertura esperava (legacy-art.js) chegaram depois de algum desenho guardado (na partida
+    // em rede, que não espera, ou com a tela de carregamento liberada antes): os sprites são refeitos com elas.
+    {const lr=legacyArtRevision();if(lr!==this.legacyRev){if(this.legacyRev!==undefined)this.sprites.clear();this.legacyRev=lr;}}
     if (this.dpr !== this.density()) this.resize();
     this.t = performance.now();
     cam.update(this.t);
@@ -435,7 +440,7 @@ export class Renderer {
       for (let y = 0; y < m.h; y++) {
         for (let x = 0; x < m.w; x++) {
           const i = y * m.w + x, j = ((y + 1) * W + x + 1) * 4;
-          d[j + 3] = !me.explored[i] ? 255 : me.visible[i] ? 0 : 115;
+          d[j + 3] = softFogAlpha(me,m,x,y);
         }
       }
       this.fogCanvas.getContext('2d').putImageData(img, 0, 0);
@@ -609,6 +614,9 @@ export class Renderer {
     ctx.save();ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
     for(const it of list){
       const e=it.e;
+      if(e?.kind==='node'&&e.type==='tree'){
+       const p=this.cam.toScreen(it.c.x,it.c.y);ctx.save();ctx.translate(p.x,p.y+2*z);ctx.scale(z,z*.42);const shade=ctx.createRadialGradient(0,0,1,0,0,15);shade.addColorStop(0,'rgba(32,39,24,.24)');shade.addColorStop(1,'rgba(32,39,24,0)');ctx.fillStyle=shade;ctx.fillRect(-15,-15,30,30);ctx.restore();
+      }
       if(!e||e.kind!=='building'||['farm','canal','quay','trench','wire','airfield'].includes(e.type))continue;
       const p=this.cam.toScreen(it.c.x,it.c.y),w=(e.size*24+10)*z,h=(e.size*12+5)*z;
       const level=elevationAt(this.cam.map,it.c.x,it.c.y);

@@ -1,4 +1,4 @@
-# Civilizações: Legado dos Séculos
+# Legado dos Séculos
 
 Jogo de estratégia histórica em tempo real, com pausa, todo em português. Você conduz uma
 cidade: coleta recursos, constrói, pesquisa, treina soldados e negocia com as cidades
@@ -16,7 +16,9 @@ Estados Unidos, de 1957 a 1969, até a corrida dos chips entre Taiwan e a Coreia
 
 - Computador com Edge, Chrome ou outro navegador atual, mouse e teclado.
 - Tela de 1366 por 768 ou maior. Não funciona em celular nem em tablet.
-- A primeira abertura baixa as imagens do jogo e pode levar alguns minutos numa conexão lenta.
+- O menu abre em poucos segundos. Cada capítulo baixa as próprias imagens na primeira partida, o
+  que pode levar um minuto ou mais numa conexão lenta; depois o navegador guarda o que já baixou,
+  e as próximas aberturas são rápidas.
 - O som começa no primeiro clique.
 - Os salvamentos ficam no navegador. Para guardar uma partida em arquivo, use Salvar/Carregar e
   depois Exportar.

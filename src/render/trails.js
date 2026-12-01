@@ -1,3 +1,4 @@
+import {paintMaterialWash,terrainMaterialRevision} from './terrain-materials.js';
 import {surfacePattern} from './materials.js';
 import {elevatedIso} from './elevation.js';
 import {paintLandscape,landscapeReady,landscapeRevision} from './landscape-art.js';
@@ -174,7 +175,7 @@ export class SettlementTrails {
     }
     // Cache apenas da área visível, até 8 MiB. Não redesenha centenas de curvas
     // enquanto a câmera está parada, nem reduz a resolução das unidades/interface.
-    const key=[this.theme,landscapeRevision(),groundedRevision(),this.sig,this.pid,this.reveal,cam.x,cam.y,cam.zoom,cam.w,cam.h,cam.dpr].join(':');
+    const key=[this.theme,terrainMaterialRevision(),landscapeRevision(),groundedRevision(),this.sig,this.pid,this.reveal,cam.x,cam.y,cam.zoom,cam.w,cam.h,cam.dpr].join(':');
     if(this.layerKey!==key) {
       this.layer ||= document.createElement('canvas');
       const density=Math.min(cam.dpr||1,Math.sqrt(2097152/Math.max(1,cam.w*cam.h)));
@@ -221,10 +222,19 @@ export class SettlementTrails {
         if(b.door){const d=iso((b.door.threshold.x+b.door.x+.5)/2,(b.door.threshold.y+b.door.y+.5)/2);ctx.save();ctx.translate(d.x,d.y);if(this.space)paintConcreteApron(ctx,.44,2);else paintGrounded(ctx,'urban-ground',this.theme==='nihon'?7:2,60,30,15,this.theme);ctx.restore();}
         ctx.restore();
       }
+      if(!b.farm&&!this.space&&!['industrial','nihon'].includes(this.theme)){
+        // Painted earthen apron follows the actual door, cached with the settlement layer.
+        ctx.save();clipDry(ctx,map,b.x-2,b.y-2,b.x+b.size+2,b.y+b.size+2);
+        for(const [u,v,w,h,a] of [[.18,1.03,144,62,.82],[.8,1.02,136,60,.78],[1.02,.55,126,58,.64],[-.05,.65,104,46,.44]]){
+          const q=iso(b.x+b.size*u,b.y+b.size*v);ctx.save();ctx.translate(q.x,q.y);paintMaterialWash(ctx,1,Math.floor(rnd(b.x,b.y,1401)*4),w,h,a);ctx.restore();
+        }
+        if(b.door){const q=iso(b.door.x+.5,b.door.y+.5);ctx.save();ctx.translate(q.x,q.y);paintMaterialWash(ctx,1,2,158,72,.9);ctx.restore();}
+        ctx.restore();
+      }
       if(!b.farm){
         ctx.save();clipDry(ctx,map,b.x-1,b.y-1,b.x+b.size,b.y+b.size);
         const c=iso(b.x+b.size/2,b.y+b.size/2);ctx.translate(c.x,c.y);
-        contactShadow(ctx,b.size*29,b.size*14,.21);ctx.restore();
+        contactShadow(ctx,b.size*29,b.size*14,.27);ctx.restore();
       }
       // Several small irregular patches, clipped by land cells, blend the footprint into its surroundings.
       for(let yy=-1;yy<=b.size;yy++)for(let xx=-1;xx<=b.size;xx++){

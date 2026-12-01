@@ -1,4 +1,5 @@
 import {unitPortrait} from '../render/unit-portrait.js';
+import {legacyArtRevision} from '../render/legacy-art.js';
 import {modernSettlementEnabled,ownerArchitecture,spaceSettlementEnabled,chipSettlementEnabled} from '../core/appearance.js';
 import {coldwarArtRevision,paintedColdwarThumbnail,settlementThumbnail} from '../render/coldwar-art.js';
 import {aviationRevision} from '../render/aviation-art.js';
@@ -53,7 +54,7 @@ function victorianThumbnail(def){
   return victorianThumbs.get(key);
 }
 export function artwork(type,faction='lagash',def=null,closePortrait=false) {
-  if(closePortrait){const url=unitPortrait(type,{arch:artStyle,faction:artStyle==='industrial'?'victorian':artStyle==='nihon'?'nihon':faction,color:def?.color||'#406e91',dye:def?.dye,shape:def?.marker||'square'},[paintedRevision(),regionalRevision(),modernRevision(),aviationRevision(),coldwarArtRevision()].join(':'));if(url)return el('img',{class:'art-thumb unit-portrait',alt:'',src:url});}
+  if(closePortrait){const url=unitPortrait(type,{arch:artStyle,faction:artStyle==='industrial'?'victorian':artStyle==='nihon'?'nihon':faction,color:def?.color||'#406e91',dye:def?.dye,shape:def?.marker||'square'},[paintedRevision(),regionalRevision(),modernRevision(),aviationRevision(),coldwarArtRevision(),legacyArtRevision()].join(':'));if(url)return el('img',{class:'art-thumb unit-portrait',alt:'',src:url});}
   const owner=artContext&&(artContext.g.s.players[artContext.owner]?.faction===faction?artContext.owner:Object.entries(artContext.g.s.players).find(([id,p])=>p?.faction===faction)?.[0]);
   const pid=owner??artContext?.owner;
   const chips=!!artContext&&chipSettlementEnabled(artContext.g);   // capítulo 8 (rodada 51): o campus com o vidro do dono e o arrozal

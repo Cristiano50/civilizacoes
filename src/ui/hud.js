@@ -60,7 +60,6 @@ const BUILD_PAGES = [
 ];
 const BUILD_MENUS = ['build', 'build2', 'build3'];
 const SPEEDS = [0.5, 1, 2, 3];
-const SEASON_ICON = { sowing: '🌱', winter: '🌧', flood: '🌊', summer: '☀', ne: '⛵', pre: '🌤', sw: '⛈', post: '🌾', niRains: '🌧', niFlood: '🌊', niFall: '🌾', niDry: '☀' };   // símbolo da estação no relógio
 
 // Recursos que só existem em alguns capítulos: a ficha some fora deles e o título diz de onde vêm.
 const EXTRA_HINT = { water: 'ui.waterHint', capital: 'ui.capitalHint', salt: 'ui.saltHint', gold: 'ui.goldHint', pepper: 'ui.pepperHint', silver: 'ui.silverHint', saltpeter: 'ui.saltpeterHint', coal: 'ui.coalHint', iron: 'ui.ironHint', cotton: 'ui.cottonHint', yarn: 'ui.yarnHint', pounds: 'ui.poundsHint', oil: 'ui.oilHint', uranium: 'ui.uraniumHint' };
@@ -235,7 +234,7 @@ export class Hud {
     this.alertEl.hidden = !p.hungry && !sieged;
     if (sieged) this.setBi(this.alertEl, p.hungry ? 'ui.siegeHunger' : 'ui.siegeOn');
     else if (p.hungry) this.setBi(this.alertEl, 'msg.needFood');
-    this.setText(this.timeEl, '⏱ ' + fmtTime(g.s.tick / 10));
+    this.setText(this.timeEl, fmtTime(g.s.tick / 10));
     const net = a.net;
     this.mpEl.hidden = !net;
     if (net) {
@@ -278,7 +277,7 @@ export class Hud {
       const imminent = floodSoon(g, se);
       this.seasonEl.classList.toggle('season-warning', imminent || !!g.s.map.flood);
       const known = se.climate !== 'normal' && se.index >= announceIndex(g.data.seasons) && se.kind.nameKey;
-      this.setText(this.seasonEl, `${SEASON_ICON[se.phase.id] || ''} ${this.t(se.phase.nameKey)} · ${this.t('ui.year', { n: se.year })}${known ? ', ' + this.t(se.kind.nameKey) : ''} · ${fmtTime(se.left)}${imminent ? ' · ' + this.t('ui.floodSoon', { n: Math.ceil(se.left) }) : g.s.map.flood ? ' · ' + this.t('ui.fordsClosed') : se.phase.flood ? ' · ' + this.t('ui.fordsOpen') : ''}`);
+      this.setText(this.seasonEl, `${this.t(se.phase.nameKey)} · ${this.t('ui.year', { n: se.year })}${known ? ', ' + this.t(se.kind.nameKey) : ''} · ${fmtTime(se.left)}${imminent ? ' · ' + this.t('ui.floodSoon', { n: Math.ceil(se.left) }) : g.s.map.flood ? ' · ' + this.t('ui.fordsClosed') : se.phase.flood ? ' · ' + this.t('ui.fordsOpen') : ''}`);
       const sig = se.phase.id + ':' + (known ? se.climate + (se.streak || '') : '');
       if (this.seasonEl.dataset.sig !== sig) {
         this.seasonEl.dataset.sig = sig;

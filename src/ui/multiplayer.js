@@ -15,6 +15,7 @@ import { civDefs, civOfFaction } from '../core/civs.js';
 import { openGlobe } from './globe.js';
 import { openMaps, choiceDef, mapName, mapTags, myMaps, DEFAULT_MAP } from './maps.js';
 import { mapOptions, mapAvailable, randomMap } from '../core/map-library.js';
+import { loadLegacyArt } from '../render/legacy-art.js';
 
 const NAME_KEY = 'cls.mp.name';
 const SAVE_KEY = 'cls.mp.save';
@@ -93,6 +94,7 @@ export class MultiplayerMenu {
 
   // Criar sala: a partida (nova, ou a salva quando `saved`) e onde abrir.
   showCreate(saved = null) {
+    loadLegacyArt();   // rodada 58: as folhas que a partida em rede vai usar, antes do passo travado, que não espera por elas
     const d = this.app.data;
     const sel = (id, opts, value) => el('select', { id, 'aria-label': id }, ...opts.map(([v, label]) => el('option', { value: v, selected: v === value }, label)));
     const scnSel = sel('mp-scn', MP_SCENARIOS.filter((k) => d.scenarios[k]).map((k) => [k, this.scnLabel(k)]), 'free_procedural');
@@ -220,6 +222,7 @@ export class MultiplayerMenu {
 
   // Entrar numa sala: as abertas neste computador e o endereço de um anfitrião na rede local.
   async showJoin() {
+    loadLegacyArt();   // rodada 58: idem, para quem entra numa sala
     const list = el('div', { class: 'mp-rooms', id: 'mp-rooms', text: this.t('mp.searching') });
     const addr = el('input', { type: 'text', id: 'mp-addr', placeholder: '192.168.0.10:24520', 'aria-label': this.t('mp.address') });
     const code = el('input', { type: 'text', id: 'mp-code', maxlength: '16', placeholder: 'BCDF', 'aria-label': this.t('mp.code') });

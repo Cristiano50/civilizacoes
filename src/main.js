@@ -1,9 +1,10 @@
+import {loadingPresentation,welcomeToMap,dismissLoading} from './ui/journey.js';
 import {interfaceScale} from './ui/display-scale.js';
-import {prepareSceneArt,artProgress} from './render/scene-preload.js';
+import {prepareSceneArt} from './render/scene-preload.js';
+import {artArrivals} from './render/legacy-art.js';
 import {UnitResponses} from './audio/responses.js';
 import {musicTheme} from './audio/music.js';
 import {shotCue, impactCue, wreckCue, impactMaterial, CombatAudio, repairCue} from './audio/combat.js';
-import {loadTrainMaterials} from './render/train-model.js';
 import {loadTerrainMaterials} from './render/terrain-materials.js';
 import {prepareTerrain} from './render/terrain.js';
 import {SettlementAmbience} from './audio/ambience.js';
@@ -55,12 +56,24 @@ const NOTIFY_CUES = {
   'msg.climate.drought2': 'warn', 'msg.climate.drought3': 'warn', 'msg.climate.droughtOver': 'good', 'msg.boatsAground': 'warn',
 };
 
-import { loadScenery } from './render/scenery.js';
-import { loadUnitArt } from './render/villager.js';
+// Rodada 58: no site público, sw.js guarda no navegador os arquivos já baixados, pela lista arquivos.json da versão, e a
+// próxima abertura não baixa de novo o que não mudou. Fica de fora no exe e no servidor local, onde os arquivos já estão
+// no computador (?sw força, para testar), e onde não há a lista, como a página de teste.
+function registerWorker() {
+  try {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    if (local && !new URLSearchParams(location.search).has('sw')) return;
+    fetch('arquivos.json', { cache: 'no-store' }).then((r) => { if (r.ok) return navigator.serviceWorker.register('sw.js'); }).catch(() => {});
+  } catch (e) { /* sem service worker: o jogo segue igual */ }
+}
 
 class App {
   async init() {
-    [this.data] = await Promise.all([loadData(''),loadUnitArt(),loadScenery(),loadTrainMaterials()]);
+    // Rodada 58: o menu não espera mais as folhas das unidades, do cenário e do trem (212 MB em PNG, render/legacy-art.js):
+    // a partida as pede atrás da tela de carregamento, e a partida em rede, ao abrir a tela de criar ou entrar numa sala.
+    // Baixá-las em segundo plano com o menu aberto travava o menu por segundos, no processamento de cada folha.
+    this.data = await loadData('');
     this.i18n = await loadLocales('');
     this.settings = loadSettings();
     this.campaign = loadCampaign();   // progresso entre missões (core/progress.js)
@@ -113,6 +126,7 @@ class App {
     this.applySettings();
     document.getElementById('loading').remove();
     this.showMenu();
+    registerWorker();
     this.last = performance.now();
     // Um único laço de quadros. frame() não se reagenda: os roteiros de teste o chamam
     // direto (com o painel oculto o navegador para o requestAnimationFrame), e cada chamada
@@ -141,6 +155,7 @@ class App {
   }
 
   showMenu() {
+    document.querySelector('.journey-arrival')?.remove();
     this.leaveMultiplayer();
     this.g = null;
     this.gameEl.hidden = true;
@@ -266,26 +281,29 @@ class App {
     this.artHold=!this.net;
     const arches=Object.keys(g.s.players).filter(id=>g.s.players[id]).map(id=>this.renderer.ownerStyle(g,Number(id)).arch);
     const english=this.i18n.primary==='en';
-    const overlay=el('div',{class:'art-loading',role:'status','aria-live':'polite'},el('strong',{text:english?'Preparing your world…':'Preparando seu mundo…'}),el('p',{text:english?'Loading terrain, buildings and units.':'Carregando terreno, construções e unidades.'}));
+    let groundReady=false,sceneReady=false,released=false;
+    const overlay=loadingPresentation(this,g);
     if(!this.net){this.artOverlay=overlay;document.body.append(overlay);}
     // Rodada 54: atrás da tela, um pedaço novo do chão por quadro (cada um leva de 0,2 a 0,5 s sem placa de vídeo), para a
     // página seguir respondendo; com a partida aberta, até 4 por quadro, como antes.
     this.renderer.chunksPerFrame=this.net?0:1;
-    const release=()=>{clearInterval(watch);overlay.remove();if(this.g===g){this.artLoading=false;this.artHold=false;this.acc=0;this.renderer.chunksPerFrame=0;}};
+    const release=()=>{if(released)return;released=true;clearInterval(watch);dismissLoading(overlay);if(this.g===g){this.artLoading=false;this.artHold=false;this.acc=0;this.renderer.chunksPerFrame=0;welcomeToMap(this,g);}};
     // Rodada 53: a tela conta as imagens que já chegaram e, depois de 15 s, deixa seguir com gráficos temporários enquanto
     // o resto termina de chegar (antes, aos 15 s aparecia o aviso de artes indisponíveis, mesmo com tudo a caminho).
-    const from=artProgress(),t0=performance.now(),note=overlay.querySelector('p');let offered=false;
+    const from=artArrivals(),t0=performance.now(),note=overlay.querySelector('p');let offered=false;   // rodada 58: arquivos que chegaram
     const watch=this.net?0:setInterval(()=>{
       if(this.g!==g||!overlay.isConnected){clearInterval(watch);return;}
-      const n=Math.max(0,artProgress()-from);
-      note.textContent=(english?'Loading terrain, buildings and units: ':'Carregando terreno, construções e unidades: ')+n+(english?' images ready.':' imagens prontas.');
-      if(!offered&&performance.now()-t0>15000){offered=true;overlay.append(el('button',{class:'btn primary',onclick:release,text:english?'Continue with temporary graphics':'Continuar com gráficos temporários'}));}
+      const n=Math.max(0,artArrivals()-from);
+      const activity=overlay.querySelector('.journey-downloads');if(activity)activity.textContent=n?(english?n+' artwork files received':n+' arquivos de arte recebidos'):(english?'Preparing artwork…':'Preparando as artes…');
+      note.textContent=!groundReady?(english?'Preparing terrain…':'Preparando terreno…'):!sceneReady?(english?'Loading units and buildings…':'Carregando unidades e construções…'):(english?'Finishing your starting view…':'Finalizando a vista inicial…');
+      if(!offered&&performance.now()-t0>15000){offered=true;overlay.querySelector('.journey-loading-card').append(el('div',{class:'journey-fallback'},el('p',{text:english?'You can wait for the painted artwork or enter now. Temporary graphics will be replaced as downloads finish.':'Você pode aguardar as artes pintadas ou entrar agora. Os gráficos temporários serão substituídos conforme os arquivos chegarem.'}),el('button',{class:'btn',onclick:release,text:english?'Enter with temporary graphics':'Entrar com gráficos temporários'})));}
     },500);
     // Rodada 54: as superfícies do rio e do relevo começam assim que os materiais do chão chegam, em passos curtos, e o mapa
     // só volta a ser desenhado quando elas e as artes do chão estão prontas.
-    const ground=this.net?Promise.resolve():loadTerrainMaterials().then(()=>this.prepareGround(g));
-    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches,{onScene:()=>ground.then(()=>{if(this.g===g)this.artHold=false;})})).catch(()=>({ready:false,timedOut:false})).then(status=>ground.then(()=>status)).then(status=>{
+    const ground=(this.net?Promise.resolve():loadTerrainMaterials().then(()=>this.prepareGround(g))).then(()=>{groundReady=true;});
+    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches,{onScene:()=>ground.then(()=>{if(this.g===g)this.artHold=false;})})).catch(()=>({ready:false,timedOut:false})).then(status=>{sceneReady=true;return ground.then(()=>status);}).then(status=>{
       if(this.g===g)this.artHold=false;
+      note.textContent=english?'Finishing your starting view…':'Finalizando a vista inicial…';
       return this.g!==g||this.net?status:this.warmScene(g).then(()=>status);
     }).then(status=>{
       clearInterval(watch);
@@ -293,7 +311,7 @@ class App {
       this.artStatus=status;
       if(status.ready||this.net)release();
       else{
-        overlay.replaceChildren(el('strong',{text:english?'Some artwork is still unavailable':'Algumas artes ainda estão indisponíveis'}),el('p',{text:english?'You can play with temporary graphics. Downloads already in progress continue in the background.':'Você pode jogar com gráficos temporários. Os carregamentos em andamento continuam em segundo plano.'}),el('button',{class:'btn primary',onclick:release,text:english?'Continue to game':'Continuar para o jogo'}));
+        overlay.querySelector('.journey-loading-card').replaceChildren(el('strong',{text:english?'Some artwork is still unavailable':'Algumas artes ainda estão indisponíveis'}),el('p',{text:english?'You can play with temporary graphics. Downloads already in progress continue in the background.':'Você pode jogar com gráficos temporários. Os carregamentos em andamento continuam em segundo plano.'}),el('button',{class:'btn primary',onclick:release,text:english?'Continue to game':'Continuar para o jogo'}));
         overlay.querySelector('button').focus();
       }
       return status;

@@ -11,6 +11,7 @@ import {sceneLight} from './grounded-art.js';
 import {loadLandscapeArt,landscapeRevision,landscapeReady,paintLandscape,paintLandscapeWash} from './landscape-art.js';
 import {railCurve,RAIL_GAUGE,RAIL_SLEEPER,RAIL_BED,RAIL_DECK} from './rail-geometry.js';
 import {loadRockArt,rockRevision,paintRock} from './rock-art.js';
+import {legacyArtRevision} from './legacy-art.js';
 // Terreno: o mapa é desenhado em pedaços (chunks) na escala exata da tela — zoom ×
 // densidade de pixels — e guardado; cada quadro só copia os pedaços visíveis, pixel a
 // pixel, sem ampliar nada depois de pronto. Os detalhes de cada tile (tufos, juncos,
@@ -72,7 +73,7 @@ export class Terrain {
     // railColors: a cor de cada dono, por número de jogador, para o fio de cor entre os trilhos.
     if(map.hill||map.rim)loadRockArt();
     loadLandscapeArt();loadDetailArt();loadTerrainMaterials();loadMapDetail();
-    const v = map.version || 0, rc = (railColors ? railColors.join() : '') + ':' + theme + ':' + rockRevision()+':'+landscapeRevision()+':'+detailRevision()+':'+trainMaterialRevision()+':'+terrainMaterialRevision()+':'+mapDetailRevision();
+    const v = map.version || 0, rc = (railColors ? railColors.join() : '') + ':' + theme + ':' + rockRevision()+':'+landscapeRevision()+':'+detailRevision()+':'+trainMaterialRevision()+':'+terrainMaterialRevision()+':'+mapDetailRevision()+':'+legacyArtRevision();   // rodada 58: os juncos, barrancos e seixos do cenário chegam depois da abertura
     if (this.map === map && this.version === v && this.railKey === rc) {this.occupancyChange(map);return;}
     this.frameKey = null;
     if (this.map === map && this.railKey === rc && this.railChange(map)) { this.version = v; return; }
@@ -369,7 +370,7 @@ function riverJob(map) {
     depths[index(x,y)]=sum/25;
   }
   const bankTypes=new Uint8Array(map.w*map.h);for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){const k=bankKind(map,x,y);bankTypes[y*map.w+x]=k==='bank'||k==='rock'?1:0;}
-  const palette=[[0,148,135,99],[.16,161,145,105],[.23,143,136,105],[.31,113,132,112],[.48,87,139,129],[.71,53,112,118],[1,34,80,96]];
+  const palette=[[0,148,135,99],[.16,161,145,105],[.23,123,114,83],[.31,79,113,99],[.48,64,132,126],[.71,43,103,115],[1,30,73,91]];
   // A profundidade suavizada nunca passa da maior das quatro do canto da célula (sampleSmoothDepth a prende entre elas):
   // com as quatro abaixo de .07 o pixel ficava vazio, e é pulado sem a conta. Índices presos como os de sampleSmoothDepth.
   const qw = map.w + 2, quad = new Float32Array(qw * (map.h + 2));
@@ -399,7 +400,7 @@ function riverJob(map) {
     const crest=Math.pow(Math.max(0,Math.sin(raw*64+Math.sin(u*.31+v*.23)*1.8)),12);
     let ripple=0;
     if(crest>0){const dx=sampleSmoothDepth(depths,map.w,map.h,u+.3,v)-sampleSmoothDepth(depths,map.w,map.h,u-.3,v),dy=sampleSmoothDepth(depths,map.w,map.h,u,v+.3)-sampleSmoothDepth(depths,map.w,map.h,u,v-.3);ripple=crest*Math.min(1,Math.hypot(dx,dy)*9);}
-    const reflection=(Math.sin(u*.095+v*.14+Math.sin(v*.045))*.5+.5)*Math.max(0,(d-.48))*11+ripple*4*Math.max(0,1-Math.abs(d-.6)/.24);
+    const reflection=(Math.sin(u*.095+v*.14+Math.sin(v*.045))*.5+.5)*Math.max(0,(d-.48))*11+ripple*8*Math.max(0,1-Math.abs(d-.6)/.24);
     const offset=(py*W+px)*4;
     const sandOn=Math.max(0,1-Math.abs(d-.43)/.13),sandbar=sandOn>0?sandOn*Math.pow(Math.max(0,Math.sin(u*.49+v*.31+Math.sin(v*.2))),3):0;
     const edge=Math.max(0,1-Math.abs(d-.24)/.21),bank=edge>0?bankMaterial(u,v):NO_BANK,grain=1.4*Math.sin(u*29+v*17)+.9*Math.sin(v*43-u*13);
@@ -533,10 +534,11 @@ function paintWorld(ctx, map, info, x0, y0, x1, y1, railColors = null, theme = '
   for(const {x,y} of tiles)if(x%4===0&&y%4===0){
     const p=P(x+rnd(x,y,1701)*2,y+rnd(x,y,1702)*2),r=70+rnd(x,y,1703)*70;
     ctx.save();ctx.translate(p.x,p.y);
-    const lush=habitatPatch(x,y)>.15,painted=(map.dist?.[y*map.w+x]??9)>4&&paintMaterialWash(ctx,lush?0:1,Math.floor(rnd(x,y,1705)*4),r*2.4,r*1.2,lush?.18:.24);
+    const distance=map.dist?.[y*map.w+x]??9;
+    const lush=distance<4||habitatPatch(x,y)>.32,painted=distance>1&&paintMaterialWash(ctx,lush?0:1,Math.floor(rnd(x,y,1705)*4),r*2.7,r*1.35,lush?.40:.47);
     // Use the painted wash OR its fallback, never two full blending passes.
     if(!painted){ctx.scale(1,.5);const wash=ctx.createRadialGradient(0,0,0,0,0,r);
-      wash.addColorStop(0,rnd(x,y,1704)>.5?'rgba(111,122,64,.12)':'rgba(198,166,108,.13)');wash.addColorStop(1,'rgba(145,132,85,0)');
+      wash.addColorStop(0,lush?'rgba(91,115,54,.18)':'rgba(198,166,108,.20)');wash.addColorStop(1,'rgba(145,132,85,0)');
       ctx.fillStyle=wash;ctx.fillRect(-r,-r,2*r,2*r);
     }ctx.restore();
   }ctx.restore();

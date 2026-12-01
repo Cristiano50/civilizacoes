@@ -16,7 +16,15 @@ export function el(tag, attrs = {}, ...children) {
 }
 
 // Ícones simples desenhados em SVG (recursos temporários do protótipo).
+const bronze=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b67a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
 export const ICONS = {
+ scroll:bronze('<path fill="#665035" d="M6 4h13v14H6z"/><path d="M6 4C1 2 1 8 6 7M6 17c-4-1-4 4 0 4h12c3 0 3-4 1-4M9 8h7M9 11h7M9 14h4"/>'),
+ map:bronze('<path fill="#374b3b" d="m3 5 6-2 6 3 6-2v16l-6 2-6-3-6 2z"/><path d="M9 3v16M15 6v16m-3-12 2 3 4-4"/>'),
+ globe:bronze('<circle cx="12" cy="12" r="9" fill="#32483a"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>'),
+ clock:bronze('<circle cx="12" cy="13" r="8" fill="#374637"/><path d="M12 8v5l3 2M9 2h6M12 2v3"/>'),
+ conquest:bronze('<path fill="#68583f" d="m7 3 5 3 5-3v9c0 5-5 9-5 9s-5-4-5-9z"/><path d="M12 7v10M9 11h6"/>'),
+ prosperity:bronze('<path fill="#78613d" d="M3 17h18v4H3zM6 12h12v5H6zM9 6h6v6H9z"/><path d="M12 2v4M10 3h4"/>'),
+ treaty:bronze('<path fill="#3e513d" d="m2 10 5-5 5 3 5-3 5 5-5 7-5 3-5-3z"/><path d="m7 5 5 7 4-3M7 12l6 6M5 15l4 3"/>'),
   idle: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="5" r="2.7" fill="currentColor"/><path d="M2 17v-3c0-5 9-5 9 0v3" fill="currentColor"/><circle cx="14" cy="12" r="4.5" fill="#292319" stroke="currentColor"/><path d="M14 9v3l2 1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
   alert: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 19 18H1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7v5" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="15" r="1" fill="currentColor"/></svg>',
   food: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V7" stroke="#7a5a20" stroke-width="1.6"/><ellipse cx="10" cy="5" rx="2.2" ry="3.4" fill="#e0b84a"/><ellipse cx="6.8" cy="9" rx="2" ry="3" fill="#d4a83a" transform="rotate(-30 6.8 9)"/><ellipse cx="13.2" cy="9" rx="2" ry="3" fill="#d4a83a" transform="rotate(30 13.2 9)"/></svg>',

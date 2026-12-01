@@ -1,3 +1,4 @@
+import {previewRelief} from './journey.js';
 // Rodada 55: o ambiente de mapas da partida livre, numa janela sobre o menu (como o globo das civilizações). Três partes:
 // o sorteio (o jogo escolhe um dos mapas prontos e só conta qual ao começar), os mapas prontos (core/map-library.js) e os
 // mapas da pessoa, que ela cria, renomeia, edita e apaga, guardados no perfil (ui/profile.js, cls.maps). A escolha volta
@@ -43,10 +44,11 @@ export function mapTags(a, def, scn) {
 export function drawMapPreview(canvas, a, scenarioId, opts, side = 1) {
   const W = canvas.width, H = canvas.height;
   const g = createGame(a.data, scenarioId, opts), m = new Minimap(canvas);
-  m.w = W; m.h = H; m.layout(g.s.map); m.rebuild(g, 1, true);
+  m.w = W; m.h = H; m.layout(g.s.map); m.rebuild(g, 1, true,true);
   const x = canvas.getContext('2d');
   x.clearRect(0, 0, W, H); x.fillStyle = '#202a27'; x.fillRect(0, 0, W, H);
-  x.save(); x.translate(m.ox, m.oy); x.transform(m.k, m.k / 2, -m.k, m.k / 2, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(m.buf, 0, 0); x.restore();
+  x.save(); x.translate(m.ox, m.oy); x.transform(m.k, m.k / 2, -m.k, m.k / 2, 0, 0); x.imageSmoothingEnabled = true; x.filter='blur(.7px)'; x.drawImage(m.buf, 0, 0); x.filter='none'; x.restore();
+  previewRelief(x,g.s.map,(xx,yy)=>m.toMini(xx,yy));
   const r = Math.max(3.5, W / 70);
   for (const e of g.s.entities.values()) if (e.kind === 'building' && e.type === 'center') {
     const p = m.toMini(e.x + 1.5, e.y + 1.5), me = e.owner === side;

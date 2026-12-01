@@ -1,4 +1,5 @@
-import {el} from './dom.js';
+import {entrance,previewRelief} from './journey.js';
+import {el,icon} from './dom.js';
 import {createGame} from '../core/state.js';
 import {Minimap} from '../render/minimap.js';
 import {drawRandomPreview} from './maps.js';
@@ -18,6 +19,8 @@ function nextChaptersCard(a){
   el('p',{class:'campaign-progress',text:t('menu.nextText')}));
 }
 export function cover(index,cls='',mark=null){
+ if(index===0){const node=el('div',{class:'painted-cover cover-lagash '+cls,'aria-hidden':'true'});node.append(el('div',{class:'cover-art'}));return node;}
+ if(index===8){const node=el('div',{class:'painted-cover cover-chips '+cls,'aria-hidden':'true'});node.append(el('div',{class:'cover-art'}));return node;}
  if(index===7){const node=el('div',{class:'painted-cover cover-space '+cls,'aria-hidden':'true'});node.append(el('div',{class:'cover-art'}));return node;}
  // Capítulo 6 (rodada 48): a folha das capas tem seis; a sétima é uma capa lisa até haver pintura própria,
  // com o número do capítulo no cartão do menu para não parecer imagem que faltou.
@@ -34,12 +37,16 @@ export function buildLobby(menu,a){
  const sections=['campaigns','free','multi','tutorial'].map((id,i)=>el('section',{id:'lobby-'+id,role:'tabpanel','aria-labelledby':'tab-'+id,hidden:i!==0,class:'lobby-page'}));
  const next=nextChaptersCard(a);if(next)grid.append(next);
  const marks={'card-frente':['6','1914–1918'],'card-espaco':['7','1957–1969'],'card-chips':['8','1987–2025'],'card-next':[plannedChapters(a.data.intros).map(c=>c.n).join(' · ')]};
- cards.forEach((id,i)=>{const c=box.querySelector('#'+id);if(!c)return;c.prepend(cover(i,'',marks[id]));c.querySelector('.campaign-progress')?.classList.add('progress-caption');sections[0].append(c);});
+ cards.forEach((id,i)=>{const c=box.querySelector('#'+id);if(!c)return;c.prepend(cover(i,'',marks[id]));const progress=c.querySelector('.campaign-progress');progress?.classList.add('progress-caption');
+ if(i<ids.length){const badge=c.querySelector('.mode-badge');if(badge)badge.textContent=tr(a,'Campanha histórica','Historical campaign')+' · '+(i===3?'4A':i===4?'4B':i>4?i:i+1);
+ const nums=progress?.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(nums){const done=Number(nums[1]),total=Number(nums[2]);c.dataset.progress=done>=total?'complete':done?'active':'available';progress.before(el('span',{class:'campaign-state',text:done>=total?tr(a,'✓ Concluída','✓ Completed'):done?tr(a,'◈ Em andamento','◈ In progress'):tr(a,'Disponível','Available')}));progress.after(el('progress',{class:'card-progress',max:total,value:done,'aria-label':tr(a,'Missões concluídas','Completed missions')}));}}
+ sections[0].append(c);});
  const free=box.querySelector('#card-free'),multi=box.querySelector('#btn-mp-create')?.closest('.card'),tutorial=box.querySelector('#card-tut');
  if(free)sections[1].append(free);if(multi)sections[2].append(multi);if(tutorial){tutorial.prepend(cover(0));sections[3].append(tutorial);}
  const names=[tr(a,'Campanhas','Campaigns'),tr(a,'Partida livre','Skirmish'),tr(a,'Multijogador','Multiplayer'),tr(a,'Aprender a jogar','Learn to play')];
  const hint=el('button',{class:'btn campaign-scroll-hint',type:'button',onclick:()=>sections[0].querySelector('#card-teppo')?.scrollIntoView({block:'start',behavior:'smooth'})},tr(a,'Ir aos capítulos finais ↓','Go to later chapters ↓'));
- const select=i=>{hint.hidden=i!==0;a.lobbyTab=i;sections.forEach((s,j)=>{s.hidden=i!==j;tabs.children[j].setAttribute('aria-selected',String(i===j));tabs.children[j].tabIndex=i===j?0:-1;});if(i===1)free?.dispatchEvent(new Event('preview'));};
+ let opening;const initialHome=a.lobbyTab==null||a.lobbyTab===-1;
+ const select=i=>{box.classList.remove('journey-home');if(opening)opening.home.hidden=true;hint.hidden=i!==0;a.lobbyTab=i;sections.forEach((s,j)=>{s.hidden=i!==j;tabs.children[j].setAttribute('aria-selected',String(i===j));tabs.children[j].tabIndex=i===j?0:-1;});if(i===1)free?.dispatchEvent(new Event('preview'));};
  sections.forEach((s,i)=>{const b=el('button',{class:'btn',id:'tab-'+['campaigns','free','multi','tutorial'][i],role:'tab','aria-controls':s.id,'aria-selected':String(i===0),tabindex:i===0?'0':'-1',onclick:()=>select(i)},names[i]);b.onkeydown=e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?3:(i+(e.key==='ArrowRight'?1:3))%4;select(j);tabs.children[j].focus();};tabs.append(b);});
  grid.replaceWith(tabs,hint,...sections);sections[0].classList.add('campaign-grid');
  for(const c of sections[0].children){const ps=[...c.children].filter(n=>n.tagName==='P'&&!n.classList.contains('campaign-progress'));if(ps.length){const details=el('details',{class:'mode-description'},el('summary',{text:tr(a,'História e contexto','History and context')}));ps[0].before(details);ps.forEach(p=>details.append(p));}}
@@ -49,7 +56,8 @@ export function buildLobby(menu,a){
  const demos=[...box.querySelectorAll('button')].filter(b=>[a.i18n.t('menu.fordBattle'),a.i18n.t('menu.valley')].includes(b.textContent));if(demos.length){const d=el('details',{class:'menu-demos'},el('summary',{text:tr(a,'Explorar cenários de demonstração','Explore demonstration scenarios')}),el('div',{class:'row'},...demos));box.querySelector('.menu-library')?.before(d);}
  if(free)setupFree(free,a,box);
  if(multi){multi.prepend(cover(3,'multiplayer-cover'));multi.querySelector('h2')?.insertAdjacentElement('afterend',el('p',{class:'subtitle',text:tr(a,'Uma sala para reunir aliados e adversários.','A room to gather allies and opponents.')}));}
- select(Math.min(3,Math.max(0,a.lobbyTab||0)));
+ opening=entrance(box,a,select);
+ select(Math.min(3,Math.max(0,a.lobbyTab||0)));if(initialHome)opening.show();
 }
 function setupFree(card,a,box){
  card.classList.add('free-setup');const start=card.querySelector(':scope > button');start.id='btn-free-review';start.textContent=tr(a,'Revisar e iniciar','Review and start');
@@ -61,9 +69,9 @@ function setupFree(card,a,box){
  const seed=card.querySelector('#seed');if(!seed.value)seed.value=String(a.previewSeed??(a.previewSeed=Math.floor(Math.random()*1e9)));
  const roll=el('button',{class:'btn',type:'button',onclick:()=>{seed.value=String(a.previewSeed=Math.floor(Math.random()*1e9));update();}},tr(a,'Sortear outro mapa','Roll another map'));
  // Rodada 55: o ambiente de mapas também se abre da prévia (o mesmo botão da linha do mapa).
- const maps=el('button',{class:'btn',type:'button',id:'free-map-open',onclick:()=>card.querySelector('#free-map-choose')?.click()},tr(a,'🗺 Escolher mapa…','🗺 Choose map…'));
- preview.append(el('div',{class:'preview-buttons'},maps,roll));
- const actions=el('div',{class:'setup-actions'},el('span',{class:'small',text:tr(a,'Confira as opções e escolha seu lado.','Review the settings and choose your side.')}),start);card.append(actions);
+ const maps=el('button',{class:'btn',type:'button',id:'free-map-open',onclick:()=>card.querySelector('#free-map-choose')?.click()},tr(a,'Escolher mapa…','Choose map…'));
+ maps.prepend(icon('map'));preview.append(el('div',{class:'preview-buttons'},maps,roll));preview.append(el('p',{class:'map-key',text:tr(a,'Círculos: cidades · ∧ rampas · = vaus · Sombras: relevo','Circles: cities · ∧ ramps · = fords · Shading: elevation')}));
+ const actions=el('div',{class:'setup-actions'},el('span',{class:'small',text:tr(a,'Confira as opções e escolha seu lado.','Review the settings and choose your side.')}),start);card.append(actions);const quick=el('button',{class:'btn primary setup-quick',id:'btn-free-quick',onclick:()=>start.click(),text:tr(a,'Revisar e iniciar','Review and start')});preview.append(quick);
  // Two-column fields preserve the original controls, event listeners and hidden groups.
  const labels=options.querySelectorAll('label.opt');labels.forEach(l=>l.classList.add('setup-field'));
  const originalNotes=[...options.querySelectorAll('p.small')];if(originalNotes.length){const details=el('details',{class:'setup-notes'},el('summary',{text:tr(a,'Regras e detalhes das opções','Rules and option details')}));originalNotes.filter(p=>!p.id).forEach(p=>details.append(p));options.append(details);}
@@ -81,8 +89,9 @@ function setupFree(card,a,box){
    const mo=proc&&a.freeMapOptions?a.freeMapOptions(scenario):null;roll.hidden=!!(mo&&(mo.random||Number.isFinite(mo.mapSeed)));
    if(mo&&mo.random){drawRandomPreview(canvas,a);identity.textContent=(card.querySelector('#free-civ')?.textContent||'')+' · '+(card.querySelector('#free-side option:checked')?.textContent||'');caption.textContent=tr(a,'Mapa sorteado na largada','Map drawn at the start')+' · '+tr(a,'semente ','seed ')+sd;return;}
    const opts={seed:sd,...(proc?(mo||{map:value('map-variant'),size:Number(value('map-size')),relief:value('free-relief')}):{})};
-   const g=createGame(a.data,scenario,opts),m=new Minimap(canvas);m.w=720;m.h=440;m.layout(g.s.map);m.rebuild(g,1,true);
-   const x=canvas.getContext('2d');x.clearRect(0,0,720,440);x.fillStyle='#202a27';x.fillRect(0,0,720,440);x.save();x.translate(m.ox,m.oy);x.transform(m.k,m.k/2,-m.k,m.k/2,0,0);x.imageSmoothingEnabled=false;x.drawImage(m.buf,0,0);x.restore();
+   const g=createGame(a.data,scenario,opts),m=new Minimap(canvas);m.w=720;m.h=440;m.layout(g.s.map);m.rebuild(g,1,true,true);
+   const x=canvas.getContext('2d');x.clearRect(0,0,720,440);x.fillStyle='#172621';x.fillRect(0,0,720,440);x.save();x.translate(m.ox,m.oy);x.transform(m.k,m.k/2,-m.k,m.k/2,0,0);x.imageSmoothingEnabled=true;x.filter='blur(.7px)';x.drawImage(m.buf,0,0);x.filter='none';x.restore();previewRelief(x,g.s.map,(xx,yy)=>m.toMini(xx,yy));
+   const summary=actions.querySelector('span');if(summary)summary.textContent=(card.querySelector('#free-side option:checked')?.textContent||'')+' · '+g.s.map.w+' × '+g.s.map.h+' · '+(card.querySelector('#difficulty option:checked')?.textContent||'');
    const side=Number(value('free-side'))||1;
    for(const e of g.s.entities.values())if(e.kind==='building'&&e.type==='center'){const p=m.toMini(e.x+1.5,e.y+1.5);x.beginPath();x.arc(p.x,p.y,e.owner===side?11:7,0,Math.PI*2);x.fillStyle=e.owner===side?'#f2d28b':'#526d75';x.fill();x.strokeStyle='#17201f';x.lineWidth=3;x.stroke();x.fillStyle='#141e20';x.textAlign='center';x.font='bold 12px sans-serif';x.fillText(String(e.owner),p.x,p.y+4);}
    identity.textContent=(card.querySelector('#free-civ')?.textContent||'')+' · '+(card.querySelector('#free-side option:checked')?.textContent||'');
@@ -101,6 +110,10 @@ export function decorateCampaign(menu,a,campId){
  missions.forEach((m,i)=>{m.id='mission-step-'+i;m.prepend(el('span',{class:'mission-number','aria-hidden':'true',text:m.classList.contains('locked')?'◇':m.classList.contains('available')?String(i+1):m.classList.contains('lost')?'↻':'✓'}));const b=el('button',{class:'route-step '+(m.classList.contains('locked')?'locked':''),type:'button','aria-label':m.querySelector('b').textContent,onclick:()=>{m.scrollIntoView({block:'center',behavior:'smooth'});m.querySelector('button')?.focus();}},String(i+1));route.append(b);});
  const progress=el('div',{class:'campaign-meter'},el('span',{text:done+' / '+missions.length+' '+tr(a,'missões concluídas','missions completed')}),el('progress',{max:missions.length,value:done,'aria-label':tr(a,'Progresso da campanha','Campaign progress')}));
  box.querySelector('.missions').before(progress,route);
+ const context=el('details',{class:'campaign-context'},el('summary',{text:tr(a,'História e detalhes da campanha','Campaign history and details')}));
+ for(const n of [...box.children])if(n.matches('p.subtitle,p.small'))context.append(n);
+ box.querySelector('.missions').after(context);
+ const nextAction=box.querySelector('#btn-camp-continue');if(nextAction){nextAction.classList.add('campaign-next');hero.after(nextAction);}
  const transition=box.querySelector('#chapter-transition');if(transition){const d=el('details',{},el('summary',{text:tr(a,'Entre capítulos: o que mudou','Between chapters: what changed')}));transition.before(d);d.append(transition);}
 }
 export function decorateBriefing(menu,a,scn){
@@ -110,6 +123,7 @@ export function decorateBriefing(menu,a,scn){
  const faction=box.querySelector('.faction h3'),summary=el('div',{class:'briefing-summary'},badge,title,subtitle,lead,faction?el('p',{class:'faction-summary',text:faction.textContent}):null,win);
  const details=el('details',{class:'briefing-details'},el('summary',{text:tr(a,'Contexto histórico, governantes e regras','Historical context, rulers and rules')}));
  for(const n of original)if(n.parentNode===box&&n!==actions)details.append(n);
- actions.classList.add('setup-actions');const hero=cover(index,'briefing-hero');hero.removeAttribute('aria-hidden');hero.append(title);box.replaceChildren(hero,summary,details,actions);actions.querySelector('#btn-begin').focus();
+ actions.classList.add('setup-actions');const hero=cover(index,'briefing-hero');hero.removeAttribute('aria-hidden');hero.append(title);if(win){win.classList.add('victory-options');[...win.querySelectorAll('li')].forEach((li,i)=>li.prepend(icon(['conquest','prosperity','treaty'][i]||'scroll')));}
+ box.replaceChildren(hero,summary,details,actions);actions.querySelector('#btn-begin').focus();
 }
 
