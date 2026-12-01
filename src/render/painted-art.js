@@ -5,6 +5,7 @@ import {paintFoundation,paintEntranceWear} from './foundation.js';
 // Atlases pintados: seis estados por edifício e oito direções por ação.
 // Catálogo explícito: falha de arquivo mantém o desenho anterior disponível.
 import {drawDyed} from './dye.js';
+import {paintFiltered} from './finish-layer.js';
 import {bodyHeight,bodyTarget} from './body-scale.js';
 export const BUILDING_ART={
  industrial:['barracks','station','center','mill','house','workshop','granary','storehouse','tablethouse','market','farm','city','city-colliery','city-port','quay'],
@@ -132,14 +133,19 @@ export function paintPaintedBuilding(ctx,b,o){
   paintFoundation(ctx,b.size,foot);
   if(o.complete&&!o.ruin&&b.type!=='farm')paintEntranceWear(ctx,b.size,foot,o.arch,b.type);
  }
+ const draw=(x,cell)=>drawDyed(x,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,(cell.l-(cell.anchorX??(cell.l+cell.r+1)/2))*k,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
+ if(b.type==='farm'&&o.complete&&!o.salt&&!o.dmg){
+  // Tons estáveis das plantações (v71), com o filtro numa tela do tamanho da pintura (finish-layer.js).
+  const tone=o.farmTone||0,filter='brightness('+[1,.96,1.03][tone]+') saturate('+[1,.94,1.04][tone]+')',left=(c.l-(c.anchorX??(c.l+c.r+1)/2))*k,top=foot-(c.b-c.t+1)*k;
+  if(!paintFiltered(ctx,filter,{x0:left-2,y0:top-2,x1:left+(c.r-c.l+1)*k+2,y1:foot+2},x=>draw(x,c))){ctx.save();ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+filter;draw(ctx,c);ctx.restore();}
+  return true;
+ }
  ctx.save();
- if(b.type==='farm'&&o.complete&&!o.salt&&!o.dmg){const tone=[1,.96,1.03][o.farmTone||0];ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+'brightness('+tone+') saturate('+[1,.94,1.04][o.farmTone||0]+')';}
- const draw=cell=>drawDyed(ctx,s.img,cell.sx+cell.l,cell.sy+cell.t,cell.r-cell.l+1,cell.b-cell.t+1,(cell.l-(cell.anchorX??(cell.l+cell.r+1)/2))*k,foot-(cell.b-cell.t+1)*k,(cell.r-cell.l+1)*k,(cell.b-cell.t+1)*k,o.arch==='nihon'&&b.type!=='farm'?o.dye||null:null,'blue');
  if(b.type==='farm'&&o.complete&&o.salt>0){
   // A salinização continua legível, com transição gradual entre as pinturas.
   const level=Math.max(o.dmg||0,Math.min(2,o.salt*2)),lo=Math.floor(level),mix=level-lo;
-  draw(s.cells[3+lo]);if(mix){ctx.save();ctx.globalAlpha*=mix;draw(s.cells[4+lo]);ctx.restore();}
- }else draw(c);
+  draw(ctx,s.cells[3+lo]);if(mix){ctx.save();ctx.globalAlpha*=mix;draw(ctx,s.cells[4+lo]);ctx.restore();}
+ }else draw(ctx,c);
  ctx.restore();return true;
 }
 // Pontos relativos à pintura, não às antigas fachadas geométricas.

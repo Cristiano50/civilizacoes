@@ -7,6 +7,7 @@ import {paintModern,modernRevision} from './modern-art.js';
 import {paintPaintedUnit,paintedUnitReady,paintedUnitMarkerY} from './painted-art.js';
 import {paintRegionalUnit,regionalUnitReady,regionalRevision,regionalUnitMarkerY} from './regional-units.js';
 import {finishFace} from './finish.js';
+import {paintFiltered} from './finish-layer.js';
 import {paintGunnerArt,GUNNER_BOX,gunnerMarkerY} from './gunner-art.js';
 import {drawExpansion,hasExpansion} from './expansion-art.js';
 // Figuras articuladas — pessoas, carro de guerra e animais — desenhadas a partir de um
@@ -183,12 +184,20 @@ const CAMO_SPOTS = ['#3d4732', '#5e4a33', '#2a2a24', '#3d4732'];
 export function paintPerson(ctx,type,o){
  // Ground rings retain team identity; suppress duplicate overhead badges on friendly idle workers.
  if(type==='worker'&&o.quietBadge)o={...o,noMarker:true};
- const k=personScale(type),w=personWidth(type);ctx.save();ctx.scale(k*w,k);
+ const k=personScale(type),w=personWidth(type);
  const painted=paintedUnitReady(type,o)||regionalUnitReady(type,o)||(type==='worker'&&villagerSheetReady(o))||(type==='archer'&&archerSheetReady(o))||(type==='spearman'&&spearmanSheetReady(o));
+ const paint=x=>{x.save();x.scale(k*w,k);try{return paintPersonOriginal(x,type,o);}finally{x.restore();}};
  // Filter bitmap artwork only; the geometric loading fallback has many tiny draw calls.
- if(w>1&&painted){ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+(type==='worker'?'contrast(1.12) saturate(1.03)':'contrast(1.08) saturate(1.04)');}
+ if(!(w>1&&painted))return paint(ctx);
+ // O contraste da v71 (o do aldeão, da v72) numa tela do tamanho da figura (finish-layer.js), não na tela de destino inteira.
+ const finish=type==='worker'?'contrast(1.12) saturate(1.03)':'contrast(1.08) saturate(1.04)';
+ const b=rawPersonBox(o.anim||'idle',type),p=FIGURE_FINISH_PAD;
+ const done=paintFiltered(ctx,finish,{x0:(b.x0-p)*k*w,y0:(b.y0-p)*k,x1:(b.x1+p)*k*w,y1:(b.y1+p)*k},paint);
+ if(done)return done.value;
+ ctx.save();ctx.scale(k*w,k);ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+finish;
  try{return paintPersonOriginal(ctx,type,o);}finally{ctx.restore();}
 }
+const FIGURE_FINISH_PAD=24;   // folga em volta da caixa da figura, nas unidades do desenho
 function paintPersonOriginal(ctx, type, o) {
   if(type==='atgm'&&paintColdwarSprite(ctx,type,o))return;
   if(type==='bazooka'&&paintAviationSprite(ctx,type,o))return;
