@@ -365,3 +365,46 @@ canvas.mp-emblem { width:24px; height:24px; flex:0 0 24px; }
 .globe-choice{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,#202521 15%);z-index:2}
 .globe-choice .btn{width:100%;white-space:normal}.globe-pack{font-size:12px}.globe-pack td{padding:6px}
 .globe-side .era-chips{gap:4px}.globe-side .era-chip{font-size:11px;padding:3px 6px}
+
+/* Rodada 55: o ambiente de mapas da partida livre (src/ui/maps.js) e a linha do mapa no cartão. */
+.map-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #6d5d3c;border-radius:8px;background:#262a21}
+.map-pick-label{font-size:13px;color:#cbbd99}
+.map-pick-text{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
+.map-pick-text b{color:#f2d28b;font-size:15px}
+.map-pick-tags{font-size:12px;color:#c8b99d;line-height:1.4}
+.map-note{color:#f0c27a}
+.preview-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.maps-overlay{position:fixed;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;background:rgba(8,6,4,.82);padding:1rem}
+.maps-box{background:linear-gradient(125deg,#29291f,#181e20);border:1px solid #a28d60;border-radius:10px;width:min(76rem,100%);max-height:94vh;display:flex;flex-direction:column;padding:.8rem 1rem}
+.maps-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-bottom:.4rem;border-bottom:1px solid #6d5d3c}
+.maps-head h2{margin:0}
+.maps-body{overflow:auto;padding:.4rem .2rem .6rem}
+.maps-section h3{margin:.9rem 0 .5rem;color:#e6cf9b;letter-spacing:.025em}
+.maps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.map-card{display:flex;flex-direction:column;gap:6px;background:#2a2c22;border:1px solid #5e553c;border-radius:8px;padding:10px}
+.map-card h4{margin:2px 0 0;color:#f2dfb4;font-size:15px}
+.map-card.chosen{border-color:#edce8d;box-shadow:0 0 0 2px #a8853f inset}
+.map-card.unavailable{opacity:.72}
+.map-thumb{width:100%;height:auto;display:block;border-radius:5px;background:#202a27;aspect-ratio:5/3}
+.map-tags{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.map-tags span{font-size:11px;padding:2px 6px;border-radius:4px;background:#3a3a2c;color:#ddd0ad;border:1px solid #5e553c}
+.map-card .small{margin:0;line-height:1.45}
+.map-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.map-new{border-style:dashed;justify-content:flex-start}
+.map-plus{font-size:42px;line-height:1;color:#a28d60;text-align:center;padding:18px 0}
+.map-rename{display:flex;flex-wrap:wrap;gap:6px}
+.map-rename input{flex:1 1 140px;min-width:0;padding:7px;border-radius:5px}
+.map-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto;padding:6px;border:1px solid #9a5a3a;border-radius:6px;background:#3a2620}
+.map-confirm p{margin:0;flex:1 1 100%;font-size:13px}
+.btn.danger{background:#7a3324;border-color:#d58a6a}
+.map-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start;margin-top:8px}
+.map-editor-form{display:flex;flex-direction:column;gap:10px}
+.map-editor-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.map-editor-form .setup-field{display:flex;flex:1 1 140px;min-width:0;flex-direction:column;gap:4px;font-size:13px}
+.map-editor-form>.setup-field{flex:0 0 auto}
+.map-editor-form select,.map-editor-form input{width:100%;box-sizing:border-box;padding:8px;border-radius:5px}
+.map-seed-row .btn{flex:0 0 auto}
+.map-editor-side{position:sticky;top:0}
+.map-editor-preview{width:100%;height:auto;display:block;border-radius:6px;background:#202a27;border:1px solid #586253}
+.map-editor-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:10px;margin-top:10px;border-top:1px solid #6d5d3c}
+@media(max-width:760px){.map-editor{grid-template-columns:1fr}.map-editor-side{position:static}.maps-box{padding:.6rem}.maps-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}

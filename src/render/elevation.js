@@ -6,9 +6,10 @@ const fields=new WeakMap();
 export function elevationField(map){
  if(!map?.hill)return null;
  const old=fields.get(map);if(old?.version===(map.version||0))return old.a;
+ const tactical=map.passes?.some(p=>p.kind==='ramp'),height=tactical?36:28;
  const {w,h}=map;let a=new Float32Array(w*h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=y*w+x;if(map.hill[i])a[i]=28*(.94+.06*Math.sin(x*.27+y*.18));
+  const i=y*w+x;if(map.hill[i])a[i]=height*(tactical?1:(.94+.06*Math.sin(x*.27+y*.18)));
  }
  for(let pass=0;pass<4;pass++){
   const b=new Float32Array(w*h);
@@ -22,10 +23,10 @@ export function elevationField(map){
  // Break the uniform shoulder into broad shelves and shallow erosion channels.
  // The modulation is bounded and continuous, retaining an invertible projection.
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=y*w+x,t=a[i]/28,shoulder=4*t*(1-t);
+  const i=y*w+x,t=a[i]/height,shoulder=4*t*(1-t);
   const channel=Math.pow(Math.max(0,Math.sin(x*.42-y*.23+Math.sin(y*.18)*1.4)),6);
   const shelf=Math.max(0,Math.min(1,(t-.32)/.40));
-  a[i]=28*(.70*t+.30*shelf*shelf*(3-2*shelf))*(1-.16*shoulder*channel);
+  a[i]=height*(.70*t+.30*shelf*shelf*(3-2*shelf))*(1-.16*shoulder*channel);
  }
  // Water stays level. Its immediate bank has a gradual dry approach.
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){

@@ -1,4 +1,7 @@
 {
+  "menu.relief.tactical": "Plateaus and ramps",
+  "menu.reliefTacticalIntro": "Tactical terrain: elevated positions with rock escarpments, two access ramps and lowland flanking routes. Control the high ground for the existing vision, range and combat bonuses. Layout depends on the seed and available land."
+,
   "ui.fuel.refueling": "Refueling",
   "ui.fuel.returning": "Returning to base",
   "ui.fuel.low": "Low fuel",

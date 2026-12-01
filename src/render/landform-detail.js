@@ -76,9 +76,11 @@ export function sampleSmoothDepth(field,w,h,u,v){
  const x=Math.floor(u),y=Math.floor(v),fx=u-x,fy=v-y;
  const at=(a,b)=>field[Math.max(0,Math.min(h-1,b))*w+Math.max(0,Math.min(w-1,a))];
  const cubic=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
- const rows=[];for(let j=-1;j<=2;j++)rows.push(cubic(at(x-1,y+j),at(x,y+j),at(x+1,y+j),at(x+2,y+j),fx));
+ // rodada 54: as quatro linhas sem lista nem espalhamento (a superfície do rio chama isto milhões de vezes), mesmas contas
+ const r0=cubic(at(x-1,y-1),at(x,y-1),at(x+1,y-1),at(x+2,y-1),fx),r1=cubic(at(x-1,y),at(x,y),at(x+1,y),at(x+2,y),fx);
+ const r2=cubic(at(x-1,y+1),at(x,y+1),at(x+1,y+1),at(x+2,y+1),fx),r3=cubic(at(x-1,y+2),at(x,y+2),at(x+1,y+2),at(x+2,y+2),fx);
  const a=at(x,y),b=at(x+1,y),c=at(x,y+1),d=at(x+1,y+1);
- return Math.max(Math.min(a,b,c,d),Math.min(Math.max(a,b,c,d),cubic(...rows,fy)));
+ return Math.max(Math.min(a,b,c,d),Math.min(Math.max(a,b,c,d),cubic(r0,r1,r2,r3,fy)));
 }
 // Large-scale sediment variation avoids a uniform beige border on every river.
 export function bankMaterial(x,y){

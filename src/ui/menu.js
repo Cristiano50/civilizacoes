@@ -9,6 +9,8 @@ import { allied, teamModes, teamPlan } from '../core/teams.js';
 import { el, bi, fmtTime } from './dom.js';
 import { civDefs, civOfFaction, civsOption, randomCivs, civInEra } from '../core/civs.js';
 import { openGlobe } from './globe.js';
+import { openMaps, choiceDef, mapName, mapTags, myMaps, DEFAULT_MAP } from './maps.js';
+import { mapOptions, mapAvailable, mapSizeFor, randomMap } from '../core/map-library.js';
 import { readSaveMeta } from './panels.js';
 import { missionState, missionResult, legacyFor, nextMission, nextOpenMission, campaignComplete, chapterLegacyFor } from '../core/progress.js';
 import { clearCampaign, loadCampaign } from './profile.js';
@@ -123,7 +125,7 @@ export class Menu {
       ...[72, 96, 128, 160, 192, 224, 256].map((n) => el('option', { value: String(n), selected: n === 96 }, this.t('menu.mapSize.' + n))));   // 192 a 256: só o anel (rodada 33)
     // Relevo (rodada 31; ficha "O alto e o passo"): colinas e cristas com passos, o padrão, ou o mapa plano de antes.
     const reliefSel = el('select', { id: 'free-relief', 'aria-label': this.t('menu.freeRelief') },
-      el('option', { value: 'hills', selected: true }, this.t('menu.relief.hills')), el('option', { value: 'flat' }, this.t('menu.relief.flat')));
+      el('option', { value: 'tactical', selected: true }, this.t('menu.relief.tactical')), el('option', { value: 'hills' }, this.t('menu.relief.hills')), el('option', { value: 'flat' }, this.t('menu.relief.flat')));
     // Governantes do modo livre (data/rulers.json): sorteio, nenhum ou um nome por cidade; o
     // sorteio é feito aqui, fora da simulação, e o escolhido fica gravado no jogador (p.ruler).
     const freeFactions = d.scenarios.free_procedural.players.map((p) => p.faction);
@@ -196,8 +198,21 @@ export class Menu {
     const chapSel = el('select', { id: 'free-scenario', 'aria-label': this.t('menu.freeChapter') },
       ...freeIds.map((k, i) => el('option', { value: k, selected: i === 0 }, this.t(d.scenarios[k].menuKey))));
     const sideSel = el('select', { id: 'free-side', 'aria-label': this.t('menu.freeSide') });
+    // Mapa (rodada 55; ui/maps.js, core/map-library.js): um dos mapas prontos, o sorteio ou um mapa criado pela pessoa. O
+    // tipo, o tamanho e o relevo vêm do mapa: os seletores de antes ficam escondidos e acompanham a escolha.
+    a.freeMap ||= { ...DEFAULT_MAP };
+    const en = a.i18n.primary === 'en';
+    const mapNameEl = el('b', { id: 'free-map-name' }), mapTagsEl = el('span', { class: 'map-pick-tags', id: 'free-map-tags' });
+    const mapNote = el('p', { class: 'small map-note', id: 'free-map-note', hidden: true });
+    const mapBtn = el('button', { class: 'btn', id: 'free-map-choose', type: 'button' }, en ? 'Choose map…' : 'Escolher mapa…');
+    const mapRow = el('div', { class: 'map-pick' }, el('span', { class: 'map-pick-label', text: this.t('menu.map') }), el('span', { class: 'map-pick-text' }, mapNameEl, mapTagsEl), mapBtn);
+    // O mapa que a partida usa com as cidades escolhidas: o sorteado na largada, o escolhido ou, quando ele não serve a
+    // essas cidades (dois rios e o lago são só de duas) ou foi apagado, o mapa de sempre.
+    const freeMapDef = (scn) => { const def = choiceDef(a.freeMap, myMaps()); return def && mapAvailable(def, scn) ? def : choiceDef(DEFAULT_MAP); };
     const ch1Only = el('div', { class: 'free-ch1' },
-      el('div', {}, el('label', { class: 'opt' }, this.t('menu.freeCities') + ' ', citiesSel), el('label', { class: 'opt' }, this.t('menu.map') + ' ', mapSel), el('label', { class: 'opt' }, this.t('menu.mapSize') + ' ', sizeSel), el('label', { class: 'opt' }, this.t('menu.freeRelief') + ' ', reliefSel)),
+      el('div', {}, el('label', { class: 'opt' }, this.t('menu.freeCities') + ' ', citiesSel)),
+      mapRow, mapNote,
+      el('div', { class: 'map-legacy', hidden: true }, el('label', { class: 'opt' }, this.t('menu.map') + ' ', mapSel), el('label', { class: 'opt' }, this.t('menu.mapSize') + ' ', sizeSel), el('label', { class: 'opt' }, this.t('menu.freeRelief') + ' ', reliefSel)),
       civRow,
       teamsRow,
       dipRow,
@@ -206,6 +221,27 @@ export class Menu {
       fourNote);
     const procIds = new Set(procList);
     const current = () => (chapSel.value === 'free_procedural' ? citiesSel.value : chapSel.value);   // o cenário escolhido
+    const previewSeed = () => (seed.value.trim() === '' ? (a.previewSeed ?? 1) : Number(seed.value.replace(/\D/g, '')) || 1);
+    const syncMap = () => {
+      const scn = d.scenarios[current()], random = a.freeMap.kind === 'random';
+      const chosen = random ? null : choiceDef(a.freeMap, myMaps()), def = random ? null : freeMapDef(scn);
+      if (!random && !chosen) a.freeMap = { ...DEFAULT_MAP };   // o mapa criado foi apagado
+      mapNameEl.textContent = mapName(a, random ? null : def);
+      mapTagsEl.textContent = random ? (en ? 'Type, size and relief drawn at the start' : 'Tipo, tamanho e relevo sorteados na largada') : mapTags(a, def, scn).join(' · ');
+      const swapped = !!chosen && chosen !== def;
+      mapNote.hidden = !swapped;
+      mapNote.textContent = swapped ? (en ? `${mapName(a, chosen)} is for two cities only: with ${scn.players.length} the match uses ${mapName(a, def)}.` : `${mapName(a, chosen)} é só para duas cidades: com ${scn.players.length}, a partida usa ${mapName(a, def)}.`) : '';
+      if (def) { mapSel.value = def.variant; sizeSel.value = String(mapSizeFor(def, scn)); reliefSel.value = def.relief; }
+      mapRow.dispatchEvent(new Event('change', { bubbles: true }));   // a prévia do mapa (ui/lobby.js) acompanha
+    };
+    // As opções do mapa para a prévia (ui/lobby.js): { random: true } no sorteio, que não mostra o mapa.
+    a.freeMapOptions = (scenarioId) => {
+      const scn = d.scenarios[scenarioId];
+      if (!scn || !procIds.has(scenarioId)) return null;
+      return a.freeMap.kind === 'random' ? { random: true } : mapOptions(freeMapDef(scn), scn);
+    };
+    mapBtn.addEventListener('click', () => openMaps(a, { scenarioId: current(), seed: previewSeed(), side: Number(sideSel.value) || 1, current: a.freeMap, opener: mapBtn,
+      onPick: (choice) => { a.freeMap = choice; syncMap(); }, onChange: syncMap }));
     const syncFree = (citiesChanged = false) => {
       const scn = d.scenarios[current()], N = scn.players.length, ring = !!scn.map.ring;
       sideSel.replaceChildren(...scn.players.map((p, i) => el('option', { value: String(i + 1) }, this.t('fac.' + p.faction))));
@@ -225,6 +261,7 @@ export class Menu {
       dipRow.hidden = N < 3;
       fourNote.hidden = N < 3;
       fourNote.textContent = N === 4 ? this.t('menu.freeFourNote') : this.t('menu.freeRingNote');
+      syncMap();
       syncCiv();
     };
     chapSel.addEventListener('change', () => syncFree());
@@ -247,7 +284,10 @@ export class Menu {
         civs[perspective - 1] = myCiv;
         if (othersSel.value === 'random') { const rest = scn.players.map((_, i) => i + 1).filter((pid) => pid !== perspective), r = randomCivs(d, sd, rest, [myCiv || ownCiv()]); for (const pid of rest) civs[pid - 1] = r[pid]; }
       }
-      if (procIds.has(id)) this.intro(id, { difficulty: diff.value, map: mapSel.value, size: Number(sizeSel.value), relief: reliefSel.value, rulers: freeRulersFor(scn), seed: sd, perspective, conduct, ...(scn.players.length >= 3 ? { teams: teamsSel.value, diplomacy: dipSel.value } : {}), ...(eraList.length ? { era: Number(eraSel.value), eraMax: Number(eraMaxSel.value) } : {}), ...(civs ? { civs } : {}) });
+      // Rodada 55: o mapa escolhido no ambiente de mapas, ou o sorteado pela semente da partida (randomMap).
+      const random = a.freeMap.kind === 'random', mapDef = !procIds.has(id) ? null : (random && randomMap(sd, scn)) || freeMapDef(scn);
+      const mapPick = mapDef ? { ...mapOptions(mapDef, scn), mapName: mapName(a, mapDef), ...(random ? { mapRandom: true } : {}) } : {};
+      if (procIds.has(id)) this.intro(id, { difficulty: diff.value, ...mapPick, rulers: freeRulersFor(scn), seed: sd, perspective, conduct, ...(scn.players.length >= 3 ? { teams: teamsSel.value, diplomacy: dipSel.value } : {}), ...(eraList.length ? { era: Number(eraSel.value), eraMax: Number(eraMaxSel.value) } : {}), ...(civs ? { civs } : {}) });
       else this.intro(id, { difficulty: diff.value, seed: sd, perspective, conduct });
     };
     const doneOf = (id) => { const ms = d.campaigns[id].missions; return ms.filter((m) => missionResult(progress, id, m.id)).length + ' / ' + ms.length + label(a, ' missões concluídas', ' missions completed'); };
@@ -467,9 +507,11 @@ export class Menu {
         factSection('menu.factTitle', scn.factKey, 'fact-hist'),
         factSection('menu.simTitle', scn.simKey, 'fact-sim')),
       el('p', { class: 'notice', text: '🗺 ' + this.t(scn.map.noticeKey) }),
-      opts.relief === 'hills' && scn.map.relief ? el('p', { class: 'notice', id: 'relief' }, '⛰ ' + this.t('menu.reliefIntro') + ' ',   // relevo (rodada 31)
+      opts.relief === 'tactical' ? el('p', {class:'notice',id:'relief',text:this.t('menu.reliefTacticalIntro')}) : opts.relief === 'hills' && scn.map.relief ? el('p', { class: 'notice', id: 'relief' }, '⛰ ' + this.t('menu.reliefIntro') + ' ',   // relevo (rodada 31)
         el('button', { class: 'btn link', onclick: () => a.panels.open('history', 'h.highGround') }, '📜 ' + this.t('ui.learnMore'))) : null,
-      scn.map.kind === 'procedural' && (opts.map || opts.size) ? el('p', { class: 'small', id: 'map-choice', text: this.t('menu.mapChoice', { map: ((scn.mapVariants || {})[opts.map] || {}).nameKey || 'map.variant.meanders', size: 'menu.mapSize.' + (opts.size || scn.map.size) }) }) : null,
+      scn.map.kind === 'procedural' && (opts.map || opts.size) ? el('p', { class: 'small', id: 'map-choice', text: this.t('menu.mapChoice', { map: opts.mapName   // rodada 55: o nome do mapa escolhido ou sorteado, com o tipo
+        ? (opts.mapRandom ? (a.i18n.primary === 'en' ? 'drawn by lot, ' : 'sorteado, ') : '') + opts.mapName + ' (' + this.t(((scn.mapVariants || {})[opts.map] || {}).nameKey || 'map.variant.meanders') + ')'
+        : ((scn.mapVariants || {})[opts.map] || {}).nameKey || 'map.variant.meanders', size: 'menu.mapSize.' + (opts.size || scn.map.size) }) }) : null,
       el('section', { class: 'faction' },
         el('h3', { text: this.t('menu.yourFaction', { f: fac.nameKey, r: many ? others.filter((i) => !plan || plan[i] !== plan[me]).map(facName).join(', ') : rival.nameKey }) }),   // em equipes, só as das outras equipes
         el('dl', {},

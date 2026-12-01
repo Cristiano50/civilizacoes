@@ -46,6 +46,12 @@ export function loadCampaign(key = CAMPAIGN) { return read(key, { missions: {} }
 export function saveCampaign(p, key = CAMPAIGN) { write(key, p); }
 export function clearCampaign(key = CAMPAIGN) { try { localStorage.removeItem(key); } catch { /* armazenamento indisponível */ } }
 
+// Mapas criados no ambiente de mapas da partida livre (rodada 55; core/map-library.js): nome, tipo, tamanho, relevo,
+// ajustes e a semente do desenho. `key` só muda nos testes.
+const MAPS = 'cls.maps';
+export function loadMaps(key = MAPS) { const v = read(key, { maps: [] }); return Array.isArray(v.maps) ? v.maps : []; }
+export function saveMaps(list, key = MAPS) { write(key, { maps: list }); }
+
 export class Glossary {
   constructor() {
     this.terms = read(GLOSSARY, {});

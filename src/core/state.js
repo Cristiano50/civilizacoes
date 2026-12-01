@@ -5,7 +5,9 @@ import { SAVE_VERSION, GAIA, TERRAIN, RESOURCES, GATHERED } from './constants.js
 import { isPassable, nearestFreeTile } from './pathfinding.js';
 import { generateMap, generateMap4, scaledTemplate } from './map.js';
 import { generateMapRing } from './map-ring.js';
+import { tuneTemplate } from './map-library.js';
 import { enrichRelief } from './relief.js';
+import { tacticalRelief } from './tactical-relief.js';
 import { generateRegionMap } from './map-region.js';
 import { teamPlan } from './teams.js';
 import { setupProvinces, applyScenarioStart, placeWorks } from './provinces.js';
@@ -38,8 +40,13 @@ export function createGame(baseData, scenarioId, opts = {}) {
   if (variant.relief && opts.relief !== 'hills') variant = { ...variant, relief: null };   // cristas com passos quando o cartão pede; colinas transitáveis são acrescentadas abaixo
   const size = Math.max(opts.size || 0, scn.map.minSize || 0);   // quatro jogadores (rodada 30): no mínimo o Grande
   if (size && scn.map.kind === 'procedural') variant = variant.ring ? { ...variant, size } : scaledTemplate(variant, size);   // modo livre: mapa médio, grande ou enorme (core/map.js); o anel desenha tudo a partir do tamanho
-  const map = variant.rivers ? generateRegionMap(variant, seed) : variant.ring ? generateMapRing(variant, seed) : variant.players === 4 ? generateMap4(variant, seed) : generateMap(variant, seed);   // capítulo 2: região com vários rios e o mar; quatro jogadores: simetria de 90°; de 3 a 10 (rodada 33): o anel
-  if(opts.relief!=='flat')enrichRelief(map,seed,variant,scn.map.kind==='procedural');
+  // Rodada 55 (core/map-library.js): os ajustes do mapa escolhido no ambiente de mapas e, nos mapas criados, a semente do
+  // desenho, separada da semente da partida; sem eles o mapa sai como antes, da semente da partida.
+  if (opts.mapTune && scn.map.kind === 'procedural') variant = tuneTemplate(variant, opts.mapTune);
+  const mapSeed = scn.map.kind === 'procedural' && Number.isFinite(opts.mapSeed) ? opts.mapSeed >>> 0 : seed;
+  const map = variant.rivers ? generateRegionMap(variant, mapSeed) : variant.ring ? generateMapRing(variant, mapSeed) : variant.players === 4 ? generateMap4(variant, mapSeed) : generateMap(variant, mapSeed);   // capítulo 2: região com vários rios e o mar; quatro jogadores: simetria de 90°; de 3 a 10 (rodada 33): o anel
+  if(opts.relief==='tactical'&&scn.mode==='alternative'&&scn.map.kind==='procedural')tacticalRelief(map,mapSeed);
+  else if(opts.relief!=='flat')enrichRelief(map,mapSeed,variant,scn.map.kind==='procedural');
   // Era 6 (rodada 38; core/eras.js): só a partida que pode chegar a ela tem os veios de carvão e a grade dos trilhos.
   const steam = !!eras && eras.max >= 6;
   // Capítulo 7 (rodada 49): a corrida espacial não usa carvão nem urânio; o mapa fica com as jazidas do cenário e os poços

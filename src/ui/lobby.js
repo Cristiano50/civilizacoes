@@ -1,6 +1,7 @@
 import {el} from './dom.js';
 import {createGame} from '../core/state.js';
 import {Minimap} from '../render/minimap.js';
+import {drawRandomPreview} from './maps.js';
 const tr=(a,pt,en)=>a.i18n.primary==='en'?en:pt;
 const ids=['first_cities','akkad','mali','indico','teppo','vapor','frente','espaco','chips'];
 const cards=['card-hist','card-akkad','card-mali','card-indico','card-teppo','card-vapor','card-frente','card-espaco','card-chips','card-next'];
@@ -58,7 +59,10 @@ function setupFree(card,a,box){
  const identity=el('div',{class:'preview-identity'});preview.append(el('h3',{text:tr(a,'Seu campo de batalha','Your battlefield')}),canvas,identity,caption);
  const layout=el('div',{class:'setup-layout'},preview,options);card.append(layout);
  const seed=card.querySelector('#seed');if(!seed.value)seed.value=String(a.previewSeed??(a.previewSeed=Math.floor(Math.random()*1e9)));
- const roll=el('button',{class:'btn',type:'button',onclick:()=>{seed.value=String(a.previewSeed=Math.floor(Math.random()*1e9));update();}},tr(a,'Sortear outro mapa','Roll another map'));preview.append(roll);
+ const roll=el('button',{class:'btn',type:'button',onclick:()=>{seed.value=String(a.previewSeed=Math.floor(Math.random()*1e9));update();}},tr(a,'Sortear outro mapa','Roll another map'));
+ // Rodada 55: o ambiente de mapas também se abre da prévia (o mesmo botão da linha do mapa).
+ const maps=el('button',{class:'btn',type:'button',id:'free-map-open',onclick:()=>card.querySelector('#free-map-choose')?.click()},tr(a,'🗺 Escolher mapa…','🗺 Choose map…'));
+ preview.append(el('div',{class:'preview-buttons'},maps,roll));
  const actions=el('div',{class:'setup-actions'},el('span',{class:'small',text:tr(a,'Confira as opções e escolha seu lado.','Review the settings and choose your side.')}),start);card.append(actions);
  // Two-column fields preserve the original controls, event listeners and hidden groups.
  const labels=options.querySelectorAll('label.opt');labels.forEach(l=>l.classList.add('setup-field'));
@@ -73,7 +77,10 @@ function setupFree(card,a,box){
   try{
    const value=id=>card.querySelector('#'+id)?.value;const scenario=value('free-scenario')==='free_procedural'?value('free-cities'):value('free-scenario');
    const proc=value('free-scenario')==='free_procedural',sd=value('seed').trim()===''?(a.previewSeed||1):Number((value('seed')||'').replace(/\D/g,''))||1;a.previewSeed=sd;
-   const opts={seed:sd,...(proc?{map:value('map-variant'),size:Number(value('map-size')),relief:value('free-relief')}: {})};
+   // Rodada 55: o mapa escolhido no ambiente de mapas (ui/maps.js); o sorteio não mostra o mapa, e o mapa criado tem o desenho fixo.
+   const mo=proc&&a.freeMapOptions?a.freeMapOptions(scenario):null;roll.hidden=!!(mo&&(mo.random||Number.isFinite(mo.mapSeed)));
+   if(mo&&mo.random){drawRandomPreview(canvas,a);identity.textContent=(card.querySelector('#free-civ')?.textContent||'')+' · '+(card.querySelector('#free-side option:checked')?.textContent||'');caption.textContent=tr(a,'Mapa sorteado na largada','Map drawn at the start')+' · '+tr(a,'semente ','seed ')+sd;return;}
+   const opts={seed:sd,...(proc?(mo||{map:value('map-variant'),size:Number(value('map-size')),relief:value('free-relief')}):{})};
    const g=createGame(a.data,scenario,opts),m=new Minimap(canvas);m.w=720;m.h=440;m.layout(g.s.map);m.rebuild(g,1,true);
    const x=canvas.getContext('2d');x.clearRect(0,0,720,440);x.fillStyle='#202a27';x.fillRect(0,0,720,440);x.save();x.translate(m.ox,m.oy);x.transform(m.k,m.k/2,-m.k,m.k/2,0,0);x.imageSmoothingEnabled=false;x.drawImage(m.buf,0,0);x.restore();
    const side=Number(value('free-side'))||1;

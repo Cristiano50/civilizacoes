@@ -24,12 +24,20 @@ export function entrance(map,b,theme=''){
   return {x,y,threshold:{x:front||back?b.x+b.size*u:b.x+(dx===b.size?b.size-.08:.08),y:front?b.y+b.size-.08:back?b.y+.08:b.y+b.size*u}};
  }
 }
+// Rodada 54: sem closePath. O recorte já fecha cada losango, e no desenho por software o closePath fica mais lento a cada
+// losango do caminho: os 7 mil tiles secos do mapa do capítulo 8 levavam 1,2 s, só para montar o caminho.
 function clipDry(ctx,map,x0,y0,x1,y1){
  const iso=(x,y)=>elevatedIso(map,x,y);
  ctx.beginPath();for(let y=Math.max(0,Math.floor(y0));y<=Math.min(map.h-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(map.w-1,Math.floor(x1));x++){
   if(![TERRAIN.PLAIN,TERRAIN.STEPPE,TERRAIN.DESERT].includes(map.terrain[y*map.w+x]))continue;
-  const a=iso(x,y),b=iso(x+1,y),c=iso(x+1,y+1),d=iso(x,y+1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();
+  const a=iso(x,y),b=iso(x+1,y),c=iso(x+1,y+1),d=iso(x,y+1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);
  }ctx.clip();
+}
+// Os tiles que podem aparecer na camada, com a folga do relevo, que ergue o chão até 28 px.
+function viewTiles(cam){
+ const x0=cam.x,y0=cam.y,x1=cam.x+cam.w/cam.zoom,y1=cam.y+cam.h/cam.zoom;
+ const pts=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([px,py])=>[(px/32+py/16)/2,(py/16-px/32)/2]);
+ return {x0:Math.floor(Math.min(...pts.map(p=>p[0])))-2,x1:Math.ceil(Math.max(...pts.map(p=>p[0])))+3,y0:Math.floor(Math.min(...pts.map(p=>p[1])))-2,y1:Math.ceil(Math.max(...pts.map(p=>p[1])))+3};
 }
 
 function closest(origin, targets) {
@@ -181,8 +189,9 @@ export class SettlementTrails {
     const iso=(x,y)=>elevatedIso(map,x,y);
     ctx.save();ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);
     ctx.lineCap='round';ctx.lineJoin='round';
+    const view=viewTiles(cam);   // rodada 54: o recorte cobre a vista, não o mapa inteiro, a cada movimento da câmera
     if(this.space){
-      ctx.save();clipDry(ctx,map,0,0,map.w-1,map.h-1);
+      ctx.save();clipDry(ctx,map,view.x0,view.y0,view.x1,view.y1);
       for(const route of [this.cart,this.foot]){
         ctx.lineCap='butt';ctx.lineJoin='round';ctx.strokeStyle='rgba(77,78,66,.35)';ctx.lineWidth=13;ctx.stroke(route);
         ctx.strokeStyle='rgba(166,165,151,.85)';ctx.lineWidth=11;ctx.stroke(route);
@@ -241,7 +250,7 @@ export class SettlementTrails {
         }
       }
     }
-    ctx.save();clipDry(ctx,map,0,0,map.w-1,map.h-1);ctx.strokeStyle='rgba(182,159,112,.24)';ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke(this.grade);ctx.restore();
+    ctx.save();clipDry(ctx,map,view.x0,view.y0,view.x1,view.y1);ctx.strokeStyle='rgba(182,159,112,.24)';ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke(this.grade);ctx.restore();
     ctx.fillStyle='rgba(166,140,98,.17)';ctx.fill(this.edges);
     ctx.strokeStyle='rgba(92,76,49,.22)';ctx.lineWidth=.7;ctx.stroke(this.grit);
     for(const [path,width,color] of [[this.cart,17,'rgba(159,133,92,.08)'],[this.cart,12,'rgba(159,133,92,.18)'],[this.cart,7,'rgba(169,149,115,.32)'],[this.foot,9,'rgba(184,153,106,.09)'],[this.foot,5,'rgba(166,146,110,.36)'],[this.wheels,.65,'rgba(78,69,49,.22)']]){

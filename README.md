@@ -26,8 +26,9 @@ Estados Unidos, de 1957 a 1969, até a corrida dos chips entre Taiwan e a Coreia
 1. **Tutorial: primeiros passos**, na aba Aprender a jogar do menu, de 5 a 10 minutos.
 2. Na aba Campanhas, **Primeiras cidades**, primeira missão, por Lagash, no Normal, de 20 a 30
    minutos. A primeira onda de ataque chega por volta dos 9 minutos.
-3. Depois, se quiser: a aba Partida livre, com eras da Idade do Bronze até Átomo e Mísseis, outra
-   campanha ou a aba Multijogador.
+3. Depois, se quiser: a aba Partida livre, onde Escolher mapa traz 12 mapas prontos, o Aleatório
+   e os mapas que você cria e guarda, com eras da Idade do Bronze até Átomo e Mísseis; outra
+   campanha; ou a aba Multijogador.
 
 Controles: clique seleciona, botão direito dá a ordem, a roda do mouse aproxima e afasta,
 P pausa, F1 abre a ajuda, F2 a história e F3 o glossário.

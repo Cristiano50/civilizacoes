@@ -278,7 +278,7 @@ export class Renderer {
     setRegionalArchitectures(Object.entries(g.s.players).filter(([,player])=>player).map(([id])=>this.ownerStyle(g,Number(id)).arch));
     cam.map=m;
     this.terrain.setMap(m, this.railPalette(g), g.s.civs ? '' : this.ownerStyle(g,view.pid).arch||'');   // civilizações (rodada 37): o chão é o do mapa, não o da civilização de quem olha
-    this.terrainPending = this.terrain.draw(ctx, cam, 4, this.settings.lightTerrain ? .75 : 1);
+    this.terrainPending = this.terrain.draw(ctx, cam, this.chunksPerFrame || 4, this.settings.lightTerrain ? .75 : 1);   // rodada 54: 1 atrás da tela de carregamento (main.js)
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.trails.draw(ctx,cam,g,view,this.t,this.terrain.theme);
     this.seasonTint(g);

@@ -4,6 +4,8 @@ import {UnitResponses} from './audio/responses.js';
 import {musicTheme} from './audio/music.js';
 import {shotCue, impactCue, wreckCue, impactMaterial, CombatAudio, repairCue} from './audio/combat.js';
 import {loadTrainMaterials} from './render/train-model.js';
+import {loadTerrainMaterials} from './render/terrain-materials.js';
+import {prepareTerrain} from './render/terrain.js';
 import {SettlementAmbience} from './audio/ambience.js';
 import { setArtStyle } from './ui/visual.js';
 // Ponto de entrada: liga dados, simulação, IA, apresentação, entrada e interface.
@@ -266,7 +268,10 @@ class App {
     const english=this.i18n.primary==='en';
     const overlay=el('div',{class:'art-loading',role:'status','aria-live':'polite'},el('strong',{text:english?'Preparing your world…':'Preparando seu mundo…'}),el('p',{text:english?'Loading terrain, buildings and units.':'Carregando terreno, construções e unidades.'}));
     if(!this.net){this.artOverlay=overlay;document.body.append(overlay);}
-    const release=()=>{clearInterval(watch);overlay.remove();if(this.g===g){this.artLoading=false;this.artHold=false;this.acc=0;}};
+    // Rodada 54: atrás da tela, um pedaço novo do chão por quadro (cada um leva de 0,2 a 0,5 s sem placa de vídeo), para a
+    // página seguir respondendo; com a partida aberta, até 4 por quadro, como antes.
+    this.renderer.chunksPerFrame=this.net?0:1;
+    const release=()=>{clearInterval(watch);overlay.remove();if(this.g===g){this.artLoading=false;this.artHold=false;this.acc=0;this.renderer.chunksPerFrame=0;}};
     // Rodada 53: a tela conta as imagens que já chegaram e, depois de 15 s, deixa seguir com gráficos temporários enquanto
     // o resto termina de chegar (antes, aos 15 s aparecia o aviso de artes indisponíveis, mesmo com tudo a caminho).
     const from=artProgress(),t0=performance.now(),note=overlay.querySelector('p');let offered=false;
@@ -276,7 +281,10 @@ class App {
       note.textContent=(english?'Loading terrain, buildings and units: ':'Carregando terreno, construções e unidades: ')+n+(english?' images ready.':' imagens prontas.');
       if(!offered&&performance.now()-t0>15000){offered=true;overlay.append(el('button',{class:'btn primary',onclick:release,text:english?'Continue with temporary graphics':'Continuar com gráficos temporários'}));}
     },500);
-    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches,{onScene:()=>{if(this.g===g)this.artHold=false;}})).catch(()=>({ready:false,timedOut:false})).then(status=>{
+    // Rodada 54: as superfícies do rio e do relevo começam assim que os materiais do chão chegam, em passos curtos, e o mapa
+    // só volta a ser desenhado quando elas e as artes do chão estão prontas.
+    const ground=this.net?Promise.resolve():loadTerrainMaterials().then(()=>this.prepareGround(g));
+    this.artReady=Promise.resolve().then(()=>prepareSceneArt(g,arches,{onScene:()=>ground.then(()=>{if(this.g===g)this.artHold=false;})})).catch(()=>({ready:false,timedOut:false})).then(status=>ground.then(()=>status)).then(status=>{
       if(this.g===g)this.artHold=false;
       return this.g!==g||this.net?status:this.warmScene(g).then(()=>status);
     }).then(status=>{
@@ -289,6 +297,21 @@ class App {
         overlay.querySelector('button').focus();
       }
       return status;
+    });
+  }
+
+  // Rodada 54: as superfícies do rio e do relevo do mapa (de 1 a 3 s sem placa de vídeo) em passos de 30 ms atrás da tela
+  // de carregamento; antes eram feitas de uma vez no primeiro quadro do mapa, com a página parada. Se algo falhar aqui, o
+  // primeiro desenho do chão as termina, como antes.
+  prepareGround(g) {
+    return new Promise(resolve=>{
+      const step=()=>{
+        if(this.g!==g)return resolve();
+        let done=true;
+        try{done=prepareTerrain(g.s.map,performance.now()+30);}catch(e){console.warn('superfícies do chão',e);}
+        if(done)resolve();else setTimeout(step,0);
+      };
+      setTimeout(step,0);
     });
   }
 

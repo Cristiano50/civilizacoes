@@ -1,4 +1,7 @@
 {
+  "menu.relief.tactical": "Platôs e rampas",
+  "menu.reliefTacticalIntro": "Relevo tático: posições elevadas com escarpas rochosas, duas rampas de acesso e rotas baixas para flanquear. Controle o alto para aproveitar os bônus de visão, alcance e combate. A disposição depende da semente e da terra disponível."
+,
   "ui.fuel.refueling": "Reabastecendo",
   "ui.fuel.returning": "Retornando à base",
   "ui.fuel.low": "Combustível baixo",

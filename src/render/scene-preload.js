@@ -1,3 +1,4 @@
+import {loadMapDetail,mapDetailRevision} from './map-detail.js';
 import {loadTerrainMaterials,terrainMaterialRevision} from './terrain-materials.js';
 import {loadChipsArt,chipsArtRevision} from './chips-art.js';
 import {coldwarArtRevision} from './coldwar-art.js';
@@ -15,7 +16,7 @@ import {loadEraArt} from './era-art.js';
 import {chipPaintedSheets} from '../core/appearance.js';
 
 // Folhas prontas até agora, somadas de cada carregador (a natureza já soma o chão e os detalhes).
-export const artProgress=()=>terrainMaterialRevision()+chipsArtRevision()+coldwarArtRevision()+aviationRevision()+warRevision()+modernRevision()+
+export const artProgress=()=>mapDetailRevision()+terrainMaterialRevision()+chipsArtRevision()+coldwarArtRevision()+aviationRevision()+warRevision()+modernRevision()+
  paintedRevision()+regionalRevision()+natureRevision()+landscapeRevision()+rockRevision();
 
 // A failed or stalled download must never trap a player behind the loading screen.
@@ -42,7 +43,7 @@ export function waitForArt(jobs,idle=15000,{progress=null,cap=120000}={}){
 // da tela de carregamento (antes cada folha nova refazia o chão), enquanto construções e unidades terminam de chegar.
 // As folhas das eras 6 a 10 são só as do que a partida pode mostrar (era-art.js).
 export function prepareSceneArt(g,arches,{onScene=null}={}){
- const scene=[loadTerrainMaterials(),...(g.s.chips?[loadChipsArt()]:[]),loadNatureArt(),loadGroundedArt(),loadLandscapeArt(),loadDetailArt()];
+ const scene=[loadMapDetail(),loadTerrainMaterials(),...(g.s.chips?[loadChipsArt()]:[]),loadNatureArt(),loadGroundedArt(),loadLandscapeArt(),loadDetailArt()];
  if(g.s.map.hill||g.s.map.rim)scene.push(loadRockArt());
  if(onScene)Promise.allSettled(scene).then(()=>onScene());
  const jobs=[...scene,setPaintedArchitectures(arches,chipPaintedSheets(g)),setRegionalArchitectures(arches),loadEraArt(g,arches)];
