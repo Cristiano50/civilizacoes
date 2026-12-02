@@ -4,6 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legado dos Séculos</title>
+<script id="abertura">
+// Rodada 59: abertura que tenta de novo. Se um arquivo de código ou de estilo não chega (o pedido cai na rede), o
+// navegador não o pede outra vez e, sem src/main.js, ninguém avisava: a página ficava para sempre em "Preparando sua
+// jornada…". Este trecho vai na própria página, antes dos estilos, porque não pode depender de arquivo nenhum. Ele
+// recarrega a página sozinho até duas vezes (a conta fica na aba, em sessionStorage) e depois mostra o botão "Tentar de
+// novo"; sem onde contar, mostra o botão logo, para nunca recarregar sem fim. Aos 20 s ainda na tela de carga, oferece
+// o botão sem recarregar, porque uma rede lenta pode só estar demorando. src/main.js chama legadoBoot.opened() com o
+// menu no ar e legadoBoot.failed(texto) quando a preparação falha. Só contam os arquivos do próprio jogo: um script
+// que uma extensão do navegador ponha na página e não carregue não é falha da abertura.
+(function () {
+  var KEY = 'legado.abertura', MAX = 2, SLOW = 20000, state = 'opening';
+  var base = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  function count() { try { return +sessionStorage.getItem(KEY) || 0; } catch (e) { return -1; } }
+  function save(n) { try { sessionStorage.setItem(KEY, String(n)); return +sessionStorage.getItem(KEY) === n; } catch (e) { return false; } }
+  function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  function show(text, retry) {
+    var host = document.getElementById('loading'), p = host && host.querySelector('p'), b;
+    if (!p) {   // sem a tela de carga (o menu abriu sem estilo, ou falhou depois dela): uma faixa própria no alto
+      host = document.getElementById('abertura-aviso');
+      if (!host) {
+        host = document.createElement('div'); host.id = 'abertura-aviso'; host.setAttribute('role', 'alert');
+        host.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;padding:14px 18px;background:#141c19;color:#ffe7b5;font:16px system-ui,sans-serif;text-align:center';
+        host.appendChild(document.createElement('p')); document.body.appendChild(host);
+      }
+      p = host.querySelector('p');
+    }
+    p.textContent = text;
+    b = host.querySelector('button');
+    if (retry && !b) {
+      b = document.createElement('button'); b.type = 'button'; b.textContent = 'Tentar de novo';
+      b.style.cssText = 'align-self:flex-start;margin-top:18px;padding:10px 20px;font:600 16px system-ui,sans-serif;color:#141c19;background:#ffe7b5;border:0;border-radius:6px;cursor:pointer';
+      b.onclick = function () { location.reload(); };
+      host.appendChild(b);
+    } else if (!retry && b) host.removeChild(b);
+  }
+  var watch = setTimeout(function () {
+    if (state === 'opening' && document.getElementById('loading')) show('Preparando sua jornada… Está demorando mais que o normal. Você pode esperar ou tentar de novo.', true);
+  }, SLOW);
+  function failed(text) {
+    if (state !== 'opening') return;
+    state = 'failed'; clearTimeout(watch);
+    var n = count();
+    if (n >= 0 && n < MAX && save(n + 1)) {
+      ready(function () { show('A abertura não deu certo. Tentando de novo…', false); });
+      setTimeout(function () { location.reload(); }, n ? 3000 : 1000);
+    } else ready(function () { show(text || 'O jogo não abriu: um arquivo não chegou. Confira a conexão e tente de novo.', true); });
+  }
+  function opened() {
+    if (state !== 'opening') return;
+    state = 'opened'; clearTimeout(watch);
+    try { sessionStorage.removeItem(KEY); } catch (e) { /* sem armazenamento: não havia conta */ }
+  }
+  addEventListener('error', function (e) {
+    var t = e.target, own = t && String(t.src || t.href || '').indexOf(base) === 0;
+    if (own && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && /(^|\s)stylesheet(\s|$)/i.test(t.rel || '')))) failed();
+  }, true);
+  window.legadoBoot = { failed: failed, opened: opened };
+})();
+</script>
 <link rel="icon" href="icon-v78.ico" sizes="any">
 <link rel="icon" href="art/ui/legado-icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="art/ui/legado-icon-180.png">

@@ -134,6 +134,7 @@ class App {
     const loop = (t) => { this.frame(t); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     window.__app = this;   // inspeção/depuração
+    window.legadoBoot?.opened();   // rodada 59: a abertura chegou ao fim; a página zera a conta de tentativas (index.html)
   }
 
   applyDisplayScale() {
@@ -661,8 +662,11 @@ class App {
 const app = new App();
 app.init().catch((e) => {
   console.error(e);
+  const text = 'Erro ao iniciar: ' + e.message;
+  // Rodada 59: a página tenta de novo sozinha e, se não der, mostra o erro com o botão "Tentar de novo" (index.html).
+  if (window.legadoBoot) { window.legadoBoot.failed(text); return; }
   const l = document.getElementById('loading');
-  if (l) l.textContent = 'Erro ao iniciar: ' + e.message;
+  if (l) l.textContent = text;
 });
 
 

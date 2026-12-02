@@ -43,7 +43,8 @@ ajudam muito. Mande para quem lhe passou o link.
 
 ## Versão
 
-Versão para avaliação de 1º de dezembro de 2026: os mesmos arquivos do executável dessa
-versão para Windows.
+Versão para avaliação de 1º de dezembro de 2026, com uma correção de 2 de dezembro na abertura:
+se um arquivo do jogo não chega, a página tenta de novo sozinha e, se não der, mostra o botão
+Tentar de novo. Fora isso, são os mesmos arquivos do executável dessa versão para Windows.
 
 Licença MIT; veja [LICENSE](LICENSE).
